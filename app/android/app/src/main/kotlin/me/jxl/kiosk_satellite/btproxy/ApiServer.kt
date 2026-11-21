@@ -107,6 +107,7 @@ internal class ApiServer(
      * for none, which is every device without one.
      */
     private val homeAssistantStates: HomeAssistantStateBackend? = null,
+    /**
      * Whether the voice assistant offers timers. Off, Home Assistant
      * registers no timer handler for the device, so its timer intents
      * answer that the device has no timers and LLM agents get no timer
