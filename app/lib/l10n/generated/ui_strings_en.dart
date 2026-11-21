@@ -8686,7 +8686,48 @@ class UiStringsEn extends UiStrings {
       'Looking for Ground Control on the network.';
 
   @override
+  String get groundControlWaitingApproval => 'Waiting for approval';
+
+  @override
+  String get groundControlApproveHint =>
+      'Approve this kiosk on the Kiosks page of the Ground Control app.';
+
+  @override
+  String get groundControlDeclined => 'Declined';
+
+  @override
+  String get groundControlDeclinedHint =>
+      'This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.';
+
+  @override
+  String get groundControlNotAccepted => 'Not accepted';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      'This build of Kiosk Satellite can\'t connect to Ground Control.';
+
+  @override
   String get groundControlApp => 'Ground Control app';
+
+  @override
+  String get groundControlFeatures => 'Features';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition, Trimming and Isolation.';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription =>
+      'Facial recognition using this device\'s camera.';
+
+  @override
+  String get groundControlComingSoon => 'Coming soon';
 
   @override
   String get haCustomPages => 'Custom Pages';
@@ -9523,6 +9564,19 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get intercomOptionHangupRingingIgnore => 'Ignore';
+
+  @override
+  String get settingIntercomCallButtonsTitle => 'Call buttons';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      'Buttons on the screen of the kiosk you call. A tap runs the action on this kiosk.';
+
+  @override
+  String get intercomCallButtonsAdd => 'Add a button';
+
+  @override
+  String get intercomCallButtonIcon => 'Icon';
 
   @override
   String get intercomTalkSection => 'Talk';
@@ -11132,8 +11186,8 @@ class UiStringsEn extends UiStrings {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary =>
-      'Voice Match on a capable machine';
+  String get settingsMenuGroundControlFeatures =>
+      'Voice Match and Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive brightness';
@@ -13249,6 +13303,43 @@ class UiStringsEn extends UiStrings {
       'A tap on the left or right fifth of the screen shows the previous or next slide instead of dismissing.';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle => 'Show progress bar';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      'A thin bar shows the time left before the next slide.';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle =>
+      'Progress bar position';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      'The edge of the screen the progress bar runs along.';
+
+  @override
+  String get screensaverImmichProgressBarTop => 'Top';
+
+  @override
+  String get screensaverImmichProgressBarBottom => 'Bottom';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle =>
+      'Progress bar color';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription =>
+      'The color of the progress bar.';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle =>
+      'Progress bar transparency';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      'How much of the photo shows through the progress bar.';
+
+  @override
   String get screensaverMediaSlideshow => 'Slideshow';
 
   @override
@@ -15125,6 +15216,15 @@ class UiStringsEn extends UiStrings {
   String get voiceSectionSpeaker => 'Speaker';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => 'Wake word and command';
 
   @override
@@ -15854,6 +15954,13 @@ class UiStringsEn extends UiStrings {
       'How long before a timer ends the Timers view opens.';
 
   @override
+  String get settingTimersEnabledTitle => 'Enable timers';
+
+  @override
+  String get settingTimersEnabledDescription =>
+      'Set timers on this kiosk by voice and by hand.';
+
+  @override
   String get settingTimersShowOnStartTitle =>
       'Show Timers view when a timer starts';
 
@@ -15914,10 +16021,15 @@ class UiStringsEn extends UiStrings {
   String get voiceMatchPeopleGone => 'No longer in Ground Control';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return 'Not on this Ground Control: $names. Choose again.';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => 'Voice not chosen';
 
   @override
-  String get voiceMatchHint => 'Who is talking, other voices, enrollment';
+  String get voiceMatchFeaturesHint => 'Recognition, Trimming and Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => 'Enable Voice Match';
@@ -15981,19 +16093,26 @@ class UiStringsEn extends UiStrings {
   String get voiceMatchOpen => 'Open';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      'Recognize who is talking and stop listening when someone else takes over. Needs Ground Control.';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      'Who is talking, and only their voice in the command. Needs Ground Control.';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       'Lets the Ground Control app record a person\'s voice with this kiosk\'s microphone. The kiosk shows the text to read, or the light ring shows the progress.';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => 'Leave other voices out';
+  String get settingVoiceMatchTrimmingTitle => 'Enable Trimming';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant and the realtime assistant hear only the person who said the wake word, and the command ends when they stop, even with the TV on.';
+  String get settingVoiceMatchTrimmingDescription =>
+      'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => 'Enable Isolation';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      'Other voices talking over the words of the person who said the wake word are removed too. The command waits for it once they stop. Needs Isolation on in Ground Control.';
 
   @override
   String get voiceWakePage => 'Wake Word';

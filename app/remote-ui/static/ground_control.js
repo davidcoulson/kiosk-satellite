@@ -32,6 +32,9 @@ async function paint(tab) {
     connecting: ['Connecting', 'var(--muted)', status.baseUrl || ''],
     unreachable: ['Not reachable', 'var(--warn)', status.baseUrl || ''],
     refused: ['Sign-in refused', 'var(--warn)', voiceText("Home Assistant refused this kiosk's token.")],
+    pending: ['Waiting for approval', 'var(--warn)', voiceText('Approve this kiosk on the Kiosks page of the Ground Control app.')],
+    declined: ['Declined', 'var(--warn)', voiceText('This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.')],
+    unsigned: ['Not accepted', 'var(--warn)', voiceText("This build of Kiosk Satellite can't connect to Ground Control.")],
   };
   const [word, color, detail] = states[status.status]
     || ['Searching', 'var(--muted)', voiceText('Looking for Ground Control on the network.')];
@@ -52,9 +55,23 @@ async function paint(tab) {
   row.after(app);
 }
 
+/* Under Features, after Voice Match: Vision Match, coming soon, as on
+   the device (GroundControlComingSoonRow). */
+function comingSoon(tab) {
+  tab.querySelectorAll('.gc-soon').forEach((r) => r.remove());
+  const link = tab.querySelector('[data-key="ground_control.voice_match"]');
+  if (!link) return;
+  const row = readOnlyRow(voiceText('Vision Match'),
+    voiceText("Facial recognition using this device's camera."), '', false);
+  statusWord(row, voiceText('Coming soon'), 'var(--muted)');
+  row.classList.add('gc-soon');
+  link.after(row);
+}
+
 /* Called after every render of the Ground Control tab. */
 export function renderGroundControl(tab) {
   if (!tab) return;
+  comingSoon(tab);
   paint(tab);
   if (!tab._gcWatch) {
     tab._gcWatch = watchUpdates(['ground-control'], () => paint(tab), { owner: tab });
@@ -67,6 +84,10 @@ const PEOPLE_KEY = 'voice_match.people';
 
 // A person (mdi account).
 export const PERSON_ICON = 'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z';
+
+// Ground Control's status when the people list last loaded: its people are
+// known only once it is connected.
+let peopleStatus = null;
 
 function chosenPeople() {
   try {
@@ -85,6 +106,7 @@ export function voiceMatchPeopleSpec() {
     key: 'voice-match:people',
     loader: async () => {
       const r = await cmd('groundControlStatus', {}).catch(() => null);
+      peopleStatus = r?.ok ? r.data?.status ?? null : null;
       const found = (r?.ok && Array.isArray(r.data?.people) ? r.data.people : [])
         .filter((p) => p && p.id)
         .map((p) => ({
@@ -114,6 +136,17 @@ export function peopleText() {
   const items = cachedList('voice-match:people')?.items || [];
   const names = chosenPeople().map((p) => items.find((i) => i.id === p.id)?.name || p.name || p.id);
   return names.length ? names.join(', ') : t('voiceMatchPeopleNone', {}, 'Anyone enrolled');
+}
+
+// Chosen people this Ground Control doesn't have, as after moving to
+// another one, or '' when there are none. The device's People row.
+export function peopleMissingText() {
+  if (peopleStatus !== 'connected') return '';
+  const items = cachedList('voice-match:people')?.items || [];
+  const missing = chosenPeople().filter((p) => !items.find((i) => i.id === p.id && i.available));
+  if (!missing.length) return '';
+  return t('voiceMatchPeopleMissing', { names: missing.map((p) => p.name || p.id).join(', ') },
+    'Not on this Ground Control: {names}. Choose again.');
 }
 
 // Opens the picker. Resolves to the value to store, named from the list so

@@ -728,6 +728,22 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverImmichEdgeTapsTitle",
     "description": "settingScreensaverImmichEdgeTapsDescription",
   },
+  "screensaver.immich_progress_bar": {
+    "title": "settingScreensaverImmichProgressBarTitle",
+    "description": "settingScreensaverImmichProgressBarDescription",
+  },
+  "screensaver.immich_progress_bar_position": {
+    "title": "settingScreensaverImmichProgressBarPositionTitle",
+    "description": "settingScreensaverImmichProgressBarPositionDescription",
+  },
+  "screensaver.immich_progress_bar_color": {
+    "title": "settingScreensaverImmichProgressBarColorTitle",
+    "description": "settingScreensaverImmichProgressBarColorDescription",
+  },
+  "screensaver.immich_progress_bar_transparency": {
+    "title": "settingScreensaverImmichProgressBarTransparencyTitle",
+    "description": "settingScreensaverImmichProgressBarTransparencyDescription",
+  },
   "screensaver.immich_cache": {
     "title": "settingScreensaverImmichCacheTitle",
     "description": "settingScreensaverImmichCacheDescription",
@@ -1423,6 +1439,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "intercom.hangup_key_ringing": {
     "title": "settingIntercomHangupKeyRingingTitle",
     "description": "settingIntercomHangupKeyRingingDescription",
+  },
+  "intercom.call_buttons": {
+    "title": "settingIntercomCallButtonsTitle",
+    "description": "settingIntercomCallButtonsDescription",
   },
   "kiosk.enabled": {
     "title": "settingKioskEnabledTitle",
@@ -2868,6 +2888,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingShowInKioskMenuTitle",
     "description": "settingUiDrawerItemsDescription",
   },
+  "timers.enabled": {
+    "title": "settingTimersEnabledTitle",
+    "description": "settingTimersEnabledDescription",
+  },
   "timers.show_on_start": {
     "title": "settingTimersShowOnStartTitle",
     "description": "settingTimersShowOnStartDescription",
@@ -2878,7 +2902,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "voice_match.enabled": {
     "title": "settingVoiceMatchEnabledTitle",
-    "description": "settingVoiceMatchEnabledDescriptionGroundControl",
+    "description": "settingVoiceMatchEnabledDescriptionCommand",
   },
   "voice_match.policy": {
     "title": "settingVoiceMatchPolicyTitle",
@@ -2893,8 +2917,12 @@ const settingMessageIds = <String, Map<String, String>>{
     "description": "settingVoiceMatchRejectedDescription",
   },
   "voice_match.end_on_other_voice": {
-    "title": "settingVoiceMatchLeaveOutTitle",
-    "description": "settingVoiceMatchLeaveOutDescription",
+    "title": "settingVoiceMatchTrimmingTitle",
+    "description": "settingVoiceMatchTrimmingDescription",
+  },
+  "voice_match.isolation": {
+    "title": "settingVoiceMatchIsolationTitle",
+    "description": "settingVoiceMatchIsolationDescription",
   },
   "voice_match.speaker_sensor": {
     "title": "settingVoiceMatchSpeakerSensorTitle",
@@ -2915,5 +2943,9 @@ const settingMessageIds = <String, Map<String, String>>{
   "ground_control.address": {
     "title": "settingGroundControlAddressTitle",
     "description": "settingGroundControlAddressDescription",
+  },
+  "ground_control.voice_match": {
+    "title": "settingGroundControlVoiceMatchTitle",
+    "description": "settingGroundControlVoiceMatchFeaturesDescription",
   },
 };

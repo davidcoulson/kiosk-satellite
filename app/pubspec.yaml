@@ -2,7 +2,7 @@ name: kiosk_satellite
 description: "Modern kiosk browser for Home Assistant — companion app for Voice Satellite."
 publish_to: 'none'
 
-version: 2026.11.23+366
+version: 2026.11.24+367
 
 environment:
   sdk: ^3.12.2
@@ -62,6 +62,7 @@ dependencies:
   flutter_markdown_plus: ^1.0.12
   url_launcher: ^6.3.2
   qr_flutter: ^4.1.0
+  cryptography: ^2.9.0
 
 dependency_overrides:
   # Includes the failed-launch callback fix described in the package README.

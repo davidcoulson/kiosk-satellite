@@ -8779,7 +8779,48 @@ class UiStringsNl extends UiStrings {
   String get groundControlLooking => 'Ground Control zoeken op het netwerk.';
 
   @override
+  String get groundControlWaitingApproval => 'Wacht op goedkeuring';
+
+  @override
+  String get groundControlApproveHint =>
+      'Keur deze kiosk goed op de pagina Kiosks van de Ground Control-app.';
+
+  @override
+  String get groundControlDeclined => 'Geweigerd';
+
+  @override
+  String get groundControlDeclinedHint =>
+      'Deze kiosk is geweigerd in de Ground Control-app. Keur hem goed op de pagina Kiosks.';
+
+  @override
+  String get groundControlNotAccepted => 'Niet geaccepteerd';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      'Deze build van Kiosk Satellite kan geen verbinding maken met Ground Control.';
+
+  @override
   String get groundControlApp => 'Ground Control app';
+
+  @override
+  String get groundControlFeatures => 'Functies';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition, Trimming en Isolation.';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription =>
+      'Gezichtsherkenning met de camera van dit apparaat.';
+
+  @override
+  String get groundControlComingSoon => 'Binnenkort';
 
   @override
   String get haCustomPages => 'Eigen pagina\'s';
@@ -9626,6 +9667,19 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get intercomOptionHangupRingingIgnore => 'Negeren';
+
+  @override
+  String get settingIntercomCallButtonsTitle => 'Belknoppen';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      'Knoppen op het scherm van de kiosk die je belt. Een tik voert de actie uit op deze kiosk.';
+
+  @override
+  String get intercomCallButtonsAdd => 'Knop toevoegen';
+
+  @override
+  String get intercomCallButtonIcon => 'Pictogram';
 
   @override
   String get intercomTalkSection => 'Praten';
@@ -11260,8 +11314,7 @@ class UiStringsNl extends UiStrings {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary =>
-      'Voice Match op een krachtige computer';
+  String get settingsMenuGroundControlFeatures => 'Voice Match en Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
@@ -13400,6 +13453,43 @@ class UiStringsNl extends UiStrings {
       'Een tik op het linker- of rechtervijfde deel van het scherm toont de vorige of volgende dia in plaats van de schermbeveiliging te sluiten.';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle => 'Voortgangsbalk tonen';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      'Een dunne balk toont de resterende tijd tot de volgende dia.';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle =>
+      'Positie van de voortgangsbalk';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      'De rand van het scherm waarlangs de voortgangsbalk loopt.';
+
+  @override
+  String get screensaverImmichProgressBarTop => 'Boven';
+
+  @override
+  String get screensaverImmichProgressBarBottom => 'Onder';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle =>
+      'Kleur van de voortgangsbalk';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription =>
+      'De kleur van de voortgangsbalk.';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle =>
+      'Transparantie van de voortgangsbalk';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      'Hoeveel van de foto door de voortgangsbalk zichtbaar is.';
+
+  @override
   String get screensaverMediaSlideshow => 'Diavoorstelling';
 
   @override
@@ -15295,6 +15385,15 @@ class UiStringsNl extends UiStrings {
   String get voiceSectionSpeaker => 'Luidspreker';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => 'Wekwoord en spraakopdracht';
 
   @override
@@ -16033,6 +16132,13 @@ class UiStringsNl extends UiStrings {
       'Hoe lang voor het einde van een timer de timerweergave opent.';
 
   @override
+  String get settingTimersEnabledTitle => 'Timers inschakelen';
+
+  @override
+  String get settingTimersEnabledDescription =>
+      'Zet timers op deze kiosk met je stem en met de hand.';
+
+  @override
   String get settingTimersShowOnStartTitle =>
       'Timerweergave tonen wanneer een timer start';
 
@@ -16093,10 +16199,15 @@ class UiStringsNl extends UiStrings {
   String get voiceMatchPeopleGone => 'Niet meer in Ground Control';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return 'Niet in deze Ground Control: $names. Kies opnieuw.';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => 'Stem niet gekozen';
 
   @override
-  String get voiceMatchHint => 'Wie er praat, andere stemmen, inschrijven';
+  String get voiceMatchFeaturesHint => 'Recognition, Trimming en Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => 'Voice Match inschakelen';
@@ -16161,19 +16272,26 @@ class UiStringsNl extends UiStrings {
   String get voiceMatchOpen => 'Openen';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      'Herken wie er praat en stop met luisteren als iemand anders het overneemt. Vereist Ground Control.';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      'Wie er praat, en alleen die stem in het commando. Vereist Ground Control.';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       'Laat de Ground Control app iemands stem opnemen met de microfoon van deze kiosk. De kiosk toont de tekst om voor te lezen of de lichtring toont de voortgang.';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => 'Andere stemmen weglaten';
+  String get settingVoiceMatchTrimmingTitle => 'Trimming inschakelen';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant en de realtime assistent horen alleen de persoon die het activatiewoord zei, en het commando stopt als die stopt met praten, ook met de tv aan.';
+  String get settingVoiceMatchTrimmingDescription =>
+      'Andere stemmen, zoals een tv of andere mensen, worden weggeknipt tussen de woorden van de persoon die het activatiewoord zei, en het commando stopt als die stopt met praten.';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => 'Isolation inschakelen';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      'Andere stemmen die door de woorden heen praten van de persoon die het activatiewoord zei, worden ook verwijderd. Het commando wacht daarop zodra die stopt met praten. Vereist Isolation in Ground Control.';
 
   @override
   String get voiceWakePage => 'Wekwoorden';

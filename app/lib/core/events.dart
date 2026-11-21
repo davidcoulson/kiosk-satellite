@@ -572,6 +572,11 @@ class VoiceInteractionChanged extends AppEvent {
   /// like a call, but the screensaver stays up under it (issue #1441).
   static const announcementReason = 'intercom_announcement';
 
+  /// The reason a Voice Match enrollment on this kiosk holds with. Its
+  /// reading screen covers the whole display, so the screensaver is
+  /// dismissed for it and the display is at its normal brightness.
+  static const enrollmentReason = 'voice_match_enroll';
+
   /// What kind of interaction, as reported by the page: 'voice',
   /// 'announcement', 'ask_question', 'start_conversation', 'timer', 'media',
   /// or '' when the page did not say (the legacy pauseScreensaver fallback).
@@ -589,8 +594,12 @@ class VoiceInteractionChanged extends AppEvent {
 /// [baseUrl] is its http(s) address (no trailing slash), null when there
 /// is none to use: Voice Match off, not found, or the kiosk's token refused.
 class GroundControlServiceChanged extends AppEvent {
-  const GroundControlServiceChanged(this.baseUrl);
+  const GroundControlServiceChanged(this.baseUrl, {this.ticket});
   final String? baseUrl;
+
+  /// What the session and enrollment sockets show the service: it took
+  /// this kiosk as Kiosk Satellite and it is approved.
+  final String? ticket;
 }
 
 /// Who is talking on this kiosk, for the Speaker sensor and the lights.

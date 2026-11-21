@@ -73,6 +73,30 @@ class _GroundControlStatusRowState extends State<GroundControlStatusRow> {
         scheme.tertiary,
         voiceText(context, "Home Assistant refused this kiosk's token."),
       ),
+      'pending' => (
+        voiceText(context, 'Waiting for approval'),
+        scheme.tertiary,
+        voiceText(
+          context,
+          'Approve this kiosk on the Kiosks page of the Ground Control app.',
+        ),
+      ),
+      'declined' => (
+        voiceText(context, 'Declined'),
+        scheme.tertiary,
+        voiceText(
+          context,
+          'This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.',
+        ),
+      ),
+      'unsigned' => (
+        voiceText(context, 'Not accepted'),
+        scheme.tertiary,
+        voiceText(
+          context,
+          "This build of Kiosk Satellite can't connect to Ground Control.",
+        ),
+      ),
       _ => (
         voiceText(context, 'Searching'),
         scheme.onSurfaceVariant,
@@ -112,6 +136,31 @@ class _GroundControlStatusRowState extends State<GroundControlStatusRow> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A Ground Control feature that isn't here yet, under Features after the
+/// ones that are: Vision Match, coming soon. Mirrored in the remote
+/// admin (ground_control.js).
+class GroundControlComingSoonRow extends StatelessWidget {
+  const GroundControlComingSoonRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SettingsRow(
+      title: Text(voiceText(context, 'Vision Match')),
+      subtitle: Text(
+        voiceText(context, "Facial recognition using this device's camera."),
+      ),
+      trailing: Text(
+        voiceText(context, 'Coming soon'),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 }
@@ -278,10 +327,37 @@ class _VoiceMatchPeopleRowState extends State<VoiceMatchPeopleRow> {
             ],
           ),
         );
+        // Chosen people this Ground Control doesn't have, as after moving
+        // to another one: every command would be rejected. Only once it is
+        // connected, when its people are known.
+        final have = {
+          for (final p in c.groundControl.people) '${p['id'] ?? ''}',
+        };
+        final missing = c.groundControl.status == 'connected'
+            ? [
+                for (final p in picks)
+                  if (!have.contains(p.id)) p.name.isEmpty ? p.id : p.name,
+              ]
+            : const <String>[];
+        final description = Text(
+          defs.voiceMatchPeople.localizedDescription(context),
+        );
         return SettingsRow(
           title: Text(defs.voiceMatchPeople.localizedTitle(context)),
           stack: true,
-          subtitle: Text(defs.voiceMatchPeople.localizedDescription(context)),
+          subtitle: missing.isEmpty
+              ? description
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    description,
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n(context).voiceMatchPeopleMissing(missing.join(', ')),
+                      style: TextStyle(color: scheme.error),
+                    ),
+                  ],
+                ),
           trailing: tightPane(context)
               ? field
               : SizedBox(width: 300, child: field),

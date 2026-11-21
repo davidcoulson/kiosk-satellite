@@ -34,15 +34,36 @@ void main() {
         'voice_match.policy',
         'voice_match.people',
         'voice_match.rejected',
-        'voice_match.end_on_other_voice',
         'voice_match.speaker_sensor',
         'voice_match.show_speaker',
         'voice_match.allow_enroll',
+        'voice_match.end_on_other_voice',
+        'voice_match.isolation',
       ]);
       for (final d in vm) {
         expect(d.category, 'Voice Satellite', reason: d.key);
         expect(d.subpage, 'Ground Control Voice Match', reason: d.key);
       }
+      // Grouped by the Voice Match features, as in Ground Control.
+      expect(
+        {for (final d in vm.skip(1)) d.key: d.section},
+        {
+          'voice_match.policy': 'Recognition',
+          'voice_match.people': 'Recognition',
+          'voice_match.rejected': 'Recognition',
+          'voice_match.speaker_sensor': 'Recognition',
+          'voice_match.show_speaker': 'Recognition',
+          'voice_match.allow_enroll': 'Recognition',
+          'voice_match.end_on_other_voice': 'Trimming',
+          'voice_match.isolation': 'Isolation',
+        },
+      );
+      // Isolation runs on what Trimming sends back, so it follows Trimming.
+      expect(
+        defs.voiceMatchIsolation.dependsOn,
+        'voice_match.end_on_other_voice',
+      );
+      expect(defs.voiceMatchIsolation.defaultValue, isTrue);
       // The switch follows Voice Satellite and Ground Control, the rest
       // follow the switch (or the policy, for the chosen people and what
       // happens to a voice that is not chosen).
@@ -56,7 +77,10 @@ void main() {
       expect(defs.voiceMatchPolicy.defaultValue, 'anyone');
       final byPolicy = {defs.voiceMatchRejected, defs.voiceMatchPeople};
       for (final d in vm.where(
-        (d) => d != defs.voiceMatchEnabled && !byPolicy.contains(d),
+        (d) =>
+            d != defs.voiceMatchEnabled &&
+            d != defs.voiceMatchIsolation &&
+            !byPolicy.contains(d),
       )) {
         expect(d.dependsOn, 'voice_match.enabled', reason: d.key);
       }
@@ -99,12 +123,19 @@ void main() {
     expect(gc.map((d) => d.key), [
       'ground_control.enabled',
       'ground_control.address',
+      'ground_control.voice_match',
     ]);
     for (final d in gc) {
       expect(d.category, 'Ground Control', reason: d.key);
       expect(d.subpage, isNull, reason: d.key);
     }
     expect(defs.groundControlAddress.dependsOn, 'ground_control.enabled');
+    // Features, after Connection: Voice Match opens its page under Voice
+    // Satellite, at its switch.
+    expect(defs.groundControlAddress.section, 'Connection');
+    expect(defs.groundControlVoiceMatch.section, 'Features');
+    expect(defs.groundControlVoiceMatch.linksTo, defs.voiceMatchEnabled.key);
+    expect(defs.voiceMatchEnabled.subpage, 'Ground Control Voice Match');
     // Nothing on the Voice Match page still connects to the service.
     expect(
       defs.allSettings.where((d) => d.key == 'voice_match.address'),
@@ -134,8 +165,9 @@ void main() {
       ),
       isEmpty,
     );
-    // The pills switch shows for both voice runtimes.
-    expect(defs.voiceTimerPills.dependsOn, isNull);
+    // The pills switch shows for both voice runtimes, under Enable timers
+    // alone (issue #1508).
+    expect(defs.voiceTimerPills.dependsOn, defs.timersEnabled.key);
     // Timers is a fleet category of its own. Share with and the sound
     // stay on each kiosk.
     expect(defs.fleetCategoryOf(defs.voiceTimerPills), 'Timers');
@@ -147,14 +179,15 @@ void main() {
   test('the Timers groups run Shared timers, When a timer ends, Text to '
       'Speech, Pills', () {
     final sections = <String>[];
-    // The untitled card on top: the near completion slider, then the link
-    // to Drawer menu items.
+    // The untitled card on top: Enable timers, the near completion slider,
+    // then the link to Drawer menu items.
     expect(
       [
         for (final d in defs.allSettings)
           if (d.category == 'Timers' && d.section == null && !d.hidden) d.key,
       ],
       [
+        defs.timersEnabled.key,
         defs.timersShowOnStart.key,
         defs.timersShowBeforeEnd.key,
         defs.timersPauseScreensaver.key,

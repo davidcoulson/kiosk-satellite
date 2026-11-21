@@ -8740,7 +8740,48 @@ class UiStringsRu extends UiStrings {
   String get groundControlLooking => 'Поиск Ground Control в сети.';
 
   @override
+  String get groundControlWaitingApproval => 'Ожидает одобрения';
+
+  @override
+  String get groundControlApproveHint =>
+      'Одобрите этот киоск на странице Kiosks в приложении Ground Control.';
+
+  @override
+  String get groundControlDeclined => 'Отклонён';
+
+  @override
+  String get groundControlDeclinedHint =>
+      'Этот киоск отклонён в приложении Ground Control. Одобрите его на странице Kiosks.';
+
+  @override
+  String get groundControlNotAccepted => 'Не принят';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      'Эта сборка Kiosk Satellite не может подключиться к Ground Control.';
+
+  @override
   String get groundControlApp => 'Приложение Ground Control';
+
+  @override
+  String get groundControlFeatures => 'Функции';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition, Trimming и Isolation.';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription =>
+      'Распознавание лиц с помощью камеры этого устройства.';
+
+  @override
+  String get groundControlComingSoon => 'Скоро';
 
   @override
   String get haCustomPages => 'Свои страницы';
@@ -9581,6 +9622,19 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get intercomOptionHangupRingingIgnore => 'Игнорировать';
+
+  @override
+  String get settingIntercomCallButtonsTitle => 'Кнопки вызова';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      'Кнопки на экране киоска, которому вы звоните. Нажатие выполняет действие на этом киоске.';
+
+  @override
+  String get intercomCallButtonsAdd => 'Добавить кнопку';
+
+  @override
+  String get intercomCallButtonIcon => 'Значок';
 
   @override
   String get intercomTalkSection => 'Разговор';
@@ -11225,8 +11279,7 @@ class UiStringsRu extends UiStrings {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary =>
-      'Voice Match на мощном компьютере';
+  String get settingsMenuGroundControlFeatures => 'Voice Match и Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
@@ -13348,6 +13401,44 @@ class UiStringsRu extends UiStrings {
       'Касание левой или правой пятой части экрана показывает предыдущий или следующий слайд вместо закрытия.';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle =>
+      'Показывать индикатор прогресса';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      'Тонкая полоса показывает, сколько времени осталось до следующего слайда.';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle =>
+      'Положение индикатора прогресса';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      'Край экрана, вдоль которого идёт индикатор прогресса.';
+
+  @override
+  String get screensaverImmichProgressBarTop => 'Сверху';
+
+  @override
+  String get screensaverImmichProgressBarBottom => 'Снизу';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle =>
+      'Цвет индикатора прогресса';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription =>
+      'Цвет индикатора прогресса.';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle =>
+      'Прозрачность индикатора прогресса';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      'Насколько фото просвечивает сквозь индикатор прогресса.';
+
+  @override
   String get screensaverMediaSlideshow => 'Слайд-шоу';
 
   @override
@@ -15220,6 +15311,15 @@ class UiStringsRu extends UiStrings {
   String get voiceSectionSpeaker => 'Колонка';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => 'Слово пробуждения и команда';
 
   @override
@@ -15952,6 +16052,13 @@ class UiStringsRu extends UiStrings {
       'За сколько до завершения таймера открывается вид таймеров.';
 
   @override
+  String get settingTimersEnabledTitle => 'Включить таймеры';
+
+  @override
+  String get settingTimersEnabledDescription =>
+      'Ставьте таймеры на этом киоске голосом и вручную.';
+
+  @override
   String get settingTimersShowOnStartTitle =>
       'Показывать вид таймеров при запуске таймера';
 
@@ -16012,10 +16119,15 @@ class UiStringsRu extends UiStrings {
   String get voiceMatchPeopleGone => 'Больше нет в Ground Control';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return 'Нет в этом Ground Control: $names. Выберите снова.';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => 'Голос не выбран';
 
   @override
-  String get voiceMatchHint => 'Кто говорит, другие голоса, запись голоса';
+  String get voiceMatchFeaturesHint => 'Recognition, Trimming и Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => 'Включить Voice Match';
@@ -16080,19 +16192,26 @@ class UiStringsRu extends UiStrings {
   String get voiceMatchOpen => 'Открыть';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      'Распознавать, кто говорит, и прекращать слушать, когда вступает кто-то другой. Нужен Ground Control.';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      'Кто говорит, и в команде только его голос. Нужен Ground Control.';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       'Разрешает приложению Ground Control записывать голос человека микрофоном этого киоска. Киоск показывает текст для чтения, или световое кольцо показывает прогресс.';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => 'Не учитывать другие голоса';
+  String get settingVoiceMatchTrimmingTitle => 'Включить Trimming';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant и ассистент в реальном времени слышат только того, кто сказал слово активации, и команда заканчивается, когда он замолкает, даже при включённом телевизоре.';
+  String get settingVoiceMatchTrimmingDescription =>
+      'Другие голоса, например телевизор или другие люди, вырезаются между словами того, кто сказал слово активации, и команда заканчивается, когда он замолкает.';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => 'Включить Isolation';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      'Другие голоса, звучащие поверх слов того, кто сказал слово активации, тоже удаляются. Когда он замолкает, команда ждёт этой обработки. Нужно включить Isolation в Ground Control.';
 
   @override
   String get voiceWakePage => 'Слово пробуждения';

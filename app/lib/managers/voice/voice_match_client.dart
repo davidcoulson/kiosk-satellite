@@ -61,10 +61,12 @@ class VoiceMatchTurn {
   static VoiceMatchTurn open({
     required String baseUrl,
     required String token,
+    String? ticket,
     required String deviceId,
     required String deviceName,
     required String policy,
     List<String> people = const [],
+    bool isolation = true,
     required void Function(Map<String, Object?> event) onEvent,
     void Function(String line)? log,
     bool follow = false,
@@ -85,6 +87,8 @@ class VoiceMatchTurn {
       turn._connect(uri, {
         'type': 'start',
         'token': token,
+        // From the control connection: this kiosk is approved.
+        'ticket': ?ticket,
         'device_id': deviceId,
         'device_name': deviceName,
         'mode': follow ? 'follow' : 'live',
@@ -96,6 +100,9 @@ class VoiceMatchTurn {
         // and its session, so the conversation is saved as one.
         if (follow && speaker != null) 'speaker': speaker,
         if (follow && continues != null) 'continues': continues,
+        // Isolation, this kiosk's own switch: Ground Control runs it when
+        // it is on in its own settings too.
+        if (follow) 'isolation': isolation,
       }),
     );
     return turn;

@@ -8826,7 +8826,48 @@ class UiStringsEs extends UiStrings {
   String get groundControlLooking => 'Buscando Ground Control en la red.';
 
   @override
+  String get groundControlWaitingApproval => 'Esperando aprobación';
+
+  @override
+  String get groundControlApproveHint =>
+      'Aprueba este kiosco en la página Kiosks de la app Ground Control.';
+
+  @override
+  String get groundControlDeclined => 'Rechazado';
+
+  @override
+  String get groundControlDeclinedHint =>
+      'Este kiosco fue rechazado en la app Ground Control. Apruébalo en la página Kiosks.';
+
+  @override
+  String get groundControlNotAccepted => 'No aceptado';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      'Esta versión de Kiosk Satellite no puede conectarse a Ground Control.';
+
+  @override
   String get groundControlApp => 'App Ground Control';
+
+  @override
+  String get groundControlFeatures => 'Funciones';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition, Trimming e Isolation.';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription =>
+      'Reconocimiento facial con la cámara de este dispositivo.';
+
+  @override
+  String get groundControlComingSoon => 'Próximamente';
 
   @override
   String get haCustomPages => 'Páginas personalizadas';
@@ -9681,6 +9722,19 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get intercomOptionHangupRingingIgnore => 'Ignorar';
+
+  @override
+  String get settingIntercomCallButtonsTitle => 'Botones de llamada';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      'Botones en la pantalla del kiosko al que llamas. Al tocar uno se ejecuta la acción en este kiosko.';
+
+  @override
+  String get intercomCallButtonsAdd => 'Añadir un botón';
+
+  @override
+  String get intercomCallButtonIcon => 'Icono';
 
   @override
   String get intercomTalkSection => 'Conversación';
@@ -11333,8 +11387,7 @@ class UiStringsEs extends UiStrings {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary =>
-      'Voice Match en un equipo potente';
+  String get settingsMenuGroundControlFeatures => 'Voice Match y Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Brillo adaptativo';
@@ -13487,6 +13540,44 @@ class UiStringsEs extends UiStrings {
       'Tocar el quinto izquierdo o derecho de la pantalla muestra la imagen anterior o siguiente en lugar de cerrar el protector de pantalla.';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle =>
+      'Mostrar barra de progreso';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      'Una barra delgada muestra el tiempo que falta para la siguiente imagen.';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle =>
+      'Posición de la barra de progreso';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      'El borde de la pantalla por el que corre la barra de progreso.';
+
+  @override
+  String get screensaverImmichProgressBarTop => 'Arriba';
+
+  @override
+  String get screensaverImmichProgressBarBottom => 'Abajo';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle =>
+      'Color de la barra de progreso';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription =>
+      'El color de la barra de progreso.';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle =>
+      'Transparencia de la barra de progreso';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      'Cuánto de la foto se ve a través de la barra de progreso.';
+
+  @override
   String get screensaverMediaSlideshow => 'Presentación';
 
   @override
@@ -15409,6 +15500,15 @@ class UiStringsEs extends UiStrings {
   String get voiceSectionSpeaker => 'Altavoz';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => 'Palabra de activación y comando';
 
   @override
@@ -16156,6 +16256,13 @@ class UiStringsEs extends UiStrings {
       'Cuánto antes de que termine un temporizador se abre la vista de temporizadores.';
 
   @override
+  String get settingTimersEnabledTitle => 'Activar temporizadores';
+
+  @override
+  String get settingTimersEnabledDescription =>
+      'Pon temporizadores en este kiosko por voz y a mano.';
+
+  @override
   String get settingTimersShowOnStartTitle =>
       'Mostrar la vista de temporizadores al iniciar un temporizador';
 
@@ -16216,10 +16323,15 @@ class UiStringsEs extends UiStrings {
   String get voiceMatchPeopleGone => 'Ya no está en Ground Control';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return 'No están en este Ground Control: $names. Vuelve a elegir.';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => 'Voz no elegida';
 
   @override
-  String get voiceMatchHint => 'Quién habla, otras voces, registro de voz';
+  String get voiceMatchFeaturesHint => 'Recognition, Trimming e Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => 'Activar Voice Match';
@@ -16284,19 +16396,26 @@ class UiStringsEs extends UiStrings {
   String get voiceMatchOpen => 'Abrir';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      'Reconoce quién habla y deja de escuchar cuando otra persona toma la palabra. Necesita Ground Control.';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      'Quién habla, y solo su voz en el comando. Necesita Ground Control.';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       'Permite que la app Ground Control grabe la voz de una persona con el micrófono de este kiosco. El kiosco muestra el texto a leer o el anillo de luz muestra el progreso.';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => 'Dejar fuera otras voces';
+  String get settingVoiceMatchTrimmingTitle => 'Activar Trimming';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant y el asistente en tiempo real solo oyen a la persona que dijo la palabra de activación, y el comando termina cuando deja de hablar, aunque la tele esté encendida.';
+  String get settingVoiceMatchTrimmingDescription =>
+      'Otras voces, como una tele u otras personas, se recortan entre las palabras de quien dijo la palabra de activación, y el comando termina cuando deja de hablar.';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => 'Activar Isolation';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      'También se eliminan otras voces que hablan encima de las palabras de quien dijo la palabra de activación. El comando espera a que termine cuando deja de hablar. Necesita Isolation activado en Ground Control.';
 
   @override
   String get voiceWakePage => 'Palabra de activación';

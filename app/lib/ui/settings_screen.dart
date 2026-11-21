@@ -247,13 +247,13 @@ const _updateDocsUrl =
 const _categories = <(String, String, Object, String)>[
   // How the kiosk is moved around: the drawer menu or Compass.
   ('Navigation', 'Navigation', Icons.explore_outlined, 'Classic or Compass'),
-  // Kiosk Satellite Ground Control: Voice Match on a capable machine. It
+  // Kiosk Satellite Ground Control and its features. It
   // wears the Kiosk Satellite mark, as the Ground Control app does.
   (
     'Ground Control',
     'Ground Control',
     'assets/svg/kiosk-satellite.svg',
-    'Voice Match on a capable machine',
+    'Voice Match and Vision Match',
   ),
   (
     'Home Assistant',
@@ -2708,43 +2708,47 @@ class _CategoryContentState extends State<_CategoryContent> {
             replace: _rowReplacements(container),
             after: _rowExtras(container),
           ),
-          SectionHeading(l10n(context).voiceTimersViewTitle),
-          SearchLandingTarget(
-            id: 'x:timers_manage',
-            child: TimersManageCard(container: container),
-          ),
-          ..._sectionedCards(
-            container,
-            [
-              for (final def in _inlineDefsFor('Timers'))
-                if (def.section != null) def,
-            ],
-            () => setState(() {}),
-            replace: _rowReplacements(container),
-            after: _rowExtras(container),
-          ),
-          // Timers by voice are Home Assistant's own, so this group only
-          // points at the guide.
-          SectionHeading(l10n(context).timersVoiceSection),
-          SettingsCard(
-            children: [
-              SearchLandingTarget(
-                id: 'x:timers_voice',
-                child: SettingsRow(
-                  leading: const Icon(Icons.record_voice_over_outlined),
-                  title: Text(l10n(context).timersVoiceManage),
-                  subtitle: Text(l10n(context).timersVoiceHint),
-                  trailing: const Icon(Icons.open_in_new),
-                  onTap: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                    container.commands.execute('showLinkPage', {
-                      'url': _voiceTimersDocsUrl,
-                    });
-                  },
+          // With Enable timers off the page is the switch alone. Mirrored
+          // in timers.js.
+          if (container.settings.get(timersEnabled)) ...[
+            SectionHeading(l10n(context).voiceTimersViewTitle),
+            SearchLandingTarget(
+              id: 'x:timers_manage',
+              child: TimersManageCard(container: container),
+            ),
+            ..._sectionedCards(
+              container,
+              [
+                for (final def in _inlineDefsFor('Timers'))
+                  if (def.section != null) def,
+              ],
+              () => setState(() {}),
+              replace: _rowReplacements(container),
+              after: _rowExtras(container),
+            ),
+            // Timers by voice are Home Assistant's own, so this group only
+            // points at the guide.
+            SectionHeading(l10n(context).timersVoiceSection),
+            SettingsCard(
+              children: [
+                SearchLandingTarget(
+                  id: 'x:timers_voice',
+                  child: SettingsRow(
+                    leading: const Icon(Icons.record_voice_over_outlined),
+                    title: Text(l10n(context).timersVoiceManage),
+                    subtitle: Text(l10n(context).timersVoiceHint),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      container.commands.execute('showLinkPage', {
+                        'url': _voiceTimersDocsUrl,
+                      });
+                    },
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ] else if (widget.category == 'Alarms') ...[
           // The Drawer menu items link on its own untitled card, then the list
           // itself (the full screen overlay, opened from here), then the
@@ -3309,6 +3313,13 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// key and handed to every render of the category, the pages below it
   /// included, so a replacement follows its row onto its page.
   Map<String, Widget> _rowReplacements(AppContainer container) => {
+    // The buttons this kiosk puts on the screen of the kiosk it calls, in
+    // the plugin list editor. Mirrored on the remote (intercom.js).
+    if (widget.category == 'Intercom')
+      intercomCallButtons.key: SearchLandingTarget(
+        id: intercomCallButtons.key,
+        child: IntercomCallButtonsRow(container: container),
+      ),
     if (widget.category == 'ESPHome')
       esphomeExcludedEntities.key: SearchLandingTarget(
         id: esphomeExcludedEntities.key,
@@ -3614,6 +3625,8 @@ class _CategoryContentState extends State<_CategoryContent> {
     // Ground Control: whether the service was found, who is enrolled and
     // Open for its app.
     groundControlEnabled.key: GroundControlStatusRow(container: container),
+    // Under Features: what Ground Control will do next.
+    groundControlVoiceMatch.key: const GroundControlComingSoonRow(),
     if (widget.category == 'Sendspin')
       sendspinDuckPercent.key: AlbumArtCacheRow(container: container),
     // Under the key's copy box: paste one from another kiosk or make a

@@ -15176,8 +15176,80 @@ abstract class UiStrings {
   /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get groundControlWaitingApproval;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this kiosk on the Kiosks page of the Ground Control app.'**
+  String get groundControlApproveHint;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get groundControlDeclined;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk was declined in the Ground Control app. Approve it on the Kiosks page.'**
+  String get groundControlDeclinedHint;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get groundControlNotAccepted;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This build of Kiosk Satellite can\'t connect to Ground Control.'**
+  String get groundControlUnsignedBuild;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
   /// **'Ground Control app'**
   String get groundControlApp;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get groundControlFeatures;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. Voice Match is the feature's name, so it stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Match'**
+  String get settingGroundControlVoiceMatchTitle;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition, Trimming and Isolation.'**
+  String get settingGroundControlVoiceMatchFeaturesDescription;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. Vision Match is the feature's name, so it stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision Match'**
+  String get groundControlVisionMatch;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Facial recognition using this device\'s camera.'**
+  String get groundControlVisionMatchDescription;
+
+  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. Shown in place of a value: the feature isn't available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get groundControlComingSoon;
 
   /// Name of the settings page and of the dashboard picker entry that lists a person's own HTML pages hosted in Home Assistant.
   ///
@@ -16624,6 +16696,30 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Ignore'**
   String get intercomOptionHangupRingingIgnore;
+
+  /// Setting label and section heading. Buttons this kiosk adds to the screen of the kiosk it calls, such as Open gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Call buttons'**
+  String get settingIntercomCallButtonsTitle;
+
+  /// Help below the list of call buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons on the screen of the kiosk you call. A tap runs the action on this kiosk.'**
+  String get settingIntercomCallButtonsDescription;
+
+  /// Row that adds a call button to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a button'**
+  String get intercomCallButtonsAdd;
+
+  /// Field label in the call button editor: the icon the button shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get intercomCallButtonIcon;
 
   /// Section heading.
   ///
@@ -19469,11 +19565,11 @@ abstract class UiStrings {
   /// **'Ground Control'**
   String get settingsMenuGroundControl;
 
-  /// Summary under the Ground Control entry. Keep Voice Match unchanged.
+  /// Summary under the Ground Control entry: the features Ground Control runs. Voice Match and Vision Match are product names: keep both unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Voice Match on a capable machine'**
-  String get settingsMenuGroundControlSummary;
+  /// **'Voice Match and Vision Match'**
+  String get settingsMenuGroundControlFeatures;
 
   /// Setting label.
   ///
@@ -23141,6 +23237,66 @@ abstract class UiStrings {
   /// **'A tap on the left or right fifth of the screen shows the previous or next slide instead of dismissing.'**
   String get settingScreensaverImmichEdgeTapsDescription;
 
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Show progress bar'**
+  String get settingScreensaverImmichProgressBarTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'A thin bar shows the time left before the next slide.'**
+  String get settingScreensaverImmichProgressBarDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress bar position'**
+  String get settingScreensaverImmichProgressBarPositionTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'The edge of the screen the progress bar runs along.'**
+  String get settingScreensaverImmichProgressBarPositionDescription;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get screensaverImmichProgressBarTop;
+
+  /// Label or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get screensaverImmichProgressBarBottom;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress bar color'**
+  String get settingScreensaverImmichProgressBarColorTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'The color of the progress bar.'**
+  String get settingScreensaverImmichProgressBarColorDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress bar transparency'**
+  String get settingScreensaverImmichProgressBarTransparencyTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of the photo shows through the progress bar.'**
+  String get settingScreensaverImmichProgressBarTransparencyDescription;
+
   /// Label or guidance in this section.
   ///
   /// In en, this message translates to:
@@ -26399,6 +26555,24 @@ abstract class UiStrings {
   /// **'Speaker'**
   String get voiceSectionSpeaker;
 
+  /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition'**
+  String get voiceSectionRecognition;
+
+  /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimming'**
+  String get voiceSectionTrimming;
+
+  /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolation'**
+  String get voiceSectionIsolation;
+
   /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
   ///
   /// In en, this message translates to:
@@ -27665,6 +27839,18 @@ abstract class UiStrings {
   /// **'How long before a timer ends the Timers view opens.'**
   String get settingTimersShowBeforeEndDescription;
 
+  /// Master switch: whether this kiosk has timers at all. Off, Home Assistant cannot set timers on it and the Timers view, pills and shared timers are gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable timers'**
+  String get settingTimersEnabledTitle;
+
+  /// Description of that switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Set timers on this kiosk by voice and by hand.'**
+  String get settingTimersEnabledDescription;
+
   /// Switch: whether starting a timer opens the full screen timers view.
   ///
   /// In en, this message translates to:
@@ -27767,17 +27953,23 @@ abstract class UiStrings {
   /// **'No longer in Ground Control'**
   String get voiceMatchPeopleGone;
 
+  /// Shown under People when chosen people aren't on the Ground Control this kiosk is connected to, as after moving to another Ground Control. Keep Ground Control unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this Ground Control: {names}. Choose again.'**
+  String voiceMatchPeopleMissing(String names);
+
   /// Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.
   ///
   /// In en, this message translates to:
   /// **'Voice not chosen'**
   String get settingVoiceMatchRejectedTitleChosen;
 
-  /// Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Who is talking, other voices, enrollment'**
-  String get voiceMatchHint;
+  /// **'Recognition, Trimming and Isolation'**
+  String get voiceMatchFeaturesHint;
 
   /// Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.
   ///
@@ -27893,11 +28085,11 @@ abstract class UiStrings {
   /// **'Open'**
   String get voiceMatchOpen;
 
-  /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Recognize who is talking and stop listening when someone else takes over. Needs Ground Control.'**
-  String get settingVoiceMatchEnabledDescriptionGroundControl;
+  /// **'Who is talking, and only their voice in the command. Needs Ground Control.'**
+  String get settingVoiceMatchEnabledDescriptionCommand;
 
   /// Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///
@@ -27905,17 +28097,29 @@ abstract class UiStrings {
   /// **'Lets the Ground Control app record a person\'s voice with this kiosk\'s microphone. The kiosk shows the text to read, or the light ring shows the progress.'**
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl;
 
-  /// Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Leave other voices out'**
-  String get settingVoiceMatchLeaveOutTitle;
+  /// **'Enable Trimming'**
+  String get settingVoiceMatchTrimmingTitle;
 
-  /// Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Home Assistant and the realtime assistant hear only the person who said the wake word, and the command ends when they stop, even with the TV on.'**
-  String get settingVoiceMatchLeaveOutDescription;
+  /// **'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.'**
+  String get settingVoiceMatchTrimmingDescription;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Isolation'**
+  String get settingVoiceMatchIsolationTitle;
+
+  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Other voices talking over the words of the person who said the wake word are removed too. The command waits for it once they stop. Needs Isolation on in Ground Control.'**
+  String get settingVoiceMatchIsolationDescription;
 
   /// Translate the visible label or help. Keep model names and technical identifiers unchanged.
   ///

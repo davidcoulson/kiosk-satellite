@@ -2523,7 +2523,22 @@ String messageById(UiStrings strings, String? id, String fallback) =>
       'settingGroundControlAddressDescription' =>
         strings.settingGroundControlAddressDescription,
       'groundControlLooking' => strings.groundControlLooking,
+      'groundControlWaitingApproval' => strings.groundControlWaitingApproval,
+      'groundControlApproveHint' => strings.groundControlApproveHint,
+      'groundControlDeclined' => strings.groundControlDeclined,
+      'groundControlDeclinedHint' => strings.groundControlDeclinedHint,
+      'groundControlNotAccepted' => strings.groundControlNotAccepted,
+      'groundControlUnsignedBuild' => strings.groundControlUnsignedBuild,
       'groundControlApp' => strings.groundControlApp,
+      'groundControlFeatures' => strings.groundControlFeatures,
+      'settingGroundControlVoiceMatchTitle' =>
+        strings.settingGroundControlVoiceMatchTitle,
+      'settingGroundControlVoiceMatchFeaturesDescription' =>
+        strings.settingGroundControlVoiceMatchFeaturesDescription,
+      'groundControlVisionMatch' => strings.groundControlVisionMatch,
+      'groundControlVisionMatchDescription' =>
+        strings.groundControlVisionMatchDescription,
+      'groundControlComingSoon' => strings.groundControlComingSoon,
       'haCustomPages' => strings.haCustomPages,
       'haCustomPagesHintDashboard' => strings.haCustomPagesHintDashboard,
       'settingHaCustomPagesSocketTitle' =>
@@ -2810,6 +2825,12 @@ String messageById(UiStrings strings, String? id, String fallback) =>
         strings.intercomOptionHangupRingingDecline,
       'intercomOptionHangupRingingIgnore' =>
         strings.intercomOptionHangupRingingIgnore,
+      'settingIntercomCallButtonsTitle' =>
+        strings.settingIntercomCallButtonsTitle,
+      'settingIntercomCallButtonsDescription' =>
+        strings.settingIntercomCallButtonsDescription,
+      'intercomCallButtonsAdd' => strings.intercomCallButtonsAdd,
+      'intercomCallButtonIcon' => strings.intercomCallButtonIcon,
       'intercomTalkSection' => strings.intercomTalkSection,
       'settingIntercomVideoTitle' => strings.settingIntercomVideoTitle,
       'settingIntercomVideoDescription' =>
@@ -3475,8 +3496,8 @@ String messageById(UiStrings strings, String? id, String fallback) =>
       'compassStateOff' => strings.compassStateOff,
       'compassHoldMode' => strings.compassHoldMode,
       'settingsMenuGroundControl' => strings.settingsMenuGroundControl,
-      'settingsMenuGroundControlSummary' =>
-        strings.settingsMenuGroundControlSummary,
+      'settingsMenuGroundControlFeatures' =>
+        strings.settingsMenuGroundControlFeatures,
       'settingAdaptiveBrightnessTitle' =>
         strings.settingAdaptiveBrightnessTitle,
       'settingAdaptiveBrightnessDescription' =>
@@ -4428,6 +4449,26 @@ String messageById(UiStrings strings, String? id, String fallback) =>
         strings.settingScreensaverImmichEdgeTapsTitle,
       'settingScreensaverImmichEdgeTapsDescription' =>
         strings.settingScreensaverImmichEdgeTapsDescription,
+      'settingScreensaverImmichProgressBarTitle' =>
+        strings.settingScreensaverImmichProgressBarTitle,
+      'settingScreensaverImmichProgressBarDescription' =>
+        strings.settingScreensaverImmichProgressBarDescription,
+      'settingScreensaverImmichProgressBarPositionTitle' =>
+        strings.settingScreensaverImmichProgressBarPositionTitle,
+      'settingScreensaverImmichProgressBarPositionDescription' =>
+        strings.settingScreensaverImmichProgressBarPositionDescription,
+      'screensaverImmichProgressBarTop' =>
+        strings.screensaverImmichProgressBarTop,
+      'screensaverImmichProgressBarBottom' =>
+        strings.screensaverImmichProgressBarBottom,
+      'settingScreensaverImmichProgressBarColorTitle' =>
+        strings.settingScreensaverImmichProgressBarColorTitle,
+      'settingScreensaverImmichProgressBarColorDescription' =>
+        strings.settingScreensaverImmichProgressBarColorDescription,
+      'settingScreensaverImmichProgressBarTransparencyTitle' =>
+        strings.settingScreensaverImmichProgressBarTransparencyTitle,
+      'settingScreensaverImmichProgressBarTransparencyDescription' =>
+        strings.settingScreensaverImmichProgressBarTransparencyDescription,
       'screensaverMediaSlideshow' => strings.screensaverMediaSlideshow,
       'settingScreensaverImmichAlbumTitle' =>
         strings.settingScreensaverImmichAlbumTitle,
@@ -5210,6 +5251,9 @@ String messageById(UiStrings strings, String? id, String fallback) =>
       'voiceSectionOnScreen' => strings.voiceSectionOnScreen,
       'voiceSectionPills' => strings.voiceSectionPills,
       'voiceSectionSpeaker' => strings.voiceSectionSpeaker,
+      'voiceSectionRecognition' => strings.voiceSectionRecognition,
+      'voiceSectionTrimming' => strings.voiceSectionTrimming,
+      'voiceSectionIsolation' => strings.voiceSectionIsolation,
       'voiceSectionWakeCommand' => strings.voiceSectionWakeCommand,
       'voiceSectionTimerEnds' => strings.voiceSectionTimerEnds,
       'voiceSectionSharedTimers' => strings.voiceSectionSharedTimers,
@@ -5479,6 +5523,9 @@ String messageById(UiStrings strings, String? id, String fallback) =>
         strings.settingTimersShowBeforeEndTitle,
       'settingTimersShowBeforeEndDescription' =>
         strings.settingTimersShowBeforeEndDescription,
+      'settingTimersEnabledTitle' => strings.settingTimersEnabledTitle,
+      'settingTimersEnabledDescription' =>
+        strings.settingTimersEnabledDescription,
       'settingTimersShowOnStartTitle' => strings.settingTimersShowOnStartTitle,
       'settingTimersShowOnStartDescription' =>
         strings.settingTimersShowOnStartDescription,
@@ -5507,7 +5554,7 @@ String messageById(UiStrings strings, String? id, String fallback) =>
       'voiceMatchPeopleGone' => strings.voiceMatchPeopleGone,
       'settingVoiceMatchRejectedTitleChosen' =>
         strings.settingVoiceMatchRejectedTitleChosen,
-      'voiceMatchHint' => strings.voiceMatchHint,
+      'voiceMatchFeaturesHint' => strings.voiceMatchFeaturesHint,
       'settingVoiceMatchEnabledTitle' => strings.settingVoiceMatchEnabledTitle,
       'settingVoiceMatchPolicyTitle' => strings.settingVoiceMatchPolicyTitle,
       'settingVoiceMatchRejectedDescription' =>
@@ -5533,14 +5580,18 @@ String messageById(UiStrings strings, String? id, String fallback) =>
         strings.settingVoiceMatchAllowEnrollTitle,
       'voiceMatchAppHint' => strings.voiceMatchAppHint,
       'voiceMatchOpen' => strings.voiceMatchOpen,
-      'settingVoiceMatchEnabledDescriptionGroundControl' =>
-        strings.settingVoiceMatchEnabledDescriptionGroundControl,
+      'settingVoiceMatchEnabledDescriptionCommand' =>
+        strings.settingVoiceMatchEnabledDescriptionCommand,
       'settingVoiceMatchAllowEnrollDescriptionGroundControl' =>
         strings.settingVoiceMatchAllowEnrollDescriptionGroundControl,
-      'settingVoiceMatchLeaveOutTitle' =>
-        strings.settingVoiceMatchLeaveOutTitle,
-      'settingVoiceMatchLeaveOutDescription' =>
-        strings.settingVoiceMatchLeaveOutDescription,
+      'settingVoiceMatchTrimmingTitle' =>
+        strings.settingVoiceMatchTrimmingTitle,
+      'settingVoiceMatchTrimmingDescription' =>
+        strings.settingVoiceMatchTrimmingDescription,
+      'settingVoiceMatchIsolationTitle' =>
+        strings.settingVoiceMatchIsolationTitle,
+      'settingVoiceMatchIsolationDescription' =>
+        strings.settingVoiceMatchIsolationDescription,
       'voiceWakePage' => strings.voiceWakePage,
       'voiceWakeHint' => strings.voiceWakeHint,
       'voiceWakeLabel' => strings.voiceWakeLabel,

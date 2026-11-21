@@ -8756,7 +8756,48 @@ class UiStringsUk extends UiStrings {
   String get groundControlLooking => 'Пошук Ground Control у мережі.';
 
   @override
+  String get groundControlWaitingApproval => 'Очікує схвалення';
+
+  @override
+  String get groundControlApproveHint =>
+      'Схваліть цей кіоск на сторінці Kiosks у застосунку Ground Control.';
+
+  @override
+  String get groundControlDeclined => 'Відхилено';
+
+  @override
+  String get groundControlDeclinedHint =>
+      'Цей кіоск відхилено в застосунку Ground Control. Схваліть його на сторінці Kiosks.';
+
+  @override
+  String get groundControlNotAccepted => 'Не прийнято';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      'Ця збірка Kiosk Satellite не може підключитися до Ground Control.';
+
+  @override
   String get groundControlApp => 'Застосунок Ground Control';
+
+  @override
+  String get groundControlFeatures => 'Функції';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition, Trimming і Isolation.';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription =>
+      'Розпізнавання облич за допомогою камери цього пристрою.';
+
+  @override
+  String get groundControlComingSoon => 'Незабаром';
 
   @override
   String get haCustomPages => 'Власні сторінки';
@@ -9606,6 +9647,19 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get intercomOptionHangupRingingIgnore => 'Ігнорувати';
+
+  @override
+  String get settingIntercomCallButtonsTitle => 'Кнопки виклику';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      'Кнопки на екрані кіоску, якому ви телефонуєте. Натискання виконує дію на цьому кіоску.';
+
+  @override
+  String get intercomCallButtonsAdd => 'Додати кнопку';
+
+  @override
+  String get intercomCallButtonIcon => 'Значок';
 
   @override
   String get intercomTalkSection => 'Розмова';
@@ -11248,8 +11302,7 @@ class UiStringsUk extends UiStrings {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary =>
-      'Voice Match на потужному комп\'ютері';
+  String get settingsMenuGroundControlFeatures => 'Voice Match і Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
@@ -13389,6 +13442,44 @@ class UiStringsUk extends UiStrings {
       'Торкання лівої або правої п\'ятої частини екрана показує попередній або наступний слайд замість закриття заставки.';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle =>
+      'Показувати індикатор прогресу';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      'Тонка смуга показує, скільки часу залишилося до наступного слайда.';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle =>
+      'Положення індикатора прогресу';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      'Край екрана, уздовж якого йде індикатор прогресу.';
+
+  @override
+  String get screensaverImmichProgressBarTop => 'Угорі';
+
+  @override
+  String get screensaverImmichProgressBarBottom => 'Унизу';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle =>
+      'Колір індикатора прогресу';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription =>
+      'Колір індикатора прогресу.';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle =>
+      'Прозорість індикатора прогресу';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      'Наскільки фото просвічує крізь індикатор прогресу.';
+
+  @override
   String get screensaverMediaSlideshow => 'Слайд-шоу';
 
   @override
@@ -15278,6 +15369,15 @@ class UiStringsUk extends UiStrings {
   String get voiceSectionSpeaker => 'Динамік';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => 'Слово активації та команда';
 
   @override
@@ -16015,6 +16115,13 @@ class UiStringsUk extends UiStrings {
       'За скільки до завершення таймера відкривається вигляд таймерів.';
 
   @override
+  String get settingTimersEnabledTitle => 'Увімкнути таймери';
+
+  @override
+  String get settingTimersEnabledDescription =>
+      'Ставте таймери на цьому кіоску голосом і вручну.';
+
+  @override
   String get settingTimersShowOnStartTitle =>
       'Показувати вигляд таймерів під час запуску таймера';
 
@@ -16075,10 +16182,15 @@ class UiStringsUk extends UiStrings {
   String get voiceMatchPeopleGone => 'Більше немає в Ground Control';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return 'Немає в цьому Ground Control: $names. Виберіть ще раз.';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => 'Голос не вибрано';
 
   @override
-  String get voiceMatchHint => 'Хто говорить, інші голоси, реєстрація голосу';
+  String get voiceMatchFeaturesHint => 'Recognition, Trimming і Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => 'Увімкнути Voice Match';
@@ -16143,19 +16255,26 @@ class UiStringsUk extends UiStrings {
   String get voiceMatchOpen => 'Відкрити';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      'Розпізнавати, хто говорить, і припиняти слухати, коли говорить хтось інший. Потрібен Ground Control.';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      'Хто говорить, і в команді лише його голос. Потрібен Ground Control.';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       'Дозволяє застосунку Ground Control записувати голос людини мікрофоном цього кіоску. Кіоск показує текст для читання, або світлове кільце показує прогрес.';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => 'Не враховувати інші голоси';
+  String get settingVoiceMatchTrimmingTitle => 'Увімкнути Trimming';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant і асистент у реальному часі чують лише людину, яка сказала слово активації, і команда завершується, коли вона замовкає, навіть коли увімкнений телевізор.';
+  String get settingVoiceMatchTrimmingDescription =>
+      'Інші голоси, наприклад телевізор або інші люди, вирізаються між словами людини, яка сказала слово активації, і команда завершується, коли вона замовкає.';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => 'Увімкнути Isolation';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      'Інші голоси, що звучать поверх слів людини, яка сказала слово активації, теж вилучаються. Коли вона замовкає, команда чекає на цю обробку. Потрібно увімкнути Isolation у Ground Control.';
 
   @override
   String get voiceWakePage => 'Слово активації';

@@ -278,7 +278,7 @@ const Map<String, String> subpageHints = {
   // Native Voice Satellite's own pages.
   'Assistant': 'Pipelines, follow-ups',
   'Realtime': 'OpenAI, xAI Grok, Gemini, tools, talk over answers',
-  'Ground Control Voice Match': 'Who is talking, other voices, enrollment',
+  'Ground Control Voice Match': 'Recognition, Trimming and Isolation',
   'Conversation': 'What the overlay shows and for how long',
   // Its entry row sits under the tester, not with the three pages above.
   'Wake word diagnostics':
@@ -1354,6 +1354,7 @@ const kioskAllowTimers = SettingDef<bool>(
   section: 'Allowed Actions',
   subpage: 'Allowed Actions',
   dependsOn: 'kiosk.allow_drawer',
+  alsoDependsOn: 'timers.enabled',
 );
 
 const kioskAllowCalendar = SettingDef<bool>(
@@ -1494,6 +1495,9 @@ const kioskAllowedApps = SettingDef<String>(
 // gesture below replaces the kiosk one, so the two can share a value
 // without ever being armed together.
 
+// Per device (issue #1505): the switch is this kiosk's live state, and a
+// fleet sync would unlock a follower locked on its own. The rest of the
+// Lockdown setup still travels with its category.
 const lockdownEnabled = SettingDef<bool>(
   key: 'lockdown.enabled',
   type: SettingType.boolean,
@@ -1503,6 +1507,7 @@ const lockdownEnabled = SettingDef<bool>(
       'Disables screen interactions until turned off either from Home '
       'Assistant or with the exit gesture.',
   category: 'Lockdown',
+  perDevice: true,
 );
 
 /// Where the kiosk menu's Lockdown Mode row had its own switch. A link to
@@ -5181,6 +5186,65 @@ const screensaverImmichEdgeTaps = SettingDef<bool>(
   dependsOn: 'screensaver.immich_validated',
 );
 
+// A bar along the top or bottom edge that fills over each slide's hold, so a
+// photo worth calling someone over for says how long it has left (issue
+// #1522). Videos fill it over their own length unless Video length holds
+// them to Seconds per image.
+const screensaverImmichProgressBar = SettingDef<bool>(
+  key: 'screensaver.immich_progress_bar',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show progress bar',
+  description: 'A thin bar shows the time left before the next slide.',
+  category: 'Screensaver',
+  section: 'Slideshow',
+  subpage: 'Immich Media screensaver',
+  dependsOn: 'screensaver.immich_validated',
+);
+
+const screensaverImmichProgressBarPosition = SettingDef<String>(
+  key: 'screensaver.immich_progress_bar_position',
+  type: SettingType.select,
+  defaultValue: 'bottom',
+  title: 'Progress bar position',
+  description: 'The edge of the screen the progress bar runs along.',
+  category: 'Screensaver',
+  section: 'Slideshow',
+  subpage: 'Immich Media screensaver',
+  options: ['top', 'bottom'],
+  optionLabels: {'top': 'Top', 'bottom': 'Bottom'},
+  dependsOn: 'screensaver.immich_progress_bar',
+);
+
+const screensaverImmichProgressBarColor = SettingDef<String>(
+  key: 'screensaver.immich_progress_bar_color',
+  type: SettingType.string,
+  defaultValue: '255,255,255',
+  title: 'Progress bar color',
+  description: 'The color of the progress bar.',
+  category: 'Screensaver',
+  section: 'Slideshow',
+  subpage: 'Immich Media screensaver',
+  dependsOn: 'screensaver.immich_progress_bar',
+);
+
+// Stops short of 100 percent, which would hide the bar the switch shows.
+const screensaverImmichProgressBarTransparency = SettingDef<num>(
+  key: 'screensaver.immich_progress_bar_transparency',
+  type: SettingType.number,
+  defaultValue: 20,
+  title: 'Progress bar transparency',
+  description: 'How much of the photo shows through the progress bar.',
+  category: 'Screensaver',
+  section: 'Slideshow',
+  subpage: 'Immich Media screensaver',
+  dependsOn: 'screensaver.immich_progress_bar',
+  min: 0,
+  max: 90,
+  step: 5,
+  unit: '%',
+);
+
 const screensaverImmichCache = SettingDef<bool>(
   key: 'screensaver.immich_cache',
   type: SettingType.boolean,
@@ -8211,8 +8275,24 @@ const groundControlAddress = SettingDef<String>(
   dependsOn: 'ground_control.enabled',
 );
 
-// Voice Match: Ground Control tells who is talking and when someone else (a
-// TV) starts, so a turn ends at the speaker's last word.
+/// Ground Control's features, each a row under Features that opens its page:
+/// Voice Match lives under Voice Satellite. Vision Match, coming soon,
+/// is a row of its own under this one (GroundControlComingSoonRow, and
+/// ground_control.js on the remote).
+const groundControlVoiceMatch = SettingDef<bool>(
+  key: 'ground_control.voice_match',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Voice Match',
+  description: 'Recognition, Trimming and Isolation.',
+  category: 'Ground Control',
+  section: 'Features',
+  linksTo: 'voice_match.enabled',
+);
+
+// Voice Match, with Ground Control: Recognition (who is talking), Trimming
+// (other voices cut out between the user's words, and the command ends when
+// they stop) and Isolation (other voices removed under their words too).
 
 const voiceMatchEnabled = SettingDef<bool>(
   key: 'voice_match.enabled',
@@ -8220,8 +8300,8 @@ const voiceMatchEnabled = SettingDef<bool>(
   defaultValue: false,
   title: 'Enable Voice Match',
   description:
-      'Recognize who is talking and stop listening when someone else takes '
-      'over. Needs Ground Control.',
+      'Who is talking, and only their voice in the command. Needs Ground '
+      'Control.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
   dependsOn: 'voice.enabled',
@@ -8238,7 +8318,7 @@ const voiceMatchPolicy = SettingDef<String>(
   description: 'Chosen people ignores the TV, guests and everyone else.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
-  section: 'Listening',
+  section: 'Recognition',
   options: ['anyone', 'people'],
   optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
   dependsOn: 'voice_match.enabled',
@@ -8257,7 +8337,7 @@ const voiceMatchPeople = SettingDef<String>(
       'enrolled.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
-  section: 'Listening',
+  section: 'Recognition',
   dependsOn: 'voice_match.policy',
   dependsOnValue: 'people',
   normalizer: normalizeVoiceMatchPeople,
@@ -8305,26 +8385,11 @@ const voiceMatchRejected = SettingDef<String>(
   description: 'What happens when someone else says the wake word.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
-  section: 'Listening',
+  section: 'Recognition',
   options: ['quiet', 'chime'],
   optionLabels: {'quiet': 'Stay quiet', 'chime': 'Play the error chime'},
   dependsOn: 'voice_match.policy',
   dependsOnValue: 'people',
-);
-
-const voiceMatchEndOnOtherVoice = SettingDef<bool>(
-  key: 'voice_match.end_on_other_voice',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Leave other voices out',
-  description:
-      'Home Assistant and the realtime assistant hear only the person who '
-      'said the wake word, and the command ends when they stop, even with '
-      'the TV on.',
-  category: 'Voice Satellite',
-  subpage: 'Ground Control Voice Match',
-  section: 'Listening',
-  dependsOn: 'voice_match.enabled',
 );
 
 /// A Speaker text sensor on this kiosk's ESPHome device, for automations
@@ -8339,7 +8404,7 @@ const voiceMatchSpeakerSensor = SettingDef<bool>(
       'and agent instructions.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
-  section: 'Speaker',
+  section: 'Recognition',
   dependsOn: 'voice_match.enabled',
 );
 
@@ -8354,7 +8419,7 @@ const voiceMatchShowSpeaker = SettingDef<bool>(
       'color.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
-  section: 'Speaker',
+  section: 'Recognition',
   dependsOn: 'voice_match.enabled',
 );
 
@@ -8369,8 +8434,43 @@ const voiceMatchAllowEnroll = SettingDef<bool>(
       'shows the progress.',
   category: 'Voice Satellite',
   subpage: 'Ground Control Voice Match',
-  section: 'Speaker',
+  section: 'Recognition',
   dependsOn: 'voice_match.enabled',
+);
+
+/// Trimming: in follow mode Ground Control sends back only the user's
+/// speech. The key predates the name.
+const voiceMatchEndOnOtherVoice = SettingDef<bool>(
+  key: 'voice_match.end_on_other_voice',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Trimming',
+  description:
+      'Other voices, like a TV or other people, are cut out between the '
+      'words of the person who said the wake word, and the command ends '
+      'when they stop.',
+  category: 'Voice Satellite',
+  subpage: 'Ground Control Voice Match',
+  section: 'Trimming',
+  dependsOn: 'voice_match.enabled',
+);
+
+/// Isolation: Ground Control also removes other voices under the user's
+/// words, when Isolation is on in its own settings too. Sent with each
+/// Trimming session as `isolation`.
+const voiceMatchIsolation = SettingDef<bool>(
+  key: 'voice_match.isolation',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Isolation',
+  description:
+      'Other voices talking over the words of the person who said the wake '
+      'word are removed too. The command waits for it once they stop. Needs '
+      'Isolation on in Ground Control.',
+  category: 'Voice Satellite',
+  subpage: 'Ground Control Voice Match',
+  section: 'Isolation',
+  dependsOn: 'voice_match.end_on_other_voice',
 );
 
 /// The mirrored selects by the key the kiosk's device gives each one.
@@ -8789,6 +8889,21 @@ const voiceAnnouncementLinger = SettingDef<num>(
   dependsOn: 'voice.enabled',
 );
 
+/// The master switch for timers on this kiosk. Off, the ESPHome voice
+/// assistant stops offering timers, so Home Assistant's timer intents and
+/// its LLM timer tools leave this kiosk to your own setup (issue #1508).
+/// The Timers view, the pills, shared timers and the timer entities and
+/// actions go with it. Home Assistant reads the feature at connect, so a
+/// flip restarts the ESPHome server.
+const timersEnabled = SettingDef<bool>(
+  key: 'timers.enabled',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable timers',
+  description: 'Set timers on this kiosk by voice and by hand.',
+  category: 'Timers',
+);
+
 const voiceTimerPills = SettingDef<bool>(
   key: 'voice.timer_pills',
   type: SettingType.boolean,
@@ -8798,6 +8913,7 @@ const voiceTimerPills = SettingDef<bool>(
       'Timers float over the screen instead of opening the full screen view.',
   category: 'Timers',
   section: 'Pills',
+  dependsOn: 'timers.enabled',
 );
 
 const voiceTimerNameInPill = SettingDef<bool>(
@@ -8850,6 +8966,7 @@ const voiceMuteTimers = SettingDef<bool>(
   category: 'Timers',
   section: 'When a timer ends',
   dependsOn: 'voice.enabled',
+  alsoDependsOn: 'timers.enabled',
 );
 
 /// The choices of Silence after and Dismiss after, in seconds. 0 never
@@ -8877,6 +8994,7 @@ const timersSilenceAfter = SettingDef<String>(
   description: 'The finished timer stays on screen until it is dismissed.',
   category: 'Timers',
   section: 'When a timer ends',
+  dependsOn: 'timers.enabled',
   options: _timerAlertLimits,
   optionLabels: _timerAlertLimitLabels,
 );
@@ -8892,6 +9010,7 @@ const timersDismissAfter = SettingDef<String>(
   description: 'Clears a finished timer as if Dismiss was tapped.',
   category: 'Timers',
   section: 'When a timer ends',
+  dependsOn: 'timers.enabled',
   options: _timerAlertLimits,
   optionLabels: _timerAlertLimitLabels,
 );
@@ -8916,6 +9035,7 @@ const voiceTimerSpeak = SettingDef<bool>(
   category: 'Timers',
   section: 'When a timer ends',
   dependsOn: 'voice.enabled',
+  alsoDependsOn: 'timers.enabled',
 );
 
 const voiceTimerPhrase = SettingDef<String>(
@@ -8999,6 +9119,7 @@ const timersMenu = SettingDef<bool>(
   title: 'Show in the kiosk menu',
   description: 'Choose the items the drawer menu shows and their order.',
   category: 'Timers',
+  dependsOn: 'timers.enabled',
   linksTo: 'ui.drawer_items',
 );
 
@@ -9055,6 +9176,7 @@ const voiceTimersShare = SettingDef<bool>(
   category: 'Timers',
   section: 'Shared timers',
   dependsOn: 'voice.enabled',
+  alsoDependsOn: 'timers.enabled',
 );
 
 /// The kiosks this one shares its timers with: a JSON list of
@@ -9080,6 +9202,7 @@ const voiceTimersReceive = SettingDef<bool>(
   description: 'Timers shared by other kiosks show and ring here.',
   category: 'Timers',
   section: 'Shared timers',
+  dependsOn: 'timers.enabled',
 );
 
 const voiceWakeSound = SettingDef<bool>(
@@ -9138,6 +9261,7 @@ const voiceChimeTimer = SettingDef<String>(
   description: 'Repeats when a timer finishes until you dismiss it.',
   category: 'Timers',
   section: 'When a timer ends',
+  dependsOn: 'timers.enabled',
   perDevice: true,
   validator: validateNotificationSound,
 );
@@ -9219,6 +9343,7 @@ const voiceChimeTimerVolume = SettingDef<num>(
   description: 'A share of the assistant volume.',
   category: 'Timers',
   section: 'When a timer ends',
+  dependsOn: 'timers.enabled',
 );
 
 const voiceChimeAnnounceVolume = SettingDef<num>(
@@ -9917,6 +10042,8 @@ const haReturnHomeSeconds = SettingDef<num>(
 /// every surface stays in step and the state survives a restart. While on,
 /// the screensaver will not start, dashboard view rotation freezes in
 /// place, the return-home timer stands down and the display stays awake.
+/// Per device (issue #1505): it is this kiosk's live state, and a fleet
+/// sync would turn a follower's hold off again within minutes.
 const haHoldMode = SettingDef<bool>(
   key: 'ha.hold_mode',
   type: SettingType.boolean,
@@ -9928,6 +10055,7 @@ const haHoldMode = SettingDef<bool>(
   category: 'Home Assistant',
   section: 'Hold mode',
   subpage: 'Hold mode',
+  perDevice: true,
 );
 
 /// The forgotten-hold guard: a kiosk left on hold overnight never sleeps
@@ -12919,6 +13047,26 @@ const intercomHangupKeyRinging = SettingDef<String>(
   perDevice: true,
 );
 
+/// Buttons this kiosk puts on the screen of the kiosk it calls (issue
+/// #1504), such as Open gate on a kiosk by the gate. A JSON list of
+/// `{label, icon, action}`, the action a gesture action object. A tap on
+/// the other kiosk comes back here and runs the action on this kiosk. Kept
+/// on the kiosk it belongs to: an Open gate pushed to every kiosk in a
+/// fleet would show on every call.
+const intercomCallButtons = SettingDef<String>(
+  key: 'intercom.call_buttons',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Call buttons',
+  description:
+      'Buttons on the screen of the kiosk you call. A tap runs the action '
+      'on this kiosk.',
+  category: 'Intercom',
+  section: 'Call buttons',
+  dependsOn: 'intercom.enabled',
+  perDevice: true,
+);
+
 /// Android KeyEvent codes for [intercomHangupKey]'s options.
 const intercomHangupKeyCodes = {
   'volume_up': 24,
@@ -15149,6 +15297,7 @@ const ledTimersEnabled = SettingDef<bool>(
   category: 'LED Control',
   section: 'Timers',
   dependsOn: 'led.enabled',
+  alsoDependsOn: 'timers.enabled',
 );
 
 const ledTimersBrightness = SettingDef<num>(
@@ -15701,6 +15850,10 @@ const List<SettingDef<Object>> allSettings = [
   screensaverImmichPairPortrait,
   screensaverImmichPairLandscape,
   screensaverImmichEdgeTaps,
+  screensaverImmichProgressBar,
+  screensaverImmichProgressBarPosition,
+  screensaverImmichProgressBarColor,
+  screensaverImmichProgressBarTransparency,
   screensaverImmichMetadata,
   screensaverImmichMetadataAlbum,
   screensaverImmichMetadataDate,
@@ -15866,14 +16019,16 @@ const List<SettingDef<Object>> allSettings = [
   voiceRealtimeMcpToken,
   groundControlEnabled,
   groundControlAddress,
+  groundControlVoiceMatch,
   voiceMatchEnabled,
   voiceMatchPolicy,
   voiceMatchPeople,
   voiceMatchRejected,
-  voiceMatchEndOnOtherVoice,
   voiceMatchSpeakerSensor,
   voiceMatchShowSpeaker,
   voiceMatchAllowEnroll,
+  voiceMatchEndOnOtherVoice,
+  voiceMatchIsolation,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,
   voiceNoiseGate,
@@ -15899,6 +16054,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceAnnouncementLinger,
   // The Timers page, in its groups' order: the untitled card, Shared
   // timers, When a timer ends, Text to Speech, Pills.
+  timersEnabled,
   timersShowOnStart,
   timersShowBeforeEnd,
   timersPauseScreensaver,
@@ -16180,6 +16336,7 @@ const List<SettingDef<Object>> allSettings = [
   intercomMaxCallMinutes,
   intercomHangupKey,
   intercomHangupKeyRinging,
+  intercomCallButtons,
   intercomVideo,
   intercomVideoQuality,
   intercomTls,

@@ -8335,7 +8335,47 @@ class UiStringsZh extends UiStrings {
   String get groundControlLooking => '正在网络中查找 Ground Control。';
 
   @override
+  String get groundControlWaitingApproval => '等待批准';
+
+  @override
+  String get groundControlApproveHint =>
+      '请在 Ground Control 应用的 Kiosks 页面批准此信息亭。';
+
+  @override
+  String get groundControlDeclined => '已拒绝';
+
+  @override
+  String get groundControlDeclinedHint =>
+      '此信息亭已在 Ground Control 应用中被拒绝。请在 Kiosks 页面批准它。';
+
+  @override
+  String get groundControlNotAccepted => '未被接受';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      '此版本的 Kiosk Satellite 无法连接到 Ground Control。';
+
+  @override
   String get groundControlApp => 'Ground Control 应用';
+
+  @override
+  String get groundControlFeatures => '功能';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition、Trimming 和 Isolation。';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription => '使用此设备的摄像头进行人脸识别。';
+
+  @override
+  String get groundControlComingSoon => '即将推出';
 
   @override
   String get haCustomPages => '自定义网页';
@@ -9122,6 +9162,19 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get intercomOptionHangupRingingIgnore => '忽略';
+
+  @override
+  String get settingIntercomCallButtonsTitle => '通话按钮';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      '显示在被呼叫 Kiosk 设备屏幕上的按钮。点击后在此 Kiosk 设备上执行操作。';
+
+  @override
+  String get intercomCallButtonsAdd => '添加按钮';
+
+  @override
+  String get intercomCallButtonIcon => '图标';
 
   @override
   String get intercomTalkSection => '讲话';
@@ -10647,7 +10700,7 @@ class UiStringsZh extends UiStrings {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary => '在高性能设备上运行 Voice Match';
+  String get settingsMenuGroundControlFeatures => 'Voice Match 和 Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -12634,6 +12687,39 @@ class UiStringsZh extends UiStrings {
       '点击屏幕左侧或右侧五分之一区域，显示上一张或下一张幻灯片，而非关闭屏保。';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle => '显示进度条';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      '细条显示距下一张幻灯片的剩余时间。';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle => '进度条位置';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      '进度条所在的屏幕边缘。';
+
+  @override
+  String get screensaverImmichProgressBarTop => '顶部';
+
+  @override
+  String get screensaverImmichProgressBarBottom => '底部';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle => '进度条颜色';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription => '进度条的颜色。';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle => '进度条透明度';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      '透过进度条可以看到多少照片。';
+
+  @override
   String get screensaverMediaSlideshow => '幻灯片';
 
   @override
@@ -14362,6 +14448,15 @@ class UiStringsZh extends UiStrings {
   String get voiceSectionSpeaker => '扬声器';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => '唤醒词与指令';
 
   @override
@@ -15046,6 +15141,12 @@ class UiStringsZh extends UiStrings {
   String get settingTimersShowBeforeEndDescription => '计时器结束前多久打开计时器视图。';
 
   @override
+  String get settingTimersEnabledTitle => '启用计时器';
+
+  @override
+  String get settingTimersEnabledDescription => '通过语音或手动在此 Kiosk 上设置计时器。';
+
+  @override
   String get settingTimersShowOnStartTitle => '计时器开始时显示计时器视图';
 
   @override
@@ -15100,10 +15201,15 @@ class UiStringsZh extends UiStrings {
   String get voiceMatchPeopleGone => '已不在 Ground Control 中';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return '不在此 Ground Control 中：$names。请重新选择。';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => '未选择的声音';
 
   @override
-  String get voiceMatchHint => '谁在说话、其他声音、声纹录入';
+  String get voiceMatchFeaturesHint => 'Recognition、Trimming 和 Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => '启用 Voice Match';
@@ -15165,19 +15271,26 @@ class UiStringsZh extends UiStrings {
   String get voiceMatchOpen => '打开';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      '识别谁在说话，并在其他人接话时停止聆听。需要 Ground Control。';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      '识别谁在说话，命令中只保留此人的声音。需要 Ground Control。';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       '允许 Ground Control 应用使用此信息亭的麦克风录制某人的声音。信息亭会显示要朗读的文字，或由灯环显示进度。';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => '排除其他声音';
+  String get settingVoiceMatchTrimmingTitle => '启用 Trimming';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant 和实时助手只会听到说出唤醒词的人，并在此人停止说话时结束命令，即使电视开着也是如此。';
+  String get settingVoiceMatchTrimmingDescription =>
+      '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => '启用 Isolation';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      '与说出唤醒词的人同时说话的其他声音也会被移除。此人停止说话后，命令会等待这一步完成。需要在 Ground Control 中开启 Isolation。';
 
   @override
   String get voiceWakePage => '唤醒词';
@@ -24781,7 +24894,47 @@ class UiStringsZhCn extends UiStringsZh {
   String get groundControlLooking => '正在网络中查找 Ground Control。';
 
   @override
+  String get groundControlWaitingApproval => '等待批准';
+
+  @override
+  String get groundControlApproveHint =>
+      '请在 Ground Control 应用的 Kiosks 页面批准此信息亭。';
+
+  @override
+  String get groundControlDeclined => '已拒绝';
+
+  @override
+  String get groundControlDeclinedHint =>
+      '此信息亭已在 Ground Control 应用中被拒绝。请在 Kiosks 页面批准它。';
+
+  @override
+  String get groundControlNotAccepted => '未被接受';
+
+  @override
+  String get groundControlUnsignedBuild =>
+      '此版本的 Kiosk Satellite 无法连接到 Ground Control。';
+
+  @override
   String get groundControlApp => 'Ground Control 应用';
+
+  @override
+  String get groundControlFeatures => '功能';
+
+  @override
+  String get settingGroundControlVoiceMatchTitle => 'Voice Match';
+
+  @override
+  String get settingGroundControlVoiceMatchFeaturesDescription =>
+      'Recognition、Trimming 和 Isolation。';
+
+  @override
+  String get groundControlVisionMatch => 'Vision Match';
+
+  @override
+  String get groundControlVisionMatchDescription => '使用此设备的摄像头进行人脸识别。';
+
+  @override
+  String get groundControlComingSoon => '即将推出';
 
   @override
   String get haCustomPages => '自定义网页';
@@ -25568,6 +25721,19 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get intercomOptionHangupRingingIgnore => '忽略';
+
+  @override
+  String get settingIntercomCallButtonsTitle => '通话按钮';
+
+  @override
+  String get settingIntercomCallButtonsDescription =>
+      '显示在被呼叫 Kiosk 设备屏幕上的按钮。点击后在此 Kiosk 设备上执行操作。';
+
+  @override
+  String get intercomCallButtonsAdd => '添加按钮';
+
+  @override
+  String get intercomCallButtonIcon => '图标';
 
   @override
   String get intercomTalkSection => '讲话';
@@ -27093,7 +27259,7 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingsMenuGroundControl => 'Ground Control';
 
   @override
-  String get settingsMenuGroundControlSummary => '在高性能设备上运行 Voice Match';
+  String get settingsMenuGroundControlFeatures => 'Voice Match 和 Vision Match';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -29080,6 +29246,39 @@ class UiStringsZhCn extends UiStringsZh {
       '点击屏幕左侧或右侧五分之一区域，显示上一张或下一张幻灯片，而非关闭屏保。';
 
   @override
+  String get settingScreensaverImmichProgressBarTitle => '显示进度条';
+
+  @override
+  String get settingScreensaverImmichProgressBarDescription =>
+      '细条显示距下一张幻灯片的剩余时间。';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionTitle => '进度条位置';
+
+  @override
+  String get settingScreensaverImmichProgressBarPositionDescription =>
+      '进度条所在的屏幕边缘。';
+
+  @override
+  String get screensaverImmichProgressBarTop => '顶部';
+
+  @override
+  String get screensaverImmichProgressBarBottom => '底部';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorTitle => '进度条颜色';
+
+  @override
+  String get settingScreensaverImmichProgressBarColorDescription => '进度条的颜色。';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyTitle => '进度条透明度';
+
+  @override
+  String get settingScreensaverImmichProgressBarTransparencyDescription =>
+      '透过进度条可以看到多少照片。';
+
+  @override
   String get screensaverMediaSlideshow => '幻灯片';
 
   @override
@@ -30808,6 +31007,15 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceSectionSpeaker => '扬声器';
 
   @override
+  String get voiceSectionRecognition => 'Recognition';
+
+  @override
+  String get voiceSectionTrimming => 'Trimming';
+
+  @override
+  String get voiceSectionIsolation => 'Isolation';
+
+  @override
   String get voiceSectionWakeCommand => '唤醒词与指令';
 
   @override
@@ -31492,6 +31700,12 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingTimersShowBeforeEndDescription => '计时器结束前多久打开计时器视图。';
 
   @override
+  String get settingTimersEnabledTitle => '启用计时器';
+
+  @override
+  String get settingTimersEnabledDescription => '通过语音或手动在此 Kiosk 上设置计时器。';
+
+  @override
   String get settingTimersShowOnStartTitle => '计时器开始时显示计时器视图';
 
   @override
@@ -31546,10 +31760,15 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceMatchPeopleGone => '已不在 Ground Control 中';
 
   @override
+  String voiceMatchPeopleMissing(String names) {
+    return '不在此 Ground Control 中：$names。请重新选择。';
+  }
+
+  @override
   String get settingVoiceMatchRejectedTitleChosen => '未选择的声音';
 
   @override
-  String get voiceMatchHint => '谁在说话、其他声音、声纹录入';
+  String get voiceMatchFeaturesHint => 'Recognition、Trimming 和 Isolation';
 
   @override
   String get settingVoiceMatchEnabledTitle => '启用 Voice Match';
@@ -31611,19 +31830,26 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceMatchOpen => '打开';
 
   @override
-  String get settingVoiceMatchEnabledDescriptionGroundControl =>
-      '识别谁在说话，并在其他人接话时停止聆听。需要 Ground Control。';
+  String get settingVoiceMatchEnabledDescriptionCommand =>
+      '识别谁在说话，命令中只保留此人的声音。需要 Ground Control。';
 
   @override
   String get settingVoiceMatchAllowEnrollDescriptionGroundControl =>
       '允许 Ground Control 应用使用此信息亭的麦克风录制某人的声音。信息亭会显示要朗读的文字，或由灯环显示进度。';
 
   @override
-  String get settingVoiceMatchLeaveOutTitle => '排除其他声音';
+  String get settingVoiceMatchTrimmingTitle => '启用 Trimming';
 
   @override
-  String get settingVoiceMatchLeaveOutDescription =>
-      'Home Assistant 和实时助手只会听到说出唤醒词的人，并在此人停止说话时结束命令，即使电视开着也是如此。';
+  String get settingVoiceMatchTrimmingDescription =>
+      '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
+
+  @override
+  String get settingVoiceMatchIsolationTitle => '启用 Isolation';
+
+  @override
+  String get settingVoiceMatchIsolationDescription =>
+      '与说出唤醒词的人同时说话的其他声音也会被移除。此人停止说话后，命令会等待这一步完成。需要在 Ground Control 中开启 Isolation。';
 
   @override
   String get voiceWakePage => '唤醒词';
