@@ -29,6 +29,19 @@ When **Apps** is on under **Allowed Actions**, an **Allowed Apps** group lists t
 
 To change the order of the tiles, open **Settings > App Launcher > Apps** and drag the picked apps or use the arrows next to them. The Allowed Apps follow the same order.
 
+### Ground Control Vision Match
+
+With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the **Ground Control Vision Match** group on the Kiosk Mode page lets chosen people open the menu without the PIN. It only does something when a **Kiosk mode PIN** is set.
+
+| Setting | What it does |
+| --- | --- |
+| Skip the PIN for | **Nobody**, the default, always asks for the PIN. With **Chosen people**, the menu opens after the exit gesture without the PIN while one of the people picked under **People** is recognized at the kiosk. Everyone else still gets the PIN. |
+| People | Shown on Chosen people. Pick people from Ground Control in the same list as Voice Match's **People**. If nobody is picked, anyone recognized skips the PIN. |
+
+The exit gesture is still needed. Whoever does it is usually looking at the screen, and a face counts for 3 seconds after it was last seen. A photo of a chosen person would probably skip the PIN too, so don't rely on it to keep anyone out. See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security). Ground Control's vision session shows each time the PIN was skipped and for whom.
+
+When the PIN is skipped, a small **PIN skipped** card with the person's picture shows so they know their face was used. Turn it off with **Show face actions** under [Recognition Cards](vision-match.md#recognition-cards).
+
 ### Staying in Front
 
 The **Disable home button** feature relies on Android screen pinning. On a device that is not fully managed by an MDM, Android will present an "App is pinned" consent dialog the very first time it activates. Simply answer **Got it** once, and all future pins will occur silently. On certain devices, this dialog aggressively returns on every single boot. Configuring the [Home Launcher](home-launcher.md) permanently solves this annoyance, because when the kiosk acts as the true home screen, the pin is bypassed entirely and the home button naturally lands on the kiosk. 
@@ -49,7 +62,7 @@ Both of these aggressive relaunches, as well as recovering from a crash, are han
 
 Lockdown Mode renders the screen completely untouchable while keeping the active dashboard visible and live. The device remains fully glanceable, but any tap lands harmlessly on a protective shield and briefly displays a "Screen is locked" notice instead of interacting with the page. 
 
-While Lockdown Mode is active, all Kiosk Mode protections are temporarily armed at runtime (without altering your permanently stored kiosk settings), wake word detection is actively muted, and the screensaver is suppressed unless explicitly allowed. Turning Lockdown Mode off instantly reverts the device to the exact protection state configured beforehand.
+While Lockdown Mode is active, all Kiosk Mode protections are temporarily armed at runtime (without altering your permanently stored kiosk settings), wake word detection is muted unless **Allow Voice Satellite** is on, and the screensaver is suppressed unless explicitly allowed. Turning Lockdown Mode off instantly reverts the device to the exact protection state configured beforehand.
 
 Configure this feature on the **Lockdown Mode** page in Remote Admin. Add **Lockdown Mode** under [Device > User Interface > Drawer menu items](drawer-menu.md) to get a menu shortcut that locks the screen with one tap, useful before cleaning it. The entry is off by default. For the restricted quick actions menu, also allow **Lockdown Mode** under **Kiosk Mode > Allowed Actions**. Unlock with the configured exit gesture and kiosk PIN if one is set, Remote Admin or the **Lockdown mode** switch in Home Assistant [over ESPHome](esphome.md). If the exit gesture is disabled, unlock remotely.
 
@@ -60,11 +73,26 @@ Configure this feature on the **Lockdown Mode** page in Remote Admin. Add **Lock
 | Unlock automatically after | Turns Lockdown Mode off after 1 to 10 minutes when it is started from the kiosk menu, so the dashboard comes back on its own after you clean the screen. The exit gesture still ends it early. Locks started from Home Assistant or Remote Admin hold until they are turned off. Set to 0, the default, to stay locked. |
 | Blackout | Paints the locked screen solid black and completely pauses the dashboard rendering underneath it. This significantly reduces power consumption on a locked device. The panel itself remains lit, and the device stays fully reachable. |
 | Allow screensaver | Permits the screensaver to run while the device is locked, accommodating users who prefer to see a clock rather than a live dashboard. The "Dismiss on motion" feature is deactivated while the lock holds, preventing someone walking past from accidentally unlocking the view. Normal motion behavior resumes the moment the lock lifts. |
+| Allow Voice Satellite | Off by default. Keeps listening for the wake word while the screen is locked, so voice commands still work. The answer shows under the shield, which still blocks every touch. With **Blackout screen** on, the answer is only heard. |
 | Lockdown exit gesture | Offers the exact same options as the standard kiosk exit gesture, but as an independent setting so the two can differ. Entering the fast taps anywhere on screen will turn the mode off (after entering the kiosk PIN, if one is configured). |
 
 The protective shield is a true screen level overlay, not merely a UI page contained inside the app. It covers the entire display at the core system level, meaning it remains active even if another app somehow comes forward. It requires the **display over other apps** permission to function this way (if the permission is missing, it will still cover the app's own window, but nothing else).
 
 Because only one exit gesture can be armed at any given time (the lockdown gesture seamlessly replaces the kiosk gesture while the mode holds), you can safely configure both settings to use the exact same tap count without any collisions.
+
+### Ground Control Vision Match on the Lockdown Mode page
+
+With [Face Recognition](vision-match.md#face-recognition) on Ground Control, the Lockdown Mode page has its own **Ground Control Vision Match** group. It shows with Lockdown Mode off too.
+
+| Setting | What it does |
+| --- | --- |
+| Disable Lockdown Mode for | **Nobody**, the default, leaves Lockdown Mode alone. With **Chosen people**, Lockdown Mode is turned off when one of the people picked under **People** is recognized at the kiosk. |
+| People | Shown on Chosen people. If nobody is picked, Lockdown Mode is turned off for anyone recognized. |
+| Turn Lockdown Mode back on | Shown on Chosen people. Off by default. Turns Lockdown Mode back on 10 seconds after none of the chosen people are in view. |
+
+With both on, the screen stays locked for everyone else, including guests and children. Like the PIN, it can be fooled by a photo. See [Face Recognition Is Not Security](vision-match.md#face-recognition-is-not-security). Leave **Disable Lockdown Mode for** on Nobody if you lock the screen to clean it, since your own face could unlock it while you clean. A lock from Home Assistant or the remote admin holds while a chosen person stays in front of the kiosk. It only lifts the next time one of them arrives. While that lock holds, the exit gesture skips the kiosk PIN for them. If someone unlocks with the exit gesture while nobody chosen is in view, Lockdown Mode comes back on 10 seconds later when **Turn Lockdown Mode back on** is on.
+
+When a face turns Lockdown Mode off, a small **Lockdown Mode off** card with the person's picture shows, as it does for a skipped PIN. Ground Control's vision session shows each time Lockdown Mode was turned off or on this way.
 
 ## Required System Permissions
 

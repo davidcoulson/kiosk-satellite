@@ -20,7 +20,6 @@
   "voiceMatchAppHint": "Personnes, enregistrement de la voix, sessions et réglages.",
   "voiceMatchOpen": "Ouvrir",
   "settingVoiceMatchAllowEnrollDescriptionGroundControl": "Permet à l'app Ground Control d'enregistrer la voix d'une personne avec le micro de ce kiosque. Le kiosque affiche le texte à lire, ou l'anneau lumineux affiche la progression.",
-  "voiceMatchGroundControlPage": "Ground Control Voice Match",
   "settingVoiceMatchPolicyDescriptionChosen": "Avec Personnes choisies, la télé, les invités et tous les autres sont ignorés.",
   "voiceMatchOptionPeople": "Personnes choisies",
   "settingVoiceMatchPeopleTitle": "Personnes",
@@ -35,6 +34,14 @@
   "settingVoiceMatchEnabledDescriptionCommand": "Qui parle, et seulement sa voix dans la commande. Nécessite Ground Control.",
   "settingVoiceMatchTrimmingTitle": "Activer Trimming",
   "settingVoiceMatchTrimmingDescription": "Les autres voix, comme une télé ou d'autres personnes, sont coupées entre les mots de la personne qui a dit le mot d'activation, et la commande se termine quand elle s'arrête.",
+  "settingVoiceMatchWakeWordVerifierTitle": "Activer Wake Word Verifier",
+  "settingVoiceMatchWakeWordVerifierDescription": "Le mot de réveil est vérifié un instant après le réveil du kiosque. Si autre chose l'a réveillé, comme une télévision à l'autre bout de la pièce, il cesse d'écouter sans émettre de son. Nécessite Wake Word Verifier activé dans Ground Control.",
+  "settingVoiceMatchVerifierTrustEnrolledTitle": "Faire confiance aux voix enregistrées",
+  "settingVoiceMatchVerifierTrustEnrolledDescription": "Un mot de réveil prononcé avec la voix d'une personne enregistrée passe toujours la vérification. Désactivez cette option si votre propre voix réveille le kiosque par erreur, par exemple pendant une conférence téléphonique.",
+  "settingVoiceMatchVerifierWaitTitle": "Attendre la vérification du mot de réveil",
+  "settingVoiceMatchVerifierWaitDescription": "Le mot de réveil est vérifié avant que le carillon retentisse et que la session vocale s'affiche à l'écran. Cela réduit les faux déclenchements du mot de réveil, mais peut ajouter un léger délai avant le début de la session vocale.",
+  "settingVoiceMatchWakeWordAlignerTitle": "Activer Wake Word Aligner",
+  "settingVoiceMatchWakeWordAlignerDescription": "La fin du mot de réveil, comme le \"xa\" de \"Alexa\", est retirée de la commande. Nécessite Wake Word Aligner activé dans Ground Control.",
   "settingVoiceMatchIsolationTitle": "Activer Isolation",
   "settingVoiceMatchIsolationDescription": "Les autres voix qui parlent par-dessus les mots de la personne qui a dit le mot d'activation sont aussi supprimées. La commande l'attend une fois que la personne s'arrête. Nécessite Isolation activé dans Ground Control."
 }

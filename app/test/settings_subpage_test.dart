@@ -23,7 +23,7 @@ void main() {
   }
 
   test(
-    'the Voice Match settings are on the Ground Control Voice Match page, right after Realtime',
+    'the Voice Match settings are on the Voice Match page under Ground Control',
     () {
       final vm = [
         for (final d in defs.allSettings)
@@ -38,11 +38,15 @@ void main() {
         'voice_match.show_speaker',
         'voice_match.allow_enroll',
         'voice_match.end_on_other_voice',
+        'voice_match.wake_word_verifier',
+        'voice_match.verifier_trust_enrolled',
+        'voice_match.verifier_wait',
+        'voice_match.wake_word_aligner',
         'voice_match.isolation',
       ]);
       for (final d in vm) {
-        expect(d.category, 'Voice Satellite', reason: d.key);
-        expect(d.subpage, 'Ground Control Voice Match', reason: d.key);
+        expect(d.category, 'Ground Control', reason: d.key);
+        expect(d.subpage, 'Voice Match', reason: d.key);
       }
       // Grouped by the Voice Match features, as in Ground Control.
       expect(
@@ -55,9 +59,49 @@ void main() {
           'voice_match.show_speaker': 'Recognition',
           'voice_match.allow_enroll': 'Recognition',
           'voice_match.end_on_other_voice': 'Trimming',
+          'voice_match.wake_word_verifier': 'Wake Word Verifier',
+          'voice_match.verifier_trust_enrolled': 'Wake Word Verifier',
+          'voice_match.verifier_wait': 'Wake Word Verifier',
+          'voice_match.wake_word_aligner': 'Wake Word Aligner',
           'voice_match.isolation': 'Isolation',
         },
       );
+      // The Wake Word Verifier and the Wake Word Aligner work on the wake
+      // word a Trimming session sends, so both follow Trimming. Each has its
+      // own group after it and is on by default.
+      expect(
+        defs.voiceMatchWakeWordVerifier.dependsOn,
+        'voice_match.end_on_other_voice',
+      );
+      expect(defs.voiceMatchWakeWordVerifier.defaultValue, isTrue);
+      // Trust enrolled voices is a choice within the Wake Word Verifier.
+      expect(
+        defs.voiceMatchVerifierTrustEnrolled.dependsOn,
+        'voice_match.wake_word_verifier',
+      );
+      expect(defs.voiceMatchVerifierTrustEnrolled.defaultValue, isTrue);
+      // So is Wait for wake word verification, which the kiosk's owner
+      // turns on: it can add a small delay before the voice session.
+      expect(
+        defs.voiceMatchVerifierWait.dependsOn,
+        'voice_match.wake_word_verifier',
+      );
+      expect(defs.voiceMatchVerifierWait.defaultValue, isFalse);
+      expect(
+        defs.voiceMatchVerifierWait.title,
+        'Wait for wake word verification',
+      );
+      // The Wake Word Aligner only has something to do with Talk right
+      // after the wake word on.
+      expect(
+        defs.voiceMatchWakeWordAligner.dependsOn,
+        'voice_match.end_on_other_voice',
+      );
+      expect(
+        defs.voiceMatchWakeWordAligner.alsoDependsOn,
+        'voice.seamless_wake',
+      );
+      expect(defs.voiceMatchWakeWordAligner.defaultValue, isTrue);
       // Isolation runs on what Trimming sends back, so it follows Trimming.
       expect(
         defs.voiceMatchIsolation.dependsOn,
@@ -80,24 +124,35 @@ void main() {
         (d) =>
             d != defs.voiceMatchEnabled &&
             d != defs.voiceMatchIsolation &&
+            d != defs.voiceMatchWakeWordVerifier &&
+            d != defs.voiceMatchVerifierTrustEnrolled &&
+            d != defs.voiceMatchVerifierWait &&
+            d != defs.voiceMatchWakeWordAligner &&
             !byPolicy.contains(d),
       )) {
         expect(d.dependsOn, 'voice_match.enabled', reason: d.key);
       }
-      // Entry rows follow allSettings: Voice Match comes after Realtime.
+      // Entry rows follow allSettings: Voice Match, then Vision Match.
       final pages = <String>[];
       for (final d in defs.allSettings) {
-        if (d.category == 'Voice Satellite' &&
+        if (d.category == 'Ground Control' &&
             d.subpage != null &&
             !pages.contains(d.subpage)) {
           pages.add(d.subpage!);
         }
       }
+      expect(pages, ['Voice Match', 'Vision Match']);
+      expect(defs.subpageHints['Voice Match'], isNotEmpty);
+      expect(defs.subpageHints['Vision Match'], isNotEmpty);
+      // Nothing about Voice Match is left on the Voice Satellite pages.
       expect(
-        pages.indexOf('Ground Control Voice Match'),
-        pages.indexOf('Realtime') + 1,
+        defs.allSettings.where(
+          (d) =>
+              d.category == 'Voice Satellite' &&
+              d.key.startsWith('voice_match.'),
+        ),
+        isEmpty,
       );
-      expect(defs.subpageHints['Ground Control Voice Match'], isNotEmpty);
     },
   );
 
@@ -123,19 +178,18 @@ void main() {
     expect(gc.map((d) => d.key), [
       'ground_control.enabled',
       'ground_control.address',
-      'ground_control.voice_match',
     ]);
     for (final d in gc) {
       expect(d.category, 'Ground Control', reason: d.key);
       expect(d.subpage, isNull, reason: d.key);
     }
     expect(defs.groundControlAddress.dependsOn, 'ground_control.enabled');
-    // Features, after Connection: Voice Match opens its page under Voice
-    // Satellite, at its switch.
-    expect(defs.groundControlAddress.section, 'Connection');
-    expect(defs.groundControlVoiceMatch.section, 'Features');
-    expect(defs.groundControlVoiceMatch.linksTo, defs.voiceMatchEnabled.key);
-    expect(defs.voiceMatchEnabled.subpage, 'Ground Control Voice Match');
+    // The address sits with the switch, then the feature pages: Voice
+    // Match and Vision Match.
+    expect(defs.groundControlAddress.section, isNull);
+    expect(defs.voiceMatchEnabled.subpage, 'Voice Match');
+    expect(defs.visionMatchEnabled.subpage, 'Vision Match');
+    expect(defs.visionMatchEnabled.category, 'Ground Control');
     // Nothing on the Voice Match page still connects to the service.
     expect(
       defs.allSettings.where((d) => d.key == 'voice_match.address'),
@@ -191,6 +245,7 @@ void main() {
         defs.timersShowOnStart.key,
         defs.timersShowBeforeEnd.key,
         defs.timersPauseScreensaver.key,
+        defs.timersViewScale.key,
         defs.timersMenu.key,
       ],
     );
@@ -200,6 +255,9 @@ void main() {
     expect(defs.timersShowBeforeEnd.max, 300);
     expect(defs.timersShowBeforeEnd.step, 30);
     expect(defs.timersMenu.linksTo, defs.uiDrawerItems.key);
+    expect(defs.timersViewScale.defaultValue, 100);
+    expect(defs.timersViewScale.min, 75);
+    expect(defs.timersViewScale.max, 200);
     for (final d in defs.allSettings) {
       if (d.hidden || d.category != 'Timers' || d.section == null) continue;
       if (sections.isEmpty || sections.last != d.section) {

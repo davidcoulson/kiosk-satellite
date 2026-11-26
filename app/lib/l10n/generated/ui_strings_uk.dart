@@ -697,6 +697,11 @@ class UiStringsUk extends UiStrings {
   String get calendarEditingSection => 'Редагування';
 
   @override
+  String calendarUpNextFor(String name) {
+    return 'Далі за планом: $name';
+  }
+
+  @override
   String get cameraViewerTitle => 'Перегляд камери';
 
   @override
@@ -1275,6 +1280,76 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get esphomeTypeText => 'текст';
+
+  @override
+  String faceEnrollTitle(String name) {
+    return 'Реєстрація: $name';
+  }
+
+  @override
+  String faceEnrollStepOf(String step, String total) {
+    return 'Крок $step з $total';
+  }
+
+  @override
+  String get faceEnrollStepLook => 'Подивіться на екран';
+
+  @override
+  String get faceEnrollStepSideA => 'Трохи поверніть голову вбік';
+
+  @override
+  String get faceEnrollStepSideB => 'Тепер трохи в інший бік';
+
+  @override
+  String get faceEnrollStepFar => 'Відступіть на крок назад';
+
+  @override
+  String get faceEnrollHintNoFace => 'Обличчя не видно';
+
+  @override
+  String get faceEnrollHintSeveral => 'У кадрі має бути лише одна людина';
+
+  @override
+  String get faceEnrollHintCloser => 'Підійдіть трохи ближче';
+
+  @override
+  String get faceEnrollHintFarther => 'Відійдіть ще трохи';
+
+  @override
+  String get faceEnrollHintTurnMore => 'Поверніться трохи більше';
+
+  @override
+  String get faceEnrollHintTurnLess => 'Поверніться трохи назад';
+
+  @override
+  String get faceEnrollHintOtherSide => 'Тепер в інший бік';
+
+  @override
+  String get faceEnrollHintDark => 'Надто темно, щоб побачити ваше обличчя';
+
+  @override
+  String get faceEnrollHintOtherFace => 'Це інше обличчя';
+
+  @override
+  String faceEnrollSaved(String name) {
+    return 'Обличчя зареєстровано: $name';
+  }
+
+  @override
+  String get faceEnrollSavedPartly =>
+      'Зареєстровано частину обличчя. Зареєструйте ще раз, щоб завершити.';
+
+  @override
+  String get faceEnrollTooShort =>
+      'Обличчя було видно недостатньо довго. Нічого не збережено.';
+
+  @override
+  String get faceEnrollUnavailable =>
+      'Для впізнавання облич потрібен Ground Control з увімкненими Vision Match і впізнаванням облич.';
+
+  @override
+  String get faceEnrollLost =>
+      'Зв\'язок із Ground Control втрачено. Нічого не збережено.';
 
   @override
   String get filesUpload => 'Завантажити файл';
@@ -2009,6 +2084,9 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get fleetGeminiApiKey => 'Ключ API Gemini';
+
+  @override
+  String get fleetVercelApiKey => 'Ключ API Vercel AI Gateway';
 
   @override
   String get fleetMcpServerToken => 'Токен сервера MCP';
@@ -5482,6 +5560,13 @@ class UiStringsUk extends UiStrings {
       'календарі, приховані своїми позначками';
 
   @override
+  String get settingCalendarFaceFocusTitle => 'Виділяти того, хто в кіоску';
+
+  @override
+  String get settingCalendarFaceFocusDescription =>
+      'Обводить значок людини в кіоску, ставить її колонку першою в поданні День і вибирає її календар для нових подій.';
+
+  @override
   String get settingCameraEnabledTitle => 'Увімкнути камеру';
 
   @override
@@ -5534,6 +5619,16 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get cameraOnlyCamera => 'Єдина камера на цьому пристрої.';
+
+  @override
+  String get cameraFlashlightHeading => 'Ліхтарик';
+
+  @override
+  String get settingCameraFlashlightTitle => 'Увімкнути ліхтарик';
+
+  @override
+  String get settingCameraFlashlightDescription =>
+      'Використовувати спалах камери як постійне світло.';
 
   @override
   String get settingMotionSensorTitle => 'Датчик руху';
@@ -8739,11 +8834,34 @@ class UiStringsUk extends UiStrings {
       'A mapped key runs its action whatever app is in front, and does nothing else.';
 
   @override
+  String get gestureGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingGesturesFaceWhoTitle => 'Жести пальцями для';
+
+  @override
+  String get settingGesturesFaceWhoDescription =>
+      'Якщо вибрано «Вибрані люди», жести «Показати пальці» спрацьовують лише тоді, коли в кіоску впізнано одну з людей, вибраних нижче.';
+
+  @override
+  String get gesturesFaceWhoOptionAnyone => 'Будь-хто';
+
+  @override
+  String get gesturesFaceWhoOptionPeople => 'Вибрані люди';
+
+  @override
+  String get settingGesturesFacePeopleTitle => 'Люди';
+
+  @override
+  String get settingGesturesFacePeopleDescription =>
+      'Виберіть, хто може використовувати жести пальцями. Якщо нікого не вибрано, це може будь-хто впізнаний.';
+
+  @override
   String get settingGroundControlEnabledTitle => 'Увімкнути Ground Control';
 
   @override
-  String get settingGroundControlEnabledDescription =>
-      'Підключитися до Kiosk Satellite Ground Control, який запускає Voice Match на потужному комп\'ютері.';
+  String get settingGroundControlEnabledDescriptionVisionMatch =>
+      'Підключитися до Kiosk Satellite Ground Control, який запускає Voice Match і Vision Match на потужному комп\'ютері.';
 
   @override
   String get settingGroundControlAddressTitle => 'Адреса';
@@ -8780,24 +8898,178 @@ class UiStringsUk extends UiStrings {
   String get groundControlApp => 'Застосунок Ground Control';
 
   @override
+  String get groundControlArchitecture => 'Архітектура';
+
+  @override
+  String get groundControlRunsOn => 'Працює на';
+
+  @override
   String get groundControlFeatures => 'Функції';
 
   @override
   String get settingGroundControlVoiceMatchTitle => 'Voice Match';
 
   @override
-  String get settingGroundControlVoiceMatchFeaturesDescription =>
-      'Recognition, Trimming і Isolation.';
+  String get settingVisionMatchEnabledTitle => 'Vision Match';
 
   @override
-  String get groundControlVisionMatch => 'Vision Match';
+  String get settingVisionMatchEnableTitle => 'Увімкнути Vision Match';
 
   @override
-  String get groundControlVisionMatchDescription =>
-      'Розпізнавання облич за допомогою камери цього пристрою.';
+  String get settingVisionMatchFaceDetectionTitle =>
+      'Увімкнути розпізнавання обличчя';
 
   @override
-  String get groundControlComingSoon => 'Незабаром';
+  String get settingVisionMatchHandGesturesTitle => 'Увімкнути жести руками';
+
+  @override
+  String get visionMatchFeaturesHint =>
+      'Розпізнавання та виявлення облич, жести руками та виявлення присутності';
+
+  @override
+  String get settingVisionMatchEnabledDescriptionGroundControl =>
+      'Виявлення облич, жести руками та впізнавання облич. Потрібен Ground Control.';
+
+  @override
+  String get settingVisionMatchFaceDetectionDescriptionGroundControl =>
+      'Виконувати розпізнавання обличчя на Ground Control. Вимкніть, щоб виконувати на пристрої.';
+
+  @override
+  String get settingVisionMatchHandGesturesDescriptionGroundControl =>
+      'Виконувати розпізнавання жестів долонею та пальцями на Ground Control. Вимкніть, щоб виконувати на пристрої.';
+
+  @override
+  String get settingVisionMatchFaceRecognitionTitle =>
+      'Увімкнути впізнавання облич';
+
+  @override
+  String get settingVisionMatchFaceRecognitionDescriptionGroundControl =>
+      'Впізнає, хто дивиться на кіоск, і показує це в датчику Face. Потрібне розпізнавання обличчя на Ground Control.';
+
+  @override
+  String get groundControlFaceRecognition => 'Впізнавання облич';
+
+  @override
+  String get faceEnrollRowTitle => 'Зареєструвати обличчя';
+
+  @override
+  String get faceEnrollRowDescription =>
+      'Виберіть людину й виконайте кроки на екрані. Це займає близько пів хвилини.';
+
+  @override
+  String get faceEnrollPickTitle => 'Чиє обличчя?';
+
+  @override
+  String get faceEnrollNewPerson => 'Нова людина';
+
+  @override
+  String get faceEnrollEnrolled => 'Обличчя зареєстровано';
+
+  @override
+  String get faceEnrollNameLabel => 'Ім\'я';
+
+  @override
+  String get faceEnrollStart => 'Почати';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceTitle =>
+      'Підтверджувати голоси обличчями';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceDescription =>
+      'Приймати схожий голос, коли перед кіоском впізнано обличчя тієї самої людини. Так можна визначити лише людину з найближчим голосовим відбитком.';
+
+  @override
+  String get groundControlUsedElsewhere =>
+      'Використовується в інших налаштуваннях';
+
+  @override
+  String get settingVisionMatchLinkFaceWhoDescription =>
+      'Заставка > Розпізнавання обличчя > Ground Control Vision Match';
+
+  @override
+  String get groundControlValueOn => 'Увімкнено';
+
+  @override
+  String get groundControlValueOff => 'Вимкнено';
+
+  @override
+  String groundControlValuePeople(String option, String names) {
+    return '$option: $names';
+  }
+
+  @override
+  String get groundControlTagHint => 'Налаштування Ground Control. Докладніше';
+
+  @override
+  String get groundControlTagTitle => 'Налаштування Ground Control';
+
+  @override
+  String get groundControlTagVision =>
+      'Цьому налаштуванню потрібен Kiosk Satellite Ground Control. Ground Control є окремим застосунком, що працює на комп\'ютері у вас удома. Налаштування використовує впізнавання облич і показується лише тоді, коли впізнавання облич увімкнено в Налаштування > Ground Control > Vision Match.';
+
+  @override
+  String get groundControlTagVoice =>
+      'Цьому налаштуванню потрібен Kiosk Satellite Ground Control. Ground Control є окремим застосунком, що працює на комп\'ютері у вас удома. Налаштування використовує Voice Match і показується лише тоді, коли Voice Match увімкнено в Налаштування > Ground Control > Voice Match.';
+
+  @override
+  String get settingVisionMatchLinkKioskPinDescription =>
+      'Режим кіоска > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkLockdownDescription =>
+      'Повне блокування > Ground Control Vision Match';
+
+  @override
+  String get groundControlRecognitionCards => 'Картки впізнавання';
+
+  @override
+  String get settingVisionMatchShowArrivalsTitle => 'Показувати прибуття';
+
+  @override
+  String get settingVisionMatchShowArrivalsDescription =>
+      'Показує картку з фото та ім\'ям людини, коли її впізнано перед кіоском. Для тієї ж людини вона знову з\'являється, коли та була відсутня хвилину.';
+
+  @override
+  String get settingVisionMatchShowActionsTitle => 'Показувати дії за обличчям';
+
+  @override
+  String get settingVisionMatchShowActionsGeneralDescription =>
+      'Показує маленьку картку щоразу, коли щось у кіоску змінюється, бо впізнано обличчя.';
+
+  @override
+  String get settingVisionMatchCardPositionTitle => 'Розташування карток';
+
+  @override
+  String get settingVisionMatchCardPositionDescription =>
+      'Кут екрана, де з\'являються обидві картки. Поки показано попередній перегляд камери, вони з\'являються поруч із ним.';
+
+  @override
+  String get recognitionCardPinSkipped => 'PIN-код пропущено';
+
+  @override
+  String get recognitionCardLockdownOff => 'Режим блокування вимкнено';
+
+  @override
+  String get recognitionCardVoiceConfirmed => 'Голос підтверджено';
+
+  @override
+  String get recognitionCardCalendarFocused => 'Календар виділено';
+
+  @override
+  String get settingVisionMatchPresenceSensorsTitle => 'Датчики присутності';
+
+  @override
+  String get settingVisionMatchPresenceSensorsDescription =>
+      'Додає до Home Assistant датчики Presence і Looking at the kiosk. Камера залишається увімкненою, а обличчя шукаються щоразу, коли щось рухається, навіть із вимкненим екраном.';
+
+  @override
+  String get settingVisionMatchLinkGestureWhoDescription =>
+      'Жести > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkCalendarFocusDescription =>
+      'Календар > Ground Control Vision Match';
 
   @override
   String get haCustomPages => 'Власні сторінки';
@@ -9895,6 +10167,29 @@ class UiStringsUk extends UiStrings {
   String get kioskGestureNone => 'Вимкнено (лише віддалений адміністратор)';
 
   @override
+  String get kioskGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingKioskFaceSkipPinTitle => 'Пропускати PIN-код для';
+
+  @override
+  String get settingKioskFaceSkipPinDescription =>
+      'Якщо вибрано «Вибрані люди», меню відкривається після жесту виходу без PIN-коду, поки перед кіоском впізнано одну з людей, вибраних нижче.';
+
+  @override
+  String get kioskFaceSkipPinNobody => 'Нікого';
+
+  @override
+  String get kioskFaceSkipPinPeople => 'Вибрані люди';
+
+  @override
+  String get settingKioskFacePeopleTitle => 'Люди';
+
+  @override
+  String get settingKioskFacePeopleDescription =>
+      'Виберіть, хто може пропускати PIN-код. Якщо нікого не вибрано, це може будь-хто впізнаний.';
+
+  @override
   String get kioskForeground =>
       'Kiosk Satellite може самостійно повертатися на передній план.';
 
@@ -10169,6 +10464,13 @@ class UiStringsUk extends UiStrings {
       'Дозволяє заставці працювати під час блокування. Вимкнення за рухом залишається деактивованим, доки діє блокування.';
 
   @override
+  String get settingLockdownAllowVoiceTitle => 'Дозволити Voice Satellite';
+
+  @override
+  String get settingLockdownAllowVoiceDescription =>
+      'Слухає слово активації під час блокування. Дотики залишаються заблокованими.';
+
+  @override
   String get settingLockdownExitGestureTitle => 'Жест виходу з блокування';
 
   @override
@@ -10185,6 +10487,24 @@ class UiStringsUk extends UiStrings {
   @override
   String get lockdownSearch =>
       'Дистанційний сенсорний щит. Налаштуйте його у вебінтерфейсі віддаленого адміністратора; його дозволи знаходяться в обовʼязкових системних дозволах.';
+
+  @override
+  String get settingLockdownFaceDisableTitle => 'Вимикати режим блокування для';
+
+  @override
+  String get settingLockdownFaceDisableDescription =>
+      'Якщо вибрано «Вибрані люди», режим блокування вимикається, коли перед кіоском впізнано одну з людей, вибраних нижче. Залиште «Нікого», якщо блокуєте екран, щоб його почистити.';
+
+  @override
+  String get settingLockdownFacePeopleDescription =>
+      'Виберіть, для кого вимикається режим блокування. Якщо нікого не вибрано, він вимикається для будь-кого впізнаного.';
+
+  @override
+  String get settingLockdownFaceRelockTitle => 'Знову вмикати режим блокування';
+
+  @override
+  String get settingLockdownFaceRelockDescription =>
+      'Знову вмикає режим блокування через 10 секунд після того, як нікого з вибраних людей не видно.';
 
   @override
   String get lockdownOverlayHeld =>
@@ -12734,6 +13054,40 @@ class UiStringsUk extends UiStrings {
       'Не підтримується на пристроях з архітектурою x86.';
 
   @override
+  String get settingScreensaverFaceWhoTitle => 'Виявляти обличчя';
+
+  @override
+  String get settingScreensaverFaceWhoDescription =>
+      'Якщо вибрано «Вибрані люди», заставку вимикають або відкладають лише люди, вибрані нижче.';
+
+  @override
+  String get screensaverFaceWhoOptionAnyone => 'Будь-хто';
+
+  @override
+  String get screensaverFaceWhoOptionPeople => 'Вибрані люди';
+
+  @override
+  String get settingScreensaverFacePeopleTitle => 'Люди';
+
+  @override
+  String get settingScreensaverFacePeopleDescription =>
+      'Виберіть, хто може вимкнути або відкласти заставку, подивившись на кіоск. Якщо нікого не вибрано, це може будь-хто впізнаний.';
+
+  @override
+  String get screensaverFacePeopleNone => 'Будь-хто впізнаний';
+
+  @override
+  String get screensaverGroundControlVisionMatch =>
+      'Ground Control Vision Match';
+
+  @override
+  String get settingScreensaverFaceLockTitle => 'Вимикають лише вибрані люди';
+
+  @override
+  String get settingScreensaverFaceLockDescription =>
+      'Дотик, кнопки, рух, датчики та жести будь-кого іншого більше не вимикають заставку. Kiosk Satellite і Home Assistant усе ще можуть це зробити.';
+
+  @override
   String get settingFacePreviewTitle => 'Показувати попередній перегляд камери';
 
   @override
@@ -12763,6 +13117,9 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get screensaverDetectionPreviewSection => 'Попередній перегляд камери';
+
+  @override
+  String get facePreviewRecognized => 'Впізнано';
 
   @override
   String get settingScreensaverEnabledTitle => 'Заставка';
@@ -13416,6 +13773,20 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingScreensaverImmichFillDescription =>
       'Вимкнено залишає фото повністю між чорними смугами. Розумне збільшує фото, близькі за пропорціями до екрана, розміщуючи решту на розмитому фоні. Завжди масштабує кожне фото, обрізаючи зайве.';
+
+  @override
+  String get settingScreensaverImmichCropFacesTitle => 'Обрізати навколо облич';
+
+  @override
+  String get settingScreensaverImmichCropFacesDescription =>
+      'Фото, обрізані для заповнення екрана, залишають у кадрі обличчя, знайдені Immich. Потрібен дозвіл face.read.';
+
+  @override
+  String get settingScreensaverImmichCropVideosTitle => 'Обрізати відео';
+
+  @override
+  String get settingScreensaverImmichCropVideosDescription =>
+      'Відео обрізаються для заповнення екрана, як і фото. Вимкніть, щоб показувати кожне відео повністю.';
 
   @override
   String get settingScreensaverImmichPairPortraitTitle =>
@@ -15375,6 +15746,12 @@ class UiStringsUk extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
+  String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
+
+  @override
   String get voiceSectionIsolation => 'Isolation';
 
   @override
@@ -15750,6 +16127,10 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingVoiceRealtimeGeminiReasoningDescription =>
       'Більше зусиль дає кращі відповіді на складні запитання. Потрібна модель, що міркує, наприклад gemini-3.8-live-extended-thinking.';
+
+  @override
+  String get settingVoiceRealtimeVercelReasoningDescription =>
+      'Більше зусиль дає кращі відповіді на складні запитання. Лише для моделей openai/gpt-realtime-2.';
 
   @override
   String get settingVoiceRealtimeGeminiSearchTitle => 'Пошук Google';
@@ -16138,6 +16519,13 @@ class UiStringsUk extends UiStrings {
       'Заставка не запускається, поки вигляд таймерів показує активний таймер.';
 
   @override
+  String get settingTimersViewScaleTitle => 'Масштаб вигляду таймерів';
+
+  @override
+  String get settingTimersViewScaleDescription =>
+      'Розмір назв таймерів і кнопок у вигляді таймерів.';
+
+  @override
   String get settingTimersSilenceAfterTitle => 'Вимкнути звук через';
 
   @override
@@ -16150,9 +16538,6 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingTimersDismissAfterDescription =>
       'Закриває завершений таймер, ніби торкнулися «Закрити».';
-
-  @override
-  String get voiceMatchGroundControlPage => 'Ground Control Voice Match';
 
   @override
   String get settingVoiceMatchPolicyDescriptionChosen =>
@@ -16268,6 +16653,38 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Інші голоси, наприклад телевізор або інші люди, вирізаються між словами людини, яка сказала слово активації, і команда завершується, коли вона замовкає.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Увімкнути Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Слово активації перевіряється за мить після того, як кіоск прокидається. Якщо його розбудило щось інше, наприклад телевізор в іншому кінці кімнати, він перестає слухати без жодного звуку. Потрібно увімкнути Wake Word Verifier у Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Довіряти зареєстрованим голосам';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Слово активації, сказане голосом когось із зареєстрованих, завжди проходить перевірку. Вимкніть це, якщо ваш власний голос помилково будить кіоск, наприклад під час конференц-дзвінка.';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Чекати на перевірку слова активації';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Слово активації перевіряється до того, як пролунає звуковий сигнал і голосовий сеанс з\'явиться на екрані. Це зменшує кількість хибних спрацювань слова активації, але може додати невелику затримку перед початком голосового сеансу.';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerTitle =>
+      'Увімкнути Wake Word Aligner';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerDescription =>
+      'Кінець слова активації, наприклад \"xa\" в \"Alexa\", не потрапляє в команду. Потрібно увімкнути Wake Word Aligner у Ground Control.';
 
   @override
   String get settingVoiceMatchIsolationTitle => 'Увімкнути Isolation';

@@ -684,6 +684,11 @@ class UiStringsZh extends UiStrings {
   String get calendarEditingSection => '编辑';
 
   @override
+  String calendarUpNextFor(String name) {
+    return '$name 接下来';
+  }
+
+  @override
   String get cameraViewerTitle => '摄像头画面';
 
   @override
@@ -1243,6 +1248,73 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get esphomeTypeText => '文本';
+
+  @override
+  String faceEnrollTitle(String name) {
+    return '正在录入 $name';
+  }
+
+  @override
+  String faceEnrollStepOf(String step, String total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get faceEnrollStepLook => '请看屏幕';
+
+  @override
+  String get faceEnrollStepSideA => '把头稍微转向一侧';
+
+  @override
+  String get faceEnrollStepSideB => '现在稍微转向另一侧';
+
+  @override
+  String get faceEnrollStepFar => '向后退一步';
+
+  @override
+  String get faceEnrollHintNoFace => '画面中没有人脸';
+
+  @override
+  String get faceEnrollHintSeveral => '画面中应只有一个人';
+
+  @override
+  String get faceEnrollHintCloser => '请再靠近一点';
+
+  @override
+  String get faceEnrollHintFarther => '请再后退一点';
+
+  @override
+  String get faceEnrollHintTurnMore => '再多转一点';
+
+  @override
+  String get faceEnrollHintTurnLess => '稍微转回来一点';
+
+  @override
+  String get faceEnrollHintOtherSide => '现在转向另一侧';
+
+  @override
+  String get faceEnrollHintDark => '太暗，看不清你的脸';
+
+  @override
+  String get faceEnrollHintOtherFace => '这是另一张脸';
+
+  @override
+  String faceEnrollSaved(String name) {
+    return '已为 $name 录入人脸';
+  }
+
+  @override
+  String get faceEnrollSavedPartly => '已录入部分人脸。请再次录入以完成。';
+
+  @override
+  String get faceEnrollTooShort => '人脸出现的时间不够长，未保存任何内容。';
+
+  @override
+  String get faceEnrollUnavailable =>
+      '人脸识别需要 Ground Control，并开启 Vision Match 和人脸识别。';
+
+  @override
+  String get faceEnrollLost => '与 Ground Control 的连接已断开，未保存任何内容。';
 
   @override
   String get filesUpload => '上传文件';
@@ -1950,6 +2022,9 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get fleetGeminiApiKey => 'Gemini API 密钥';
+
+  @override
+  String get fleetVercelApiKey => 'Vercel AI Gateway API 密钥';
 
   @override
   String get fleetMcpServerToken => 'MCP 服务器令牌';
@@ -5258,6 +5333,13 @@ class UiStringsZh extends UiStrings {
   String get fleetTheCalendarsHiddenWithTheirChips => '用标签隐藏的日历';
 
   @override
+  String get settingCalendarFaceFocusTitle => '突出显示 Kiosk 前的人';
+
+  @override
+  String get settingCalendarFaceFocusDescription =>
+      '为 Kiosk 前的人的标签加上圆环，在“日”视图中把其栏放在最前，并为新日程选择其日历。';
+
+  @override
   String get settingCameraEnabledTitle => '启用摄像头';
 
   @override
@@ -5308,6 +5390,15 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get cameraOnlyCamera => '此设备唯一的摄像头。';
+
+  @override
+  String get cameraFlashlightHeading => '手电筒';
+
+  @override
+  String get settingCameraFlashlightTitle => '开启手电筒';
+
+  @override
+  String get settingCameraFlashlightDescription => '将摄像头闪光灯用作常亮灯光。';
 
   @override
   String get settingMotionSensorTitle => '运动传感器';
@@ -8318,11 +8409,34 @@ class UiStringsZh extends UiStrings {
       'A mapped key runs its action whatever app is in front, and does nothing else.';
 
   @override
+  String get gestureGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingGesturesFaceWhoTitle => '手指手势适用于';
+
+  @override
+  String get settingGesturesFaceWhoDescription =>
+      '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，“展示手指”手势才会运行。';
+
+  @override
+  String get gesturesFaceWhoOptionAnyone => '任何人';
+
+  @override
+  String get gesturesFaceWhoOptionPeople => '指定人员';
+
+  @override
+  String get settingGesturesFacePeopleTitle => '人员';
+
+  @override
+  String get settingGesturesFacePeopleDescription =>
+      '选择谁可以使用手指手势。如果没有选择任何人，任何已识别的人都可以。';
+
+  @override
   String get settingGroundControlEnabledTitle => '启用 Ground Control';
 
   @override
-  String get settingGroundControlEnabledDescription =>
-      '连接到 Kiosk Satellite Ground Control，它在高性能设备上运行 Voice Match。';
+  String get settingGroundControlEnabledDescriptionVisionMatch =>
+      '连接到 Kiosk Satellite Ground Control，它在高性能设备上运行 Voice Match 和 Vision Match。';
 
   @override
   String get settingGroundControlAddressTitle => '地址';
@@ -8359,23 +8473,172 @@ class UiStringsZh extends UiStrings {
   String get groundControlApp => 'Ground Control 应用';
 
   @override
+  String get groundControlArchitecture => '架构';
+
+  @override
+  String get groundControlRunsOn => '运行于';
+
+  @override
   String get groundControlFeatures => '功能';
 
   @override
   String get settingGroundControlVoiceMatchTitle => 'Voice Match';
 
   @override
-  String get settingGroundControlVoiceMatchFeaturesDescription =>
-      'Recognition、Trimming 和 Isolation。';
+  String get settingVisionMatchEnabledTitle => 'Vision Match';
 
   @override
-  String get groundControlVisionMatch => 'Vision Match';
+  String get settingVisionMatchEnableTitle => '启用 Vision Match';
 
   @override
-  String get groundControlVisionMatchDescription => '使用此设备的摄像头进行人脸识别。';
+  String get settingVisionMatchFaceDetectionTitle => '启用人脸检测';
 
   @override
-  String get groundControlComingSoon => '即将推出';
+  String get settingVisionMatchHandGesturesTitle => '启用隔空手势';
+
+  @override
+  String get visionMatchFeaturesHint => '人脸识别与检测、隔空手势和存在检测';
+
+  @override
+  String get settingVisionMatchEnabledDescriptionGroundControl =>
+      '人脸检测、隔空手势和人脸识别。需要 Ground Control。';
+
+  @override
+  String get settingVisionMatchFaceDetectionDescriptionGroundControl =>
+      '在 Ground Control 上运行人脸检测。关闭则在设备上运行。';
+
+  @override
+  String get settingVisionMatchHandGesturesDescriptionGroundControl =>
+      '在 Ground Control 上运行手掌和手指手势检测。关闭则在设备上运行。';
+
+  @override
+  String get settingVisionMatchFaceRecognitionTitle => '启用人脸识别';
+
+  @override
+  String get settingVisionMatchFaceRecognitionDescriptionGroundControl =>
+      '识别正在看 Kiosk 的人，并显示在 Face 传感器中。需要在 Ground Control 上运行人脸检测。';
+
+  @override
+  String get groundControlFaceRecognition => '人脸识别';
+
+  @override
+  String get faceEnrollRowTitle => '录入人脸';
+
+  @override
+  String get faceEnrollRowDescription => '选择一个人，然后按屏幕上的步骤操作。大约需要半分钟。';
+
+  @override
+  String get faceEnrollPickTitle => '录入谁的人脸？';
+
+  @override
+  String get faceEnrollNewPerson => '新的人';
+
+  @override
+  String get faceEnrollEnrolled => '已录入人脸';
+
+  @override
+  String get faceEnrollNameLabel => '姓名';
+
+  @override
+  String get faceEnrollStart => '开始';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceTitle => '用人脸确认声音';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceDescription =>
+      '当在 Kiosk 前识别到同一个人的人脸时，接受相近的声音匹配。只有声纹最接近的人才能以这种方式匹配。';
+
+  @override
+  String get groundControlUsedElsewhere => '在其他设置中使用';
+
+  @override
+  String get settingVisionMatchLinkFaceWhoDescription =>
+      '屏保 > 人脸检测 > Ground Control Vision Match';
+
+  @override
+  String get groundControlValueOn => '开';
+
+  @override
+  String get groundControlValueOff => '关';
+
+  @override
+  String groundControlValuePeople(String option, String names) {
+    return '$option：$names';
+  }
+
+  @override
+  String get groundControlTagHint => 'Ground Control 设置。了解详情';
+
+  @override
+  String get groundControlTagTitle => 'Ground Control 设置';
+
+  @override
+  String get groundControlTagVision =>
+      '此设置需要 Kiosk Satellite Ground Control。Ground Control 是一款在你家中电脑上运行的独立应用。此设置使用人脸识别，仅在“设置 > Ground Control > Vision Match”中开启人脸识别时显示。';
+
+  @override
+  String get groundControlTagVoice =>
+      '此设置需要 Kiosk Satellite Ground Control。Ground Control 是一款在你家中电脑上运行的独立应用。此设置使用 Voice Match，仅在“设置 > Ground Control > Voice Match”中开启 Voice Match 时显示。';
+
+  @override
+  String get settingVisionMatchLinkKioskPinDescription =>
+      'Kiosk 模式 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkLockdownDescription =>
+      '锁定模式 > Ground Control Vision Match';
+
+  @override
+  String get groundControlRecognitionCards => '识别卡片';
+
+  @override
+  String get settingVisionMatchShowArrivalsTitle => '显示到达';
+
+  @override
+  String get settingVisionMatchShowArrivalsDescription =>
+      '在 Kiosk 前识别到某人时，显示带有其照片和姓名的卡片。同一个人离开一分钟后才会再次显示。';
+
+  @override
+  String get settingVisionMatchShowActionsTitle => '显示人脸操作';
+
+  @override
+  String get settingVisionMatchShowActionsGeneralDescription =>
+      '每当因识别到人脸而使 Kiosk 上的内容发生变化时，显示一张小卡片。';
+
+  @override
+  String get settingVisionMatchCardPositionTitle => '卡片位置';
+
+  @override
+  String get settingVisionMatchCardPositionDescription =>
+      '两种卡片显示在屏幕的哪个角落。显示摄像头预览时，卡片显示在预览旁边。';
+
+  @override
+  String get recognitionCardPinSkipped => '已免输 PIN 码';
+
+  @override
+  String get recognitionCardLockdownOff => '锁定模式已关闭';
+
+  @override
+  String get recognitionCardVoiceConfirmed => '声音已确认';
+
+  @override
+  String get recognitionCardCalendarFocused => '日历已突出显示';
+
+  @override
+  String get settingVisionMatchPresenceSensorsTitle => '存在传感器';
+
+  @override
+  String get settingVisionMatchPresenceSensorsDescription =>
+      '向 Home Assistant 添加 Presence 和 Looking at the kiosk 传感器。摄像头会保持开启，每当有物体移动时都会检测人脸，即使屏幕已关闭。';
+
+  @override
+  String get settingVisionMatchLinkGestureWhoDescription =>
+      '手势 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkCalendarFocusDescription =>
+      '日历 > Ground Control Vision Match';
 
   @override
   String get haCustomPages => '自定义网页';
@@ -9391,6 +9654,29 @@ class UiStringsZh extends UiStrings {
   String get kioskGestureNone => '禁用（仅远程管理）';
 
   @override
+  String get kioskGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingKioskFaceSkipPinTitle => '以下人员免输 PIN 码';
+
+  @override
+  String get settingKioskFaceSkipPinDescription =>
+      '选择“指定人员”时，只要在 Kiosk 前识别到下方选中的某个人，执行退出手势后无需 PIN 码即可打开菜单。';
+
+  @override
+  String get kioskFaceSkipPinNobody => '无人';
+
+  @override
+  String get kioskFaceSkipPinPeople => '指定人员';
+
+  @override
+  String get settingKioskFacePeopleTitle => '人员';
+
+  @override
+  String get settingKioskFacePeopleDescription =>
+      '选择谁可以免输 PIN 码。如果没有选择任何人，任何已识别的人都可以。';
+
+  @override
   String get kioskForeground => 'Kiosk Satellite 可以自行返回前台。';
 
   @override
@@ -9631,6 +9917,12 @@ class UiStringsZh extends UiStrings {
       '锁定期间允许运行屏保。“检测到运动时关闭屏保”会停用，直到解除锁定。';
 
   @override
+  String get settingLockdownAllowVoiceTitle => '允许 Voice Satellite';
+
+  @override
+  String get settingLockdownAllowVoiceDescription => '锁定期间继续监听唤醒词。触摸仍被阻止。';
+
+  @override
   String get settingLockdownExitGestureTitle => '锁定模式退出手势';
 
   @override
@@ -9646,6 +9938,24 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get lockdownSearch => '禁止触控操作的保护界面，仅可在远程管理中设置。所需权限位于“所需系统权限”。';
+
+  @override
+  String get settingLockdownFaceDisableTitle => '以下人员可关闭锁定模式';
+
+  @override
+  String get settingLockdownFaceDisableDescription =>
+      '选择“指定人员”时，在 Kiosk 前识别到下方选中的某个人后会关闭锁定模式。如果你锁定屏幕是为了清洁屏幕，请保持“无人”。';
+
+  @override
+  String get settingLockdownFacePeopleDescription =>
+      '选择为谁关闭锁定模式。如果没有选择任何人，识别到任何人都会关闭锁定模式。';
+
+  @override
+  String get settingLockdownFaceRelockTitle => '重新开启锁定模式';
+
+  @override
+  String get settingLockdownFaceRelockDescription =>
+      '在看不到任何指定人员 10 秒后重新开启锁定模式。';
 
   @override
   String get lockdownOverlayHeld => '锁定保护层可覆盖整个屏幕。';
@@ -12028,6 +12338,40 @@ class UiStringsZh extends UiStrings {
   String get screensaverDetectionX86Unsupported => '不支持 x86 设备。';
 
   @override
+  String get settingScreensaverFaceWhoTitle => '检测人脸';
+
+  @override
+  String get settingScreensaverFaceWhoDescription =>
+      '选择“指定人员”时，只有下方选中的人才能关闭或推迟屏保。';
+
+  @override
+  String get screensaverFaceWhoOptionAnyone => '任何人';
+
+  @override
+  String get screensaverFaceWhoOptionPeople => '指定人员';
+
+  @override
+  String get settingScreensaverFacePeopleTitle => '人员';
+
+  @override
+  String get settingScreensaverFacePeopleDescription =>
+      '选择谁可以通过看向 Kiosk 来关闭或推迟屏保。如果没有选择任何人，任何已识别的人都可以。';
+
+  @override
+  String get screensaverFacePeopleNone => '任何已识别的人';
+
+  @override
+  String get screensaverGroundControlVisionMatch =>
+      'Ground Control Vision Match';
+
+  @override
+  String get settingScreensaverFaceLockTitle => '仅指定人员可关闭';
+
+  @override
+  String get settingScreensaverFaceLockDescription =>
+      '其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。';
+
+  @override
   String get settingFacePreviewTitle => '显示摄像头预览';
 
   @override
@@ -12054,6 +12398,9 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get screensaverDetectionPreviewSection => '摄像头预览';
+
+  @override
+  String get facePreviewRecognized => '已识别';
 
   @override
   String get settingScreensaverEnabledTitle => '屏保';
@@ -12664,6 +13011,20 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingScreensaverImmichFillDescription =>
       '“关闭”：完整显示照片，空白处显示黑边。“智能”：照片宽高比与屏幕接近时放大填充；其余照片完整显示，空白处使用模糊背景。“始终”：放大照片填满屏幕，超出部分会被裁掉。';
+
+  @override
+  String get settingScreensaverImmichCropFacesTitle => '围绕人脸裁剪';
+
+  @override
+  String get settingScreensaverImmichCropFacesDescription =>
+      '为填满屏幕而裁剪的照片会保留 Immich 识别出的人脸。需要 face.read 权限。';
+
+  @override
+  String get settingScreensaverImmichCropVideosTitle => '裁剪视频';
+
+  @override
+  String get settingScreensaverImmichCropVideosDescription =>
+      '视频会像照片一样裁剪以填满屏幕。关闭后每个视频都完整显示。';
 
   @override
   String get settingScreensaverImmichPairPortraitTitle => '配对竖向照片';
@@ -14454,6 +14815,12 @@ class UiStringsZh extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
+  String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
+
+  @override
   String get voiceSectionIsolation => 'Isolation';
 
   @override
@@ -14805,6 +15172,10 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingVoiceRealtimeGeminiReasoningDescription =>
       '更高强度能更好地回答难题。需要支持思考的模型，例如 gemini-3.8-live-extended-thinking。';
+
+  @override
+  String get settingVoiceRealtimeVercelReasoningDescription =>
+      '更高强度能更好地回答难题。仅适用于 openai/gpt-realtime-2 模型。';
 
   @override
   String get settingVoiceRealtimeGeminiSearchTitle => 'Google 搜索';
@@ -15160,6 +15531,12 @@ class UiStringsZh extends UiStrings {
       '计时器视图显示运行中的计时器时，不启动屏保。';
 
   @override
+  String get settingTimersViewScaleTitle => '计时器视图缩放';
+
+  @override
+  String get settingTimersViewScaleDescription => '计时器视图中计时器名称和按钮的大小。';
+
+  @override
   String get settingTimersSilenceAfterTitle => '自动静音时间';
 
   @override
@@ -15170,9 +15547,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get settingTimersDismissAfterDescription => '像点击“关闭”一样清除已结束的计时器。';
-
-  @override
-  String get voiceMatchGroundControlPage => 'Ground Control Voice Match';
 
   @override
   String get settingVoiceMatchPolicyDescriptionChosen =>
@@ -15284,6 +15658,34 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如房间另一头的电视，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      '由已录入的人的声音说出的唤醒词始终通过检查。如果你自己的声音会误唤醒信息亭，例如在电话会议期间，请关闭此项。';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerDescription =>
+      '唤醒词的结尾，例如“Alexa”中的“xa”，不会进入命令。需要在 Ground Control 中开启 Wake Word Aligner。';
 
   @override
   String get settingVoiceMatchIsolationTitle => '启用 Isolation';
@@ -17243,6 +17645,11 @@ class UiStringsZhCn extends UiStringsZh {
   String get calendarEditingSection => '编辑';
 
   @override
+  String calendarUpNextFor(String name) {
+    return '$name 接下来';
+  }
+
+  @override
   String get cameraViewerTitle => '摄像头画面';
 
   @override
@@ -17802,6 +18209,73 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get esphomeTypeText => '文本';
+
+  @override
+  String faceEnrollTitle(String name) {
+    return '正在录入 $name';
+  }
+
+  @override
+  String faceEnrollStepOf(String step, String total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get faceEnrollStepLook => '请看屏幕';
+
+  @override
+  String get faceEnrollStepSideA => '把头稍微转向一侧';
+
+  @override
+  String get faceEnrollStepSideB => '现在稍微转向另一侧';
+
+  @override
+  String get faceEnrollStepFar => '向后退一步';
+
+  @override
+  String get faceEnrollHintNoFace => '画面中没有人脸';
+
+  @override
+  String get faceEnrollHintSeveral => '画面中应只有一个人';
+
+  @override
+  String get faceEnrollHintCloser => '请再靠近一点';
+
+  @override
+  String get faceEnrollHintFarther => '请再后退一点';
+
+  @override
+  String get faceEnrollHintTurnMore => '再多转一点';
+
+  @override
+  String get faceEnrollHintTurnLess => '稍微转回来一点';
+
+  @override
+  String get faceEnrollHintOtherSide => '现在转向另一侧';
+
+  @override
+  String get faceEnrollHintDark => '太暗，看不清你的脸';
+
+  @override
+  String get faceEnrollHintOtherFace => '这是另一张脸';
+
+  @override
+  String faceEnrollSaved(String name) {
+    return '已为 $name 录入人脸';
+  }
+
+  @override
+  String get faceEnrollSavedPartly => '已录入部分人脸。请再次录入以完成。';
+
+  @override
+  String get faceEnrollTooShort => '人脸出现的时间不够长，未保存任何内容。';
+
+  @override
+  String get faceEnrollUnavailable =>
+      '人脸识别需要 Ground Control，并开启 Vision Match 和人脸识别。';
+
+  @override
+  String get faceEnrollLost => '与 Ground Control 的连接已断开，未保存任何内容。';
 
   @override
   String get filesUpload => '上传文件';
@@ -18509,6 +18983,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get fleetGeminiApiKey => 'Gemini API 密钥';
+
+  @override
+  String get fleetVercelApiKey => 'Vercel AI Gateway API 密钥';
 
   @override
   String get fleetMcpServerToken => 'MCP 服务器令牌';
@@ -21817,6 +22294,13 @@ class UiStringsZhCn extends UiStringsZh {
   String get fleetTheCalendarsHiddenWithTheirChips => '用标签隐藏的日历';
 
   @override
+  String get settingCalendarFaceFocusTitle => '突出显示 Kiosk 前的人';
+
+  @override
+  String get settingCalendarFaceFocusDescription =>
+      '为 Kiosk 前的人的标签加上圆环，在“日”视图中把其栏放在最前，并为新日程选择其日历。';
+
+  @override
   String get settingCameraEnabledTitle => '启用摄像头';
 
   @override
@@ -21867,6 +22351,15 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get cameraOnlyCamera => '此设备唯一的摄像头。';
+
+  @override
+  String get cameraFlashlightHeading => '手电筒';
+
+  @override
+  String get settingCameraFlashlightTitle => '开启手电筒';
+
+  @override
+  String get settingCameraFlashlightDescription => '将摄像头闪光灯用作常亮灯光。';
 
   @override
   String get settingMotionSensorTitle => '运动传感器';
@@ -24877,11 +25370,34 @@ class UiStringsZhCn extends UiStringsZh {
       'A mapped key runs its action whatever app is in front, and does nothing else.';
 
   @override
+  String get gestureGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingGesturesFaceWhoTitle => '手指手势适用于';
+
+  @override
+  String get settingGesturesFaceWhoDescription =>
+      '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，“展示手指”手势才会运行。';
+
+  @override
+  String get gesturesFaceWhoOptionAnyone => '任何人';
+
+  @override
+  String get gesturesFaceWhoOptionPeople => '指定人员';
+
+  @override
+  String get settingGesturesFacePeopleTitle => '人员';
+
+  @override
+  String get settingGesturesFacePeopleDescription =>
+      '选择谁可以使用手指手势。如果没有选择任何人，任何已识别的人都可以。';
+
+  @override
   String get settingGroundControlEnabledTitle => '启用 Ground Control';
 
   @override
-  String get settingGroundControlEnabledDescription =>
-      '连接到 Kiosk Satellite Ground Control，它在高性能设备上运行 Voice Match。';
+  String get settingGroundControlEnabledDescriptionVisionMatch =>
+      '连接到 Kiosk Satellite Ground Control，它在高性能设备上运行 Voice Match 和 Vision Match。';
 
   @override
   String get settingGroundControlAddressTitle => '地址';
@@ -24918,23 +25434,172 @@ class UiStringsZhCn extends UiStringsZh {
   String get groundControlApp => 'Ground Control 应用';
 
   @override
+  String get groundControlArchitecture => '架构';
+
+  @override
+  String get groundControlRunsOn => '运行于';
+
+  @override
   String get groundControlFeatures => '功能';
 
   @override
   String get settingGroundControlVoiceMatchTitle => 'Voice Match';
 
   @override
-  String get settingGroundControlVoiceMatchFeaturesDescription =>
-      'Recognition、Trimming 和 Isolation。';
+  String get settingVisionMatchEnabledTitle => 'Vision Match';
 
   @override
-  String get groundControlVisionMatch => 'Vision Match';
+  String get settingVisionMatchEnableTitle => '启用 Vision Match';
 
   @override
-  String get groundControlVisionMatchDescription => '使用此设备的摄像头进行人脸识别。';
+  String get settingVisionMatchFaceDetectionTitle => '启用人脸检测';
 
   @override
-  String get groundControlComingSoon => '即将推出';
+  String get settingVisionMatchHandGesturesTitle => '启用隔空手势';
+
+  @override
+  String get visionMatchFeaturesHint => '人脸识别与检测、隔空手势和存在检测';
+
+  @override
+  String get settingVisionMatchEnabledDescriptionGroundControl =>
+      '人脸检测、隔空手势和人脸识别。需要 Ground Control。';
+
+  @override
+  String get settingVisionMatchFaceDetectionDescriptionGroundControl =>
+      '在 Ground Control 上运行人脸检测。关闭则在设备上运行。';
+
+  @override
+  String get settingVisionMatchHandGesturesDescriptionGroundControl =>
+      '在 Ground Control 上运行手掌和手指手势检测。关闭则在设备上运行。';
+
+  @override
+  String get settingVisionMatchFaceRecognitionTitle => '启用人脸识别';
+
+  @override
+  String get settingVisionMatchFaceRecognitionDescriptionGroundControl =>
+      '识别正在看 Kiosk 的人，并显示在 Face 传感器中。需要在 Ground Control 上运行人脸检测。';
+
+  @override
+  String get groundControlFaceRecognition => '人脸识别';
+
+  @override
+  String get faceEnrollRowTitle => '录入人脸';
+
+  @override
+  String get faceEnrollRowDescription => '选择一个人，然后按屏幕上的步骤操作。大约需要半分钟。';
+
+  @override
+  String get faceEnrollPickTitle => '录入谁的人脸？';
+
+  @override
+  String get faceEnrollNewPerson => '新的人';
+
+  @override
+  String get faceEnrollEnrolled => '已录入人脸';
+
+  @override
+  String get faceEnrollNameLabel => '姓名';
+
+  @override
+  String get faceEnrollStart => '开始';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceTitle => '用人脸确认声音';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceDescription =>
+      '当在 Kiosk 前识别到同一个人的人脸时，接受相近的声音匹配。只有声纹最接近的人才能以这种方式匹配。';
+
+  @override
+  String get groundControlUsedElsewhere => '在其他设置中使用';
+
+  @override
+  String get settingVisionMatchLinkFaceWhoDescription =>
+      '屏保 > 人脸检测 > Ground Control Vision Match';
+
+  @override
+  String get groundControlValueOn => '开';
+
+  @override
+  String get groundControlValueOff => '关';
+
+  @override
+  String groundControlValuePeople(String option, String names) {
+    return '$option：$names';
+  }
+
+  @override
+  String get groundControlTagHint => 'Ground Control 设置。了解详情';
+
+  @override
+  String get groundControlTagTitle => 'Ground Control 设置';
+
+  @override
+  String get groundControlTagVision =>
+      '此设置需要 Kiosk Satellite Ground Control。Ground Control 是一款在你家中电脑上运行的独立应用。此设置使用人脸识别，仅在“设置 > Ground Control > Vision Match”中开启人脸识别时显示。';
+
+  @override
+  String get groundControlTagVoice =>
+      '此设置需要 Kiosk Satellite Ground Control。Ground Control 是一款在你家中电脑上运行的独立应用。此设置使用 Voice Match，仅在“设置 > Ground Control > Voice Match”中开启 Voice Match 时显示。';
+
+  @override
+  String get settingVisionMatchLinkKioskPinDescription =>
+      'Kiosk 模式 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkLockdownDescription =>
+      '锁定模式 > Ground Control Vision Match';
+
+  @override
+  String get groundControlRecognitionCards => '识别卡片';
+
+  @override
+  String get settingVisionMatchShowArrivalsTitle => '显示到达';
+
+  @override
+  String get settingVisionMatchShowArrivalsDescription =>
+      '在 Kiosk 前识别到某人时，显示带有其照片和姓名的卡片。同一个人离开一分钟后才会再次显示。';
+
+  @override
+  String get settingVisionMatchShowActionsTitle => '显示人脸操作';
+
+  @override
+  String get settingVisionMatchShowActionsGeneralDescription =>
+      '每当因识别到人脸而使 Kiosk 上的内容发生变化时，显示一张小卡片。';
+
+  @override
+  String get settingVisionMatchCardPositionTitle => '卡片位置';
+
+  @override
+  String get settingVisionMatchCardPositionDescription =>
+      '两种卡片显示在屏幕的哪个角落。显示摄像头预览时，卡片显示在预览旁边。';
+
+  @override
+  String get recognitionCardPinSkipped => '已免输 PIN 码';
+
+  @override
+  String get recognitionCardLockdownOff => '锁定模式已关闭';
+
+  @override
+  String get recognitionCardVoiceConfirmed => '声音已确认';
+
+  @override
+  String get recognitionCardCalendarFocused => '日历已突出显示';
+
+  @override
+  String get settingVisionMatchPresenceSensorsTitle => '存在传感器';
+
+  @override
+  String get settingVisionMatchPresenceSensorsDescription =>
+      '向 Home Assistant 添加 Presence 和 Looking at the kiosk 传感器。摄像头会保持开启，每当有物体移动时都会检测人脸，即使屏幕已关闭。';
+
+  @override
+  String get settingVisionMatchLinkGestureWhoDescription =>
+      '手势 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkCalendarFocusDescription =>
+      '日历 > Ground Control Vision Match';
 
   @override
   String get haCustomPages => '自定义网页';
@@ -25950,6 +26615,29 @@ class UiStringsZhCn extends UiStringsZh {
   String get kioskGestureNone => '禁用（仅远程管理）';
 
   @override
+  String get kioskGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingKioskFaceSkipPinTitle => '以下人员免输 PIN 码';
+
+  @override
+  String get settingKioskFaceSkipPinDescription =>
+      '选择“指定人员”时，只要在 Kiosk 前识别到下方选中的某个人，执行退出手势后无需 PIN 码即可打开菜单。';
+
+  @override
+  String get kioskFaceSkipPinNobody => '无人';
+
+  @override
+  String get kioskFaceSkipPinPeople => '指定人员';
+
+  @override
+  String get settingKioskFacePeopleTitle => '人员';
+
+  @override
+  String get settingKioskFacePeopleDescription =>
+      '选择谁可以免输 PIN 码。如果没有选择任何人，任何已识别的人都可以。';
+
+  @override
   String get kioskForeground => 'Kiosk Satellite 可以自行返回前台。';
 
   @override
@@ -26190,6 +26878,12 @@ class UiStringsZhCn extends UiStringsZh {
       '锁定期间允许运行屏保。“检测到运动时关闭屏保”会停用，直到解除锁定。';
 
   @override
+  String get settingLockdownAllowVoiceTitle => '允许 Voice Satellite';
+
+  @override
+  String get settingLockdownAllowVoiceDescription => '锁定期间继续监听唤醒词。触摸仍被阻止。';
+
+  @override
   String get settingLockdownExitGestureTitle => '锁定模式退出手势';
 
   @override
@@ -26205,6 +26899,24 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get lockdownSearch => '禁止触控操作的保护界面，仅可在远程管理中设置。所需权限位于“所需系统权限”。';
+
+  @override
+  String get settingLockdownFaceDisableTitle => '以下人员可关闭锁定模式';
+
+  @override
+  String get settingLockdownFaceDisableDescription =>
+      '选择“指定人员”时，在 Kiosk 前识别到下方选中的某个人后会关闭锁定模式。如果你锁定屏幕是为了清洁屏幕，请保持“无人”。';
+
+  @override
+  String get settingLockdownFacePeopleDescription =>
+      '选择为谁关闭锁定模式。如果没有选择任何人，识别到任何人都会关闭锁定模式。';
+
+  @override
+  String get settingLockdownFaceRelockTitle => '重新开启锁定模式';
+
+  @override
+  String get settingLockdownFaceRelockDescription =>
+      '在看不到任何指定人员 10 秒后重新开启锁定模式。';
 
   @override
   String get lockdownOverlayHeld => '锁定保护层可覆盖整个屏幕。';
@@ -28587,6 +29299,40 @@ class UiStringsZhCn extends UiStringsZh {
   String get screensaverDetectionX86Unsupported => '不支持 x86 设备。';
 
   @override
+  String get settingScreensaverFaceWhoTitle => '检测人脸';
+
+  @override
+  String get settingScreensaverFaceWhoDescription =>
+      '选择“指定人员”时，只有下方选中的人才能关闭或推迟屏保。';
+
+  @override
+  String get screensaverFaceWhoOptionAnyone => '任何人';
+
+  @override
+  String get screensaverFaceWhoOptionPeople => '指定人员';
+
+  @override
+  String get settingScreensaverFacePeopleTitle => '人员';
+
+  @override
+  String get settingScreensaverFacePeopleDescription =>
+      '选择谁可以通过看向 Kiosk 来关闭或推迟屏保。如果没有选择任何人，任何已识别的人都可以。';
+
+  @override
+  String get screensaverFacePeopleNone => '任何已识别的人';
+
+  @override
+  String get screensaverGroundControlVisionMatch =>
+      'Ground Control Vision Match';
+
+  @override
+  String get settingScreensaverFaceLockTitle => '仅指定人员可关闭';
+
+  @override
+  String get settingScreensaverFaceLockDescription =>
+      '其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。';
+
+  @override
   String get settingFacePreviewTitle => '显示摄像头预览';
 
   @override
@@ -28613,6 +29359,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get screensaverDetectionPreviewSection => '摄像头预览';
+
+  @override
+  String get facePreviewRecognized => '已识别';
 
   @override
   String get settingScreensaverEnabledTitle => '屏保';
@@ -29223,6 +29972,20 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverImmichFillDescription =>
       '“关闭”：完整显示照片，空白处显示黑边。“智能”：照片宽高比与屏幕接近时放大填充；其余照片完整显示，空白处使用模糊背景。“始终”：放大照片填满屏幕，超出部分会被裁掉。';
+
+  @override
+  String get settingScreensaverImmichCropFacesTitle => '围绕人脸裁剪';
+
+  @override
+  String get settingScreensaverImmichCropFacesDescription =>
+      '为填满屏幕而裁剪的照片会保留 Immich 识别出的人脸。需要 face.read 权限。';
+
+  @override
+  String get settingScreensaverImmichCropVideosTitle => '裁剪视频';
+
+  @override
+  String get settingScreensaverImmichCropVideosDescription =>
+      '视频会像照片一样裁剪以填满屏幕。关闭后每个视频都完整显示。';
 
   @override
   String get settingScreensaverImmichPairPortraitTitle => '配对竖向照片';
@@ -31013,6 +31776,12 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
+  String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
+
+  @override
   String get voiceSectionIsolation => 'Isolation';
 
   @override
@@ -31364,6 +32133,10 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVoiceRealtimeGeminiReasoningDescription =>
       '更高强度能更好地回答难题。需要支持思考的模型，例如 gemini-3.8-live-extended-thinking。';
+
+  @override
+  String get settingVoiceRealtimeVercelReasoningDescription =>
+      '更高强度能更好地回答难题。仅适用于 openai/gpt-realtime-2 模型。';
 
   @override
   String get settingVoiceRealtimeGeminiSearchTitle => 'Google 搜索';
@@ -31719,6 +32492,12 @@ class UiStringsZhCn extends UiStringsZh {
       '计时器视图显示运行中的计时器时，不启动屏保。';
 
   @override
+  String get settingTimersViewScaleTitle => '计时器视图缩放';
+
+  @override
+  String get settingTimersViewScaleDescription => '计时器视图中计时器名称和按钮的大小。';
+
+  @override
   String get settingTimersSilenceAfterTitle => '自动静音时间';
 
   @override
@@ -31729,9 +32508,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingTimersDismissAfterDescription => '像点击“关闭”一样清除已结束的计时器。';
-
-  @override
-  String get voiceMatchGroundControlPage => 'Ground Control Voice Match';
 
   @override
   String get settingVoiceMatchPolicyDescriptionChosen =>
@@ -31843,6 +32619,34 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如房间另一头的电视，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      '由已录入的人的声音说出的唤醒词始终通过检查。如果你自己的声音会误唤醒信息亭，例如在电话会议期间，请关闭此项。';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerDescription =>
+      '唤醒词的结尾，例如“Alexa”中的“xa”，不会进入命令。需要在 Ground Control 中开启 Wake Word Aligner。';
 
   @override
   String get settingVoiceMatchIsolationTitle => '启用 Isolation';

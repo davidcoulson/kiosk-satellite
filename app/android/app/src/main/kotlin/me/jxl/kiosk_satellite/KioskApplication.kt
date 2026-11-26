@@ -95,6 +95,10 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         // A deadlocked main thread takes every other recovery down with it
         // (issue #1166), so this one watches from its own thread.
         MainThreadWatchdog.start(this)
+        // Before Dart can ask for an unpin: a pin held by the last
+        // process would turn that unpin into an endless restart of the
+        // Activity (issue #1565).
+        KioskLock.endStalePin(this)
 
         // Before any bridge: they all read volume state through it.
         VolumeController.init(applicationContext)
@@ -187,6 +191,7 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         EventBroadcastBridge(applicationContext, messenger)
         HardwareKeys.attach(applicationContext, messenger)
         LedBridge(applicationContext, messenger)
+        Flashlight.register(applicationContext, messenger)
         SystemUpdateBridge(applicationContext, messenger)
         plugins = me.jxl.kiosk_satellite.plugins.PluginBridge(applicationContext, messenger)
         // Plugin overlays are platform views on the cached engine, built

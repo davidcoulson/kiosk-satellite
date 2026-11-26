@@ -696,6 +696,11 @@ class UiStringsNl extends UiStrings {
   String get calendarEditingSection => 'Bewerken';
 
   @override
+  String calendarUpNextFor(String name) {
+    return 'Hierna voor $name';
+  }
+
+  @override
   String get cameraViewerTitle => 'Cameraweergave';
 
   @override
@@ -1274,6 +1279,76 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get esphomeTypeText => 'tekst';
+
+  @override
+  String faceEnrollTitle(String name) {
+    return '$name inschrijven';
+  }
+
+  @override
+  String faceEnrollStepOf(String step, String total) {
+    return 'Stap $step van $total';
+  }
+
+  @override
+  String get faceEnrollStepLook => 'Kijk naar het scherm';
+
+  @override
+  String get faceEnrollStepSideA => 'Draai je hoofd een beetje opzij';
+
+  @override
+  String get faceEnrollStepSideB => 'Nu een beetje naar de andere kant';
+
+  @override
+  String get faceEnrollStepFar => 'Doe een stap achteruit';
+
+  @override
+  String get faceEnrollHintNoFace => 'Geen gezicht in beeld';
+
+  @override
+  String get faceEnrollHintSeveral => 'Er mag maar één persoon in beeld zijn';
+
+  @override
+  String get faceEnrollHintCloser => 'Kom wat dichterbij';
+
+  @override
+  String get faceEnrollHintFarther => 'Ga nog wat verder achteruit';
+
+  @override
+  String get faceEnrollHintTurnMore => 'Draai wat verder';
+
+  @override
+  String get faceEnrollHintTurnLess => 'Draai een beetje terug';
+
+  @override
+  String get faceEnrollHintOtherSide => 'Nu naar de andere kant';
+
+  @override
+  String get faceEnrollHintDark => 'Te donker om je gezicht te zien';
+
+  @override
+  String get faceEnrollHintOtherFace => 'Dat is een ander gezicht';
+
+  @override
+  String faceEnrollSaved(String name) {
+    return 'Gezicht ingeschreven voor $name';
+  }
+
+  @override
+  String get faceEnrollSavedPartly =>
+      'Een deel van het gezicht is ingeschreven. Schrijf opnieuw in om af te ronden.';
+
+  @override
+  String get faceEnrollTooShort =>
+      'Het gezicht was niet lang genoeg te zien. Er is niets opgeslagen.';
+
+  @override
+  String get faceEnrollUnavailable =>
+      'Gezichtsherkenning vereist Ground Control met Vision Match en gezichtsherkenning ingeschakeld.';
+
+  @override
+  String get faceEnrollLost =>
+      'De verbinding met Ground Control is verbroken. Er is niets opgeslagen.';
 
   @override
   String get filesUpload => 'Bestand uploaden';
@@ -2013,6 +2088,9 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get fleetGeminiApiKey => 'Gemini-API-sleutel';
+
+  @override
+  String get fleetVercelApiKey => 'Vercel AI Gateway-API-sleutel';
 
   @override
   String get fleetMcpServerToken => 'MCP-servertoken';
@@ -5497,6 +5575,13 @@ class UiStringsNl extends UiStrings {
       'de agenda\'s die met hun labels zijn verborgen';
 
   @override
+  String get settingCalendarFaceFocusTitle => 'Focus op wie bij de kiosk staat';
+
+  @override
+  String get settingCalendarFaceFocusDescription =>
+      'Omcirkelt de chip van de persoon bij de kiosk, zet diens kolom vooraan in Dag en kiest diens agenda voor nieuwe afspraken.';
+
+  @override
   String get settingCameraEnabledTitle => 'Camera inschakelen';
 
   @override
@@ -5552,6 +5637,16 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get cameraOnlyCamera => 'De enige camera die dit apparaat heeft.';
+
+  @override
+  String get cameraFlashlightHeading => 'Zaklamp';
+
+  @override
+  String get settingCameraFlashlightTitle => 'Zaklamp inschakelen';
+
+  @override
+  String get settingCameraFlashlightDescription =>
+      'Gebruik de cameraflitser als continu licht.';
 
   @override
   String get settingMotionSensorTitle => 'Bewegingssensor';
@@ -8762,11 +8857,34 @@ class UiStringsNl extends UiStrings {
       'A mapped key runs its action whatever app is in front, and does nothing else.';
 
   @override
+  String get gestureGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingGesturesFaceWhoTitle => 'Vingergebaren voor';
+
+  @override
+  String get settingGesturesFaceWhoDescription =>
+      'Met Gekozen personen werken gebaren met Vingers tonen alleen terwijl een van de personen die hieronder zijn gekozen bij de kiosk wordt herkend.';
+
+  @override
+  String get gesturesFaceWhoOptionAnyone => 'Iedereen';
+
+  @override
+  String get gesturesFaceWhoOptionPeople => 'Gekozen personen';
+
+  @override
+  String get settingGesturesFacePeopleTitle => 'Personen';
+
+  @override
+  String get settingGesturesFacePeopleDescription =>
+      'Kies wie vingergebaren mag gebruiken. Is er niemand gekozen, dan mag iedereen die herkend wordt dat.';
+
+  @override
   String get settingGroundControlEnabledTitle => 'Ground Control inschakelen';
 
   @override
-  String get settingGroundControlEnabledDescription =>
-      'Verbind met Kiosk Satellite Ground Control, dat Voice Match op een krachtige computer draait.';
+  String get settingGroundControlEnabledDescriptionVisionMatch =>
+      'Verbind met Kiosk Satellite Ground Control, dat Voice Match en Vision Match op een krachtige computer draait.';
 
   @override
   String get settingGroundControlAddressTitle => 'Adres';
@@ -8803,24 +8921,178 @@ class UiStringsNl extends UiStrings {
   String get groundControlApp => 'Ground Control app';
 
   @override
+  String get groundControlArchitecture => 'Architectuur';
+
+  @override
+  String get groundControlRunsOn => 'Draait op';
+
+  @override
   String get groundControlFeatures => 'Functies';
 
   @override
   String get settingGroundControlVoiceMatchTitle => 'Voice Match';
 
   @override
-  String get settingGroundControlVoiceMatchFeaturesDescription =>
-      'Recognition, Trimming en Isolation.';
+  String get settingVisionMatchEnabledTitle => 'Vision Match';
 
   @override
-  String get groundControlVisionMatch => 'Vision Match';
+  String get settingVisionMatchEnableTitle => 'Vision Match inschakelen';
 
   @override
-  String get groundControlVisionMatchDescription =>
-      'Gezichtsherkenning met de camera van dit apparaat.';
+  String get settingVisionMatchFaceDetectionTitle =>
+      'Gezichtsdetectie inschakelen';
 
   @override
-  String get groundControlComingSoon => 'Binnenkort';
+  String get settingVisionMatchHandGesturesTitle => 'Handgebaren inschakelen';
+
+  @override
+  String get visionMatchFeaturesHint =>
+      'Gezichtsherkenning en -detectie, handgebaren en aanwezigheidsdetectie';
+
+  @override
+  String get settingVisionMatchEnabledDescriptionGroundControl =>
+      'Gezichtsdetectie, handgebaren en gezichtsherkenning. Vereist Ground Control.';
+
+  @override
+  String get settingVisionMatchFaceDetectionDescriptionGroundControl =>
+      'Voer gezichtsdetectie uit op Ground Control. Schakel uit om dit op het apparaat te doen.';
+
+  @override
+  String get settingVisionMatchHandGesturesDescriptionGroundControl =>
+      'Voer detectie van handpalm- en vingergebaren uit op Ground Control. Schakel uit om dit op het apparaat te doen.';
+
+  @override
+  String get settingVisionMatchFaceRecognitionTitle =>
+      'Gezichtsherkenning inschakelen';
+
+  @override
+  String get settingVisionMatchFaceRecognitionDescriptionGroundControl =>
+      'Herkent wie naar de kiosk kijkt en toont dit in de Face-sensor. Vereist gezichtsdetectie op Ground Control.';
+
+  @override
+  String get groundControlFaceRecognition => 'Gezichtsherkenning';
+
+  @override
+  String get faceEnrollRowTitle => 'Een gezicht inschrijven';
+
+  @override
+  String get faceEnrollRowDescription =>
+      'Kies een persoon en volg de stappen op het scherm. Dit duurt ongeveer een halve minuut.';
+
+  @override
+  String get faceEnrollPickTitle => 'Wiens gezicht?';
+
+  @override
+  String get faceEnrollNewPerson => 'Nieuwe persoon';
+
+  @override
+  String get faceEnrollEnrolled => 'Gezicht ingeschreven';
+
+  @override
+  String get faceEnrollNameLabel => 'Naam';
+
+  @override
+  String get faceEnrollStart => 'Starten';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceTitle =>
+      'Stemmen met gezichten bevestigen';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceDescription =>
+      'Een stem die er dichtbij zit aannemen als het gezicht van dezelfde persoon bij de kiosk wordt herkend. Zo kan alleen de persoon met de meest overeenkomende stemafdruk worden gekozen.';
+
+  @override
+  String get groundControlUsedElsewhere => 'Gebruikt in andere instellingen';
+
+  @override
+  String get settingVisionMatchLinkFaceWhoDescription =>
+      'Schermbeveiliging > Gezichtsdetectie > Ground Control Vision Match';
+
+  @override
+  String get groundControlValueOn => 'Aan';
+
+  @override
+  String get groundControlValueOff => 'Uit';
+
+  @override
+  String groundControlValuePeople(String option, String names) {
+    return '$option: $names';
+  }
+
+  @override
+  String get groundControlTagHint =>
+      'Een Ground Control-instelling. Meer informatie';
+
+  @override
+  String get groundControlTagTitle => 'Een Ground Control-instelling';
+
+  @override
+  String get groundControlTagVision =>
+      'Deze instelling heeft Kiosk Satellite Ground Control nodig. Ground Control is een aparte app die op een computer bij je thuis draait. De instelling gebruikt gezichtsherkenning en is alleen zichtbaar zolang gezichtsherkenning aan staat onder Instellingen > Ground Control > Vision Match.';
+
+  @override
+  String get groundControlTagVoice =>
+      'Deze instelling heeft Kiosk Satellite Ground Control nodig. Ground Control is een aparte app die op een computer bij je thuis draait. De instelling gebruikt Voice Match en is alleen zichtbaar zolang Voice Match aan staat onder Instellingen > Ground Control > Voice Match.';
+
+  @override
+  String get settingVisionMatchLinkKioskPinDescription =>
+      'Kioskmodus > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkLockdownDescription =>
+      'Vergrendelingsmodus > Ground Control Vision Match';
+
+  @override
+  String get groundControlRecognitionCards => 'Herkenningskaarten';
+
+  @override
+  String get settingVisionMatchShowArrivalsTitle => 'Aankomsten tonen';
+
+  @override
+  String get settingVisionMatchShowArrivalsDescription =>
+      'Toont een kaart met de foto en naam van de persoon wanneer iemand bij de kiosk wordt herkend. Voor dezelfde persoon verschijnt hij pas weer nadat die een minuut weg is geweest.';
+
+  @override
+  String get settingVisionMatchShowActionsTitle => 'Gezichtsacties tonen';
+
+  @override
+  String get settingVisionMatchShowActionsGeneralDescription =>
+      'Toont een kleine kaart telkens wanneer er iets op de kiosk verandert omdat een gezicht is herkend.';
+
+  @override
+  String get settingVisionMatchCardPositionTitle => 'Positie van de kaarten';
+
+  @override
+  String get settingVisionMatchCardPositionDescription =>
+      'De hoek van het scherm waar beide kaarten verschijnen. Terwijl het cameravoorbeeld zichtbaar is, verschijnen ze ernaast.';
+
+  @override
+  String get recognitionCardPinSkipped => 'Pincode overgeslagen';
+
+  @override
+  String get recognitionCardLockdownOff => 'Vergrendelingsmodus uit';
+
+  @override
+  String get recognitionCardVoiceConfirmed => 'Stem bevestigd';
+
+  @override
+  String get recognitionCardCalendarFocused => 'Agenda uitgelicht';
+
+  @override
+  String get settingVisionMatchPresenceSensorsTitle => 'Aanwezigheidssensoren';
+
+  @override
+  String get settingVisionMatchPresenceSensorsDescription =>
+      'Voegt de sensoren Presence en Looking at the kiosk toe aan Home Assistant. De camera blijft aan en bij elke beweging wordt naar gezichten gezocht, ook met het scherm uit.';
+
+  @override
+  String get settingVisionMatchLinkGestureWhoDescription =>
+      'Gebaren > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkCalendarFocusDescription =>
+      'Agenda > Ground Control Vision Match';
 
   @override
   String get haCustomPages => 'Eigen pagina\'s';
@@ -9913,6 +10185,29 @@ class UiStringsNl extends UiStrings {
   String get kioskGestureNone => 'Uitgeschakeld (alleen beheer op afstand)';
 
   @override
+  String get kioskGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingKioskFaceSkipPinTitle => 'Pincode overslaan voor';
+
+  @override
+  String get settingKioskFaceSkipPinDescription =>
+      'Met Gekozen personen opent het menu na het afsluitgebaar zonder pincode zolang een van de hieronder gekozen personen bij de kiosk wordt herkend.';
+
+  @override
+  String get kioskFaceSkipPinNobody => 'Niemand';
+
+  @override
+  String get kioskFaceSkipPinPeople => 'Gekozen personen';
+
+  @override
+  String get settingKioskFacePeopleTitle => 'Personen';
+
+  @override
+  String get settingKioskFacePeopleDescription =>
+      'Kies wie de pincode mag overslaan. Is er niemand gekozen, dan mag iedereen die herkend wordt dat.';
+
+  @override
   String get kioskForeground =>
       'Kiosk Satellite kan zichzelf weer naar de voorgrond brengen.';
 
@@ -10187,6 +10482,13 @@ class UiStringsNl extends UiStrings {
       'Laat de schermbeveiliging actief zijn terwijl het scherm is vergrendeld. Sluiten bij beweging blijft uitgeschakeld totdat de vergrendeling wordt opgeheven.';
 
   @override
+  String get settingLockdownAllowVoiceTitle => 'Voice Satellite toestaan';
+
+  @override
+  String get settingLockdownAllowVoiceDescription =>
+      'Blijft luisteren naar het wekwoord terwijl het scherm is vergrendeld. Aanrakingen blijven geblokkeerd.';
+
+  @override
   String get settingLockdownExitGestureTitle =>
       'Afsluitgebaar voor vergrendelingsmodus';
 
@@ -10204,6 +10506,26 @@ class UiStringsNl extends UiStrings {
   @override
   String get lockdownSearch =>
       'Aanraakbeveiliging die alleen op afstand kan worden ingesteld. Configureer deze via beheer op afstand. De benodigde toestemmingen staan onder Vereiste systeemtoestemmingen.';
+
+  @override
+  String get settingLockdownFaceDisableTitle =>
+      'Vergrendelingsmodus uitschakelen voor';
+
+  @override
+  String get settingLockdownFaceDisableDescription =>
+      'Met Gekozen personen wordt de vergrendelingsmodus uitgeschakeld wanneer een van de hieronder gekozen personen bij de kiosk wordt herkend. Laat dit op Niemand staan als je het scherm vergrendelt om het schoon te maken.';
+
+  @override
+  String get settingLockdownFacePeopleDescription =>
+      'Kies voor wie de vergrendelingsmodus wordt uitgeschakeld. Is er niemand gekozen, dan wordt hij uitgeschakeld voor iedereen die herkend wordt.';
+
+  @override
+  String get settingLockdownFaceRelockTitle =>
+      'Vergrendelingsmodus weer inschakelen';
+
+  @override
+  String get settingLockdownFaceRelockDescription =>
+      'Schakelt de vergrendelingsmodus 10 seconden nadat geen van de gekozen personen meer in beeld is weer in.';
 
   @override
   String get lockdownOverlayHeld =>
@@ -12744,6 +13066,41 @@ class UiStringsNl extends UiStrings {
       'Niet beschikbaar op x86-apparaten.';
 
   @override
+  String get settingScreensaverFaceWhoTitle => 'Gezichten detecteren';
+
+  @override
+  String get settingScreensaverFaceWhoDescription =>
+      'Met Gekozen personen sluiten of uitstellen alleen de personen die hieronder zijn gekozen de schermbeveiliging.';
+
+  @override
+  String get screensaverFaceWhoOptionAnyone => 'Iedereen';
+
+  @override
+  String get screensaverFaceWhoOptionPeople => 'Gekozen personen';
+
+  @override
+  String get settingScreensaverFacePeopleTitle => 'Personen';
+
+  @override
+  String get settingScreensaverFacePeopleDescription =>
+      'Kies wie de schermbeveiliging kan sluiten of uitstellen door naar de kiosk te kijken. Is er niemand gekozen, dan kan iedereen die herkend wordt dat.';
+
+  @override
+  String get screensaverFacePeopleNone => 'Iedereen die herkend wordt';
+
+  @override
+  String get screensaverGroundControlVisionMatch =>
+      'Ground Control Vision Match';
+
+  @override
+  String get settingScreensaverFaceLockTitle =>
+      'Alleen gekozen personen sluiten hem';
+
+  @override
+  String get settingScreensaverFaceLockDescription =>
+      'Aanraken, knoppen, beweging, sensoren en gebaren van iemand anders sluiten de schermbeveiliging niet meer. Kiosk Satellite en Home Assistant kunnen dat nog wel.';
+
+  @override
   String get settingFacePreviewTitle => 'Cameravoorbeeld tonen';
 
   @override
@@ -12773,6 +13130,9 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get screensaverDetectionPreviewSection => 'Cameravoorbeeld';
+
+  @override
+  String get facePreviewRecognized => 'Herkend';
 
   @override
   String get settingScreensaverEnabledTitle => 'Schermbeveiliging';
@@ -13427,6 +13787,21 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingScreensaverImmichFillDescription =>
       'Uit toont de volledige foto met zwarte balken ernaast. Slim vergroot foto\'s met een beeldverhouding die dicht bij die van het scherm ligt; de rest wordt tegen een vervaagde achtergrond getoond. Altijd vergroot elke foto en snijdt af wat niet op het scherm past.';
+
+  @override
+  String get settingScreensaverImmichCropFacesTitle =>
+      'Bijsnijden rond gezichten';
+
+  @override
+  String get settingScreensaverImmichCropFacesDescription =>
+      'Foto\'s die worden bijgesneden om het scherm te vullen, houden de gezichten die Immich heeft gevonden in beeld. Vereist de machtiging face.read.';
+
+  @override
+  String get settingScreensaverImmichCropVideosTitle => 'Video\'s bijsnijden';
+
+  @override
+  String get settingScreensaverImmichCropVideosDescription =>
+      'Video\'s worden net als foto\'s bijgesneden om het scherm te vullen. Zet uit om elke video volledig te tonen.';
 
   @override
   String get settingScreensaverImmichPairPortraitTitle =>
@@ -15391,6 +15766,12 @@ class UiStringsNl extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
+  String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
+
+  @override
   String get voiceSectionIsolation => 'Isolation';
 
   @override
@@ -15768,6 +16149,10 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVoiceRealtimeGeminiReasoningDescription =>
       'Meer inspanning beantwoordt moeilijke vragen beter. Vereist een model dat nadenkt, zoals gemini-3.8-live-extended-thinking.';
+
+  @override
+  String get settingVoiceRealtimeVercelReasoningDescription =>
+      'Meer inspanning beantwoordt moeilijke vragen beter. Alleen voor openai/gpt-realtime-2-modellen.';
 
   @override
   String get settingVoiceRealtimeGeminiSearchTitle => 'Google Zoeken';
@@ -16155,6 +16540,13 @@ class UiStringsNl extends UiStrings {
       'Voorkomt dat de schermbeveiliging start terwijl de timerweergave een lopende timer toont.';
 
   @override
+  String get settingTimersViewScaleTitle => 'Grootte van de timerweergave';
+
+  @override
+  String get settingTimersViewScaleDescription =>
+      'De grootte van de timernamen en knoppen in de timerweergave.';
+
+  @override
   String get settingTimersSilenceAfterTitle => 'Dempen na';
 
   @override
@@ -16167,9 +16559,6 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingTimersDismissAfterDescription =>
       'Sluit een afgelopen timer alsof op Sluiten is getikt.';
-
-  @override
-  String get voiceMatchGroundControlPage => 'Ground Control Voice Match';
 
   @override
   String get settingVoiceMatchPolicyDescriptionChosen =>
@@ -16285,6 +16674,38 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Andere stemmen, zoals een tv of andere mensen, worden weggeknipt tussen de woorden van de persoon die het activatiewoord zei, en het commando stopt als die stopt met praten.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Wake Word Verifier inschakelen';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Het wekwoord wordt gecontroleerd kort nadat de kiosk wakker wordt. Als iets anders hem wekte, zoals een tv aan de andere kant van de kamer, stopt hij zonder geluid met luisteren. Vereist Wake Word Verifier in Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Ingeschreven stemmen vertrouwen';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Een wekwoord in de stem van iemand die is ingeschreven, komt altijd door de controle. Schakel dit uit als je eigen stem de kiosk per ongeluk wekt, bijvoorbeeld tijdens een telefonische vergadering.';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Wachten op controle van het wekwoord';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Het wekwoord wordt gecontroleerd voordat het geluidssignaal klinkt en de spraaksessie op het scherm verschijnt. Dit vermindert valse activeringen van het wekwoord, maar kan een kleine vertraging geven voordat de spraaksessie begint.';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerTitle =>
+      'Wake Word Aligner inschakelen';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerDescription =>
+      'Het einde van het wekwoord, zoals de \"xa\" van \"Alexa\", wordt uit het commando weggelaten. Vereist Wake Word Aligner in Ground Control.';
 
   @override
   String get settingVoiceMatchIsolationTitle => 'Isolation inschakelen';

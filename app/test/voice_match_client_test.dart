@@ -59,6 +59,117 @@ void main() {
     await server.close(force: true);
   });
 
+  test('a session says how it started: the wake word, what heard it and '
+      'who answers', () async {
+    final (server, starts) = await _service();
+    final got = StreamIterator(starts);
+    VoiceMatchTurn open({
+      String? wakeWord,
+      bool seamless = false,
+      String? assistant,
+      String? language,
+      String? interaction,
+    }) => VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+      follow: true,
+      wakeWord: wakeWord,
+      wakeWordEngine: 'microWakeWord',
+      wakeWordModel: 'alexa',
+      seamless: seamless,
+      assistant: assistant,
+      language: language,
+      interaction: interaction,
+    );
+
+    final woken = open(
+      wakeWord: 'Alexa',
+      seamless: true,
+      assistant: 'assist',
+      language: 'fr',
+      interaction: 'wake_word',
+    );
+    expect(await got.moveNext(), isTrue);
+    expect(got.current['interaction'], 'wake_word');
+    expect(got.current['wake_word'], 'Alexa');
+    expect(got.current['wake_word_engine'], 'microWakeWord');
+    expect(got.current['wake_word_model'], 'alexa');
+    expect(got.current['seamless'], isTrue);
+    expect(got.current['assistant'], 'assist');
+    expect(got.current['language'], 'fr');
+    woken.end();
+
+    // No wake word was said (a follow-up or a turn Home Assistant
+    // started): nothing about one and nothing to leave out.
+    final asked = open(assistant: 'realtime', interaction: 'question');
+    expect(await got.moveNext(), isTrue);
+    // A reply to something Home Assistant asked: Ground Control takes a
+    // short answer for it.
+    expect(got.current['interaction'], 'question');
+    expect(got.current.containsKey('wake_word'), isFalse);
+    expect(got.current.containsKey('wake_word_engine'), isFalse);
+    expect(got.current.containsKey('wake_word_model'), isFalse);
+    expect(got.current.containsKey('language'), isFalse);
+    expect(got.current['seamless'], isFalse);
+    expect(got.current['assistant'], 'realtime');
+    asked.end();
+    await server.close(force: true);
+  });
+
+  test('the kind of question goes to the service once it has answered the '
+      'start', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final got = <Map<String, Object?>>[];
+    final ends = StreamController<void>();
+    server.listen((req) async {
+      final ws = await WebSocketTransformer.upgrade(req);
+      ws.listen((m) {
+        if (m is! String) return;
+        final msg = jsonDecode(m) as Map<String, Object?>;
+        got.add(msg);
+        if (msg['type'] == 'start') {
+          ws.add(jsonEncode({'type': 'ready', 'session': 's1'}));
+        }
+        if (msg['type'] == 'end') ends.add(null);
+      });
+    });
+    VoiceMatchTurn open() => VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+      follow: true,
+      interaction: 'question',
+    );
+    final seen = StreamIterator(ends.stream);
+
+    // Known before the service answered: kept, and sent right after.
+    final early = open()..interaction('start_conversation');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    early.end();
+    expect(await seen.moveNext(), isTrue);
+    expect([for (final m in got) m['type']], ['start', 'interaction', 'end']);
+    expect(got[0]['interaction'], 'question');
+    expect(got[1]['interaction'], 'start_conversation');
+
+    // Known later, as for an ask_question: sent when it is.
+    got.clear();
+    final late = open();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    late.interaction('ask_question');
+    late.end();
+    expect(await seen.moveNext(), isTrue);
+    expect([for (final m in got) m['type']], ['start', 'interaction', 'end']);
+    expect(got[1]['interaction'], 'ask_question');
+    await server.close(force: true);
+  });
+
   test('a follow session says whether this kiosk wants Isolation', () async {
     final (server, starts) = await _service();
     final got = StreamIterator(starts);
@@ -97,7 +208,69 @@ void main() {
     final live = open(follow: false, isolation: true);
     expect(await got.moveNext(), isTrue);
     expect(got.current.containsKey('isolation'), isFalse);
+    // Nor a wake word for Ground Control to verify or align.
+    for (final key in [
+      'wake_word_verifier',
+      'verifier_trusts_enrolled',
+      'wake_word_aligner',
+    ]) {
+      expect(got.current.containsKey(key), isFalse, reason: key);
+    }
     live.end();
+
+    // The kiosk's own Wake Word Verifier and Wake Word Aligner switches go
+    // with each Trimming session: on unless the kiosk turned them off.
+    final defaults = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+      follow: true,
+    );
+    expect(await got.moveNext(), isTrue);
+    expect(got.current['wake_word_verifier'], isTrue);
+    expect(got.current['verifier_trusts_enrolled'], isTrue);
+    expect(got.current['wake_word_aligner'], isTrue);
+    defaults.end();
+    final off = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      wakeWordVerifier: false,
+      verifierTrustsEnrolled: false,
+      wakeWordAligner: false,
+      onEvent: (_) {},
+      follow: true,
+    );
+    expect(await got.moveNext(), isTrue);
+    expect(got.current['wake_word_verifier'], isFalse);
+    expect(got.current['verifier_trusts_enrolled'], isFalse);
+    expect(got.current['wake_word_aligner'], isFalse);
+    expect(got.current.containsKey('wake_verified'), isFalse);
+    off.end();
+
+    // Wait for wake word verification: a session whose wake word Ground
+    // Control already passed names that check. Only a wake word has one.
+    for (final (wakeWord, expected) in [('Okay Nabu', 'c1'), (null, null)]) {
+      final verified = VoiceMatchTurn.open(
+        baseUrl: 'http://127.0.0.1:${server.port}',
+        token: 't',
+        deviceId: 'k1',
+        deviceName: 'Kitchen',
+        policy: 'anyone',
+        wakeVerified: 'c1',
+        wakeWord: wakeWord,
+        onEvent: (_) {},
+        follow: true,
+      );
+      expect(await got.moveNext(), isTrue);
+      expect(got.current['wake_verified'], expected);
+      verified.end();
+    }
     await server.close(force: true);
   });
 }

@@ -67,17 +67,29 @@ class VoiceMatchTurn {
     required String policy,
     List<String> people = const [],
     bool isolation = true,
+    bool wakeWordVerifier = true,
+    bool verifierTrustsEnrolled = true,
+    bool wakeWordAligner = true,
+    String? wakeVerified,
     required void Function(Map<String, Object?> event) onEvent,
     void Function(String line)? log,
     bool follow = false,
     Uint8List? anchor,
     String? speaker,
     String? continues,
+    String? wakeWord,
+    String? wakeWordEngine,
+    String? wakeWordModel,
+    bool seamless = false,
+    String? assistant,
+    String? language,
+    String? interaction,
     void Function(String session)? onReady,
     void Function(Uint8List pcm)? onAudio,
     void Function()? onLost,
   }) {
     final turn = VoiceMatchTurn._(onEvent, log, onAudio, onLost, onReady);
+    final woken = wakeWord != null && wakeWord.isNotEmpty;
     final base = Uri.parse(baseUrl);
     final uri = base.replace(
       scheme: base.scheme == 'https' ? 'wss' : 'ws',
@@ -103,6 +115,32 @@ class VoiceMatchTurn {
         // Isolation, this kiosk's own switch: Ground Control runs it when
         // it is on in its own settings too.
         if (follow) 'isolation': isolation,
+        // The same for the Wake Word Verifier and the Wake Word Aligner.
+        // Trust enrolled voices: whether a wake word in the voice of
+        // someone enrolled passes whatever the Wake Word Verifier finds.
+        if (follow) 'wake_word_verifier': wakeWordVerifier,
+        if (follow) 'verifier_trusts_enrolled': verifierTrustsEnrolled,
+        if (follow) 'wake_word_aligner': wakeWordAligner,
+        // Wait for wake word verification: the check Ground Control already
+        // passed this wake word with, so it isn't checked again.
+        if (follow && woken && wakeVerified != null)
+          'wake_verified': wakeVerified,
+        // How the turn started, for the session's page in Ground Control:
+        // the wake word as it is said, what heard it and who answers.
+        if (woken) 'wake_word': wakeWord,
+        if (woken && wakeWordEngine != null) 'wake_word_engine': wakeWordEngine,
+        if (woken && wakeWordModel != null && wakeWordModel.isNotEmpty)
+          'wake_word_model': wakeWordModel,
+        // Talk right after the wake word: the audio starts the moment the
+        // wake word fired, before the word is over. Ground Control then
+        // leaves the end of the wake word out of the command.
+        'seamless': seamless,
+        'assistant': ?assistant,
+        // How the turn started: wake_word, question (a reply to something
+        // Home Assistant asked), follow_up or manual.
+        'interaction': ?interaction,
+        // The wake word is said with the accent of the kiosk's language.
+        if (language != null && language.isNotEmpty) 'language': language,
       }),
     );
     return turn;
@@ -149,6 +187,7 @@ class VoiceMatchTurn {
       _ready = true;
       final session = e['session'];
       if (session is String) _onReady?.call(session);
+      _sendInteraction();
       for (final pcm in _queue) {
         _socket?.sink.add(pcm);
       }
@@ -174,6 +213,31 @@ class VoiceMatchTurn {
     if (_queued + pcm.length > _maxQueued) return;
     _queue.add(Uint8List.fromList(pcm));
     _queued += pcm.length;
+  }
+
+  String? _interaction;
+
+  /// Which kind of question the turn replies to, once it is known:
+  /// `ask_question` or `start_conversation`. The start said `question` for
+  /// both, since they arrive the same. Sent once the service has answered
+  /// the start, for the session's page there.
+  void interaction(String kind) {
+    if (_ended) return;
+    _interaction = kind;
+    if (_ready) _sendInteraction();
+  }
+
+  void _sendInteraction() {
+    final kind = _interaction;
+    if (kind == null) return;
+    _interaction = null;
+    try {
+      _socket?.sink.add(
+        jsonEncode({'type': 'interaction', 'interaction': kind}),
+      );
+    } on Object {
+      // Already closed.
+    }
   }
 
   /// The turn is over. The service keeps the session (its audio, scores

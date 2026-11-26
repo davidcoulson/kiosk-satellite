@@ -701,6 +701,11 @@ class UiStringsEs extends UiStrings {
   String get calendarEditingSection => 'Edición';
 
   @override
+  String calendarUpNextFor(String name) {
+    return 'A continuación para $name';
+  }
+
+  @override
   String get cameraViewerTitle => 'Vista de cámaras';
 
   @override
@@ -1281,6 +1286,76 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get esphomeTypeText => 'texto';
+
+  @override
+  String faceEnrollTitle(String name) {
+    return 'Registrando a $name';
+  }
+
+  @override
+  String faceEnrollStepOf(String step, String total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get faceEnrollStepLook => 'Mira la pantalla';
+
+  @override
+  String get faceEnrollStepSideA => 'Gira un poco la cabeza hacia un lado';
+
+  @override
+  String get faceEnrollStepSideB => 'Ahora un poco hacia el otro lado';
+
+  @override
+  String get faceEnrollStepFar => 'Da un paso atrás';
+
+  @override
+  String get faceEnrollHintNoFace => 'No se ve ningún rostro';
+
+  @override
+  String get faceEnrollHintSeveral => 'Solo debe haber una persona a la vista';
+
+  @override
+  String get faceEnrollHintCloser => 'Acércate un poco';
+
+  @override
+  String get faceEnrollHintFarther => 'Aléjate un poco más';
+
+  @override
+  String get faceEnrollHintTurnMore => 'Gira un poco más';
+
+  @override
+  String get faceEnrollHintTurnLess => 'Gira un poco menos';
+
+  @override
+  String get faceEnrollHintOtherSide => 'Ahora hacia el otro lado';
+
+  @override
+  String get faceEnrollHintDark => 'Está demasiado oscuro para ver tu rostro';
+
+  @override
+  String get faceEnrollHintOtherFace => 'Ese es otro rostro';
+
+  @override
+  String faceEnrollSaved(String name) {
+    return 'Rostro registrado para $name';
+  }
+
+  @override
+  String get faceEnrollSavedPartly =>
+      'Se registró parte del rostro. Vuelve a registrarlo para terminar.';
+
+  @override
+  String get faceEnrollTooShort =>
+      'No se vio el rostro el tiempo suficiente. No se guardó nada.';
+
+  @override
+  String get faceEnrollUnavailable =>
+      'El reconocimiento facial requiere Ground Control con Vision Match y el reconocimiento facial activados.';
+
+  @override
+  String get faceEnrollLost =>
+      'Se perdió la conexión con Ground Control. No se guardó nada.';
 
   @override
   String get filesUpload => 'Subir archivo';
@@ -2018,6 +2093,9 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get fleetGeminiApiKey => 'Clave de API de Gemini';
+
+  @override
+  String get fleetVercelApiKey => 'Clave de API de Vercel AI Gateway';
 
   @override
   String get fleetMcpServerToken => 'Token del servidor MCP';
@@ -5511,6 +5589,14 @@ class UiStringsEs extends UiStrings {
       'los calendarios ocultos con sus etiquetas';
 
   @override
+  String get settingCalendarFaceFocusTitle =>
+      'Destacar a quien está en el kiosko';
+
+  @override
+  String get settingCalendarFaceFocusDescription =>
+      'Resalta con un anillo el chip de la persona que está en el kiosko, pone su carril primero en Día y elige su calendario para los eventos nuevos.';
+
+  @override
   String get settingCameraEnabledTitle => 'Activar cámara';
 
   @override
@@ -5564,6 +5650,16 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get cameraOnlyCamera => 'La única cámara de este dispositivo.';
+
+  @override
+  String get cameraFlashlightHeading => 'Linterna';
+
+  @override
+  String get settingCameraFlashlightTitle => 'Encender linterna';
+
+  @override
+  String get settingCameraFlashlightDescription =>
+      'Usa el flash de la cámara como luz continua.';
 
   @override
   String get settingMotionSensorTitle => 'Sensor de movimiento';
@@ -8809,11 +8905,34 @@ class UiStringsEs extends UiStrings {
       'A mapped key runs its action whatever app is in front, and does nothing else.';
 
   @override
+  String get gestureGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingGesturesFaceWhoTitle => 'Gestos con los dedos para';
+
+  @override
+  String get settingGesturesFaceWhoDescription =>
+      'Con Personas elegidas, los gestos de Mostrar dedos solo se ejecutan mientras se reconoce en el kiosko a una de las personas elegidas abajo.';
+
+  @override
+  String get gesturesFaceWhoOptionAnyone => 'Cualquiera';
+
+  @override
+  String get gesturesFaceWhoOptionPeople => 'Personas elegidas';
+
+  @override
+  String get settingGesturesFacePeopleTitle => 'Personas';
+
+  @override
+  String get settingGesturesFacePeopleDescription =>
+      'Elige quién puede usar los gestos con los dedos. Si no eliges a nadie, puede cualquier persona reconocida.';
+
+  @override
   String get settingGroundControlEnabledTitle => 'Activar Ground Control';
 
   @override
-  String get settingGroundControlEnabledDescription =>
-      'Conecta con Kiosk Satellite Ground Control, que ejecuta Voice Match en un equipo potente.';
+  String get settingGroundControlEnabledDescriptionVisionMatch =>
+      'Conecta con Kiosk Satellite Ground Control, que ejecuta Voice Match y Vision Match en un equipo potente.';
 
   @override
   String get settingGroundControlAddressTitle => 'Dirección';
@@ -8850,24 +8969,179 @@ class UiStringsEs extends UiStrings {
   String get groundControlApp => 'App Ground Control';
 
   @override
+  String get groundControlArchitecture => 'Arquitectura';
+
+  @override
+  String get groundControlRunsOn => 'Se ejecuta en';
+
+  @override
   String get groundControlFeatures => 'Funciones';
 
   @override
   String get settingGroundControlVoiceMatchTitle => 'Voice Match';
 
   @override
-  String get settingGroundControlVoiceMatchFeaturesDescription =>
-      'Recognition, Trimming e Isolation.';
+  String get settingVisionMatchEnabledTitle => 'Vision Match';
 
   @override
-  String get groundControlVisionMatch => 'Vision Match';
+  String get settingVisionMatchEnableTitle => 'Activar Vision Match';
 
   @override
-  String get groundControlVisionMatchDescription =>
-      'Reconocimiento facial con la cámara de este dispositivo.';
+  String get settingVisionMatchFaceDetectionTitle =>
+      'Activar detección de rostros';
 
   @override
-  String get groundControlComingSoon => 'Próximamente';
+  String get settingVisionMatchHandGesturesTitle => 'Activar gestos de la mano';
+
+  @override
+  String get visionMatchFeaturesHint =>
+      'Reconocimiento y detección de rostros, gestos de la mano y detección de presencia';
+
+  @override
+  String get settingVisionMatchEnabledDescriptionGroundControl =>
+      'Detección de rostros, gestos de la mano y reconocimiento facial. Necesita Ground Control.';
+
+  @override
+  String get settingVisionMatchFaceDetectionDescriptionGroundControl =>
+      'Ejecuta la detección de rostros en Ground Control. Desactívalo para ejecutarla en el dispositivo.';
+
+  @override
+  String get settingVisionMatchHandGesturesDescriptionGroundControl =>
+      'Ejecuta la detección de gestos de la palma y los dedos en Ground Control. Desactívalo para ejecutarla en el dispositivo.';
+
+  @override
+  String get settingVisionMatchFaceRecognitionTitle =>
+      'Activar reconocimiento facial';
+
+  @override
+  String get settingVisionMatchFaceRecognitionDescriptionGroundControl =>
+      'Reconoce quién mira el kiosko y lo muestra en el sensor Face. Requiere la detección de rostros en Ground Control.';
+
+  @override
+  String get groundControlFaceRecognition => 'Reconocimiento facial';
+
+  @override
+  String get faceEnrollRowTitle => 'Registrar un rostro';
+
+  @override
+  String get faceEnrollRowDescription =>
+      'Elige una persona y sigue los pasos en la pantalla. Tarda unos 30 segundos.';
+
+  @override
+  String get faceEnrollPickTitle => '¿De quién es el rostro?';
+
+  @override
+  String get faceEnrollNewPerson => 'Nueva persona';
+
+  @override
+  String get faceEnrollEnrolled => 'Rostro registrado';
+
+  @override
+  String get faceEnrollNameLabel => 'Nombre';
+
+  @override
+  String get faceEnrollStart => 'Empezar';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceTitle =>
+      'Confirmar voces con rostros';
+
+  @override
+  String get settingVisionMatchFaceConfirmsVoiceDescription =>
+      'Acepta una voz parecida cuando se reconoce el rostro de la misma persona en el kiosko. Solo se puede asignar así a la persona con la huella de voz más parecida.';
+
+  @override
+  String get groundControlUsedElsewhere => 'Usado en otros ajustes';
+
+  @override
+  String get settingVisionMatchLinkFaceWhoDescription =>
+      'Protector de pantalla > Detección de rostros > Ground Control Vision Match';
+
+  @override
+  String get groundControlValueOn => 'Activado';
+
+  @override
+  String get groundControlValueOff => 'Desactivado';
+
+  @override
+  String groundControlValuePeople(String option, String names) {
+    return '$option: $names';
+  }
+
+  @override
+  String get groundControlTagHint =>
+      'Un ajuste de Ground Control. Más información';
+
+  @override
+  String get groundControlTagTitle => 'Un ajuste de Ground Control';
+
+  @override
+  String get groundControlTagVision =>
+      'Este ajuste necesita Kiosk Satellite Ground Control. Ground Control es una aplicación aparte que se ejecuta en un ordenador de tu casa. El ajuste usa el reconocimiento facial y solo aparece mientras el reconocimiento facial está activado en Configuración > Ground Control > Vision Match.';
+
+  @override
+  String get groundControlTagVoice =>
+      'Este ajuste necesita Kiosk Satellite Ground Control. Ground Control es una aplicación aparte que se ejecuta en un ordenador de tu casa. El ajuste usa Voice Match y solo aparece mientras Voice Match está activado en Configuración > Ground Control > Voice Match.';
+
+  @override
+  String get settingVisionMatchLinkKioskPinDescription =>
+      'Modo kiosko > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkLockdownDescription =>
+      'Modo de bloqueo > Ground Control Vision Match';
+
+  @override
+  String get groundControlRecognitionCards => 'Tarjetas de reconocimiento';
+
+  @override
+  String get settingVisionMatchShowArrivalsTitle => 'Mostrar llegadas';
+
+  @override
+  String get settingVisionMatchShowArrivalsDescription =>
+      'Muestra una tarjeta con la foto y el nombre de la persona cuando se la reconoce en el kiosko. Vuelve a aparecer para la misma persona después de que haya estado fuera un minuto.';
+
+  @override
+  String get settingVisionMatchShowActionsTitle =>
+      'Mostrar acciones con rostro';
+
+  @override
+  String get settingVisionMatchShowActionsGeneralDescription =>
+      'Muestra una tarjeta pequeña cada vez que algo cambia en el kiosko porque se reconoció un rostro.';
+
+  @override
+  String get settingVisionMatchCardPositionTitle => 'Posición de las tarjetas';
+
+  @override
+  String get settingVisionMatchCardPositionDescription =>
+      'La esquina de la pantalla donde aparecen ambas tarjetas. Mientras se muestra la vista previa de la cámara, aparecen junto a ella.';
+
+  @override
+  String get recognitionCardPinSkipped => 'PIN omitido';
+
+  @override
+  String get recognitionCardLockdownOff => 'Modo de bloqueo desactivado';
+
+  @override
+  String get recognitionCardVoiceConfirmed => 'Voz confirmada';
+
+  @override
+  String get recognitionCardCalendarFocused => 'Calendario destacado';
+
+  @override
+  String get settingVisionMatchPresenceSensorsTitle => 'Sensores de presencia';
+
+  @override
+  String get settingVisionMatchPresenceSensorsDescription =>
+      'Añade los sensores Presence y Looking at the kiosk a Home Assistant. La cámara queda encendida y se buscan rostros cada vez que algo se mueve, incluso con la pantalla apagada.';
+
+  @override
+  String get settingVisionMatchLinkGestureWhoDescription =>
+      'Gestos > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkCalendarFocusDescription =>
+      'Calendario > Ground Control Vision Match';
 
   @override
   String get haCustomPages => 'Páginas personalizadas';
@@ -9972,6 +10246,29 @@ class UiStringsEs extends UiStrings {
   String get kioskGestureNone => 'Desactivado (solo administración remota)';
 
   @override
+  String get kioskGroundControlVisionMatch => 'Ground Control Vision Match';
+
+  @override
+  String get settingKioskFaceSkipPinTitle => 'Omitir el PIN para';
+
+  @override
+  String get settingKioskFaceSkipPinDescription =>
+      'Con Personas elegidas, el menú se abre tras el gesto de salida sin el PIN mientras se reconoce en el kiosko a una de las personas elegidas abajo.';
+
+  @override
+  String get kioskFaceSkipPinNobody => 'Nadie';
+
+  @override
+  String get kioskFaceSkipPinPeople => 'Personas elegidas';
+
+  @override
+  String get settingKioskFacePeopleTitle => 'Personas';
+
+  @override
+  String get settingKioskFacePeopleDescription =>
+      'Elige quién puede omitir el PIN. Si no eliges a nadie, puede cualquier persona reconocida.';
+
+  @override
   String get kioskForeground => 'Kiosk Satellite puede volver al primer plano.';
 
   @override
@@ -10248,6 +10545,13 @@ class UiStringsEs extends UiStrings {
       'Permite que el protector de pantalla funcione mientras la pantalla está bloqueada. La detección de movimiento no lo desactiva hasta que se quite el bloqueo.';
 
   @override
+  String get settingLockdownAllowVoiceTitle => 'Permitir Voice Satellite';
+
+  @override
+  String get settingLockdownAllowVoiceDescription =>
+      'Sigue escuchando la palabra de activación mientras la pantalla está bloqueada. Los toques siguen bloqueados.';
+
+  @override
   String get settingLockdownExitGestureTitle => 'Gesto de salida del bloqueo';
 
   @override
@@ -10264,6 +10568,26 @@ class UiStringsEs extends UiStrings {
   @override
   String get lockdownSearch =>
       'Bloqueo táctil que se configura desde la administración remota. Sus permisos están en Permisos del sistema necesarios.';
+
+  @override
+  String get settingLockdownFaceDisableTitle =>
+      'Desactivar el modo de bloqueo para';
+
+  @override
+  String get settingLockdownFaceDisableDescription =>
+      'Con Personas elegidas, el modo de bloqueo se desactiva cuando se reconoce en el kiosko a una de las personas elegidas abajo. Déjalo en Nadie si bloqueas la pantalla para limpiarla.';
+
+  @override
+  String get settingLockdownFacePeopleDescription =>
+      'Elige para quién se desactiva el modo de bloqueo. Si no eliges a nadie, se desactiva para cualquier persona reconocida.';
+
+  @override
+  String get settingLockdownFaceRelockTitle =>
+      'Volver a activar el modo de bloqueo';
+
+  @override
+  String get settingLockdownFaceRelockDescription =>
+      'Vuelve a activar el modo de bloqueo 10 segundos después de que ninguna de las personas elegidas esté a la vista.';
 
   @override
   String get lockdownOverlayHeld => 'El bloqueo puede cubrir toda la pantalla.';
@@ -12822,6 +13146,41 @@ class UiStringsEs extends UiStrings {
       'No disponible en dispositivos x86.';
 
   @override
+  String get settingScreensaverFaceWhoTitle => 'Detectar rostros';
+
+  @override
+  String get settingScreensaverFaceWhoDescription =>
+      'Con Personas elegidas, solo las personas elegidas abajo cierran o aplazan el protector de pantalla.';
+
+  @override
+  String get screensaverFaceWhoOptionAnyone => 'Cualquiera';
+
+  @override
+  String get screensaverFaceWhoOptionPeople => 'Personas elegidas';
+
+  @override
+  String get settingScreensaverFacePeopleTitle => 'Personas';
+
+  @override
+  String get settingScreensaverFacePeopleDescription =>
+      'Elige quién puede cerrar o aplazar el protector de pantalla mirando el kiosko. Si no eliges a nadie, puede cualquier persona reconocida.';
+
+  @override
+  String get screensaverFacePeopleNone => 'Cualquier persona reconocida';
+
+  @override
+  String get screensaverGroundControlVisionMatch =>
+      'Ground Control Vision Match';
+
+  @override
+  String get settingScreensaverFaceLockTitle =>
+      'Solo las personas elegidas lo cierran';
+
+  @override
+  String get settingScreensaverFaceLockDescription =>
+      'El toque, los botones, el movimiento, los sensores y los gestos de cualquier otra persona ya no cierran el protector de pantalla. Kiosk Satellite y Home Assistant sí pueden.';
+
+  @override
   String get settingFacePreviewTitle => 'Mostrar vista previa de la cámara';
 
   @override
@@ -12851,6 +13210,9 @@ class UiStringsEs extends UiStrings {
 
   @override
   String get screensaverDetectionPreviewSection => 'Vista previa de la cámara';
+
+  @override
+  String get facePreviewRecognized => 'Reconocido';
 
   @override
   String get settingScreensaverEnabledTitle => 'Protector de pantalla';
@@ -13514,6 +13876,21 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingScreensaverImmichFillDescription =>
       'Desactivado mantiene la foto completa entre franjas negras. Inteligente amplía las fotos de proporciones similares a la pantalla y muestra las demás sobre un fondo desenfocado. Siempre amplía todas las fotos y recorta lo que no cabe.';
+
+  @override
+  String get settingScreensaverImmichCropFacesTitle =>
+      'Recortar alrededor de las caras';
+
+  @override
+  String get settingScreensaverImmichCropFacesDescription =>
+      'Las fotos recortadas para llenar la pantalla mantienen a la vista las caras que encontró Immich. Requiere el permiso face.read.';
+
+  @override
+  String get settingScreensaverImmichCropVideosTitle => 'Recortar videos';
+
+  @override
+  String get settingScreensaverImmichCropVideosDescription =>
+      'Los videos se recortan para llenar la pantalla como las fotos. Desactívalo para ver cada video completo.';
 
   @override
   String get settingScreensaverImmichPairPortraitTitle =>
@@ -15506,6 +15883,12 @@ class UiStringsEs extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
+  String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
+
+  @override
   String get voiceSectionIsolation => 'Isolation';
 
   @override
@@ -15885,6 +16268,10 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingVoiceRealtimeGeminiReasoningDescription =>
       'Más esfuerzo responde mejor las preguntas difíciles. Requiere un modelo que razone, como gemini-3.8-live-extended-thinking.';
+
+  @override
+  String get settingVoiceRealtimeVercelReasoningDescription =>
+      'Más esfuerzo responde mejor las preguntas difíciles. Solo para modelos openai/gpt-realtime-2.';
 
   @override
   String get settingVoiceRealtimeGeminiSearchTitle => 'Búsqueda de Google';
@@ -16279,6 +16666,14 @@ class UiStringsEs extends UiStrings {
       'Evita que el protector de pantalla se inicie mientras la vista de temporizadores muestra un temporizador en marcha.';
 
   @override
+  String get settingTimersViewScaleTitle =>
+      'Escala de la vista de temporizadores';
+
+  @override
+  String get settingTimersViewScaleDescription =>
+      'El tamaño de los nombres y los botones de los temporizadores en la vista de temporizadores.';
+
+  @override
   String get settingTimersSilenceAfterTitle => 'Silenciar después de';
 
   @override
@@ -16291,9 +16686,6 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingTimersDismissAfterDescription =>
       'Cierra un temporizador finalizado como si se tocara Cerrar.';
-
-  @override
-  String get voiceMatchGroundControlPage => 'Ground Control Voice Match';
 
   @override
   String get settingVoiceMatchPolicyDescriptionChosen =>
@@ -16409,6 +16801,38 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Otras voces, como una tele u otras personas, se recortan entre las palabras de quien dijo la palabra de activación, y el comando termina cuando deja de hablar.';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Activar Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'La palabra de activación se comprueba un momento después de que el kiosco se despierta. Si lo despertó otra cosa, como un televisor al otro lado de la habitación, deja de escuchar sin hacer ningún sonido. Necesita Wake Word Verifier activado en Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Confiar en las voces registradas';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Una palabra de activación dicha con la voz de una persona registrada siempre pasa la comprobación. Desactívalo si tu propia voz despierta el kiosco por error, por ejemplo durante una llamada en conferencia.';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Esperar la verificación de la palabra de activación';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'La palabra de activación se verifica antes de que suene el tono y de que la interacción de voz aparezca en la pantalla. Esto reduce las activaciones falsas de la palabra de activación, pero puede añadir un pequeño retraso antes de que empiece la interacción de voz.';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerTitle =>
+      'Activar Wake Word Aligner';
+
+  @override
+  String get settingVoiceMatchWakeWordAlignerDescription =>
+      'El final de la palabra de activación, como el \"xa\" de \"Alexa\", se deja fuera del comando. Necesita Wake Word Aligner activado en Ground Control.';
 
   @override
   String get settingVoiceMatchIsolationTitle => 'Activar Isolation';
