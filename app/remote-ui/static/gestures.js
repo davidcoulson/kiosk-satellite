@@ -214,6 +214,7 @@ export function describeGestureAction(a) {
     case 'voice_mute': return gestureText('Mute or unmute Voice Satellite');
     case 'screensaver': return gestureText('Start the screensaver');
     case 'screensaver_stop': return gestureText('Stop the screensaver');
+    case 'toggle': return gestureText('Toggle');
     case 'hold_mode': return gestureText('Toggle hold mode');
     case 'ha_kiosk': return gestureText('Toggle HA kiosk mode');
     case 'launch_app': return t('gestureOpenApp', {package: a.package});
@@ -539,10 +540,14 @@ export async function configureGestureHaEvent(current) {
 }
 
 // The chooser, then the chosen type's own configuration dialog. Types with
-// nothing to configure resolve directly.
-export async function pickGestureAction(current) {
+// nothing to configure resolve directly. With toggle, Toggle leads the
+// list: an At a Glance entity's own toggle, with nothing to configure.
+export async function pickGestureAction(current, { toggle = false } = {}) {
   const items = [];
   const agent = isAgent();
+  if (toggle) {
+    items.push({ name: gestureText('Toggle'), selected: current?.type === 'toggle', value: 'toggle', icon: 'toggle' });
+  }
   for (const [group, all] of GESTURE_ACTION_GROUPS) {
     let actions = agent ? all.filter(([value]) => AGENT_ACTIONS.has(value)) : all;
     if (isHeadless()) actions = actions.filter(([value]) => !DISPLAY_ACTIONS.has(value));
@@ -578,6 +583,7 @@ export async function pickGestureAction(current) {
     case 'alarms': case 'alarm_next': case 'timers':
     case 'music_library':
     case 'voice_wake': case 'voice_stop': case 'voice_mute':
+    case 'toggle':
       return { type };
     case 'navigate': return configureGestureNavigate(carried);
     case 'url': return configureGestureText(carried, {

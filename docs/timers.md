@@ -46,6 +46,8 @@ The remote admin does the same from its **Timers** page. See [Remote admin](#rem
 
 A timer another kiosk shares can be changed and cancelled the same way. The change is made on the kiosk that owns it.
 
+A dashboard on the kiosk can list, change and start timers through the JS API too. See [All timers on a dashboard](js-api.md#all-timers-on-a-dashboard).
+
 ## When a timer finishes
 
 The timer sound repeats until the timer is dismissed with **Dismiss** or the stop word. **Timer sound** picks the sound, built in or from the sounds folder. **Timer sound volume** sets its level under the assistant volume. **Mute timer alerts** shows the alert without the sound.
@@ -132,6 +134,8 @@ The kiosk's timers reach Home Assistant three ways:
 - **Entities.** **VS Timers** counts the timers that are running or paused. **VS Next timer** is a timestamp of when the soonest running timer ends. **VS Mute timers** is the **Mute timer alerts** switch. See [Home Assistant entities and actions](voice-satellite.md#home-assistant-entities-and-actions).
 - **Actions.** `vs_start_timer`, `vs_list_timers`, pause, resume, cancel and add or remove time, for automations and dashboard buttons. They are listed in the same section.
 - **Events.** Every timer fires an `esphome.kiosk_satellite_timer` event when it starts, changes, is cancelled, finishes or its alert is dismissed. See [Timer events](voice-satellite.md#timer-events).
+
+Home Assistant sends no timer changes while the kiosk is not connected to it. When the kiosk connects again, it checks its timers against the ones Home Assistant holds. A timer that finished in the meantime rings. A timer that was cancelled is removed. A paused or changed timer shows its new time. After an app restart, the timers Home Assistant still holds come back on screen. Home Assistant forgets its timers when it restarts, so the kiosk removes them as well, apart from any that would have finished by then, which ring.
 
 ## Fleets
 

@@ -287,6 +287,8 @@ const Map<String, String> subpageHints = {
   'Assistant': 'Pipelines, follow-ups',
   'Realtime': 'OpenAI, xAI Grok, Gemini, tools, talk over answers',
   'Conversation': 'What the overlay shows and for how long',
+  'Companion screens':
+      'Show voice sessions on other kiosks or another kiosk\'s here',
   // Ground Control's feature pages.
   'Voice Match': 'Recognition, Trimming and Isolation',
   'Vision Match':
@@ -1182,6 +1184,19 @@ const kioskDisablePullRefresh = SettingDef<bool>(
   offNote: 'settingOffUnderCompass',
 );
 
+// At a Glance tap actions run whether kiosk mode is on or not, as gestures
+// do. This is the kiosk-time opt-out, the Disable Gestures twin.
+const kioskDisableGlanceActions = SettingDef<bool>(
+  key: 'kiosk.disable_glance_actions',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Disable At a Glance tap actions',
+  description:
+      'Ignore the tap actions of At a Glance entities while kiosk mode is on.',
+  category: 'Kiosk',
+  dependsOn: 'kiosk.enabled',
+);
+
 // Gestures themselves are not a kiosk feature: anything configured on the
 // Gestures page works whenever the app is running. This is the kiosk-time
 // opt-out for the locked-down tablet whose owner wants nothing hidden
@@ -1616,6 +1631,23 @@ const lockdownAllowScreensaver = SettingDef<bool>(
       'deactivated until the lock lifts.',
   category: 'Lockdown',
   dependsOn: 'lockdown.enabled',
+);
+
+/// The At a Glance entities run their tap actions on the screensaver while
+/// Lockdown Mode holds. The shield lets touches through while the
+/// screensaver shows and the in-app shield passes only the ones that land
+/// on an entity with a tap action; everything else stays locked. Off by
+/// default: a locked tablet answers no touch.
+const lockdownAllowGlance = SettingDef<bool>(
+  key: 'lockdown.allow_glance',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Allow At a Glance tap actions',
+  description:
+      'Lets the At a Glance entities run their tap actions on the '
+      'screensaver while locked. The rest of the screen stays locked.',
+  category: 'Lockdown',
+  dependsOn: 'lockdown.allow_screensaver',
 );
 
 /// Voice Satellite keeps listening while Lockdown Mode holds: the wake
@@ -4391,11 +4423,27 @@ const screensaverMediaRecursive = SettingDef<bool>(
 // How long a video slide plays (issue #1298). Videos play to their end by
 // default, as they always have. 'interval' cuts one off once the slideshow's
 // seconds per photo run out, so a long clip does not hold the screen for
-// minutes. Each slideshow mode has its own row, like its interval.
-const _videoLengthOptions = ['full', 'interval'];
+// minutes. The numbers are a cap in seconds of their own (issue #1500): a
+// short clip still plays to its end and a long one stops at the cap, without
+// tying videos to how long photos show. Each slideshow mode has its own row,
+// like its interval.
+const _videoLengthOptions = [
+  'full',
+  'interval',
+  '15',
+  '30',
+  '60',
+  '120',
+  '300',
+];
 const _videoLengthLabels = {
   'full': 'Whole video',
   'interval': 'Same as photos',
+  '15': 'Up to 15 seconds',
+  '30': 'Up to 30 seconds',
+  '60': 'Up to 1 minute',
+  '120': 'Up to 2 minutes',
+  '300': 'Up to 5 minutes',
 };
 const _videoLengthDescription = 'How long each video plays before the next.';
 
@@ -6289,6 +6337,99 @@ const screensaverGlanceNowPlaying = SettingDef<bool>(
 /// readable across a room, which is the whole point of the row.
 const screensaverGlanceMax = 4;
 
+// A tap on a chip that has a tap action runs it, and the screensaver stays
+// up. This adds a buzz to that tap, at the strength the dashboard's
+// Haptics use. On by default: the tap runs something in the room, and the
+// buzz says it landed without anyone looking at the chip. A device
+// without a vibration motor ignores it.
+const screensaverGlanceHaptics = SettingDef<bool>(
+  key: 'screensaver.glance_haptics',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Haptic feedback',
+  description:
+      'Vibrate when you tap an entity that has a tap action. Requires a '
+      'vibration motor.',
+  category: 'Screensaver',
+  section: 'At a Glance',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_enabled',
+);
+
+// The audible twin of Haptic feedback, for the devices without a
+// vibration motor: a short wooden tock when a tap runs an action. It plays
+// on the media stream, the volume slider being a share of the media
+// volume.
+const screensaverGlanceTapSound = SettingDef<bool>(
+  key: 'screensaver.glance_tap_sound',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Play tap sounds',
+  description:
+      'Play a short sound when you tap an entity that has a tap action.',
+  category: 'Screensaver',
+  section: 'At a Glance',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_enabled',
+);
+
+const screensaverGlanceTapSoundVolume = SettingDef<num>(
+  key: 'screensaver.glance_tap_sound_volume',
+  type: SettingType.number,
+  defaultValue: 50,
+  min: 5,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Tap sound volume',
+  description: 'How loud the tap sound plays, as a share of the media volume.',
+  category: 'Screensaver',
+  section: 'At a Glance',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_tap_sound',
+);
+
+/// At a Glance > Ground Control Vision Match > Detect faces: who can run
+/// the entities' tap actions, anyone or the chosen people recognized at
+/// the kiosk. A tap from anyone else does nothing and leaves the
+/// screensaver up.
+const screensaverGlanceFaceWho = SettingDef<String>(
+  key: 'screensaver.glance_face_who',
+  type: SettingType.select,
+  defaultValue: 'anyone',
+  title: 'Detect faces',
+  description:
+      'With Chosen people, tap actions run only while one of the people '
+      'picked below is recognized at the kiosk.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'At a Glance',
+  options: ['anyone', 'people'],
+  optionLabels: {'anyone': 'Anyone', 'people': 'Chosen people'},
+  dependsOn: 'screensaver.glance_enabled',
+  alsoDependsOn: 'vision_match.face_recognition',
+  groundControl: 'vision',
+);
+
+/// Who can run the tap actions on Chosen people, stored like
+/// [voiceMatchPeople]. With nobody chosen, anyone recognized.
+const screensaverGlanceFacePeople = SettingDef<String>(
+  key: 'screensaver.glance_face_people',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'People',
+  description:
+      'Choose who can run the tap actions. If nobody is chosen, anyone '
+      'recognized can.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'At a Glance',
+  dependsOn: 'screensaver.glance_face_who',
+  dependsOnValue: 'people',
+  normalizer: normalizeVoiceMatchPeople,
+  groundControl: 'vision',
+);
+
 // default because turning it on asks for the camera. When on, the camera runs
 // only while the screensaver is showing.
 const screensaverDismissOnMotion = SettingDef<bool>(
@@ -6774,6 +6915,39 @@ const cameraScanScreenLight = SettingDef<bool>(
   hidden: true,
   perDevice: true,
 );
+
+/// Extra clockwise turn on top of the orientation the camera reports
+/// (issue #1616). Some vendor HALs report one fixed orientation for every
+/// USB webcam, so the frames arrive sideways and cannot be fixed on the
+/// device. Applied natively to every frame reader: face and hand
+/// detection, Vision Match, the camera preview, plugins, snapshots and the
+/// RTSP and intercom video. Per device, since it depends on how the camera
+/// is mounted.
+const cameraRotation = SettingDef<String>(
+  key: 'camera.rotation',
+  type: SettingType.select,
+  defaultValue: '0',
+  title: 'Camera rotation',
+  description: 'Turn the camera image if it shows sideways or upside down.',
+  category: 'Camera',
+  options: ['0', '90', '180', '270'],
+  optionLabels: {
+    '0': 'Automatic',
+    '90': '90° clockwise',
+    '180': '180°',
+    '270': '90° counterclockwise',
+  },
+  dependsOn: 'camera.enabled',
+  perDevice: true,
+);
+
+/// The [cameraRotation] value in degrees, 0 for anything unknown.
+int cameraRotationDegrees(String value) => switch (value) {
+  '90' => 90,
+  '180' => 180,
+  '270' => 270,
+  _ => 0,
+};
 
 // The tiers are the standard 4:3 ladder (640x480, 960x720, 1440x1080)
 // that Android cameras virtually always offer, so the "p" labels match
@@ -8900,6 +9074,19 @@ const visionMatchLinkGestureWho = SettingDef<String>(
   linksTo: 'gestures.face_who',
 );
 
+const visionMatchLinkGlanceWho = SettingDef<String>(
+  key: 'vision_match.link_glance_who',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Detect faces',
+  description: 'Screensaver > At a Glance > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_recognition',
+  linksTo: 'screensaver.glance_face_who',
+);
+
 const visionMatchLinkCalendarFocus = SettingDef<String>(
   key: 'vision_match.link_calendar_focus',
   type: SettingType.string,
@@ -8920,6 +9107,7 @@ const groundControlPeopleOf = {
   'kiosk.face_skip_pin': kioskFacePeople,
   'lockdown.face_disable': lockdownFacePeople,
   'gestures.face_who': gesturesFacePeople,
+  'screensaver.glance_face_who': screensaverGlanceFacePeople,
 };
 
 /// Show fingers gestures, on Ground Control.
@@ -9100,64 +9288,6 @@ const voiceMatchEndOnOtherVoice = SettingDef<bool>(
   subpage: 'Voice Match',
   section: 'Trimming',
   dependsOn: 'voice_match.enabled',
-);
-
-/// The Wake Word Verifier: Ground Control checks that the wake word was
-/// really said and stops the session when it wasn't, when the Wake Word
-/// Verifier is on in its own settings too. Sent with each Trimming session
-/// as `wake_word_verifier`.
-const voiceMatchWakeWordVerifier = SettingDef<bool>(
-  key: 'voice_match.wake_word_verifier',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Enable Wake Word Verifier',
-  description:
-      'The wake word is checked a moment after the kiosk wakes up. If '
-      'something else woke it up, like a TV across the room, it stops '
-      'listening without a sound. Needs the Wake Word Verifier on in Ground '
-      'Control.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  dependsOn: 'voice_match.end_on_other_voice',
-);
-
-/// Whether the Wake Word Verifier lets a wake word in the voice of someone
-/// enrolled pass whatever the check says. Off for a kiosk that an enrolled
-/// person's own talking wakes up. Sent as `verifier_trusts_enrolled`.
-const voiceMatchVerifierTrustEnrolled = SettingDef<bool>(
-  key: 'voice_match.verifier_trust_enrolled',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Trust enrolled voices',
-  description:
-      'A wake word in the voice of someone enrolled always passes the check. '
-      'Turn this off if your own voice wakes the kiosk up by mistake, like '
-      'during a conference call.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  dependsOn: 'voice_match.wake_word_verifier',
-);
-
-/// Wait for wake word verification: the kiosk asks Ground Control about the
-/// wake word before anything about the turn shows, chimes or reaches the
-/// assistant, and goes back to listening when it wasn't said. Off, the
-/// session starts at once and Ground Control stops it a moment in. Told to
-/// Ground Control as `verifier_waits`.
-const voiceMatchVerifierWait = SettingDef<bool>(
-  key: 'voice_match.verifier_wait',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Wait for wake word verification',
-  description:
-      'The wake word is verified before the chime plays and the voice '
-      'session shows on the screen. This reduces false wake word positives '
-      'but can add a small delay before the voice session starts.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  dependsOn: 'voice_match.wake_word_verifier',
 );
 
 /// The Wake Word Aligner: with Talk right after the wake word on, Ground
@@ -9611,6 +9741,89 @@ const voiceAnnouncementLinger = SettingDef<num>(
   step: 1,
   unit: 's',
   dependsOn: 'voice.enabled',
+);
+
+/// Companion screen mode: this kiosk stops being a voice satellite and
+/// shows the voice sessions of the kiosk that invited it instead. No
+/// microphone, no wake word and no Assist satellite in Home Assistant.
+///
+/// Nothing declares a dependency on it: the rows it hides are hidden by
+/// hand on both settings UIs, so flipping it never re-renders the page.
+const voiceCompanionMode = SettingDef<bool>(
+  key: 'voice.companion_mode',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable companion screen mode',
+  description:
+      'Display Voice Satellite sessions of another kiosk on this screen '
+      'instead of running Voice Satellite here.',
+  category: 'Voice Satellite',
+  subpage: 'Companion screens',
+  dependsOn: 'voice.enabled',
+  perDevice: true,
+);
+
+/// The Voice Satellite settings a companion screen hides: the kiosk whose
+/// session it is decides them. Everything else a companion screen hides is
+/// a whole page or a row of the Voice Satellite page, by hand on both UIs.
+const companionHiddenSettings = {
+  'voice.answer_linger',
+  'voice.results_linger',
+  'voice.announcement_linger',
+};
+
+/// Every companion screen setting. All of it belongs to the device: Fleet
+/// never syncs it and a clone of the kiosk does not take it along.
+const companionSettings = {
+  'voice.companion_mode',
+  'voice.companion_of',
+  'voice.companion_invite',
+  'voice.companion_screens',
+};
+
+/// The kiosk this companion screen shows, JSON `{id, name, address, port,
+/// tls, nonce, at}`; empty for none. The nonce of the accepted invitation
+/// is what the stream presents to it.
+const voiceCompanionOf = SettingDef<String>(
+  key: 'voice.companion_of',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Companion of',
+  description: 'Internal: the kiosk this companion screen shows.',
+  category: 'Voice Satellite',
+  hidden: true,
+  perDevice: true,
+  secret: true,
+);
+
+/// The invitation waiting on this companion screen, JSON `{nonce, from:
+/// {id, name, address, port, tls}, at, status}`: pending until answered,
+/// then accepted or declined until the inviting kiosk has read the answer.
+const voiceCompanionInvite = SettingDef<String>(
+  key: 'voice.companion_invite',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Companion screen invitation',
+  description: 'Internal: the invitation waiting for an answer.',
+  category: 'Voice Satellite',
+  hidden: true,
+  perDevice: true,
+  secret: true,
+);
+
+/// The companion screens of this kiosk, JSON list of `{id, name, address,
+/// port, tls, nonce, status, addedAt}` with status `pending`, `accepted`,
+/// `declined` or `left`.
+const voiceCompanionScreens = SettingDef<String>(
+  key: 'voice.companion_screens',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Companion screens',
+  description: 'Internal: the kiosks that show this one\'s voice sessions.',
+  category: 'Voice Satellite',
+  hidden: true,
+  perDevice: true,
+  secret: true,
 );
 
 /// The master switch for timers on this kiosk. Off, the ESPHome voice
@@ -10881,6 +11094,20 @@ const cameraPreferHls = SettingDef<bool>(
   category: 'Cameras',
 );
 
+// A live stream can take seconds to show its first frame, longer over
+// Wi-Fi (issue #1663). A still picture from each camera's snapshot source
+// fills the tile until then, and again while a dropped stream reconnects.
+// On by default: the tile is otherwise black, and each camera can turn its
+// own snapshot off.
+const cameraSnapshotWhileConnecting = SettingDef<bool>(
+  key: 'camera.snapshot_while_connecting',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show a snapshot while connecting',
+  description: 'Show a still picture until the live stream starts.',
+  category: 'Cameras',
+);
+
 // Sound only ever makes sense for one camera at a time: a grid playing four
 // microphones at once is noise, so the grid stays video-only and this toggle
 // applies where exactly one camera fills the view — a one-camera view, or a
@@ -11672,9 +11899,11 @@ const sendspinPlayerShortcut = SettingDef<bool>(
 );
 
 // ── Now Playing (Sendspin section) ─────────────────────────────────────
-// The full-screen music display that stands in for the screensaver. Its
-// own page: the rows decide what the screen does while music plays, not
-// how the player plays it.
+// The full-screen music display. It opens from Compass, the drawer, the
+// floating player and the commands with the Sendspin player on, and
+// sendspin.fullscreen also lets it stand in for the screensaver. Its own
+// page: the rows decide what the screen does while music plays, not how
+// the player plays it.
 
 const sendspinFullscreen = SettingDef<bool>(
   key: 'sendspin.fullscreen',
@@ -11703,7 +11932,7 @@ const sendspinFullscreenSplit = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'Screensaver',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinFullscreenPhotoFill = SettingDef<String>(
@@ -11738,6 +11967,40 @@ const sendspinFullscreenOverrideBrightness = SettingDef<bool>(
   dependsOn: 'sendspin.fullscreen_split',
 );
 
+/// The cover out of the shared player (issue #1662): a narrow pane beside
+/// the screensaver has more use for the track details than a small cover.
+/// The blurred backdrop stays.
+const sendspinFullscreenSplitHideArt = SettingDef<bool>(
+  key: 'sendspin.fullscreen_split_hide_art',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Hide album art',
+  description:
+      'Show only the track details and controls while Now Playing is '
+      'shown alongside a screensaver.',
+  category: 'Sendspin',
+  subpage: 'Now Playing',
+  section: 'Screensaver',
+  dependsOn: 'sendspin.fullscreen_split',
+);
+
+/// The lyrics out of the shared player (issue #1662): the pane is too
+/// narrow to sing along with, so its button and the lyrics go. The full
+/// screen player keeps both.
+const sendspinFullscreenSplitHideLyrics = SettingDef<bool>(
+  key: 'sendspin.fullscreen_split_hide_lyrics',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Hide lyrics',
+  description:
+      'Remove the lyrics button and lyrics while Now Playing is shown '
+      'alongside a screensaver.',
+  category: 'Sendspin',
+  subpage: 'Now Playing',
+  section: 'Screensaver',
+  dependsOn: 'sendspin.fullscreen_split',
+);
+
 /// The transport on the full-screen view: the same previous, play/pause
 /// and next buttons the large floating card carries, plus a progress bar
 /// that seeks where the server allows it. With controls on screen a tap
@@ -11756,7 +12019,7 @@ const sendspinFullscreenControls = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinFullscreenTextScale = SettingDef<num>(
@@ -11775,7 +12038,7 @@ const sendspinFullscreenTextScale = SettingDef<num>(
   max: 200,
   step: 5,
   unit: '%',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinFullscreenButtonScale = SettingDef<num>(
@@ -11825,7 +12088,7 @@ const sendspinFullscreenLayout = SettingDef<String>(
     'horizontal': 'Horizontal',
     'art_only': 'Album art only',
   },
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// The Horizontal mode switch [sendspinFullscreenLayout] replaced, as
@@ -11899,7 +12162,7 @@ const sendspinFullscreenMotion = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// Where the dashboard lands once Now Playing goes away (issue #899).
@@ -11923,7 +12186,7 @@ const sendspinFullscreenReturn = SettingDef<String>(
     'last': 'Last view',
     'custom': 'Chosen view',
   },
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// The view Chosen view goes to, picked from the instance's dashboards in
@@ -11952,7 +12215,7 @@ const sendspinFullscreenShortcut = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
   linksTo: 'ui.drawer_items',
 );
 
@@ -11968,7 +12231,7 @@ const sendspinSpeakerPill = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// The speakers the pill's group menu offers (issue #974), a JSON list of
@@ -12012,7 +12275,7 @@ const sendspinAudioQuality = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 /// Stores [sendspinSpeakerPillPlayers] as a clean list: strings only, each
@@ -12048,7 +12311,7 @@ const sendspinQueueArt = SettingDef<bool>(
   category: 'Sendspin',
   subpage: 'Now Playing',
   section: 'User Interface',
-  dependsOn: 'sendspin.fullscreen',
+  dependsOn: 'sendspin.player_active',
 );
 
 const sendspinLyrics = SettingDef<bool>(
@@ -15994,8 +16257,71 @@ const ledIdleStyle = SettingDef<String>(
   description: 'How the lights show while idle.',
   category: 'LED Control',
   section: 'Idle',
-  options: ['solid', 'breathe'],
-  optionLabels: {'solid': 'Solid', 'breathe': 'Breathing'},
+  // The looks in LedScene's ledIdleLooks, in the same order.
+  options: [
+    'solid',
+    'breathe',
+    'pulse',
+    'heartbeat',
+    'wave',
+    'shimmer',
+    'sparkle',
+    'flicker',
+    'comet',
+    'marquee',
+    'sweep',
+    'fan',
+    'fill',
+    'twin_orbit',
+    'pendulum',
+    'rainbow',
+    'color_cycle',
+    'rainbow_comet',
+    'rainbow_sparkle',
+    'candlelight',
+    'campfire',
+    'lava',
+    'northern_lights',
+    'sunset',
+    'ocean',
+    'frost',
+    'forest',
+    'candy_cane',
+    'holiday',
+    'neon',
+  ],
+  optionLabels: {
+    'solid': 'Solid',
+    'breathe': 'Breathing',
+    'pulse': 'Pulse',
+    'heartbeat': 'Heartbeat',
+    'wave': 'Wave',
+    'shimmer': 'Shimmer',
+    'sparkle': 'Sparkle',
+    'flicker': 'Flicker',
+    'comet': 'Comet',
+    'marquee': 'Marquee',
+    'sweep': 'Sweep',
+    'fan': 'Fan',
+    'fill': 'Fill',
+    'twin_orbit': 'Twin orbit',
+    'pendulum': 'Pendulum',
+    'rainbow': 'Rainbow',
+    'color_cycle': 'Color cycle',
+    'rainbow_comet': 'Rainbow comet',
+    'rainbow_sparkle': 'Rainbow sparkle',
+    'candlelight': 'Candlelight',
+    'campfire': 'Campfire',
+    'lava': 'Lava',
+    'northern_lights': 'Northern lights',
+    'sunset': 'Sunset',
+    'ocean': 'Ocean',
+    'frost': 'Frost',
+    'forest': 'Forest',
+    'candy_cane': 'Candy cane',
+    'holiday': 'Holiday',
+    'neon': 'Neon',
+  },
   dependsOn: 'led.idle.enabled',
 );
 
@@ -16361,6 +16687,7 @@ const List<SettingDef<Object>> allSettings = [
   kioskDisableContextMenus,
   kioskDisablePullRefresh,
   kioskDisableGestures,
+  kioskDisableGlanceActions,
   gestureMappings,
   gestureRemoteKeysEnabled,
   clapStrictness,
@@ -16392,6 +16719,7 @@ const List<SettingDef<Object>> allSettings = [
   lockdownAutoUnlockMinutes,
   lockdownBlackout,
   lockdownAllowScreensaver,
+  lockdownAllowGlance,
   lockdownAllowVoice,
   lockdownExitGesture,
   lockdownFaceDisable,
@@ -16694,6 +17022,11 @@ const List<SettingDef<Object>> allSettings = [
   // heading at the end of the subpage.
   screensaverGlanceEnabled,
   screensaverGlanceNowPlaying,
+  screensaverGlanceHaptics,
+  screensaverGlanceTapSound,
+  screensaverGlanceTapSoundVolume,
+  screensaverGlanceFaceWho,
+  screensaverGlanceFacePeople,
   screensaverGlanceEntities,
   screensaverGlanceScale,
   screensaverGlanceFont,
@@ -16727,6 +17060,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverPostponeOnPerson,
   cameraEnabled,
   cameraDevice,
+  cameraRotation,
   cameraScanScreenLight,
   cameraSnapshotResolution,
   cameraDisableDetectionSnapshots,
@@ -16832,9 +17166,6 @@ const List<SettingDef<Object>> allSettings = [
   voiceMatchShowSpeaker,
   voiceMatchAllowEnroll,
   voiceMatchEndOnOtherVoice,
-  voiceMatchWakeWordVerifier,
-  voiceMatchVerifierTrustEnrolled,
-  voiceMatchVerifierWait,
   voiceMatchWakeWordAligner,
   voiceMatchIsolation,
   visionMatchEnabled,
@@ -16853,6 +17184,7 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchLinkLockdownDisable,
   visionMatchLinkLockdownRelock,
   visionMatchLinkGestureWho,
+  visionMatchLinkGlanceWho,
   visionMatchLinkCalendarFocus,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,
@@ -16877,6 +17209,10 @@ const List<SettingDef<Object>> allSettings = [
   voiceAnswerLinger,
   voiceResultsLinger,
   voiceAnnouncementLinger,
+  voiceCompanionMode,
+  voiceCompanionOf,
+  voiceCompanionInvite,
+  voiceCompanionScreens,
   // The Timers page, in its groups' order: the untitled card, Shared
   // timers, When a timer ends, Text to Speech, Pills.
   timersEnabled,
@@ -16948,6 +17284,7 @@ const List<SettingDef<Object>> allSettings = [
   cameraAllowH265,
   cameraPreferMse,
   cameraPreferHls,
+  cameraSnapshotWhileConnecting,
   cameraSingleAudio,
   cameraPinchZoom,
   cameraAutoDismissSeconds,
@@ -17023,6 +17360,8 @@ const List<SettingDef<Object>> allSettings = [
   sendspinFullscreenSplit,
   sendspinFullscreenPhotoFill,
   sendspinFullscreenOverrideBrightness,
+  sendspinFullscreenSplitHideArt,
+  sendspinFullscreenSplitHideLyrics,
   sendspinLyricsEnabled,
   sendspinLyricsSource,
   sendspinLyricsFallback,

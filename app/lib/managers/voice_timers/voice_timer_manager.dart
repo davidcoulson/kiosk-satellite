@@ -440,7 +440,7 @@ class VoiceTimerManager extends Manager {
       enabled &&
       settings != null &&
       settings!.get(defs.voiceRuntime) == 'native' &&
-      settings!.get(defs.voiceEnabled);
+      settings!.voiceSatelliteOn;
 
   /// Enable timers: off, the kiosk shows and rings no timers at all
   /// (issue #1508).
@@ -515,8 +515,10 @@ class VoiceTimerManager extends Manager {
     );
   }
 
-  /// What the remote admin's Timers page draws: every timer this kiosk
-  /// shows, the ringing ones first, with the time left as of now.
+  /// What the remote admin's Timers page and the JS API's getTimers draw:
+  /// every timer this kiosk shows, the ringing ones first, with the time
+  /// left as of now. `endsAt` is epoch milliseconds on this kiosk's clock,
+  /// null while a timer is paused or ringing.
   Map<String, Object?> status() {
     final now = _clock();
     Map<String, Object?> row(VoiceTimer t) => {
@@ -528,6 +530,9 @@ class VoiceTimerManager extends Manager {
       'finished': t.finished,
       'origin': t.origin,
       'canEdit': canEdit(t),
+      'endsAt': t.active && !t.finished
+          ? t.startedAt + t.totalSeconds * 1000
+          : null,
     };
     final ringing = {for (final t in alerts.value) t.id};
     return {
@@ -883,6 +888,19 @@ class VoiceTimerManager extends Manager {
 
   bool get _showOnStart =>
       settings == null || settings!.get(defs.timersShowOnStart);
+
+  /// A running timer has Show Timers view when near completion's time or
+  /// less left, so the full screen view is there for it. Compass keeps the
+  /// view on screen then (issue #1671).
+  bool get nearCompletion {
+    final settings = this.settings;
+    if (settings == null || !_fullScreen) return false;
+    final lead = settings.get(defs.timersShowBeforeEnd).toInt();
+    final now = _clock();
+    return timers.value.any(
+      (t) => t.active && !t.finished && t.remaining(now) <= lead,
+    );
+  }
 
   /// The screensaver stays away while the view shows a timer that asks for
   /// attention: one that finished, or one inside the near completion

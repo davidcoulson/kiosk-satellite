@@ -2116,6 +2116,9 @@ class UiStringsZh extends UiStrings {
   String get gestureHoldMode => '切换页面保持模式';
 
   @override
+  String get gestureToggleEntity => '切换';
+
+  @override
   String get gestureRefresh => '刷新仪表盘';
 
   @override
@@ -3953,6 +3956,28 @@ class UiStringsZh extends UiStrings {
   String get pluginRequired => '必填';
 
   @override
+  String get pluginStorage => '存储';
+
+  @override
+  String get pluginStorageFiles => '插件文件';
+
+  @override
+  String get pluginStorageClearTitle => '清除插件文件？';
+
+  @override
+  String get pluginStorageClearMessage =>
+      '此操作会删除插件的文件。正在运行的插件会在没有这些文件的情况下重新启动。';
+
+  @override
+  String get pluginStorageReadError => '无法读取存储。';
+
+  @override
+  String get pluginStorageClearError => '无法清除文件。';
+
+  @override
+  String get pluginStorageNote => '插件在此 Kiosk 设备上下载或保存的文件。卸载插件时会将其删除。';
+
+  @override
   String get pluginAddPlugin => '添加插件';
 
   @override
@@ -5353,6 +5378,24 @@ class UiStringsZh extends UiStrings {
   String get settingCameraDeviceDescription => '选择使用的摄像头。';
 
   @override
+  String get settingCameraRotationTitle => '摄像头旋转';
+
+  @override
+  String get settingCameraRotationDescription => '摄像头画面横置或倒置时，旋转画面。';
+
+  @override
+  String get cameraRotationAutomatic => '自动';
+
+  @override
+  String get cameraRotationClockwise => '顺时针 90°';
+
+  @override
+  String get cameraRotationUpsideDown => '180°';
+
+  @override
+  String get cameraRotationCounterclockwise => '逆时针 90°';
+
+  @override
   String get settingCameraSnapshotResolutionTitle => '快照分辨率';
 
   @override
@@ -5887,6 +5930,14 @@ class UiStringsZh extends UiStrings {
   String get cameraStreamsEntityRequired => '必须提供 camera.* entityId';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource 必须为 auto、entity 或 off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      '必须提供 camera.* snapshotEntityId';
+
+  @override
   String get cameraStreamsWhepRequired => '必须提供有效的 WHEP 地址';
 
   @override
@@ -5978,6 +6029,13 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       '优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle => '连接时显示快照';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      '在实时视频流开始前显示一张静态画面。';
 
   @override
   String get settingCameraSingleAudioTitle => '单个摄像头时播放声音';
@@ -6124,6 +6182,21 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => '全屏视频流（可选）';
+
+  @override
+  String get cameraStreamsSnapshot => '连接时的快照';
+
+  @override
+  String get cameraStreamsSnapshotOwn => '来自此摄像头';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => '来自 Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => '来自 Home Assistant 摄像头';
+
+  @override
+  String get cameraStreamsSnapshotCamera => '快照摄像头';
 
   @override
   String get cameraStreamsWhep => 'WHEP 地址';
@@ -8626,6 +8699,9 @@ class UiStringsZh extends UiStrings {
   String get recognitionCardCalendarFocused => '日历已突出显示';
 
   @override
+  String get recognitionCardGlanceActionAllowed => '已允许点击操作';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => '存在传感器';
 
   @override
@@ -8635,6 +8711,10 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       '手势 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      '屏保 > 速览 > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -9639,6 +9719,13 @@ class UiStringsZh extends UiStrings {
       'Kiosk 模式开启时忽略“手势”页面配置的手势。';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle => '禁用速览点击操作';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Kiosk 模式开启时忽略速览实体的点击操作。';
+
+  @override
   String get kioskGestureTaps5 => '快速点击 5 次';
 
   @override
@@ -9743,6 +9830,90 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get settingLedIdleStyleOptionBreathe => '呼吸';
+
+  @override
+  String get settingLedIdleStyleOptionPulse => '脉冲';
+
+  @override
+  String get settingLedIdleStyleOptionHeartbeat => '心跳';
+
+  @override
+  String get settingLedIdleStyleOptionWave => '波浪';
+
+  @override
+  String get settingLedIdleStyleOptionShimmer => '微光';
+
+  @override
+  String get settingLedIdleStyleOptionSparkle => '闪烁';
+
+  @override
+  String get settingLedIdleStyleOptionFlicker => '摇曳';
+
+  @override
+  String get settingLedIdleStyleOptionComet => '彗星';
+
+  @override
+  String get settingLedIdleStyleOptionMarquee => '跑马灯';
+
+  @override
+  String get settingLedIdleStyleOptionSweep => '扫动';
+
+  @override
+  String get settingLedIdleStyleOptionFan => '风扇';
+
+  @override
+  String get settingLedIdleStyleOptionFill => '填充';
+
+  @override
+  String get settingLedIdleStyleOptionTwinOrbit => '双轨道';
+
+  @override
+  String get settingLedIdleStyleOptionPendulum => '钟摆';
+
+  @override
+  String get settingLedIdleStyleOptionRainbow => '彩虹';
+
+  @override
+  String get settingLedIdleStyleOptionColorCycle => '颜色循环';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowComet => '彩虹彗星';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowSparkle => '彩虹闪烁';
+
+  @override
+  String get settingLedIdleStyleOptionCandlelight => '烛光';
+
+  @override
+  String get settingLedIdleStyleOptionCampfire => '篝火';
+
+  @override
+  String get settingLedIdleStyleOptionLava => '熔岩';
+
+  @override
+  String get settingLedIdleStyleOptionNorthernLights => '北极光';
+
+  @override
+  String get settingLedIdleStyleOptionSunset => '日落';
+
+  @override
+  String get settingLedIdleStyleOptionOcean => '海洋';
+
+  @override
+  String get settingLedIdleStyleOptionFrost => '霜冻';
+
+  @override
+  String get settingLedIdleStyleOptionForest => '森林';
+
+  @override
+  String get settingLedIdleStyleOptionCandyCane => '拐杖糖';
+
+  @override
+  String get settingLedIdleStyleOptionHoliday => '节日';
+
+  @override
+  String get settingLedIdleStyleOptionNeon => '霓虹';
 
   @override
   String get settingLedVoiceEnabledTitle => '显示语音活动';
@@ -9915,6 +10086,13 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       '锁定期间允许运行屏保。“检测到运动时关闭屏保”会停用，直到解除锁定。';
+
+  @override
+  String get settingLockdownAllowGlanceTitle => '允许速览点击操作';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      '锁定期间，速览中的实体仍可在屏保上运行其点击操作。屏幕的其余部分保持锁定。';
 
   @override
   String get settingLockdownAllowVoiceTitle => '允许 Voice Satellite';
@@ -10418,6 +10596,20 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get mediaFillAlways => '始终';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtTitle => '隐藏专辑封面';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      '与屏保并排显示“正在播放”时，仅显示曲目信息和控制按钮。';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle => '隐藏歌词';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      '与屏保并排显示“正在播放”时，移除歌词按钮和歌词。';
 
   @override
   String get mediaPickPlayer => '选择播放器';
@@ -12276,6 +12468,15 @@ class UiStringsZh extends UiStrings {
   String get screensaverOverlayValue => '显示值';
 
   @override
+  String get screensaverOverlayTapAction => '点击操作';
+
+  @override
+  String get screensaverOverlayShowConfirmation => '显示确认';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp => '操作运行时显示一条消息。错误始终会显示。';
+
+  @override
   String get screensaverOverlayState => '状态';
 
   @override
@@ -12691,6 +12892,29 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       '在全屏“正在播放”页面中显示此行。显示歌词时隐藏。';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => '触觉反馈';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      '点击设有点击操作的实体时振动。需要振动马达。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      '点击设有点击操作的实体时播放一个短音。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      '点击音的音量，按媒体音量的比例计算。';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      '选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。';
 
   @override
   String get screensaverOverlayShowing => '显示内容';
@@ -13233,6 +13457,21 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get screensaverMediaVideoLengthInterval => '与照片相同';
+
+  @override
+  String get screensaverMediaVideoLength15 => '最长 15 秒';
+
+  @override
+  String get screensaverMediaVideoLength30 => '最长 30 秒';
+
+  @override
+  String get screensaverMediaVideoLength60 => '最长 1 分钟';
+
+  @override
+  String get screensaverMediaVideoLength120 => '最长 2 分钟';
+
+  @override
+  String get screensaverMediaVideoLength300 => '最长 5 分钟';
 
   @override
   String get settingScreensaverImageIntervalDescription => '每张图片切换前显示的时长。';
@@ -14635,6 +14874,138 @@ class UiStringsZh extends UiStrings {
   String get voiceChimesSoundsHint => '唤醒、完成、错误和播报声音';
 
   @override
+  String get voiceCompanionScreens => '伴随屏幕';
+
+  @override
+  String get voiceCompanionScreensHint => '在其他 Kiosk 设备上显示语音会话，或在此显示其他设备的语音会话';
+
+  @override
+  String get voiceCompanionPairedScreens => '已配对的伴随屏幕';
+
+  @override
+  String get voiceCompanionRemoved => '已移除';
+
+  @override
+  String get voiceCompanionNotConnected => '未连接';
+
+  @override
+  String get voiceCompanionInvitation => '邀请';
+
+  @override
+  String get voiceCompanionInvitationRow => '邀请在此屏幕上显示其语音会话。';
+
+  @override
+  String get voiceCompanionDecline => '拒绝';
+
+  @override
+  String get voiceCompanionAccept => '接受';
+
+  @override
+  String get voiceCompanionShows => '已配对的 Kiosk 设备';
+
+  @override
+  String get voiceCompanionRefused => '该设备的列表中已不再包含此屏幕。';
+
+  @override
+  String get voiceCompanionShowsHere => '其 Voice Satellite 会话将显示在此屏幕上。';
+
+  @override
+  String get voiceCompanionWaiting =>
+      '正在等待邀请。请在此屏幕要显示其语音会话的 Kiosk 设备上，打开 Voice Satellite、伴随屏幕，然后添加此屏幕。';
+
+  @override
+  String get voiceCompanionStopTitle => '停止显示此设备？';
+
+  @override
+  String get voiceCompanionStopMessage => '其语音会话将不再显示在这里。该设备可以再次邀请此屏幕。';
+
+  @override
+  String get voiceCompanionRemove => '移除';
+
+  @override
+  String get voiceCompanionAdd => '添加伴随屏幕';
+
+  @override
+  String get voiceCompanionAddHelp =>
+      '伴随屏幕会显示此 Kiosk 设备的 Voice Satellite 会话。请先在该设备上开启伴随屏幕模式。';
+
+  @override
+  String get voiceCompanionPending => '等待设备确认';
+
+  @override
+  String get voiceCompanionDeclined => '已拒绝邀请';
+
+  @override
+  String get voiceCompanionLeft => '已停止显示此设备';
+
+  @override
+  String get voiceCompanionShowsThis => '显示此设备的 Voice Satellite 会话。';
+
+  @override
+  String get voiceCompanionRemoveMessage => '此 Kiosk 设备的语音会话将不再显示在该屏幕上。';
+
+  @override
+  String get voiceCompanionUnsupported => '需要更新版本的 Kiosk Satellite';
+
+  @override
+  String get voiceCompanionModeOffThere => '该设备未开启伴随屏幕模式';
+
+  @override
+  String get voiceCompanionShowsAnother => '显示其他设备';
+
+  @override
+  String get voiceCompanionNoKiosks => '在此网络中未找到其他 Kiosk 设备。';
+
+  @override
+  String get voiceCompanionInviteTitle => '伴随屏幕邀请';
+
+  @override
+  String get voiceCompanionInviteMessage =>
+      '从现在起，其语音会话将显示在此屏幕上。你可以随时在设置、Voice Satellite、伴随屏幕中停止。';
+
+  @override
+  String get voiceCompanionStatusWaiting => '伴随屏幕。正在等待邀请。';
+
+  @override
+  String get voiceCompanionNotPaired => '未配对';
+
+  @override
+  String get voiceCompanionErrorVoiceOff => '此 Kiosk 设备上的 Voice Satellite 已关闭';
+
+  @override
+  String get voiceCompanionErrorOffline => '该设备不在线';
+
+  @override
+  String get voiceCompanionErrorListed => '该设备已在列表中';
+
+  @override
+  String get voiceCompanionErrorNoAnswer => '该设备没有响应';
+
+  @override
+  String get voiceCompanionErrorRefused => '该设备拒绝了邀请';
+
+  @override
+  String get voiceCompanionErrorNoScreen => '没有此伴随屏幕';
+
+  @override
+  String get voiceCompanionErrorNoInvite => '没有待处理的邀请';
+
+  @override
+  String get voiceCompanionErrorNotCompanion => '不是伴随屏幕';
+
+  @override
+  String get settingVoiceCompanionModeTitle => '启用伴随屏幕模式';
+
+  @override
+  String get settingVoiceCompanionModeDescription =>
+      '在此屏幕上显示其他 Kiosk 设备的 Voice Satellite 会话，而不是在此运行 Voice Satellite。';
+
+  @override
+  String voiceCompanionShowsSessionsOf(String name) {
+    return '显示 $name 的语音会话。';
+  }
+
+  @override
   String get settingVoiceShowCommandTitle => '显示你说的内容';
 
   @override
@@ -14813,9 +15184,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -15658,27 +16026,6 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如房间另一头的电视，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      '由已录入的人的声音说出的唤醒词始终通过检查。如果你自己的声音会误唤醒信息亭，例如在电话会议期间，请关闭此项。';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';
@@ -19077,6 +19424,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get gestureHoldMode => '切换页面保持模式';
 
   @override
+  String get gestureToggleEntity => '切换';
+
+  @override
   String get gestureRefresh => '刷新仪表盘';
 
   @override
@@ -20914,6 +21264,28 @@ class UiStringsZhCn extends UiStringsZh {
   String get pluginRequired => '必填';
 
   @override
+  String get pluginStorage => '存储';
+
+  @override
+  String get pluginStorageFiles => '插件文件';
+
+  @override
+  String get pluginStorageClearTitle => '清除插件文件？';
+
+  @override
+  String get pluginStorageClearMessage =>
+      '此操作会删除插件的文件。正在运行的插件会在没有这些文件的情况下重新启动。';
+
+  @override
+  String get pluginStorageReadError => '无法读取存储。';
+
+  @override
+  String get pluginStorageClearError => '无法清除文件。';
+
+  @override
+  String get pluginStorageNote => '插件在此 Kiosk 设备上下载或保存的文件。卸载插件时会将其删除。';
+
+  @override
   String get pluginAddPlugin => '添加插件';
 
   @override
@@ -22314,6 +22686,24 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingCameraDeviceDescription => '选择使用的摄像头。';
 
   @override
+  String get settingCameraRotationTitle => '摄像头旋转';
+
+  @override
+  String get settingCameraRotationDescription => '摄像头画面横置或倒置时，旋转画面。';
+
+  @override
+  String get cameraRotationAutomatic => '自动';
+
+  @override
+  String get cameraRotationClockwise => '顺时针 90°';
+
+  @override
+  String get cameraRotationUpsideDown => '180°';
+
+  @override
+  String get cameraRotationCounterclockwise => '逆时针 90°';
+
+  @override
   String get settingCameraSnapshotResolutionTitle => '快照分辨率';
 
   @override
@@ -22848,6 +23238,14 @@ class UiStringsZhCn extends UiStringsZh {
   String get cameraStreamsEntityRequired => '必须提供 camera.* entityId';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource 必须为 auto、entity 或 off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      '必须提供 camera.* snapshotEntityId';
+
+  @override
   String get cameraStreamsWhepRequired => '必须提供有效的 WHEP 地址';
 
   @override
@@ -22939,6 +23337,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingCameraPreferHlsDescription =>
       '优先通过 HLS 播放 Home Assistant 摄像头视频流，适用于无法播放 WebRTC 的设备，会增加数秒延迟。';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle => '连接时显示快照';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      '在实时视频流开始前显示一张静态画面。';
 
   @override
   String get settingCameraSingleAudioTitle => '单个摄像头时播放声音';
@@ -23085,6 +23490,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get cameraStreamsFullscreen => '全屏视频流（可选）';
+
+  @override
+  String get cameraStreamsSnapshot => '连接时的快照';
+
+  @override
+  String get cameraStreamsSnapshotOwn => '来自此摄像头';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => '来自 Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => '来自 Home Assistant 摄像头';
+
+  @override
+  String get cameraStreamsSnapshotCamera => '快照摄像头';
 
   @override
   String get cameraStreamsWhep => 'WHEP 地址';
@@ -25587,6 +26007,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get recognitionCardCalendarFocused => '日历已突出显示';
 
   @override
+  String get recognitionCardGlanceActionAllowed => '已允许点击操作';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => '存在传感器';
 
   @override
@@ -25596,6 +26019,10 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       '手势 > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      '屏保 > 速览 > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -26600,6 +27027,13 @@ class UiStringsZhCn extends UiStringsZh {
       'Kiosk 模式开启时忽略“手势”页面配置的手势。';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle => '禁用速览点击操作';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Kiosk 模式开启时忽略速览实体的点击操作。';
+
+  @override
   String get kioskGestureTaps5 => '快速点击 5 次';
 
   @override
@@ -26704,6 +27138,90 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get settingLedIdleStyleOptionBreathe => '呼吸';
+
+  @override
+  String get settingLedIdleStyleOptionPulse => '脉冲';
+
+  @override
+  String get settingLedIdleStyleOptionHeartbeat => '心跳';
+
+  @override
+  String get settingLedIdleStyleOptionWave => '波浪';
+
+  @override
+  String get settingLedIdleStyleOptionShimmer => '微光';
+
+  @override
+  String get settingLedIdleStyleOptionSparkle => '闪烁';
+
+  @override
+  String get settingLedIdleStyleOptionFlicker => '摇曳';
+
+  @override
+  String get settingLedIdleStyleOptionComet => '彗星';
+
+  @override
+  String get settingLedIdleStyleOptionMarquee => '跑马灯';
+
+  @override
+  String get settingLedIdleStyleOptionSweep => '扫动';
+
+  @override
+  String get settingLedIdleStyleOptionFan => '风扇';
+
+  @override
+  String get settingLedIdleStyleOptionFill => '填充';
+
+  @override
+  String get settingLedIdleStyleOptionTwinOrbit => '双轨道';
+
+  @override
+  String get settingLedIdleStyleOptionPendulum => '钟摆';
+
+  @override
+  String get settingLedIdleStyleOptionRainbow => '彩虹';
+
+  @override
+  String get settingLedIdleStyleOptionColorCycle => '颜色循环';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowComet => '彩虹彗星';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowSparkle => '彩虹闪烁';
+
+  @override
+  String get settingLedIdleStyleOptionCandlelight => '烛光';
+
+  @override
+  String get settingLedIdleStyleOptionCampfire => '篝火';
+
+  @override
+  String get settingLedIdleStyleOptionLava => '熔岩';
+
+  @override
+  String get settingLedIdleStyleOptionNorthernLights => '北极光';
+
+  @override
+  String get settingLedIdleStyleOptionSunset => '日落';
+
+  @override
+  String get settingLedIdleStyleOptionOcean => '海洋';
+
+  @override
+  String get settingLedIdleStyleOptionFrost => '霜冻';
+
+  @override
+  String get settingLedIdleStyleOptionForest => '森林';
+
+  @override
+  String get settingLedIdleStyleOptionCandyCane => '拐杖糖';
+
+  @override
+  String get settingLedIdleStyleOptionHoliday => '节日';
+
+  @override
+  String get settingLedIdleStyleOptionNeon => '霓虹';
 
   @override
   String get settingLedVoiceEnabledTitle => '显示语音活动';
@@ -26876,6 +27394,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       '锁定期间允许运行屏保。“检测到运动时关闭屏保”会停用，直到解除锁定。';
+
+  @override
+  String get settingLockdownAllowGlanceTitle => '允许速览点击操作';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      '锁定期间，速览中的实体仍可在屏保上运行其点击操作。屏幕的其余部分保持锁定。';
 
   @override
   String get settingLockdownAllowVoiceTitle => '允许 Voice Satellite';
@@ -27379,6 +27904,20 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get mediaFillAlways => '始终';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtTitle => '隐藏专辑封面';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      '与屏保并排显示“正在播放”时，仅显示曲目信息和控制按钮。';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle => '隐藏歌词';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      '与屏保并排显示“正在播放”时，移除歌词按钮和歌词。';
 
   @override
   String get mediaPickPlayer => '选择播放器';
@@ -29237,6 +29776,15 @@ class UiStringsZhCn extends UiStringsZh {
   String get screensaverOverlayValue => '显示值';
 
   @override
+  String get screensaverOverlayTapAction => '点击操作';
+
+  @override
+  String get screensaverOverlayShowConfirmation => '显示确认';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp => '操作运行时显示一条消息。错误始终会显示。';
+
+  @override
   String get screensaverOverlayState => '状态';
 
   @override
@@ -29652,6 +30200,29 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       '在全屏“正在播放”页面中显示此行。显示歌词时隐藏。';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => '触觉反馈';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      '点击设有点击操作的实体时振动。需要振动马达。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      '点击设有点击操作的实体时播放一个短音。';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      '点击音的音量，按媒体音量的比例计算。';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      '选择“指定人员”时，只有在 Kiosk 前识别到下方选中的某个人时，点击操作才会运行。';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      '选择谁可以使用点击操作。如果没有选择任何人，任何已识别的人都可以。';
 
   @override
   String get screensaverOverlayShowing => '显示内容';
@@ -30194,6 +30765,21 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get screensaverMediaVideoLengthInterval => '与照片相同';
+
+  @override
+  String get screensaverMediaVideoLength15 => '最长 15 秒';
+
+  @override
+  String get screensaverMediaVideoLength30 => '最长 30 秒';
+
+  @override
+  String get screensaverMediaVideoLength60 => '最长 1 分钟';
+
+  @override
+  String get screensaverMediaVideoLength120 => '最长 2 分钟';
+
+  @override
+  String get screensaverMediaVideoLength300 => '最长 5 分钟';
 
   @override
   String get settingScreensaverImageIntervalDescription => '每张图片切换前显示的时长。';
@@ -31596,6 +32182,138 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceChimesSoundsHint => '唤醒、完成、错误和播报声音';
 
   @override
+  String get voiceCompanionScreens => '伴随屏幕';
+
+  @override
+  String get voiceCompanionScreensHint => '在其他 Kiosk 设备上显示语音会话，或在此显示其他设备的语音会话';
+
+  @override
+  String get voiceCompanionPairedScreens => '已配对的伴随屏幕';
+
+  @override
+  String get voiceCompanionRemoved => '已移除';
+
+  @override
+  String get voiceCompanionNotConnected => '未连接';
+
+  @override
+  String get voiceCompanionInvitation => '邀请';
+
+  @override
+  String get voiceCompanionInvitationRow => '邀请在此屏幕上显示其语音会话。';
+
+  @override
+  String get voiceCompanionDecline => '拒绝';
+
+  @override
+  String get voiceCompanionAccept => '接受';
+
+  @override
+  String get voiceCompanionShows => '已配对的 Kiosk 设备';
+
+  @override
+  String get voiceCompanionRefused => '该设备的列表中已不再包含此屏幕。';
+
+  @override
+  String get voiceCompanionShowsHere => '其 Voice Satellite 会话将显示在此屏幕上。';
+
+  @override
+  String get voiceCompanionWaiting =>
+      '正在等待邀请。请在此屏幕要显示其语音会话的 Kiosk 设备上，打开 Voice Satellite、伴随屏幕，然后添加此屏幕。';
+
+  @override
+  String get voiceCompanionStopTitle => '停止显示此设备？';
+
+  @override
+  String get voiceCompanionStopMessage => '其语音会话将不再显示在这里。该设备可以再次邀请此屏幕。';
+
+  @override
+  String get voiceCompanionRemove => '移除';
+
+  @override
+  String get voiceCompanionAdd => '添加伴随屏幕';
+
+  @override
+  String get voiceCompanionAddHelp =>
+      '伴随屏幕会显示此 Kiosk 设备的 Voice Satellite 会话。请先在该设备上开启伴随屏幕模式。';
+
+  @override
+  String get voiceCompanionPending => '等待设备确认';
+
+  @override
+  String get voiceCompanionDeclined => '已拒绝邀请';
+
+  @override
+  String get voiceCompanionLeft => '已停止显示此设备';
+
+  @override
+  String get voiceCompanionShowsThis => '显示此设备的 Voice Satellite 会话。';
+
+  @override
+  String get voiceCompanionRemoveMessage => '此 Kiosk 设备的语音会话将不再显示在该屏幕上。';
+
+  @override
+  String get voiceCompanionUnsupported => '需要更新版本的 Kiosk Satellite';
+
+  @override
+  String get voiceCompanionModeOffThere => '该设备未开启伴随屏幕模式';
+
+  @override
+  String get voiceCompanionShowsAnother => '显示其他设备';
+
+  @override
+  String get voiceCompanionNoKiosks => '在此网络中未找到其他 Kiosk 设备。';
+
+  @override
+  String get voiceCompanionInviteTitle => '伴随屏幕邀请';
+
+  @override
+  String get voiceCompanionInviteMessage =>
+      '从现在起，其语音会话将显示在此屏幕上。你可以随时在设置、Voice Satellite、伴随屏幕中停止。';
+
+  @override
+  String get voiceCompanionStatusWaiting => '伴随屏幕。正在等待邀请。';
+
+  @override
+  String get voiceCompanionNotPaired => '未配对';
+
+  @override
+  String get voiceCompanionErrorVoiceOff => '此 Kiosk 设备上的 Voice Satellite 已关闭';
+
+  @override
+  String get voiceCompanionErrorOffline => '该设备不在线';
+
+  @override
+  String get voiceCompanionErrorListed => '该设备已在列表中';
+
+  @override
+  String get voiceCompanionErrorNoAnswer => '该设备没有响应';
+
+  @override
+  String get voiceCompanionErrorRefused => '该设备拒绝了邀请';
+
+  @override
+  String get voiceCompanionErrorNoScreen => '没有此伴随屏幕';
+
+  @override
+  String get voiceCompanionErrorNoInvite => '没有待处理的邀请';
+
+  @override
+  String get voiceCompanionErrorNotCompanion => '不是伴随屏幕';
+
+  @override
+  String get settingVoiceCompanionModeTitle => '启用伴随屏幕模式';
+
+  @override
+  String get settingVoiceCompanionModeDescription =>
+      '在此屏幕上显示其他 Kiosk 设备的 Voice Satellite 会话，而不是在此运行 Voice Satellite。';
+
+  @override
+  String voiceCompanionShowsSessionsOf(String name) {
+    return '显示 $name 的语音会话。';
+  }
+
+  @override
   String get settingVoiceShowCommandTitle => '显示你说的内容';
 
   @override
@@ -31774,9 +32492,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -32619,27 +33334,6 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如房间另一头的电视，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      '由已录入的人的声音说出的唤醒词始终通过检查。如果你自己的声音会误唤醒信息亭，例如在电话会议期间，请关闭此项。';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';

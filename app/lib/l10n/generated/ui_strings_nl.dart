@@ -2184,6 +2184,9 @@ class UiStringsNl extends UiStrings {
   String get gestureHoldMode => 'Wachtstand aan/uit';
 
   @override
+  String get gestureToggleEntity => 'Schakelen';
+
+  @override
   String get gestureRefresh => 'Dashboard vernieuwen';
 
   @override
@@ -4074,6 +4077,30 @@ class UiStringsNl extends UiStrings {
   String get pluginRequired => 'Verplicht';
 
   @override
+  String get pluginStorage => 'Opslag';
+
+  @override
+  String get pluginStorageFiles => 'Plug-inbestanden';
+
+  @override
+  String get pluginStorageClearTitle => 'Plug-inbestanden wissen?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Hiermee worden de bestanden van de plug-in verwijderd. Een actieve plug-in start opnieuw zonder deze bestanden.';
+
+  @override
+  String get pluginStorageReadError => 'De opslag kon niet worden uitgelezen.';
+
+  @override
+  String get pluginStorageClearError =>
+      'De bestanden konden niet worden gewist.';
+
+  @override
+  String get pluginStorageNote =>
+      'Bestanden die de plug-in op deze kiosk heeft gedownload of opgeslagen. Ze worden verwijderd als je de plug-in verwijdert.';
+
+  @override
   String get pluginAddPlugin => 'Plug-in toevoegen';
 
   @override
@@ -5596,6 +5623,25 @@ class UiStringsNl extends UiStrings {
       'De camera die moet worden gebruikt.';
 
   @override
+  String get settingCameraRotationTitle => 'Camerarotatie';
+
+  @override
+  String get settingCameraRotationDescription =>
+      'Draai het camerabeeld als het op zijn kant of ondersteboven staat.';
+
+  @override
+  String get cameraRotationAutomatic => 'Automatisch';
+
+  @override
+  String get cameraRotationClockwise => '90° met de klok mee';
+
+  @override
+  String get cameraRotationUpsideDown => '180°';
+
+  @override
+  String get cameraRotationCounterclockwise => '90° tegen de klok in';
+
+  @override
   String get settingCameraSnapshotResolutionTitle =>
       'Resolutie van momentopnamen';
 
@@ -6165,6 +6211,14 @@ class UiStringsNl extends UiStrings {
       'een camera.*-entiteits-ID is vereist';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource moet auto, entity of off zijn';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'een camera.*-snapshotEntityId is vereist';
+
+  @override
   String get cameraStreamsWhepRequired => 'geldige WHEP URL vereist';
 
   @override
@@ -6262,6 +6316,14 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Stream Home Assistant-camera\'s bij voorkeur via HLS. Bedoeld voor apparaten die WebRTC niet kunnen afspelen; dit voegt enkele seconden vertraging toe.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Momentopname tonen tijdens verbinden';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Toon een stilstaand beeld tot de livestream start.';
 
   @override
   String get settingCameraSingleAudioTitle =>
@@ -6415,6 +6477,21 @@ class UiStringsNl extends UiStrings {
   @override
   String get cameraStreamsFullscreen =>
       'Stream voor volledig scherm (optioneel)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Momentopname tijdens verbinden';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'Van deze camera';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'Van Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'Van een Home Assistant-camera';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Camera voor momentopname';
 
   @override
   String get cameraStreamsWhep => 'WHEP-URL';
@@ -9080,6 +9157,9 @@ class UiStringsNl extends UiStrings {
   String get recognitionCardCalendarFocused => 'Agenda uitgelicht';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Tikactie toegestaan';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Aanwezigheidssensoren';
 
   @override
@@ -9089,6 +9169,10 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gebaren > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Schermbeveiliging > In één oogopslag > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -10170,6 +10254,14 @@ class UiStringsNl extends UiStrings {
       'Negeer de gebaren van de pagina Gebaren zolang de kioskmodus aanstaat.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Tikacties van In één oogopslag uitschakelen';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Negeer de tikacties van entiteiten in In één oogopslag zolang de kioskmodus aanstaat.';
+
+  @override
   String get kioskGestureTaps5 => '5 snelle tikken';
 
   @override
@@ -10284,6 +10376,90 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get settingLedIdleStyleOptionBreathe => 'Ademend';
+
+  @override
+  String get settingLedIdleStyleOptionPulse => 'Puls';
+
+  @override
+  String get settingLedIdleStyleOptionHeartbeat => 'Hartslag';
+
+  @override
+  String get settingLedIdleStyleOptionWave => 'Golf';
+
+  @override
+  String get settingLedIdleStyleOptionShimmer => 'Glinstering';
+
+  @override
+  String get settingLedIdleStyleOptionSparkle => 'Fonkeling';
+
+  @override
+  String get settingLedIdleStyleOptionFlicker => 'Flikkering';
+
+  @override
+  String get settingLedIdleStyleOptionComet => 'Komeet';
+
+  @override
+  String get settingLedIdleStyleOptionMarquee => 'Looplicht';
+
+  @override
+  String get settingLedIdleStyleOptionSweep => 'Zwaai';
+
+  @override
+  String get settingLedIdleStyleOptionFan => 'Ventilator';
+
+  @override
+  String get settingLedIdleStyleOptionFill => 'Vullen';
+
+  @override
+  String get settingLedIdleStyleOptionTwinOrbit => 'Dubbele baan';
+
+  @override
+  String get settingLedIdleStyleOptionPendulum => 'Slinger';
+
+  @override
+  String get settingLedIdleStyleOptionRainbow => 'Regenboog';
+
+  @override
+  String get settingLedIdleStyleOptionColorCycle => 'Kleurenwissel';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowComet => 'Regenboogkomeet';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowSparkle => 'Regenboogfonkeling';
+
+  @override
+  String get settingLedIdleStyleOptionCandlelight => 'Kaarslicht';
+
+  @override
+  String get settingLedIdleStyleOptionCampfire => 'Kampvuur';
+
+  @override
+  String get settingLedIdleStyleOptionLava => 'Lava';
+
+  @override
+  String get settingLedIdleStyleOptionNorthernLights => 'Noorderlicht';
+
+  @override
+  String get settingLedIdleStyleOptionSunset => 'Zonsondergang';
+
+  @override
+  String get settingLedIdleStyleOptionOcean => 'Oceaan';
+
+  @override
+  String get settingLedIdleStyleOptionFrost => 'Vorst';
+
+  @override
+  String get settingLedIdleStyleOptionForest => 'Bos';
+
+  @override
+  String get settingLedIdleStyleOptionCandyCane => 'Zuurstok';
+
+  @override
+  String get settingLedIdleStyleOptionHoliday => 'Feestelijk';
+
+  @override
+  String get settingLedIdleStyleOptionNeon => 'Neon';
 
   @override
   String get settingLedVoiceEnabledTitle => 'Spraakactiviteit tonen';
@@ -10480,6 +10656,14 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Laat de schermbeveiliging actief zijn terwijl het scherm is vergrendeld. Sluiten bij beweging blijft uitgeschakeld totdat de vergrendeling wordt opgeheven.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Tikacties van In één oogopslag toestaan';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Laat de entiteiten van In één oogopslag hun tikacties uitvoeren op de schermbeveiliging terwijl het scherm is vergrendeld. De rest van het scherm blijft vergrendeld.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Voice Satellite toestaan';
@@ -11014,6 +11198,22 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get mediaFillAlways => 'Altijd';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Albumhoes verbergen';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Toon alleen de nummergegevens en bediening wanneer Speelt nu naast een schermbeveiliging wordt getoond.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Songteksten verbergen';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Verwijder de songtekstknop en de songteksten wanneer Speelt nu naast een schermbeveiliging wordt getoond.';
 
   @override
   String get mediaPickPlayer => 'Kies een speler';
@@ -12996,6 +13196,16 @@ class UiStringsNl extends UiStrings {
   String get screensaverOverlayValue => 'Weergegeven waarde';
 
   @override
+  String get screensaverOverlayTapAction => 'Tikactie';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Bevestiging tonen';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Toon een bericht wanneer de actie wordt uitgevoerd. Fouten worden altijd getoond.';
+
+  @override
   String get screensaverOverlayState => 'Status';
 
   @override
@@ -13448,6 +13658,29 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Toon de rij op de schermvullende weergave van Speelt nu. De rij blijft verborgen wanneer songteksten worden getoond.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Haptische feedback';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Geef een trilsignaal bij het tikken op een entiteit met een tikactie. Hiervoor is een trilmechanisme vereist.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Speel een kort geluid af bij het tikken op een entiteit met een tikactie.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Hoe luid het tikgeluid klinkt, als deel van het mediavolume.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Met Gekozen personen werken tikacties alleen terwijl een van de personen die hieronder zijn gekozen bij de kiosk wordt herkend.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Kies wie tikacties mag gebruiken. Is er niemand gekozen, dan mag iedereen die herkend wordt dat.';
 
   @override
   String get screensaverOverlayShowing => 'Wordt getoond';
@@ -14034,6 +14267,21 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get screensaverMediaVideoLengthInterval => 'Zoals foto\'s';
+
+  @override
+  String get screensaverMediaVideoLength15 => 'Tot 15 seconden';
+
+  @override
+  String get screensaverMediaVideoLength30 => 'Tot 30 seconden';
+
+  @override
+  String get screensaverMediaVideoLength60 => 'Tot 1 minuut';
+
+  @override
+  String get screensaverMediaVideoLength120 => 'Tot 2 minuten';
+
+  @override
+  String get screensaverMediaVideoLength300 => 'Tot 5 minuten';
 
   @override
   String get settingScreensaverImageIntervalDescription =>
@@ -15569,6 +15817,153 @@ class UiStringsNl extends UiStrings {
       'Wek-, gereed-, fout- en aankondigingsgeluiden';
 
   @override
+  String get voiceCompanionScreens => 'Begeleidende schermen';
+
+  @override
+  String get voiceCompanionScreensHint =>
+      'Spraaksessies op andere kiosken tonen of die van een andere kiosk hier';
+
+  @override
+  String get voiceCompanionPairedScreens => 'Gekoppelde begeleidende schermen';
+
+  @override
+  String get voiceCompanionRemoved => 'Verwijderd';
+
+  @override
+  String get voiceCompanionNotConnected => 'Niet verbonden';
+
+  @override
+  String get voiceCompanionInvitation => 'Uitnodiging';
+
+  @override
+  String get voiceCompanionInvitationRow =>
+      'Uitnodiging om de spraaksessies op dit scherm te tonen.';
+
+  @override
+  String get voiceCompanionDecline => 'Afwijzen';
+
+  @override
+  String get voiceCompanionAccept => 'Accepteren';
+
+  @override
+  String get voiceCompanionShows => 'Gekoppelde kiosk';
+
+  @override
+  String get voiceCompanionRefused =>
+      'Die kiosk heeft dit scherm niet meer in de lijst.';
+
+  @override
+  String get voiceCompanionShowsHere =>
+      'De Voice Satellite-sessies worden op dit scherm getoond.';
+
+  @override
+  String get voiceCompanionWaiting =>
+      'Wachten op een uitnodiging. Open op de kiosk waarvan dit scherm de spraaksessies moet tonen Voice Satellite, Begeleidende schermen en voeg dit scherm toe.';
+
+  @override
+  String get voiceCompanionStopTitle => 'Deze kiosk niet meer tonen?';
+
+  @override
+  String get voiceCompanionStopMessage =>
+      'De spraaksessies worden hier niet meer getoond. Die kiosk kan dit scherm opnieuw uitnodigen.';
+
+  @override
+  String get voiceCompanionRemove => 'Verwijderen';
+
+  @override
+  String get voiceCompanionAdd => 'Begeleidend scherm toevoegen';
+
+  @override
+  String get voiceCompanionAddHelp =>
+      'Een begeleidend scherm toont de Voice Satellite-sessies van deze kiosk. Schakel eerst de modus begeleidend scherm in op die kiosk.';
+
+  @override
+  String get voiceCompanionPending => 'Wachten op bevestiging';
+
+  @override
+  String get voiceCompanionDeclined => 'Heeft de uitnodiging afgewezen';
+
+  @override
+  String get voiceCompanionLeft => 'Toont deze kiosk niet meer';
+
+  @override
+  String get voiceCompanionShowsThis =>
+      'Toont de Voice Satellite-sessies van dit apparaat.';
+
+  @override
+  String get voiceCompanionRemoveMessage =>
+      'De spraaksessies van deze kiosk worden niet meer op dat scherm getoond.';
+
+  @override
+  String get voiceCompanionUnsupported =>
+      'Vereist een nieuwere versie van Kiosk Satellite';
+
+  @override
+  String get voiceCompanionModeOffThere =>
+      'De modus begeleidend scherm staat daar uit';
+
+  @override
+  String get voiceCompanionShowsAnother => 'Toont een andere kiosk';
+
+  @override
+  String get voiceCompanionNoKiosks =>
+      'Geen andere kiosken gevonden op dit netwerk.';
+
+  @override
+  String get voiceCompanionInviteTitle => 'Uitnodiging als begeleidend scherm';
+
+  @override
+  String get voiceCompanionInviteMessage =>
+      'De spraaksessies worden vanaf nu op dit scherm getoond. Je kunt dit altijd stoppen via Instellingen, Voice Satellite, Begeleidende schermen.';
+
+  @override
+  String get voiceCompanionStatusWaiting =>
+      'Begeleidend scherm. Wachten op een uitnodiging.';
+
+  @override
+  String get voiceCompanionNotPaired => 'Niet gekoppeld';
+
+  @override
+  String get voiceCompanionErrorVoiceOff =>
+      'Voice Satellite staat uit op deze kiosk';
+
+  @override
+  String get voiceCompanionErrorOffline => 'Die kiosk is niet online';
+
+  @override
+  String get voiceCompanionErrorListed => 'Die kiosk staat al in de lijst';
+
+  @override
+  String get voiceCompanionErrorNoAnswer => 'Die kiosk heeft niet geantwoord';
+
+  @override
+  String get voiceCompanionErrorRefused =>
+      'Die kiosk heeft de uitnodiging afgewezen';
+
+  @override
+  String get voiceCompanionErrorNoScreen =>
+      'Dat begeleidende scherm bestaat niet';
+
+  @override
+  String get voiceCompanionErrorNoInvite => 'Er wacht geen uitnodiging';
+
+  @override
+  String get voiceCompanionErrorNotCompanion => 'Geen begeleidend scherm';
+
+  @override
+  String get settingVoiceCompanionModeTitle =>
+      'Modus begeleidend scherm inschakelen';
+
+  @override
+  String get settingVoiceCompanionModeDescription =>
+      'Toon op dit scherm de Voice Satellite-sessies van een andere kiosk in plaats van hier Voice Satellite te draaien.';
+
+  @override
+  String voiceCompanionShowsSessionsOf(String name) {
+    return 'Toont de spraaksessies van $name.';
+  }
+
+  @override
   String get settingVoiceShowCommandTitle => 'Tonen wat je hebt gezegd';
 
   @override
@@ -15764,9 +16159,6 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -16674,30 +17066,6 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Andere stemmen, zoals een tv of andere mensen, worden weggeknipt tussen de woorden van de persoon die het activatiewoord zei, en het commando stopt als die stopt met praten.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Wake Word Verifier inschakelen';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Het wekwoord wordt gecontroleerd kort nadat de kiosk wakker wordt. Als iets anders hem wekte, zoals een tv aan de andere kant van de kamer, stopt hij zonder geluid met luisteren. Vereist Wake Word Verifier in Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Ingeschreven stemmen vertrouwen';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Een wekwoord in de stem van iemand die is ingeschreven, komt altijd door de controle. Schakel dit uit als je eigen stem de kiosk per ongeluk wekt, bijvoorbeeld tijdens een telefonische vergadering.';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Wachten op controle van het wekwoord';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Het wekwoord wordt gecontroleerd voordat het geluidssignaal klinkt en de spraaksessie op het scherm verschijnt. Dit vermindert valse activeringen van het wekwoord, maar kan een kleine vertraging geven voordat de spraaksessie begint.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

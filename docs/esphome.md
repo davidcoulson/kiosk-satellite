@@ -52,7 +52,7 @@ Use **Settings > ESPHome > Excluded entities** to pick entities that should stay
 | **Screensaver active** | switch | Manually starts and stops the screensaver. |
 | **Theater mode** | switch | Turns [theater mode](theater.md) on and off. Always off when the app starts. |
 | **Theater peek** | button | Brightens a panel in theater mode for a few seconds. |
-| **Now Playing** | switch | Reads "on" while the full screen Now Playing view is visible. Turning it on brings the view up (paused if the music is paused); turning it off dismisses the view. Requires the setting "Now Playing" instead of the screensaver to be on. |
+| **Now Playing** | switch | Reads "on" while the full screen Now Playing view is visible. Turning it on brings the view up (paused if the music is paused); turning it off dismisses the view. Requires a player on the Media Player page. |
 | **Volume** | number | Controls the media volume percentage. |
 | **Voice Satellite** | switch | Voice Satellite integration on the dashboard only. Starts and stops the voice engine on the page, identical to the Start and Stop buttons found in the kiosk's Voice Satellite settings. Requires a satellite bound to the kiosk (which is handled during the setup wizard or on the Voice Satellite settings page). Binding or unbinding a satellite will refresh the entity list on the next server start. |
 | **Postpone screensaver** | button | Restarts the idle countdown timer. |
@@ -122,7 +122,7 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **Screensaver proximity detection** | switch | Requires a physical proximity sensor. |
 | **Screensaver schedule** | switch | Turns [scheduled screensavers](screensavers.md#schedule) on or off, the same as **Enable scheduled screensavers** on the device. The times themselves are set on the device. |
 | **Screensaver widgets** | switch | Shows or hides all [screensaver widgets](screensavers.md#widgets), the same as **Enable screensaver widgets** on the device. A running screensaver updates right away and the widget list stays as it is. |
-| **Now Playing alongside screensaver** | switch | Shows the screensaver beside Now Playing, the same as **Show alongside screensaver** on the Media Player page. A Now Playing view on screen changes layout right away. Listed with the **Now Playing** switch, so it requires the setting "Now Playing" instead of the screensaver to be on. |
+| **Now Playing alongside screensaver** | switch | Shows the screensaver beside Now Playing, the same as **Show alongside screensaver** on the Media Player page. A Now Playing view on screen changes layout right away. Listed with the **Now Playing** switch, so it requires a player on the Media Player page. |
 | **Intercom enabled** | switch | The [intercom's](intercom.md) master switch. Its state sensors and the answer mode appear while it is on. |
 | **Voice Satellite auto start** | switch | Voice Satellite integration on the dashboard only. Controls whether the voice engine starts automatically with the dashboard. This allows an automation to delay voice services on slower devices that need all their processing power for the initial dashboard load. Requires a bound satellite. |
 | **Theme** | select | Options are Auto, Light, or Dark. Selecting Light or Dark forcibly pins the dashboard theme, overriding both the on device schedule and the app theme sync for as long as it is active. If theme sync is enabled, pinning the theme will flip the app's internal screens as well. |
@@ -131,8 +131,8 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **Camera facing** | select | Requires both a front and back physical camera. |
 | **Intercom do not disturb** | switch | The [intercom's](intercom.md) answer mode as Do not disturb, on or off. Listed while the intercom is on. |
 | **Intercom answer mode** | select | Ring, Answer automatically or Do not disturb. Listed while the intercom is on. |
-| **LED Control Idle** | light | Turns **Light up when idle** on the [LED Control](led-control.md) page on or off and sets its brightness and color. Listed on devices with lights Kiosk Satellite can drive, such as the Echo Dot, while **Enable LED Control** is on. |
-| **LED Control Idle Effect** | select | Solid or Breathing, the idle **Effect** on the [LED Control](led-control.md) page. Listed with the **LED Control Idle** light. |
+| **LED Control Idle** | light | Turns **Light up when idle** on the [LED Control](led-control.md) page on or off and sets its brightness, color and effect. Listed on devices with lights Kiosk Satellite can drive, such as the Echo Dot, while **Enable LED Control** is on. |
+| **LED Control Idle Effect** | select | The idle **Effect** on the [LED Control](led-control.md) page, such as Solid, Breathing or Rainbow. Listed with the **LED Control Idle** light. |
 | **Intercom volume** | number | The share of the master volume the other kiosk's voice and announcements play at, in percentage. Listed while the intercom is on. |
 
 ### Diagnostics
@@ -144,7 +144,7 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **CPU usage** | sensor | Reports how busy the CPU is as a percentage. Only available on devices that let an app measure CPU load. |
 | **CPU clock** | sensor | Reports the average clock speed of the active CPU cores in MHz. |
 | **Theater phase** | text sensor | `off`, `dim`, `peek` or `black`. |
-| **CPU temperature** | sensor | Only available on devices that report thermal data. |
+| **CPU temperature** | sensor | Only available on devices that report thermal data. If a device blocks apps from its thermal files, Kiosk Satellite needs to be the device owner to read it. |
 | **Battery temperature** | sensor | Reports the battery temperature in °C from Android's battery report. Only devices with a battery that has a temperature sensor receive this entity. |
 | **RAM available**, **RAM total** | sensor | Reported in Megabytes (MB). |
 | **Internal storage free**, **Internal storage total** | sensor | Available space and capacity of Android's internal data partition in mebibytes (MiB). Refresh every minute. Free space includes a valid zero when the partition is full. |

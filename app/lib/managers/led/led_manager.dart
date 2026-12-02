@@ -289,7 +289,9 @@ class LedManager extends Manager {
   }
 
   void _onSetting(SettingChanged e) {
-    if (e.key == defs.voiceMute.key || e.key == defs.voiceEnabled.key) {
+    if (e.key == defs.voiceMute.key ||
+        e.key == defs.voiceEnabled.key ||
+        e.key == defs.voiceCompanionMode.key) {
       _update();
       return;
     }
@@ -413,7 +415,7 @@ class LedManager extends Manager {
     }
     if (voiceOn &&
         s.get(defs.ledVoiceMuted) &&
-        s.get(defs.voiceEnabled) &&
+        s.voiceSatelliteOn &&
         s.get(defs.voiceMute)) {
       return LedScene(
         name: 'voice_muted',
@@ -460,12 +462,13 @@ class LedManager extends Manager {
       );
     }
     if (s.get(defs.ledIdleEnabled)) {
+      final look =
+          ledIdleLooks[s.get(defs.ledIdleStyle)] ?? ledIdleLooks['solid']!;
       return LedScene(
         name: 'idle',
-        effect: s.get(defs.ledIdleStyle) == 'breathe'
-            ? LedEffect.breathe
-            : LedEffect.solid,
+        effect: look.effect,
         color: _color(defs.ledIdleLightColor),
+        palette: look.palette,
         brightness: _brightness(defs.ledIdleBrightness),
       );
     }

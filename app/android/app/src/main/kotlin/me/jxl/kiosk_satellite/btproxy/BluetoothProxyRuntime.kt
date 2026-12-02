@@ -288,6 +288,8 @@ internal object BluetoothProxyRuntime {
 
     fun voiceSubscribed(): Boolean = server?.voiceSubscribed() == true
 
+    fun dropVoiceSession(): Boolean = server?.dropVoiceSession() == true
+
     fun sendVoiceRequest(
         start: Boolean,
         conversationId: String,

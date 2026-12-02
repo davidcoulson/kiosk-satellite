@@ -363,6 +363,9 @@ String describeGestureAction(Map<String, Object?> action) {
       return 'Turn theater mode off';
     case 'theater_peek':
       return 'Brighten theater mode for a moment';
+    case 'toggle':
+      // At a Glance only: the chip's own entity, resolved when tapped.
+      return 'Toggle';
     case 'hold_mode':
       return 'Toggle hold mode';
     case 'ha_kiosk':

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -149,9 +150,25 @@ class GroundControlManager extends Manager {
 
   /// How the service is installed, for the Ground Control page and Kiosk
   /// Satellite Analytics: `install` (ha_app, docker or python), `arch`,
-  /// `cuda` (the CUDA image's version, empty for the CPU image) and `onGpu`.
-  /// Empty from a Ground Control that doesn't say.
+  /// `cuda` (the CUDA image's version, empty for the other images), `onGpu`
+  /// and `gpu` (what the GPU is used through: cuda, openvino, vulkan or empty
+  /// on a CPU). Empty from a Ground Control that doesn't say. One from before
+  /// the OpenVINO and Vulkan images has no `gpu`.
   Map<String, Object?> install = const {};
+
+  /// What the Ground Control page shows under Runs on. A Ground Control
+  /// that doesn't say what its GPU is used through only had CUDA.
+  static String runsOn(Map<String, Object?> install) {
+    final gpu = install['gpu'];
+    if (gpu is! String) return install['onGpu'] == true ? 'CUDA' : 'CPU';
+    if (gpu.isEmpty) return 'CPU';
+    return const {
+          'cuda': 'CUDA',
+          'openvino': 'OpenVINO',
+          'vulkan': 'Vulkan',
+        }[gpu] ??
+        gpu;
+  }
 
   /// Where Open goes: the app's page in Home Assistant, or the Docker
   /// container's own web page. Null until connected.
@@ -191,21 +208,19 @@ class GroundControlManager extends Manager {
   /// Whether the Ground Control app can record a voice here: Allow
   /// enrollment here, on a kiosk that runs Voice Match.
   bool get _enrollAllowed =>
-      _settings.get(defs.voiceEnabled) &&
+      _settings.voiceSatelliteOn &&
       _settings.get(defs.voiceMatchEnabled) &&
       _settings.get(defs.voiceMatchAllowEnroll);
 
   /// The settings that make what [features] says.
   static final _featureKeys = {
     defs.voiceEnabled.key,
+    defs.voiceCompanionMode.key,
     defs.voiceMatchEnabled.key,
     defs.voiceMatchPolicy.key,
     defs.voiceMatchPeople.key,
     defs.voiceMatchEndOnOtherVoice.key,
     defs.voiceMatchIsolation.key,
-    defs.voiceMatchWakeWordVerifier.key,
-    defs.voiceMatchVerifierTrustEnrolled.key,
-    defs.voiceMatchVerifierWait.key,
     defs.voiceMatchWakeWordAligner.key,
     defs.voiceMatchSpeakerSensor.key,
     defs.voiceMatchShowSpeaker.key,
@@ -239,14 +254,11 @@ class GroundControlManager extends Manager {
     ];
     final chosen = s.get(defs.voiceMatchPolicy) == 'people';
     return {
-      'voice_match': s.get(defs.voiceEnabled) && s.get(defs.voiceMatchEnabled),
+      'voice_match': s.voiceSatelliteOn && s.get(defs.voiceMatchEnabled),
       'policy': !chosen ? 'anyone' : (people.isEmpty ? 'enrolled' : 'people'),
       if (chosen && people.isNotEmpty) 'people': people,
       'trimming': s.get(defs.voiceMatchEndOnOtherVoice),
       'isolation': s.get(defs.voiceMatchIsolation),
-      'wake_word_verifier': s.get(defs.voiceMatchWakeWordVerifier),
-      'verifier_trusts_enrolled': s.get(defs.voiceMatchVerifierTrustEnrolled),
-      'verifier_waits': s.get(defs.voiceMatchVerifierWait),
       'wake_word_aligner': s.get(defs.voiceMatchWakeWordAligner),
       'speaker_sensor': s.get(defs.voiceMatchSpeakerSensor),
       'show_speaker': s.get(defs.voiceMatchShowSpeaker),
@@ -330,25 +342,6 @@ class GroundControlManager extends Manager {
             'its address and version, and who is enrolled',
         quiet: true,
         handler: (_) async => CommandResult.ok(describe()),
-      ),
-    );
-    commands.register(
-      Command(
-        name: 'groundControlVerifyWakeWord',
-        description:
-            'Asks the Wake Word Verifier of Kiosk Satellite Ground Control '
-            'whether the wake word in a clip was said, before the voice '
-            'session starts (Wait for wake word verification)',
-        params: const {
-          'id': 'A name for the check, which its voice session then gives',
-          'clip': 'The wake clip, 16 kHz mono PCM16',
-          'tailMs': 'How much of the clip came after the wake word',
-          'wakeWord': 'The wake word as it is said',
-          'timeoutMs': 'How long to wait for the answer',
-        },
-        // One for every wake word, with the audio in its params.
-        quiet: true,
-        handler: (p) async => CommandResult.ok({'said': await _verifyWake(p)}),
       ),
     );
     commands.register(
@@ -535,7 +528,7 @@ class GroundControlManager extends Manager {
     final typed = _settings.get(defs.groundControlAddress).trim();
     if (typed.isNotEmpty) {
       await _stopDiscovery();
-      baseUrl = _normalize(typed);
+      baseUrl = normalizeAddress(typed);
       _connect(gen);
       return;
     }
@@ -548,14 +541,34 @@ class GroundControlManager extends Manager {
     }
   }
 
-  /// `host`, `host:port` or a URL, as an http(s) base URL. Port 10900 when
-  /// none is given.
-  static String _normalize(String typed) {
+  /// `host`, `host:port` or a URL, as an http(s) base URL. A URL without a
+  /// port uses its scheme's default, 443 for https and 80 for http, and a
+  /// bare host uses 10900. A typed port is kept even when it is the
+  /// scheme's default, which Uri drops from `hasPort`. An IPv6 address keeps its brackets, and one typed
+  /// without them and without a port gets them.
+  @visibleForTesting
+  static String normalizeAddress(String typed) {
     var t = typed.trim();
-    if (!t.contains('://')) t = 'http://$t';
+    final hasScheme = t.contains('://');
+    if (!hasScheme) {
+      // Two or more colons without brackets can only be a bare IPv6 address.
+      if (!t.contains('[') && ':'.allMatches(t).length > 1) {
+        final end = t.indexOf(RegExp(r'[/?#]'));
+        t = end < 0 ? '[$t]' : '[${t.substring(0, end)}]${t.substring(end)}';
+      }
+      t = 'http://$t';
+    }
     final uri = Uri.parse(t);
-    final port = uri.hasPort ? uri.port : 10900;
-    return '${uri.scheme}://${uri.host}:$port';
+    final rest = t.substring(t.indexOf('://') + 3);
+    final authority = rest.split(RegExp(r'[/?#]')).first;
+    final hostPort = authority.substring(authority.lastIndexOf('@') + 1);
+    final typedPort = RegExp(
+      hostPort.startsWith('[') ? r'\]:\d+$' : r':\d+$',
+    ).hasMatch(hostPort);
+    // A typed scheme brings its default port, 443 or 80, for a reverse proxy.
+    final port = typedPort || hasScheme ? uri.port : 10900;
+    final host = uri.host.contains(':') ? '[${uri.host}]' : uri.host;
+    return '${uri.scheme}://$host:$port';
   }
 
   Future<void> _startDiscovery() async {
@@ -685,57 +698,6 @@ class GroundControlManager extends Manager {
     _send({...hello, 'proof': ?proof});
   }
 
-  /// The wake word checks Ground Control hasn't answered yet, by their id.
-  final _verifying = <String, Completer<bool?>>{};
-
-  /// Whether the wake word in a clip was said, as Ground Control's Wake
-  /// Word Verifier finds. Null when it can't say: not connected, an older
-  /// Ground Control, the Wake Word Verifier off there or no answer in time.
-  /// The kiosk then starts the turn as it would have.
-  Future<bool?> _verifyWake(Map<String, Object?> p) async {
-    final clip = p['clip'];
-    final id = '${p['id'] ?? ''}';
-    final timeout = p['timeoutMs'];
-    if (status != 'connected' ||
-        _socket == null ||
-        install['wakeWordVerify'] != true ||
-        clip is! Uint8List ||
-        id.isEmpty) {
-      return null;
-    }
-    final s = _settings;
-    final people = [
-      for (final p in defs.decodeVoiceMatchPeople(s.get(defs.voiceMatchPeople)))
-        p.id,
-    ];
-    final chosen = s.get(defs.voiceMatchPolicy) == 'people';
-    final answer = _verifying[id] = Completer<bool?>();
-    _send({
-      'type': 'verify',
-      'id': id,
-      'clip': base64Encode(clip),
-      'tail_ms': p['tailMs'] is int ? p['tailMs'] : 0,
-      'wake_word': '${p['wakeWord'] ?? ''}',
-      'wake_word_engine': '${p['engine'] ?? ''}',
-      'wake_word_model': '${p['model'] ?? ''}',
-      'language': s.get(defs.uiLanguage),
-      'seamless': s.get(defs.voiceSeamlessWake),
-      'trusts_enrolled': s.get(defs.voiceMatchVerifierTrustEnrolled),
-      // Who this kiosk answers, for the record of a false positive.
-      'policy': !chosen ? 'anyone' : (people.isEmpty ? 'enrolled' : 'people'),
-      if (chosen && people.isNotEmpty) 'people': people,
-    });
-    try {
-      return await answer.future.timeout(
-        Duration(milliseconds: timeout is int ? timeout : 300),
-      );
-    } on TimeoutException {
-      return null;
-    } finally {
-      _verifying.remove(id);
-    }
-  }
-
   void _send(Map<String, Object?> message) {
     try {
       _socket?.sink.add(jsonEncode(message));
@@ -796,14 +758,7 @@ class GroundControlManager extends Manager {
             'arch': '${msg['arch'] ?? ''}',
             'cuda': '${msg['cuda'] ?? ''}',
             'onGpu': msg['on_gpu'] == true,
-            // Whether Ground Control's Wake Word Verifier is on. Left out
-            // by a Ground Control from before it.
-            if (msg['wake_word_verifier'] is bool)
-              'wakeWordVerifier': msg['wake_word_verifier'],
-            // Whether it answers a kiosk that asks about a wake word before
-            // its session (Wait for wake word verification).
-            if (msg['wake_word_verify'] is bool)
-              'wakeWordVerify': msg['wake_word_verify'],
+            if (msg['gpu'] is String) 'gpu': msg['gpu'],
           };
         } else {
           // An older Ground Control: nothing left from the one before it.
@@ -811,11 +766,6 @@ class GroundControlManager extends Manager {
         }
         _attempt = 0;
         _setStatus('connected', baseUrl);
-      case 'verified':
-        final said = msg['said'];
-        _verifying
-            .remove('${msg['id'] ?? ''}')
-            ?.complete(said is bool ? said : null);
       case 'error':
         log.warn(name, 'Ground Control turned this kiosk away: ${msg['code']}');
         if (msg['code'] == 'unauthorized') _setStatus('refused', null);

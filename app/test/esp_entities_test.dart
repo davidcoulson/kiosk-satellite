@@ -796,13 +796,17 @@ void main() {
     // Off at attach: no session, nothing to show.
     expect(pushed, contains(('now_playing', false)));
     pushed.clear();
-    // A session with a track to show is the view on screen; a session
-    // without one (the clock) is not.
-    bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+    // The screensaver reports the view on screen, whether the takeover
+    // or someone opening it put it there. Other full screen views do not
+    // count.
     bus.publish(const ScreensaverStateChanged(active: true));
+    bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(pushed.last, ('now_playing', true));
-    bus.publish(const SendspinNowPlayingChanged(active: false));
+    bus.publish(const FullscreenViewChanged(view: 'intercom', shown: false));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(pushed.last, ('now_playing', true));
+    bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: false));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(pushed.last, ('now_playing', false));
     // Turning it on asks the Sendspin manager for the view; off while it
@@ -812,7 +816,7 @@ void main() {
     executed.clear();
     await surface.handleCommand('now_playing', false);
     expect(executed.map((e) => e.$1), isNot(contains('stopScreensaver')));
-    bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
+    bus.publish(const FullscreenViewChanged(view: 'nowPlaying', shown: true));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     await surface.handleCommand('now_playing', false);
     expect(executed.map((e) => e.$1), contains('stopScreensaver'));
@@ -823,7 +827,7 @@ void main() {
     // switch must not start off asserting "off".
     for (final (name, result) in [
       ('isScreensaverActive', true),
-      ('sendspinStatus', {'fullscreenActive': true}),
+      ('isNowPlayingShown', true),
     ]) {
       commands.register(
         Command(
@@ -838,29 +842,19 @@ void main() {
     expect(pushed, contains(('now_playing', true)));
   });
 
-  test(
-    'Now Playing reflects a schedule hiding and restoring the view',
-    () async {
-      await settings.set(defs.screensaverScheduleEnabled, true);
-      await settings.set(
-        defs.screensaverSchedule,
-        '[{"at":"00:00","mode":"clock","now_playing":false}]',
-      );
-      await attach();
-      bus.publish(const SendspinNowPlayingChanged(active: true, playing: true));
-      bus.publish(const ScreensaverStateChanged(active: true));
-      await pumpEventQueue();
-      expect(pushed.last, ('now_playing', false));
-
-      await settings.set(
-        defs.screensaverSchedule,
-        '[{"at":"00:00","mode":"clock","now_playing":true}]',
-      );
-      bus.publish(const ScreensaverViewChanged(view: 'clock'));
-      await pumpEventQueue();
-      expect(pushed.last, ('now_playing', true));
-    },
-  );
+  test('Now Playing is listed with a player, takeover or not', () async {
+    // The view opens from the switch without "Now Playing" instead of the
+    // screensaver.
+    Future<List<String>> ids() async => [
+      for (final d in await surface.build()) '${d['objectId']}',
+    ];
+    await settings.set(defs.sendspinFullscreen, false);
+    await settings.set(defs.sendspinPlayerActive, true);
+    expect(await ids(), contains('now_playing'));
+    expect(await ids(), contains('now_playing_alongside_screensaver'));
+    await settings.set(defs.sendspinPlayerActive, false);
+    expect(await ids(), isNot(contains('now_playing')));
+  });
 
   group('the Voice Satellite sensor', () {
     test('is listed only while Voice Satellite runs natively', () async {
@@ -1621,11 +1615,17 @@ void main() {
       expect(light['name'], 'LED Control Idle');
       expect(light['colorCapable'], true);
       expect(light['category'], 1);
+      final labels = [
+        for (final o in defs.ledIdleStyle.options!)
+          defs.ledIdleStyle.optionLabels![o],
+      ];
+      expect(light['effects'], labels);
+      expect(labels, containsAll(['Solid', 'Breathing', 'Rainbow']));
       final effect = catalog.firstWhere(
         (d) => d['objectId'] == 'led_idle_effect',
       );
       expect(effect['name'], 'LED Control Idle Effect');
-      expect(effect['options'], ['Solid', 'Breathing']);
+      expect(effect['options'], labels);
 
       await settings.set(defs.ledEnabled, false);
       ids = [for (final d in await surface.build()) '${d['objectId']}'];
@@ -1640,6 +1640,7 @@ void main() {
       Object? led() => pushed.lastWhere((p) => p.$1 == 'led_idle').$2;
       expect(led(), {
         'on': false,
+        'effect': 'Solid',
         'brightness': 0.1,
         'red': 1.0,
         'green': 1.0,
@@ -1658,6 +1659,7 @@ void main() {
       expect(settings.get(defs.ledIdleLightColor), '255,128,0');
       expect(led(), {
         'on': true,
+        'effect': 'Solid',
         'brightness': 0.5,
         'red': 1.0,
         'green': 128 / 255,
@@ -1670,6 +1672,32 @@ void main() {
 
       await surface.handleCommand('led_idle', {'on': false});
       expect(settings.get(defs.ledIdleEnabled), isFalse);
+    });
+
+    test('the light picks an effect by label in any case', () async {
+      lights();
+      await surface.build();
+      await attach();
+      Object? led() => pushed.lastWhere((p) => p.$1 == 'led_idle').$2;
+
+      await surface.handleCommand('led_idle', {
+        'on': true,
+        'effect': 'Candy Cane',
+      });
+      expect(settings.get(defs.ledIdleStyle), 'candy_cane');
+      expect((led() as Map)['effect'], 'Candy cane');
+
+      await surface.handleCommand('led_idle', {'effect': 'northern_lights'});
+      expect(settings.get(defs.ledIdleStyle), 'northern_lights');
+
+      // An effect the kiosk does not have leaves the look as it was.
+      await surface.handleCommand('led_idle', {'effect': 'None'});
+      expect(settings.get(defs.ledIdleStyle), 'northern_lights');
+
+      // The select changing the look moves the light's effect too.
+      await surface.handleCommand('led_idle_effect', 'Sparkle');
+      await Future<void>.delayed(Duration.zero);
+      expect((led() as Map)['effect'], 'Sparkle');
     });
 
     test('the effect select speaks in labels, stores the value', () async {

@@ -2176,6 +2176,9 @@ class UiStringsEn extends UiStrings {
   String get gestureHoldMode => 'Toggle hold mode';
 
   @override
+  String get gestureToggleEntity => 'Toggle';
+
+  @override
   String get gestureRefresh => 'Refresh the dashboard';
 
   @override
@@ -4049,6 +4052,29 @@ class UiStringsEn extends UiStrings {
   String get pluginRequired => 'Required';
 
   @override
+  String get pluginStorage => 'Storage';
+
+  @override
+  String get pluginStorageFiles => 'Plugin files';
+
+  @override
+  String get pluginStorageClearTitle => 'Clear plugin files?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'This deletes the plugin\'s files. A running plugin restarts without them.';
+
+  @override
+  String get pluginStorageReadError => 'Could not read storage.';
+
+  @override
+  String get pluginStorageClearError => 'Could not clear the files.';
+
+  @override
+  String get pluginStorageNote =>
+      'Files the plugin downloaded or saved on this kiosk. Uninstalling the plugin deletes them.';
+
+  @override
   String get pluginAddPlugin => 'Add plugin';
 
   @override
@@ -5541,6 +5567,25 @@ class UiStringsEn extends UiStrings {
   String get settingCameraDeviceDescription => 'Which camera to use.';
 
   @override
+  String get settingCameraRotationTitle => 'Camera rotation';
+
+  @override
+  String get settingCameraRotationDescription =>
+      'Turn the camera image if it shows sideways or upside down.';
+
+  @override
+  String get cameraRotationAutomatic => 'Automatic';
+
+  @override
+  String get cameraRotationClockwise => '90° clockwise';
+
+  @override
+  String get cameraRotationUpsideDown => '180°';
+
+  @override
+  String get cameraRotationCounterclockwise => '90° counterclockwise';
+
+  @override
   String get settingCameraSnapshotResolutionTitle => 'Snapshot resolution';
 
   @override
@@ -6100,6 +6145,14 @@ class UiStringsEn extends UiStrings {
   String get cameraStreamsEntityRequired => 'a camera.* entityId is required';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource must be auto, entity or off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'a camera.* snapshotEntityId is required';
+
+  @override
   String get cameraStreamsWhepRequired => 'valid WHEP URL required';
 
   @override
@@ -6196,6 +6249,14 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Stream Home Assistant cameras over HLS first. For devices that cannot play WebRTC; adds a few seconds of delay.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Show a snapshot while connecting';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Show a still picture until the live stream starts.';
 
   @override
   String get settingCameraSingleAudioTitle => 'Play sound for a single camera';
@@ -6344,6 +6405,21 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => 'Fullscreen stream (optional)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Snapshot while connecting';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'From this camera';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'From Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'From a Home Assistant camera';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Snapshot camera';
 
   @override
   String get cameraStreamsWhep => 'WHEP URL';
@@ -8985,6 +9061,9 @@ class UiStringsEn extends UiStrings {
   String get recognitionCardCalendarFocused => 'Calendar focused';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Tap action allowed';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Presence sensors';
 
   @override
@@ -8994,6 +9073,10 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Gestures > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Screensaver > At a Glance > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -10060,6 +10143,14 @@ class UiStringsEn extends UiStrings {
       'Ignore the gestures from the Gestures page while kiosk mode is on.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Disable At a Glance tap actions';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ignore the tap actions of At a Glance entities while kiosk mode is on.';
+
+  @override
   String get kioskGestureTaps5 => '5 fast taps';
 
   @override
@@ -10174,6 +10265,90 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get settingLedIdleStyleOptionBreathe => 'Breathing';
+
+  @override
+  String get settingLedIdleStyleOptionPulse => 'Pulse';
+
+  @override
+  String get settingLedIdleStyleOptionHeartbeat => 'Heartbeat';
+
+  @override
+  String get settingLedIdleStyleOptionWave => 'Wave';
+
+  @override
+  String get settingLedIdleStyleOptionShimmer => 'Shimmer';
+
+  @override
+  String get settingLedIdleStyleOptionSparkle => 'Sparkle';
+
+  @override
+  String get settingLedIdleStyleOptionFlicker => 'Flicker';
+
+  @override
+  String get settingLedIdleStyleOptionComet => 'Comet';
+
+  @override
+  String get settingLedIdleStyleOptionMarquee => 'Marquee';
+
+  @override
+  String get settingLedIdleStyleOptionSweep => 'Sweep';
+
+  @override
+  String get settingLedIdleStyleOptionFan => 'Fan';
+
+  @override
+  String get settingLedIdleStyleOptionFill => 'Fill';
+
+  @override
+  String get settingLedIdleStyleOptionTwinOrbit => 'Twin orbit';
+
+  @override
+  String get settingLedIdleStyleOptionPendulum => 'Pendulum';
+
+  @override
+  String get settingLedIdleStyleOptionRainbow => 'Rainbow';
+
+  @override
+  String get settingLedIdleStyleOptionColorCycle => 'Color cycle';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowComet => 'Rainbow comet';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowSparkle => 'Rainbow sparkle';
+
+  @override
+  String get settingLedIdleStyleOptionCandlelight => 'Candlelight';
+
+  @override
+  String get settingLedIdleStyleOptionCampfire => 'Campfire';
+
+  @override
+  String get settingLedIdleStyleOptionLava => 'Lava';
+
+  @override
+  String get settingLedIdleStyleOptionNorthernLights => 'Northern lights';
+
+  @override
+  String get settingLedIdleStyleOptionSunset => 'Sunset';
+
+  @override
+  String get settingLedIdleStyleOptionOcean => 'Ocean';
+
+  @override
+  String get settingLedIdleStyleOptionFrost => 'Frost';
+
+  @override
+  String get settingLedIdleStyleOptionForest => 'Forest';
+
+  @override
+  String get settingLedIdleStyleOptionCandyCane => 'Candy cane';
+
+  @override
+  String get settingLedIdleStyleOptionHoliday => 'Holiday';
+
+  @override
+  String get settingLedIdleStyleOptionNeon => 'Neon';
 
   @override
   String get settingLedVoiceEnabledTitle => 'Show voice activity';
@@ -10368,6 +10543,13 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Lets the screensaver run while locked. Dismiss on motion stays deactivated until the lock lifts.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle => 'Allow At a Glance tap actions';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Lets the At a Glance entities run their tap actions on the screensaver while locked. The rest of the screen stays locked.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Allow Voice Satellite';
@@ -10895,6 +11077,20 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get mediaFillAlways => 'Always';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtTitle => 'Hide album art';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Show only the track details and controls while Now Playing is shown alongside a screensaver.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle => 'Hide lyrics';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Remove the lyrics button and lyrics while Now Playing is shown alongside a screensaver.';
 
   @override
   String get mediaPickPlayer => 'Pick a player';
@@ -12850,6 +13046,16 @@ class UiStringsEn extends UiStrings {
   String get screensaverOverlayValue => 'Displayed value';
 
   @override
+  String get screensaverOverlayTapAction => 'Tap action';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Show confirmation';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Show a message when the action runs. Errors always show.';
+
+  @override
   String get screensaverOverlayState => 'State';
 
   @override
@@ -13293,6 +13499,29 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Show the row on the full-screen Now Playing view. It stays hidden while lyrics are showing.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Haptic feedback';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Vibrate when you tap an entity that has a tap action. Requires a vibration motor.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Play a short sound when you tap an entity that has a tap action.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'How loud the tap sound plays, as a share of the media volume.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'With Chosen people, tap actions run only while one of the people picked below is recognized at the kiosk.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Choose who can run the tap actions. If nobody is chosen, anyone recognized can.';
 
   @override
   String get screensaverOverlayShowing => 'Showing';
@@ -13874,6 +14103,21 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get screensaverMediaVideoLengthInterval => 'Same as photos';
+
+  @override
+  String get screensaverMediaVideoLength15 => 'Up to 15 seconds';
+
+  @override
+  String get screensaverMediaVideoLength30 => 'Up to 30 seconds';
+
+  @override
+  String get screensaverMediaVideoLength60 => 'Up to 1 minute';
+
+  @override
+  String get screensaverMediaVideoLength120 => 'Up to 2 minutes';
+
+  @override
+  String get screensaverMediaVideoLength300 => 'Up to 5 minutes';
 
   @override
   String get settingScreensaverImageIntervalDescription =>
@@ -15399,6 +15643,147 @@ class UiStringsEn extends UiStrings {
       'Wake, done, error and announcement sounds';
 
   @override
+  String get voiceCompanionScreens => 'Companion screens';
+
+  @override
+  String get voiceCompanionScreensHint =>
+      'Show voice sessions on other kiosks or another kiosk\'s here';
+
+  @override
+  String get voiceCompanionPairedScreens => 'Paired companion screens';
+
+  @override
+  String get voiceCompanionRemoved => 'Removed';
+
+  @override
+  String get voiceCompanionNotConnected => 'Not connected';
+
+  @override
+  String get voiceCompanionInvitation => 'Invitation';
+
+  @override
+  String get voiceCompanionInvitationRow =>
+      'Invitation to show its voice sessions on this screen.';
+
+  @override
+  String get voiceCompanionDecline => 'Decline';
+
+  @override
+  String get voiceCompanionAccept => 'Accept';
+
+  @override
+  String get voiceCompanionShows => 'Paired kiosk';
+
+  @override
+  String get voiceCompanionRefused =>
+      'That kiosk no longer has this screen on its list.';
+
+  @override
+  String get voiceCompanionShowsHere =>
+      'Its Voice Satellite sessions are displayed on this screen.';
+
+  @override
+  String get voiceCompanionWaiting =>
+      'Waiting for an invitation. On the kiosk whose voice sessions this screen should show, open Voice Satellite, Companion screens and add this one.';
+
+  @override
+  String get voiceCompanionStopTitle => 'Stop showing this kiosk?';
+
+  @override
+  String get voiceCompanionStopMessage =>
+      'Its voice sessions no longer show here. It can invite this screen again.';
+
+  @override
+  String get voiceCompanionRemove => 'Remove';
+
+  @override
+  String get voiceCompanionAdd => 'Add a companion screen';
+
+  @override
+  String get voiceCompanionAddHelp =>
+      'A companion screen shows this kiosk\'s Voice Satellite sessions. Turn on companion screen mode on that kiosk first.';
+
+  @override
+  String get voiceCompanionPending => 'Waiting for its OK';
+
+  @override
+  String get voiceCompanionDeclined => 'Declined the invitation';
+
+  @override
+  String get voiceCompanionLeft => 'Stopped showing this kiosk';
+
+  @override
+  String get voiceCompanionShowsThis =>
+      'Displays this device\'s Voice Satellite sessions.';
+
+  @override
+  String get voiceCompanionRemoveMessage =>
+      'This kiosk\'s voice sessions no longer show on that screen.';
+
+  @override
+  String get voiceCompanionUnsupported => 'Needs a newer Kiosk Satellite';
+
+  @override
+  String get voiceCompanionModeOffThere => 'Companion screen mode is off there';
+
+  @override
+  String get voiceCompanionShowsAnother => 'Shows another kiosk';
+
+  @override
+  String get voiceCompanionNoKiosks => 'No other kiosks found on this network.';
+
+  @override
+  String get voiceCompanionInviteTitle => 'Companion screen invitation';
+
+  @override
+  String get voiceCompanionInviteMessage =>
+      'Its voice sessions show on this screen from now on. You can stop at any time under Settings, Voice Satellite, Companion screens.';
+
+  @override
+  String get voiceCompanionStatusWaiting =>
+      'Companion screen. Waiting for an invitation.';
+
+  @override
+  String get voiceCompanionNotPaired => 'Not paired';
+
+  @override
+  String get voiceCompanionErrorVoiceOff =>
+      'Voice Satellite is off on this kiosk';
+
+  @override
+  String get voiceCompanionErrorOffline => 'That kiosk is not online';
+
+  @override
+  String get voiceCompanionErrorListed => 'That kiosk is already on the list';
+
+  @override
+  String get voiceCompanionErrorNoAnswer => 'That kiosk did not answer';
+
+  @override
+  String get voiceCompanionErrorRefused => 'That kiosk refused the invitation';
+
+  @override
+  String get voiceCompanionErrorNoScreen => 'No such companion screen';
+
+  @override
+  String get voiceCompanionErrorNoInvite => 'No invitation is waiting';
+
+  @override
+  String get voiceCompanionErrorNotCompanion => 'Not a companion screen';
+
+  @override
+  String get settingVoiceCompanionModeTitle => 'Enable companion screen mode';
+
+  @override
+  String get settingVoiceCompanionModeDescription =>
+      'Display Voice Satellite sessions of another kiosk on this screen instead of running Voice Satellite here.';
+
+  @override
+  String voiceCompanionShowsSessionsOf(String name) {
+    return 'Shows the voice sessions of $name.';
+  }
+
+  @override
   String get settingVoiceShowCommandTitle => 'Show what you said';
 
   @override
@@ -15589,9 +15974,6 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -16489,30 +16871,6 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Enable Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a TV across the room, it stops listening without a sound. Needs the Wake Word Verifier on in Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Trust enrolled voices';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'A wake word in the voice of someone enrolled always passes the check. Turn this off if your own voice wakes the kiosk up by mistake, like during a conference call.';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Wait for wake word verification';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

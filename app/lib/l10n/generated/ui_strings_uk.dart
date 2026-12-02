@@ -2181,6 +2181,9 @@ class UiStringsUk extends UiStrings {
   String get gestureHoldMode => 'Перемкнути режим блокування';
 
   @override
+  String get gestureToggleEntity => 'Перемкнути';
+
+  @override
   String get gestureRefresh => 'Оновити панель керування';
 
   @override
@@ -4061,6 +4064,29 @@ class UiStringsUk extends UiStrings {
   String get pluginRequired => 'Обов\'язково';
 
   @override
+  String get pluginStorage => 'Сховище';
+
+  @override
+  String get pluginStorageFiles => 'Файли плагіна';
+
+  @override
+  String get pluginStorageClearTitle => 'Очистити файли плагіна?';
+
+  @override
+  String get pluginStorageClearMessage =>
+      'Це призведе до видалення файлів плагіна. Запущений плагін перезапуститься без них.';
+
+  @override
+  String get pluginStorageReadError => 'Не вдалося прочитати сховище.';
+
+  @override
+  String get pluginStorageClearError => 'Не вдалося очистити файли.';
+
+  @override
+  String get pluginStorageNote =>
+      'Файли, які плагін завантажив або зберіг на цьому кіоску. Під час видалення плагіна їх буде видалено.';
+
+  @override
   String get pluginAddPlugin => 'Додати плагін';
 
   @override
@@ -5580,6 +5606,25 @@ class UiStringsUk extends UiStrings {
   String get settingCameraDeviceDescription => 'Яку камеру використовувати.';
 
   @override
+  String get settingCameraRotationTitle => 'Поворот камери';
+
+  @override
+  String get settingCameraRotationDescription =>
+      'Поверніть зображення камери, якщо воно лежить на боці або перевернуте.';
+
+  @override
+  String get cameraRotationAutomatic => 'Автоматично';
+
+  @override
+  String get cameraRotationClockwise => '90° за годинниковою стрілкою';
+
+  @override
+  String get cameraRotationUpsideDown => '180°';
+
+  @override
+  String get cameraRotationCounterclockwise => '90° проти годинникової стрілки';
+
+  @override
   String get settingCameraSnapshotResolutionTitle => 'Роздільність знімка';
 
   @override
@@ -6141,6 +6186,14 @@ class UiStringsUk extends UiStrings {
       'потрібно вказати entityId виду camera.*';
 
   @override
+  String get cameraStreamsSnapshotSourceRequired =>
+      'snapshotSource має бути auto, entity або off';
+
+  @override
+  String get cameraStreamsSnapshotEntityRequired =>
+      'потрібно вказати snapshotEntityId виду camera.*';
+
+  @override
   String get cameraStreamsWhepRequired => 'потрібно вказати дійсний URL WHEP';
 
   @override
@@ -6235,6 +6288,14 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingCameraPreferHlsDescription =>
       'Транслювати камери Home Assistant спочатку через HLS. Для пристроїв, які не підтримують WebRTC; додає кілька секунд затримки.';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingTitle =>
+      'Показувати знімок під час з\'єднання';
+
+  @override
+  String get settingCameraSnapshotWhileConnectingDescription =>
+      'Показувати нерухоме зображення, доки не почнеться пряма трансляція.';
 
   @override
   String get settingCameraSingleAudioTitle =>
@@ -6388,6 +6449,21 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get cameraStreamsFullscreen => 'Повноекранний потік (необовʼязково)';
+
+  @override
+  String get cameraStreamsSnapshot => 'Знімок під час з\'єднання';
+
+  @override
+  String get cameraStreamsSnapshotOwn => 'З цієї камери';
+
+  @override
+  String get cameraStreamsSnapshotGo2Rtc => 'З Go2RTC';
+
+  @override
+  String get cameraStreamsSnapshotHaCamera => 'З камери Home Assistant';
+
+  @override
+  String get cameraStreamsSnapshotCamera => 'Камера для знімка';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';
@@ -9057,6 +9133,9 @@ class UiStringsUk extends UiStrings {
   String get recognitionCardCalendarFocused => 'Календар виділено';
 
   @override
+  String get recognitionCardGlanceActionAllowed => 'Дію дотику дозволено';
+
+  @override
   String get settingVisionMatchPresenceSensorsTitle => 'Датчики присутності';
 
   @override
@@ -9066,6 +9145,10 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingVisionMatchLinkGestureWhoDescription =>
       'Жести > Ground Control Vision Match';
+
+  @override
+  String get settingVisionMatchLinkGlanceWhoDescription =>
+      'Заставка > Короткий огляд > Ground Control Vision Match';
 
   @override
   String get settingVisionMatchLinkCalendarFocusDescription =>
@@ -10150,6 +10233,14 @@ class UiStringsUk extends UiStrings {
       'Ігнорувати жести зі сторінки «Жести», коли режим кіоска активний.';
 
   @override
+  String get settingKioskDisableGlanceActionsTitle =>
+      'Вимкнути дії дотику «Короткого огляду»';
+
+  @override
+  String get settingKioskDisableGlanceActionsDescription =>
+      'Ігнорувати дії дотику сутностей «Короткого огляду», коли режим кіоска активний.';
+
+  @override
   String get kioskGestureTaps5 => '5 швидких дотиків';
 
   @override
@@ -10266,6 +10357,90 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get settingLedIdleStyleOptionBreathe => 'Дихання';
+
+  @override
+  String get settingLedIdleStyleOptionPulse => 'Пульсація';
+
+  @override
+  String get settingLedIdleStyleOptionHeartbeat => 'Серцебиття';
+
+  @override
+  String get settingLedIdleStyleOptionWave => 'Хвиля';
+
+  @override
+  String get settingLedIdleStyleOptionShimmer => 'Переливи';
+
+  @override
+  String get settingLedIdleStyleOptionSparkle => 'Іскри';
+
+  @override
+  String get settingLedIdleStyleOptionFlicker => 'Мигтіння';
+
+  @override
+  String get settingLedIdleStyleOptionComet => 'Комета';
+
+  @override
+  String get settingLedIdleStyleOptionMarquee => 'Біжучі вогні';
+
+  @override
+  String get settingLedIdleStyleOptionSweep => 'Розмах';
+
+  @override
+  String get settingLedIdleStyleOptionFan => 'Вентилятор';
+
+  @override
+  String get settingLedIdleStyleOptionFill => 'Заповнення';
+
+  @override
+  String get settingLedIdleStyleOptionTwinOrbit => 'Подвійна орбіта';
+
+  @override
+  String get settingLedIdleStyleOptionPendulum => 'Маятник';
+
+  @override
+  String get settingLedIdleStyleOptionRainbow => 'Веселка';
+
+  @override
+  String get settingLedIdleStyleOptionColorCycle => 'Зміна кольорів';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowComet => 'Веселкова комета';
+
+  @override
+  String get settingLedIdleStyleOptionRainbowSparkle => 'Веселкові іскри';
+
+  @override
+  String get settingLedIdleStyleOptionCandlelight => 'Світло свічки';
+
+  @override
+  String get settingLedIdleStyleOptionCampfire => 'Багаття';
+
+  @override
+  String get settingLedIdleStyleOptionLava => 'Лава';
+
+  @override
+  String get settingLedIdleStyleOptionNorthernLights => 'Північне сяйво';
+
+  @override
+  String get settingLedIdleStyleOptionSunset => 'Захід сонця';
+
+  @override
+  String get settingLedIdleStyleOptionOcean => 'Океан';
+
+  @override
+  String get settingLedIdleStyleOptionFrost => 'Іній';
+
+  @override
+  String get settingLedIdleStyleOptionForest => 'Ліс';
+
+  @override
+  String get settingLedIdleStyleOptionCandyCane => 'Льодяникова тростинка';
+
+  @override
+  String get settingLedIdleStyleOptionHoliday => 'Святковий';
+
+  @override
+  String get settingLedIdleStyleOptionNeon => 'Неон';
 
   @override
   String get settingLedVoiceEnabledTitle => 'Показувати голосову активність';
@@ -10462,6 +10637,14 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingLockdownAllowScreensaverDescription =>
       'Дозволяє заставці працювати під час блокування. Вимкнення за рухом залишається деактивованим, доки діє блокування.';
+
+  @override
+  String get settingLockdownAllowGlanceTitle =>
+      'Дозволити дії дотику «Короткого огляду»';
+
+  @override
+  String get settingLockdownAllowGlanceDescription =>
+      'Дозволяє сутностям «Короткого огляду» виконувати свої дії дотику на заставці під час блокування. Решта екрана залишається заблокованою.';
 
   @override
   String get settingLockdownAllowVoiceTitle => 'Дозволити Voice Satellite';
@@ -10997,6 +11180,22 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get mediaFillAlways => 'Завжди';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtTitle =>
+      'Приховати обкладинку альбому';
+
+  @override
+  String get settingSendspinFullscreenSplitHideArtDescription =>
+      'Показувати лише відомості про трек і елементи керування, коли «Зараз грає» показується поруч із заставкою.';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsTitle =>
+      'Приховати тексти пісень';
+
+  @override
+  String get settingSendspinFullscreenSplitHideLyricsDescription =>
+      'Прибрати кнопку текстів пісень і самі тексти, коли «Зараз грає» показується поруч із заставкою.';
 
   @override
   String get mediaPickPlayer => 'Виберіть плеєр';
@@ -12984,6 +13183,16 @@ class UiStringsUk extends UiStrings {
   String get screensaverOverlayValue => 'Відображуване значення';
 
   @override
+  String get screensaverOverlayTapAction => 'Дія дотику';
+
+  @override
+  String get screensaverOverlayShowConfirmation => 'Показувати підтвердження';
+
+  @override
+  String get screensaverOverlayShowConfirmationHelp =>
+      'Показувати повідомлення, коли дія виконується. Помилки показуються завжди.';
+
+  @override
   String get screensaverOverlayState => 'Стан';
 
   @override
@@ -13434,6 +13643,29 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingScreensaverGlanceNowPlayingDescription =>
       'Показувати рядок на повноекранному вигляді \"Зараз грає\". Він залишається прихованим під час показу тексту пісні.';
+
+  @override
+  String get settingScreensaverGlanceHapticsTitle => 'Тактильний відгук';
+
+  @override
+  String get settingScreensaverGlanceHapticsDescription =>
+      'Вібрувати під час дотику до сутності, яка має дію дотику. Потребує вібромотора.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundDescription =>
+      'Відтворювати короткий звук під час дотику до сутності, яка має дію дотику.';
+
+  @override
+  String get settingScreensaverGlanceTapSoundVolumeDescription =>
+      'Гучність звуку дотику як частка гучності медіа.';
+
+  @override
+  String get settingScreensaverGlanceFaceWhoDescription =>
+      'Якщо вибрано «Вибрані люди», дії дотику спрацьовують лише тоді, коли в кіоску впізнано одну з людей, вибраних нижче.';
+
+  @override
+  String get settingScreensaverGlanceFacePeopleDescription =>
+      'Виберіть, хто може використовувати дії дотику. Якщо нікого не вибрано, це може будь-хто впізнаний.';
 
   @override
   String get screensaverOverlayShowing => 'Відображається';
@@ -14019,6 +14251,21 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get screensaverMediaVideoLengthInterval => 'Як фото';
+
+  @override
+  String get screensaverMediaVideoLength15 => 'До 15 секунд';
+
+  @override
+  String get screensaverMediaVideoLength30 => 'До 30 секунд';
+
+  @override
+  String get screensaverMediaVideoLength60 => 'До 1 хвилини';
+
+  @override
+  String get screensaverMediaVideoLength120 => 'До 2 хвилин';
+
+  @override
+  String get screensaverMediaVideoLength300 => 'До 5 хвилин';
 
   @override
   String get settingScreensaverImageIntervalDescription =>
@@ -15551,6 +15798,151 @@ class UiStringsUk extends UiStrings {
       'Звуки активації, завершення, помилки та оголошень';
 
   @override
+  String get voiceCompanionScreens => 'Екрани-компаньйони';
+
+  @override
+  String get voiceCompanionScreensHint =>
+      'Показувати голосові сеанси на інших кіосках або сеанси іншого кіоска тут';
+
+  @override
+  String get voiceCompanionPairedScreens => 'Пов\'язані екрани-компаньйони';
+
+  @override
+  String get voiceCompanionRemoved => 'Вилучено';
+
+  @override
+  String get voiceCompanionNotConnected => 'Не підключено';
+
+  @override
+  String get voiceCompanionInvitation => 'Запрошення';
+
+  @override
+  String get voiceCompanionInvitationRow =>
+      'Запрошення показувати його голосові сеанси на цьому екрані.';
+
+  @override
+  String get voiceCompanionDecline => 'Відхилити';
+
+  @override
+  String get voiceCompanionAccept => 'Прийняти';
+
+  @override
+  String get voiceCompanionShows => 'Пов\'язаний кіоск';
+
+  @override
+  String get voiceCompanionRefused =>
+      'Цей кіоск більше не має цього екрана у своєму списку.';
+
+  @override
+  String get voiceCompanionShowsHere =>
+      'Його сеанси Voice Satellite показуються на цьому екрані.';
+
+  @override
+  String get voiceCompanionWaiting =>
+      'Очікування запрошення. На кіоску, голосові сеанси якого має показувати цей екран, відкрийте Voice Satellite, Екрани-компаньйони та додайте цей.';
+
+  @override
+  String get voiceCompanionStopTitle => 'Більше не показувати цей кіоск?';
+
+  @override
+  String get voiceCompanionStopMessage =>
+      'Його голосові сеанси більше не показуватимуться тут. Він може знову запросити цей екран.';
+
+  @override
+  String get voiceCompanionRemove => 'Вилучити';
+
+  @override
+  String get voiceCompanionAdd => 'Додати екран-компаньйон';
+
+  @override
+  String get voiceCompanionAddHelp =>
+      'Екран-компаньйон показує сеанси Voice Satellite цього кіоска. Спершу увімкніть режим екрана-компаньйона на тому кіоску.';
+
+  @override
+  String get voiceCompanionPending => 'Очікування підтвердження';
+
+  @override
+  String get voiceCompanionDeclined => 'Відхилив запрошення';
+
+  @override
+  String get voiceCompanionLeft => 'Більше не показує цей кіоск';
+
+  @override
+  String get voiceCompanionShowsThis =>
+      'Показує сеанси Voice Satellite цього пристрою.';
+
+  @override
+  String get voiceCompanionRemoveMessage =>
+      'Голосові сеанси цього кіоска більше не показуватимуться на тому екрані.';
+
+  @override
+  String get voiceCompanionUnsupported =>
+      'Потрібна новіша версія Kiosk Satellite';
+
+  @override
+  String get voiceCompanionModeOffThere =>
+      'Режим екрана-компаньйона там вимкнено';
+
+  @override
+  String get voiceCompanionShowsAnother => 'Показує інший кіоск';
+
+  @override
+  String get voiceCompanionNoKiosks =>
+      'У цій мережі не знайдено інших кіосків.';
+
+  @override
+  String get voiceCompanionInviteTitle => 'Запрошення екрана-компаньйона';
+
+  @override
+  String get voiceCompanionInviteMessage =>
+      'Відтепер його голосові сеанси показуються на цьому екрані. Ви можете припинити це будь-коли в Налаштування, Voice Satellite, Екрани-компаньйони.';
+
+  @override
+  String get voiceCompanionStatusWaiting =>
+      'Екран-компаньйон. Очікування запрошення.';
+
+  @override
+  String get voiceCompanionNotPaired => 'Не пов\'язано';
+
+  @override
+  String get voiceCompanionErrorVoiceOff =>
+      'Voice Satellite вимкнено на цьому кіоску';
+
+  @override
+  String get voiceCompanionErrorOffline => 'Цей кіоск не в мережі';
+
+  @override
+  String get voiceCompanionErrorListed => 'Цей кіоск уже є у списку';
+
+  @override
+  String get voiceCompanionErrorNoAnswer => 'Цей кіоск не відповів';
+
+  @override
+  String get voiceCompanionErrorRefused => 'Цей кіоск відхилив запрошення';
+
+  @override
+  String get voiceCompanionErrorNoScreen => 'Такого екрана-компаньйона немає';
+
+  @override
+  String get voiceCompanionErrorNoInvite => 'Немає запрошення, що очікує';
+
+  @override
+  String get voiceCompanionErrorNotCompanion => 'Це не екран-компаньйон';
+
+  @override
+  String get settingVoiceCompanionModeTitle =>
+      'Увімкнути режим екрана-компаньйона';
+
+  @override
+  String get settingVoiceCompanionModeDescription =>
+      'Показує на цьому екрані сеанси Voice Satellite іншого кіоска замість роботи Voice Satellite тут.';
+
+  @override
+  String voiceCompanionShowsSessionsOf(String name) {
+    return 'Показує голосові сеанси $name.';
+  }
+
+  @override
   String get settingVoiceShowCommandTitle => 'Показувати, що ви сказали';
 
   @override
@@ -15744,9 +16136,6 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -16653,30 +17042,6 @@ class UiStringsUk extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Інші голоси, наприклад телевізор або інші люди, вирізаються між словами людини, яка сказала слово активації, і команда завершується, коли вона замовкає.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Увімкнути Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Слово активації перевіряється за мить після того, як кіоск прокидається. Якщо його розбудило щось інше, наприклад телевізор в іншому кінці кімнати, він перестає слухати без жодного звуку. Потрібно увімкнути Wake Word Verifier у Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Довіряти зареєстрованим голосам';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Слово активації, сказане голосом когось із зареєстрованих, завжди проходить перевірку. Вимкніть це, якщо ваш власний голос помилково будить кіоск, наприклад під час конференц-дзвінка.';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Чекати на перевірку слова активації';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Слово активації перевіряється до того, як пролунає звуковий сигнал і голосовий сеанс з\'явиться на екрані. Це зменшує кількість хибних спрацювань слова активації, але може додати невелику затримку перед початком голосового сеансу.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

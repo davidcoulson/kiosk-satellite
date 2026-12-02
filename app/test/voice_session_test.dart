@@ -128,7 +128,18 @@ class _MatchTurn implements VoiceMatchTurnPort {
   void feed(Uint8List pcm) => fed++;
 
   @override
-  void end() => ended = true;
+  void end({String? reason}) {
+    ended = true;
+    this.reason = reason;
+  }
+
+  /// Why the kiosk closed it, and what it said happened on the way.
+  String? reason;
+  final signals = <(String, Map<String, Object?>)>[];
+
+  @override
+  void signal(String name, [Map<String, Object?> fields = const {}]) =>
+      signals.add((name, fields));
 
   /// The service sending back the user's speech.
   void user(int value) =>
@@ -1318,28 +1329,6 @@ void main() {
         });
       },
     );
-
-    test('a wake word that was not said ends the turn without a sound, even '
-        'with the error chime on', () {
-      fakeAsync((async) {
-        final h = _Harness(
-          match: _Match(),
-          options: const VoiceSessionOptions(matchRejectChime: true),
-        );
-        listening(h, async);
-        // Ground Control's Wake Word Verifier.
-        h.match!.turns.single.onEvent({
-          'type': 'rejected',
-          'score': null,
-          'reason': 'wake_word',
-        });
-        async.flushMicrotasks();
-        expect(h.link.requests.last, (false, ''));
-        expect(h.session.busy, isFalse);
-        expect(h.player.chimes, ['wake']);
-        expect(h.match!.turns.single.ended, isTrue);
-      });
-    });
 
     test('events from a turn that is over are ignored', () {
       fakeAsync((async) {

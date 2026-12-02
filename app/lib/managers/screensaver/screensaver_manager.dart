@@ -266,8 +266,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// One real minute, injectable for tests only.
   final Duration _screenOffUnit;
 
-  /// The ambient light the clock face reads (DeviceManager's lightLux, null
-  /// without a sensor), for Turn screen off at night.
+  /// The ambient light the clock face reads (the Home Assistant entity
+  /// adaptive brightness follows, else DeviceManager's lightLux, null
+  /// without either), for Turn screen off at night.
   final double? Function() _lightReading;
 
   /// Turn screen off at night after (issue #1060): one of its minutes, the
@@ -636,6 +637,18 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
 
   void markControlTouch() => _controlTouchAt = clock();
 
+  /// When a touch last landed on an At a Glance entity. It is a control
+  /// touch that also keeps the screensaver's dimming: someone tapping the
+  /// row in the middle of the night wants the screen to stay dim, so
+  /// Brighten for touch interactions leaves it alone.
+  DateTime? _glanceTouchAt;
+
+  void markGlanceTouch() {
+    final now = clock();
+    _controlTouchAt = now;
+    _glanceTouchAt = now;
+  }
+
   /// Set while the Celestial screensaver follows the device held up to the
   /// sky: someone moving the tablet around would otherwise read as motion,
   /// a face or something close, and close it. Cleared on stop.
@@ -825,7 +838,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // The room getting darker or lighter is what Turn screen off at night
     // answers to, session or not: between sessions it only keeps the
     // decision in step with the face's.
+    // Either source: the device sensor, or the Home Assistant entity
+    // adaptive brightness follows in its place (issue #1636).
     bus.on<LightLevelChanged>().listen((_) => _reviewNight());
+    bus.on<RoomLightChanged>().listen((_) => _reviewNight());
     // The last known reading stands until the sensor speaks, so the face
     // starts in the colors it left off in.
     _reviewNight();
@@ -1274,6 +1290,14 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       )
       ..register(
         Command(
+          name: 'isNowPlayingShown',
+          description: 'Whether the Now Playing view is on screen right now',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(_nowPlayingShown),
+        ),
+      )
+      ..register(
+        Command(
           name: 'getScreensaverDue',
           description:
               'When the idle clock will start the screensaver, ISO 8601 UTC, '
@@ -1403,12 +1427,25 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       source == 'touch' || source == 'pane_touch';
 
   void notifyActivity(String source) {
+    // Under Lockdown Mode no touch reaches the screensaver, except an At a
+    // Glance entity's with Allow At a Glance tap actions, which runs its
+    // action and must not dismiss or brighten it either. The shields
+    // normally keep every touch away; this holds while they let some by.
+    if (_active && _settings.get(defs.lockdownEnabled) && _isTouch(source)) {
+      return;
+    }
     final lit = _active && !_blanked;
     _handleActivity(source);
     // A touch that left the screensaver up is someone using the panel. A
     // touch that woke it from black is not: it only brought the
     // screensaver back.
-    if (source == 'touch' && lit && _active && !_blanked) _liftForTouch();
+    if (source == 'touch' &&
+        lit &&
+        _active &&
+        !_blanked &&
+        !_within(_glanceTouchAt)) {
+      _liftForTouch();
+    }
   }
 
   /// Lifts the dimming the way a notification does, for Brighten for touch
@@ -1787,7 +1824,9 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // The overlay listener calls this again once the overlay goes.
     if (_paused || _voiceTurn || _assistOverlay) return;
     final launchOnPlay =
-        _sendspinPlaying && _settings.get(defs.sendspinFullscreenOnPlay);
+        _sendspinPlaying &&
+        _settings.get(defs.sendspinFullscreen) &&
+        _settings.get(defs.sendspinFullscreenOnPlay);
     final launch = _restoreNowPlaying || launchOnPlay;
     final forNowPlaying = _restoreNowPlaying
         ? _restoreForNowPlaying
@@ -1795,7 +1834,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     _restoreNowPlaying = false;
     _restoreForNowPlaying = false;
     _launchOnPlayPending = false;
-    if (!launch || !_nowPlayingTakeover) return;
+    // The session that was up has ended, so ask about the one to come.
+    if (!launch || !_nowPlayingCanShow || !_wantsNowPlaying(forNowPlaying)) {
+      return;
+    }
     _cancelIdleTimer();
     await start(forNowPlaying: forNowPlaying);
     if (!_active) _resetIdleTimer();
@@ -1834,13 +1876,22 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _settings.get(defs.screensaverMode);
 
   /// Whether the Sendspin "Now Playing" view is what the screensaver slot
-  /// actually shows right now.
-  bool get _nowPlayingTakeover =>
-      !_blanked &&
-      _sendspinNowPlaying &&
-      _settings.get(defs.sendspinFullscreen) &&
-      allowsNowPlaying &&
-      !_alarmOnTop;
+  /// actually shows right now: a session opened for the view always shows
+  /// it, and any other session only with "Now Playing" instead of the
+  /// screensaver on.
+  bool get _nowPlayingTakeover => _nowPlayingCanShow && sessionWantsNowPlaying;
+
+  /// Whether this session shows Now Playing while there is a track. The
+  /// screensaver view reads it too.
+  bool get sessionWantsNowPlaying => _wantsNowPlaying(_startedForNowPlaying);
+
+  bool _wantsNowPlaying(bool forNowPlaying) =>
+      forNowPlaying || _settings.get(defs.sendspinFullscreen);
+
+  /// Whether Now Playing has a track to show and nothing keeps it off the
+  /// screen: a blanked panel, an Off schedule or an alarm.
+  bool get _nowPlayingCanShow =>
+      !_blanked && _sendspinNowPlaying && allowsNowPlaying && !_alarmOnTop;
 
   /// An alarm owns the screen: one shows on this screensaver, or the
   /// followed player is lent to an alarm's music or the music picker's
@@ -2302,6 +2353,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       _nowPlayingShared = false;
       _tapChainStart = null;
       _controlTouchAt = null;
+      _glanceTouchAt = null;
       _slideTouchAt = null;
       await _applyVisuals();
       return true;

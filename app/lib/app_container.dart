@@ -89,6 +89,7 @@ import 'managers/ground_control/ground_control_manager.dart';
 import 'managers/ground_control/mine.dart';
 import 'managers/ground_control/recognition_cards.dart';
 import 'managers/voice_timers/shared_timers_manager.dart';
+import 'managers/companion/companion_manager.dart';
 import 'managers/voice_timers/voice_timer_manager.dart';
 import 'managers/wake_word/wake_word_manager.dart';
 
@@ -133,8 +134,12 @@ class AppContainer {
       commands,
       log,
       settings,
-      // The reading the Clock screensaver's Night mode decides by.
-      lightReading: () => device.hasLightSensor ? device.lightLux : null,
+      // The reading the Clock screensaver's Night mode decides by: the
+      // Home Assistant entity adaptive brightness follows, else the
+      // device sensor (issue #1636).
+      lightReading: () => followsLightEntity(settings)
+          ? adaptiveLight.roomLux
+          : (device.hasLightSensor ? device.lightLux : null),
     );
     theater = TheaterManager(bus, commands, log, settings)
       ..isTrustedOrigin = _isConfiguredOrigin;
@@ -227,7 +232,9 @@ class AppContainer {
     systemUpdate = SystemUpdateManager(bus, commands, log);
     androidUpdates = AndroidUpdatePolicyManager(bus, commands, log, settings);
     // After homeAssistant: it reads states through it for the fallback.
-    glance = GlanceManager(bus, commands, log, settings, homeAssistant);
+    glance = GlanceManager(bus, commands, log, settings, homeAssistant)
+      // A chip's tap action goes through the same runner as a gesture's.
+      ..runAction = gestures.runGestureAction;
     shizuku = ShizukuManager(bus, commands, log);
     plugins = PluginManager(bus, commands, log, agent: () => agentMode)
       ..appVersion = (() => device.appVersion)
@@ -296,6 +303,7 @@ class AppContainer {
       settings,
       voiceTimers,
     );
+    companion = CompanionManager(bus, commands, log, settings, voice);
     alarms = AlarmManager(bus, commands, log, settings)
       ..screensaverModeOverride = () => screensaver.modeOverride.value;
     calendar = CalendarManager(bus, commands, log, settings);
@@ -439,6 +447,7 @@ class AppContainer {
   late final FleetSyncManager fleetSync;
   late final IntercomManager intercom;
   late final SharedTimersManager sharedTimers;
+  late final CompanionManager companion;
   late final AlarmManager alarms;
   late final CalendarManager calendar;
   late final MusicLibraryManager musicLibrary;
@@ -618,6 +627,9 @@ class AppContainer {
     // After fleet, whose list names the kiosks to share with, and after
     // voice, whose timers it shares.
     sharedTimers,
+    // After fleet, whose list says where the other kiosks are, and after
+    // voice, whose overlay it streams or feeds.
+    companion,
     // Its first check can ring at once, and a ring reaches for the
     // screen, the screensaver, the kiosk and the wake word's stop word.
     alarms,

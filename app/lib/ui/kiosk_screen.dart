@@ -70,6 +70,7 @@ import 'camera_view_overlay.dart';
 import 'code_scanner.dart';
 import 'face_preview_overlay.dart';
 import 'recognition_card_overlay.dart';
+import 'companion_settings.dart';
 import 'fleet_settings.dart';
 import 'intercom_settings.dart';
 import 'back_nav.dart';
@@ -2344,8 +2345,12 @@ class _KioskScreenState extends State<KioskScreen>
                     // with the blackout toggle. The exit gesture still works:
                     // its taps are counted natively before Flutter sees them.
                     if (c.kiosk.lockdownActive)
-                      LockdownShield(
-                        blackout: c.settings.get(defs.lockdownBlackout),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: c.kiosk.glanceThroughShield,
+                        builder: (context, through, _) => LockdownShield(
+                          blackout: c.settings.get(defs.lockdownBlackout),
+                          glanceThrough: through,
+                        ),
                       ),
                     // Vision Match > Recognition cards: over everything but
                     // an alarm, including the lockdown shield and the voice
@@ -2364,6 +2369,8 @@ class _KioskScreenState extends State<KioskScreen>
                     // A fleet invitation: above the shield, since answering
                     // it is an admin act the shield must not swallow.
                     FleetInviteOverlay(container: c),
+                    // A companion screen invitation, the same way.
+                    CompanionInviteOverlay(container: c),
                   ],
                 ),
               );
@@ -3405,10 +3412,22 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
     );
   }
 
+  /// Whether an element of this page is in fullscreen. The WebView draws it
+  /// in a view of its own above the FlutterView (issue #1461).
+  bool _fullscreen = false;
+
   @override
   void didUpdateWidget(_OverlayWebView old) {
     super.didUpdateWidget(old);
     if (widget.paused != old.paused) {
+      // A page that leaves the screen takes its fullscreen view with it.
+      // The rotation's page is kept offstage, so nothing disposes the
+      // WebView and the view would cover the kiosk (issue #1676).
+      if (widget.paused && _fullscreen) {
+        unawaited(
+          _controller?.evaluateJavascript(source: exitPageFullscreenJs),
+        );
+      }
       widget.paused ? _controller?.pause() : _controller?.resume();
     }
   }
@@ -3649,6 +3668,16 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
             _webGeolocationResponse(widget.container, origin),
         onRenderProcessGone: (controller, detail) =>
             widget.onRenderGone?.call(),
+        onEnterFullscreen: (controller) {
+          _fullscreen = true;
+          // Went fullscreen while offstage: leave again right away.
+          if (widget.paused) {
+            unawaited(
+              controller.evaluateJavascript(source: exitPageFullscreenJs),
+            );
+          }
+        },
+        onExitFullscreen: (controller) => _fullscreen = false,
       ),
     );
   }

@@ -7,10 +7,10 @@
 </h1>
 
 <p align="center">
-<img src="https://img.shields.io/github/stars/jxlarrea/kiosk-satellite?style=for-the-badge&label=Stars&color=d6a102" alt="Stars">
-<a href="https://github.com/jxlarrea/kiosk-satellite/releases"><img src="https://img.shields.io/github/downloads/jxlarrea/kiosk-satellite/total?style=for-the-badge&label=Downloads&color=e8604c" alt="Downloads"></a>
-<a href="https://github.com/jxlarrea/kiosk-satellite/releases/latest"><img src="https://shields.io/github/v/release/jxlarrea/kiosk-satellite?style=for-the-badge&color=5da3a6" alt="version"></a>
-<a href="https://github.com/jxlarrea/kiosk-satellite/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/jxlarrea/kiosk-satellite/release.yml?style=for-the-badge&label=Build&color=3fbf5f" alt="Build"></a>
+<a href="https://github.com/jxlarrea/kiosk-satellite/stargazers"><img src="https://kiosksatellite.com/badges/stars.svg" alt="Stars"></a>
+<a href="https://github.com/jxlarrea/kiosk-satellite/releases"><img src="https://kiosksatellite.com/badges/downloads.svg" alt="Downloads"></a>
+<a href="https://github.com/jxlarrea/kiosk-satellite/releases/latest"><img src="https://kiosksatellite.com/badges/release.svg" alt="version"></a>
+<a href="https://github.com/jxlarrea/kiosk-satellite/actions/workflows/release.yml"><img src="https://kiosksatellite.com/badges/build.svg" alt="Build"></a>
 </p>
 
 <p align="center">
@@ -90,7 +90,7 @@ Also built in: [PIN-protected kiosk mode](https://kiosksatellite.com/docs/kiosk/
 
 ## Ground Control
 
-[Ground Control](https://github.com/jxlarrea/kiosk-satellite-ground-control) is a companion service for Kiosk Satellite. It runs on a computer or server in your home and handles the voice and vision processing that kiosks don't have the computing power for. Install it as a Home Assistant app or run it in Docker on ARM, AMD64, NVIDIA GPU (CUDA) or Intel GPU (OpenVINO).
+[Ground Control](https://github.com/jxlarrea/kiosk-satellite-ground-control) is a companion service for Kiosk Satellite. It runs on a computer or server in your home and handles the voice and vision processing that kiosks don't have the computing power for. Install it as a Home Assistant app or run it in Docker on CPU (ARM and AMD64) or GPU (CUDA, OpenVINO and Vulkan).
 
 Kiosk Satellite Ground Control includes these two components:
 

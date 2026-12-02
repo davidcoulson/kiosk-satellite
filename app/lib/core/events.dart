@@ -260,6 +260,16 @@ class LightLevelChanged extends AppEvent {
   final double lux;
 }
 
+/// A light or proximity sensor that was missing at startup turned up later
+/// (issue #1674: a dynamic sensor registered after the process started).
+/// Internal: ESPHome restarts its server so the entity list includes it.
+class DeviceSensorAppeared extends AppEvent {
+  const DeviceSensorAppeared(this.sensor);
+
+  /// `light` or `proximity`.
+  final String sensor;
+}
+
 /// The light level adaptive brightness follows moved, or its source did
 /// (issue #911): the device's own sensor, or a Home Assistant entity in
 /// its place. [lux] is null while the source has nothing to report yet,
@@ -276,6 +286,17 @@ class AdaptiveLightChanged extends AppEvent {
   final String source;
   final double? lux;
   final bool live;
+}
+
+/// The room's light level moved, or its source did (issue #1636): the
+/// Home Assistant entity adaptive brightness follows, else the device
+/// sensor. Night mode and plugins read this one. Internal-only.
+class RoomLightChanged extends AppEvent {
+  const RoomLightChanged({required this.source, required this.lux});
+
+  /// `sensor` or `entity`.
+  final String source;
+  final double lux;
 }
 
 /// A GPS fix arrived (issue #363): the location manager relays the native
@@ -354,6 +375,12 @@ class FleetSyncChanged extends AppEvent {
 
   @override
   String get wireName => 'fleetsync';
+}
+
+/// Something about companion screens changed: the list, an invitation, a
+/// link coming up or going down.
+class CompanionChanged extends AppEvent {
+  const CompanionChanged();
 }
 
 /// The page's Home Assistant connection reported that the dashboard set
@@ -586,6 +613,11 @@ class VoiceInteractionChanged extends AppEvent {
   /// reading screen covers the whole display, so the screensaver is
   /// dismissed for it and the display is at its normal brightness.
   static const enrollmentReason = 'voice_match_enroll';
+
+  /// The reason a companion screen holds with while the kiosk it shows has
+  /// a voice session on screen: the screensaver waits and the music ducks
+  /// as for a turn of its own.
+  static const companionReason = 'companion';
 
   /// The reason the settings screen holds with while it is open. It only
   /// keeps ambient features away (the screensaver, the dashboard
@@ -918,6 +950,15 @@ class FaceLeft extends AppEvent {
 /// Ground Control person id, for the action card.
 class FaceCalendarFocused extends AppEvent {
   const FaceCalendarFocused({required this.id, required this.name});
+  final String id;
+  final String name;
+}
+
+/// At a Glance > Detect faces on Chosen people let a tap action run
+/// because this person is recognized at the kiosk. The recognition cards
+/// show it as an action.
+class FaceGlanceActionAllowed extends AppEvent {
+  const FaceGlanceActionAllowed({required this.id, required this.name});
   final String id;
   final String name;
 }

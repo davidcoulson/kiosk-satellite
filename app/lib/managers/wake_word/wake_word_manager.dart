@@ -15,7 +15,6 @@ import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'background_listening.dart';
 import 'engine.dart';
-import 'isolate_engine.dart';
 import 'model_cache.dart';
 import 'playback_watch.dart';
 import 'system_permissions.dart';
@@ -328,10 +327,7 @@ class WakeWordManager extends Manager
   void _applyRecording() {
     _engine
       ..recordAudio = _testers > 0 || _diagnosticsOn || _arbitrationOn
-      // Each can hold a wake back before the turn opens the stream.
-      ..preRollExtra =
-          (_arbitrationOn ? _arbitrationWindow : Duration.zero) +
-          (_verifyWaitOn ? verifyAfter + verifyAnswerWithin : Duration.zero)
+      ..preRollExtra = _arbitrationOn ? _arbitrationWindow : Duration.zero
       ..onNearMiss = _diagnosticsOn ? _onNearMiss : null;
   }
 
@@ -340,7 +336,7 @@ class WakeWordManager extends Manager
   bool get _arbitrationOn =>
       enabled &&
       _settings.get(defs.voiceRuntime) == 'native' &&
-      _settings.get(defs.voiceEnabled) &&
+      _settings.voiceSatelliteOn &&
       _settings.get(defs.voiceWakeArbitration);
 
   Duration get _arbitrationWindow => Duration(
@@ -360,92 +356,6 @@ class WakeWordManager extends Manager
     } else {
       await arbiter?.stop();
     }
-  }
-
-  /// Wait for wake word verification: Ground Control's Wake Word Verifier
-  /// is asked about a wake word before anything about the turn shows, chimes
-  /// or reaches the assistant. Only for the turns it would check anyway: the
-  /// native satellite's, with Voice Match, Trimming and the Wake Word
-  /// Verifier on.
-  bool get _verifyWaitOn =>
-      enabled &&
-      _settings.get(defs.voiceRuntime) == 'native' &&
-      _settings.get(defs.voiceEnabled) &&
-      _settings.get(defs.groundControlEnabled) &&
-      _settings.get(defs.voiceMatchEnabled) &&
-      _settings.get(defs.voiceMatchEndOnOtherVoice) &&
-      _settings.get(defs.voiceMatchWakeWordVerifier) &&
-      _settings.get(defs.voiceMatchVerifierWait);
-
-  /// How much the Wake Word Verifier hears after the wake word: the wake is
-  /// held until the microphone has it.
-  static const verifyAfter = Duration(milliseconds: 300);
-
-  /// How long Ground Control has to answer. Past it the turn starts as it
-  /// would have, and Ground Control checks the wake word in the session.
-  static const verifyAnswerWithin = Duration(milliseconds: 300);
-
-  /// The check Ground Control passed the last wake word with, for the
-  /// session that follows it: the wake word isn't checked again there. Null
-  /// when it wasn't asked or didn't answer.
-  String? wakeVerified;
-
-  int _verifications = 0;
-
-  /// Asks Ground Control whether the wake word was said. False only when
-  /// it says no: the wake was a false positive and nothing starts.
-  Future<bool> _verifyWake(WakeWordModelRef model) async {
-    if (!_verifyWaitOn ||
-        model.wakeWord.isEmpty ||
-        _settings.get(defs.voiceMute)) {
-      return true;
-    }
-    final engine = _engine;
-    if (engine.sinceWake == null) return true;
-    final held = Stopwatch()..start();
-    // The microphone hands its audio over in chunks: wait for the one that
-    // completes what the check hears.
-    while ((engine.sinceWake ?? verifyAfter) < verifyAfter &&
-        held.elapsed < verifyAfter * 2) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    final since = engine.sinceWake;
-    final clip = engine.wakeClip(const Duration(milliseconds: 2000));
-    if (since == null || clip == null || clip.isEmpty) return true;
-    final tail = since < IsolateWakeEngine.wakeTail
-        ? since
-        : IsolateWakeEngine.wakeTail;
-    final id =
-        '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
-        '${(_verifications++).toRadixString(36)}';
-    final r = await commands.execute('groundControlVerifyWakeWord', {
-      'id': id,
-      'clip': clip,
-      'tailMs': tail.inMilliseconds,
-      'wakeWord': model.wakeWord,
-      'model': model.id,
-      'engine': _config?.engine.name ?? '',
-      'timeoutMs': verifyAnswerWithin.inMilliseconds,
-    });
-    final said = r.ok && r.data is Map ? (r.data as Map)['said'] : null;
-    final ms = held.elapsedMilliseconds;
-    if (said == false) {
-      log.info(
-        name,
-        'wake word verification: "${model.wakeWord}" was not said, back to '
-        'listening (${ms}ms)',
-      );
-      return false;
-    }
-    if (said == true) wakeVerified = id;
-    log.info(
-      name,
-      said == true
-          ? 'wake word verification: "${model.wakeWord}" was said (${ms}ms)'
-          : 'wake word verification: no answer from Ground Control, going '
-                'on (${ms}ms)',
-    );
-    return true;
   }
 
   /// Settle with the other kiosks that heard this wake word. True when
@@ -585,7 +495,7 @@ class WakeWordManager extends Manager
   bool get inUse =>
       enabled &&
       (_settings.get(defs.voiceRuntime) == 'dashboard' ||
-          _settings.get(defs.voiceEnabled));
+          _settings.voiceSatelliteOn);
 
   /// The satellite is muted (the card said so when it released the mic).
   /// Carried on [WakeWordStateChanged] so the clap detector goes quiet too.
@@ -1085,16 +995,9 @@ class WakeWordManager extends Manager
       } else if (e.key == defs.voiceWakeArbitration.key ||
           e.key == defs.voiceWakeArbitrationWindowMs.key ||
           e.key == defs.voiceEnabled.key ||
+          e.key == defs.voiceCompanionMode.key ||
           e.key == defs.voiceRuntime.key) {
         unawaited(_applyArbitration());
-      } else if (e.key == defs.groundControlEnabled.key ||
-          e.key == defs.voiceMatchEnabled.key ||
-          e.key == defs.voiceMatchEndOnOtherVoice.key ||
-          e.key == defs.voiceMatchWakeWordVerifier.key ||
-          e.key == defs.voiceMatchVerifierWait.key) {
-        // Wait for wake word verification holds a wake back: the pre-roll
-        // keeps what is said meanwhile.
-        _applyRecording();
       } else if (e.key == defs.wakeWordPreferFp32.key) {
         // Models are fetched at engine start; a precision flip needs the
         // same stop/start to re-download as a mic change does.
@@ -1696,11 +1599,13 @@ class WakeWordManager extends Manager
       '${available ? '' : ' (no native runner, reporting unavailable)'}',
     );
     await _sync();
-    // A fresh config owns no interruptible state yet, so it cannot want the
-    // stop word armed. Without this, a page reload would inherit the previous
-    // page's arming: it never disarms on the way out, and an unchanged config
-    // does not restart the engine.
-    await _engine.setStopWordActive(false);
+    // A page's arming does not outlive its config: a reloaded page would
+    // otherwise inherit the previous page's, which never disarms on the way
+    // out, and an unchanged config does not restart the engine. The native
+    // holders do outlive it. The native satellite pushes a config whenever
+    // its settings change (a custom model, the sensitivity), in the middle
+    // of an answer, an announcement or a ringing timer too.
+    await _engine.setStopWordActive(_stopWordHolders.isNotEmpty);
   }
 
   /// Stop detection and close the microphone until the next [configure]:
@@ -1883,6 +1788,11 @@ class WakeWordManager extends Manager
         );
         _runningEngine = _engine;
         _watchPlayback();
+        // A fresh engine starts disarmed, so the native holders arm it
+        // again (a config that restarted it, the mic coming back).
+        if (_stopWordHolders.isNotEmpty) {
+          await _engine.setStopWordActive(true);
+        }
         // A tester opened before this engine came up (or across an engine
         // switch) still gets its telemetry.
         if (_testers > 0) _applyTelemetry();
@@ -1978,16 +1888,9 @@ class WakeWordManager extends Manager
     // the mic has got to once the screen is on.
     _recordActivation(model, simulated: simulated);
     _lateClaim = null;
-    wakeVerified = null;
     // Another kiosk heard it louder: back to listening before anything
     // about the turn shows, chimes or reaches Home Assistant.
     if (!simulated && !await _arbitrate(model)) {
-      setActive(true);
-      return;
-    }
-    // Wait for wake word verification: the same for a wake word that
-    // Ground Control says wasn't said.
-    if (!simulated && !await _verifyWake(model)) {
       setActive(true);
       return;
     }

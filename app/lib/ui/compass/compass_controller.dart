@@ -736,8 +736,10 @@ class CompassController {
     _saverWasUp = saverUp;
     if (woke) {
       // Return to center came due under the screensaver: go there the
-      // moment it ends, before the view in hand shows again.
-      if (_returnOnWake && !current.value.isCenter) {
+      // moment it ends, before the view in hand shows again. Not when a
+      // timer that finished or is near its end ended the screensaver to
+      // show the Timers view (issue #1671).
+      if (_returnOnWake && !current.value.isCenter && !_timerHeld) {
         _returnOnWake = false;
         unawaited(goCenter());
         return;
@@ -845,9 +847,9 @@ class CompassController {
       // A ringing alarm or a call keeps its screen; the next touch arms
       // the timer again.
       if (!swipeReady) return;
-      // So does a finished timer on the Timers view. The countdown starts
-      // over once it is dismissed.
-      if (_timerRinging) return;
+      // So does the Timers view with a finished timer or one near its end.
+      // The countdown starts over once the timer is dismissed or gone.
+      if (_timerHeld) return;
       // Another app is in front, opened from the Menu, say. Most views
       // bring the kiosk forward as they open, so going to the center
       // would pull it back over that app (issue #1453). The App
@@ -886,6 +888,13 @@ class CompassController {
       currentView.kind == 'timers' &&
       c.voiceTimers.alerts.value.isNotEmpty &&
       !c.voiceTimers.alertHidden.value;
+
+  /// The Timers view in hand shows a timer that asks for attention: one
+  /// that rings, or one inside Show Timers view when near completion. Return
+  /// to center leaves it on screen (issue #1671).
+  bool get _timerHeld =>
+      _timerRinging ||
+      (currentView.kind == 'timers' && c.voiceTimers.nearCompletion);
 
   /// Now Playing came up in the screensaver's place, on the idle clock or
   /// as a track started, and nobody opened it. It is the view in hand all
@@ -1129,15 +1138,13 @@ class CompassTile {
 
 /// Whether a kind of view is set up on this kiosk at all, so the layout
 /// can hold it: the Music Library needs a source to browse, Now Playing
-/// its view switched on, a camera a camera view, the App Launcher its
+/// the Sendspin player, a camera a camera view, the App Launcher its
 /// apps and the intercom the intercom.
 bool compassKindConfigurable(AppContainer c, String kind) => switch (kind) {
   'dashboard' || 'menu' || 'calendar' || 'alarms' => true,
   'timers' => c.settings.get(defs.timersEnabled),
   'music_library' => c.musicLibrary.available.isNotEmpty,
-  'now_playing' =>
-    c.settings.get(defs.sendspinPlayerActive) &&
-        c.settings.get(defs.sendspinFullscreen),
+  'now_playing' => c.settings.get(defs.sendspinPlayerActive),
   'camera' => compassCameraViews(c).isNotEmpty,
   'app_launcher' =>
     c.settings.get(defs.launcherEnabled) && c.launcher.apps.isNotEmpty,

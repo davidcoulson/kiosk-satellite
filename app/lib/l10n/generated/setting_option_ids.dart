@@ -92,7 +92,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.media_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.media_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -109,7 +114,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.gallery_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.gallery_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -126,7 +136,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.local_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.local_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -143,7 +158,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "screensaver.immich_video_length": {
     "full": "screensaverMediaVideoLengthFull",
-    "interval": "screensaverMediaVideoLengthInterval"
+    "interval": "screensaverMediaVideoLengthInterval",
+    "15": "screensaverMediaVideoLength15",
+    "30": "screensaverMediaVideoLength30",
+    "60": "screensaverMediaVideoLength60",
+    "120": "screensaverMediaVideoLength120",
+    "300": "screensaverMediaVideoLength300"
   },
   "screensaver.immich_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -216,6 +236,12 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "camera.device": {
     "front": "cameraFront",
     "back": "cameraBack"
+  },
+  "camera.rotation": {
+    "0": "cameraRotationAutomatic",
+    "90": "cameraRotationClockwise",
+    "180": "cameraRotationUpsideDown",
+    "270": "cameraRotationCounterclockwise"
   },
   "sendspin.player_source": {
     "": "mediaThisDevice"
@@ -472,7 +498,35 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "led.idle.style": {
     "solid": "settingLedIdleStyleOptionSolid",
-    "breathe": "settingLedIdleStyleOptionBreathe"
+    "breathe": "settingLedIdleStyleOptionBreathe",
+    "pulse": "settingLedIdleStyleOptionPulse",
+    "heartbeat": "settingLedIdleStyleOptionHeartbeat",
+    "wave": "settingLedIdleStyleOptionWave",
+    "shimmer": "settingLedIdleStyleOptionShimmer",
+    "sparkle": "settingLedIdleStyleOptionSparkle",
+    "flicker": "settingLedIdleStyleOptionFlicker",
+    "comet": "settingLedIdleStyleOptionComet",
+    "marquee": "settingLedIdleStyleOptionMarquee",
+    "sweep": "settingLedIdleStyleOptionSweep",
+    "fan": "settingLedIdleStyleOptionFan",
+    "fill": "settingLedIdleStyleOptionFill",
+    "twin_orbit": "settingLedIdleStyleOptionTwinOrbit",
+    "pendulum": "settingLedIdleStyleOptionPendulum",
+    "rainbow": "settingLedIdleStyleOptionRainbow",
+    "color_cycle": "settingLedIdleStyleOptionColorCycle",
+    "rainbow_comet": "settingLedIdleStyleOptionRainbowComet",
+    "rainbow_sparkle": "settingLedIdleStyleOptionRainbowSparkle",
+    "candlelight": "settingLedIdleStyleOptionCandlelight",
+    "campfire": "settingLedIdleStyleOptionCampfire",
+    "lava": "settingLedIdleStyleOptionLava",
+    "northern_lights": "settingLedIdleStyleOptionNorthernLights",
+    "sunset": "settingLedIdleStyleOptionSunset",
+    "ocean": "settingLedIdleStyleOptionOcean",
+    "frost": "settingLedIdleStyleOptionFrost",
+    "forest": "settingLedIdleStyleOptionForest",
+    "candy_cane": "settingLedIdleStyleOptionCandyCane",
+    "holiday": "settingLedIdleStyleOptionHoliday",
+    "neon": "settingLedIdleStyleOptionNeon"
   },
   "screensaver.url_transition": {
     "none": "screensaverMediaTransitionNone",
@@ -610,6 +664,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "gestures.face_who": {
     "anyone": "gesturesFaceWhoOptionAnyone",
     "people": "gesturesFaceWhoOptionPeople"
+  },
+  "screensaver.glance_face_who": {
+    "anyone": "screensaverFaceWhoOptionAnyone",
+    "people": "screensaverFaceWhoOptionPeople"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/voice/voice_match_client.dart';
@@ -170,6 +171,104 @@ void main() {
     await server.close(force: true);
   });
 
+  test('what happened at the kiosk goes to the service in order with the '
+      'audio, with why the session closed', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final got = <Object>[];
+    final ends = StreamController<void>();
+    server.listen((req) async {
+      final ws = await WebSocketTransformer.upgrade(req);
+      ws.listen((m) {
+        if (m is! String) {
+          got.add('audio');
+          return;
+        }
+        final msg = jsonDecode(m) as Map<String, Object?>;
+        got.add(msg);
+        if (msg['type'] == 'start') {
+          ws.add(jsonEncode({'type': 'ready', 'session': 's1'}));
+        }
+        if (msg['type'] == 'end') ends.add(null);
+      });
+    });
+    final turn = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+      follow: true,
+      kiosk: const {'echo_cancellation': 'gtcrn', 'gain_db': 6},
+    );
+    final pcm = Uint8List(2560);
+    // Before the service answered: kept in the order it happened.
+    turn
+      ..feed(pcm)
+      ..signal('response_start')
+      ..feed(pcm);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    // And after, as it happens.
+    turn
+      ..signal('answer_end', {'reason': 'interrupted', 'heard_ms': 900})
+      ..feed(pcm)
+      ..end(reason: 'silence');
+    expect(await StreamIterator(ends.stream).moveNext(), isTrue);
+    String kind(Object m) => m is Map ? m['type']! as String : m as String;
+    expect(
+      [for (final m in got) kind(m)],
+      ['start', 'audio', 'signal', 'audio', 'signal', 'audio', 'end'],
+    );
+    final start = got[0] as Map;
+    expect(start['kiosk'], {'echo_cancellation': 'gtcrn', 'gain_db': 6});
+    expect((got[2] as Map)['name'], 'response_start');
+    expect(got[4], {
+      'type': 'signal',
+      'name': 'answer_end',
+      'reason': 'interrupted',
+      'heard_ms': 900,
+    });
+    expect((got[6] as Map)['reason'], 'silence');
+    // Nothing goes out once it is over.
+    turn.signal('answer_start');
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(got, hasLength(7));
+    await server.close(force: true);
+  });
+
+  test('a session with nothing to say about the kiosk or its end says '
+      'neither', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final got = <Map<String, Object?>>[];
+    final ends = StreamController<void>();
+    server.listen((req) async {
+      final ws = await WebSocketTransformer.upgrade(req);
+      ws.listen((m) {
+        if (m is! String) return;
+        final msg = jsonDecode(m) as Map<String, Object?>;
+        got.add(msg);
+        if (msg['type'] == 'start') {
+          ws.add(jsonEncode({'type': 'ready', 'session': 's1'}));
+        }
+        if (msg['type'] == 'end') ends.add(null);
+      });
+    });
+    final turn = VoiceMatchTurn.open(
+      baseUrl: 'http://127.0.0.1:${server.port}',
+      token: 't',
+      deviceId: 'k1',
+      deviceName: 'Kitchen',
+      policy: 'anyone',
+      onEvent: (_) {},
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    turn.end();
+    expect(await StreamIterator(ends.stream).moveNext(), isTrue);
+    expect(got[0].containsKey('kiosk'), isFalse);
+    expect(got[1], {'type': 'end'});
+    await server.close(force: true);
+  });
+
   test('a follow session says whether this kiosk wants Isolation', () async {
     final (server, starts) = await _service();
     final got = StreamIterator(starts);
@@ -208,68 +307,26 @@ void main() {
     final live = open(follow: false, isolation: true);
     expect(await got.moveNext(), isTrue);
     expect(got.current.containsKey('isolation'), isFalse);
-    // Nor a wake word for Ground Control to verify or align.
-    for (final key in [
-      'wake_word_verifier',
-      'verifier_trusts_enrolled',
-      'wake_word_aligner',
-    ]) {
-      expect(got.current.containsKey(key), isFalse, reason: key);
-    }
+    // Nor a wake word for Ground Control to align.
+    expect(got.current.containsKey('wake_word_aligner'), isFalse);
     live.end();
 
-    // The kiosk's own Wake Word Verifier and Wake Word Aligner switches go
-    // with each Trimming session: on unless the kiosk turned them off.
-    final defaults = VoiceMatchTurn.open(
-      baseUrl: 'http://127.0.0.1:${server.port}',
-      token: 't',
-      deviceId: 'k1',
-      deviceName: 'Kitchen',
-      policy: 'anyone',
-      onEvent: (_) {},
-      follow: true,
-    );
-    expect(await got.moveNext(), isTrue);
-    expect(got.current['wake_word_verifier'], isTrue);
-    expect(got.current['verifier_trusts_enrolled'], isTrue);
-    expect(got.current['wake_word_aligner'], isTrue);
-    defaults.end();
-    final off = VoiceMatchTurn.open(
-      baseUrl: 'http://127.0.0.1:${server.port}',
-      token: 't',
-      deviceId: 'k1',
-      deviceName: 'Kitchen',
-      policy: 'anyone',
-      wakeWordVerifier: false,
-      verifierTrustsEnrolled: false,
-      wakeWordAligner: false,
-      onEvent: (_) {},
-      follow: true,
-    );
-    expect(await got.moveNext(), isTrue);
-    expect(got.current['wake_word_verifier'], isFalse);
-    expect(got.current['verifier_trusts_enrolled'], isFalse);
-    expect(got.current['wake_word_aligner'], isFalse);
-    expect(got.current.containsKey('wake_verified'), isFalse);
-    off.end();
-
-    // Wait for wake word verification: a session whose wake word Ground
-    // Control already passed names that check. Only a wake word has one.
-    for (final (wakeWord, expected) in [('Okay Nabu', 'c1'), (null, null)]) {
-      final verified = VoiceMatchTurn.open(
+    // The kiosk's own Wake Word Aligner switch goes with each Trimming
+    // session: on unless the kiosk turned it off.
+    for (final (aligner, expected) in [(null, true), (false, false)]) {
+      final turn = VoiceMatchTurn.open(
         baseUrl: 'http://127.0.0.1:${server.port}',
         token: 't',
         deviceId: 'k1',
         deviceName: 'Kitchen',
         policy: 'anyone',
-        wakeVerified: 'c1',
-        wakeWord: wakeWord,
+        wakeWordAligner: aligner ?? true,
         onEvent: (_) {},
         follow: true,
       );
       expect(await got.moveNext(), isTrue);
-      expect(got.current['wake_verified'], expected);
-      verified.end();
+      expect(got.current['wake_word_aligner'], expected);
+      turn.end();
     }
     await server.close(force: true);
   });
