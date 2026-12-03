@@ -183,6 +183,7 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraViewerCannotDecodeStream': (s) => s.cameraViewerCannotDecodeStream,
   'cameraViewerStartRetry': (s) => s.cameraViewerStartRetry,
   'cameraViewerMissing': (s) => s.cameraViewerMissing,
+  'cameraViewerDoubleTapHint': (s) => s.cameraViewerDoubleTapHint,
   'commonImport': (s) => s.commonImport,
   'commonBack': (s) => s.commonBack,
   'commonNext': (s) => s.commonNext,
@@ -2974,6 +2975,8 @@ final _messages = <String, String Function(UiStrings)>{
   'kioskOpenSettingsDevice': (s) => s.kioskOpenSettingsDevice,
   'settingLedEnabledTitle': (s) => s.settingLedEnabledTitle,
   'settingLedEnabledDescription': (s) => s.settingLedEnabledDescription,
+  'settingLedBrightnessTitle': (s) => s.settingLedBrightnessTitle,
+  'settingLedBrightnessDescription': (s) => s.settingLedBrightnessDescription,
   'settingLedAnimationsTitle': (s) => s.settingLedAnimationsTitle,
   'settingLedAnimationsDescription': (s) => s.settingLedAnimationsDescription,
   'settingLedIdleEnabledTitle': (s) => s.settingLedIdleEnabledTitle,
@@ -4472,6 +4475,10 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingScreensaverImmichEdgeTapsTitle,
   'settingScreensaverImmichEdgeTapsDescription': (s) =>
       s.settingScreensaverImmichEdgeTapsDescription,
+  'settingScreensaverImmichDoubleTapTitle': (s) =>
+      s.settingScreensaverImmichDoubleTapTitle,
+  'settingScreensaverImmichDoubleTapDescription': (s) =>
+      s.settingScreensaverImmichDoubleTapDescription,
   'settingScreensaverImmichProgressBarTitle': (s) =>
       s.settingScreensaverImmichProgressBarTitle,
   'settingScreensaverImmichProgressBarDescription': (s) =>

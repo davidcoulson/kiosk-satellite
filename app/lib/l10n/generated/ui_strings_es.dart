@@ -771,6 +771,9 @@ class UiStringsEs extends UiStrings {
   String get cameraViewerMissing => 'Transmisión no disponible en Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Toca dos veces para cerrar';
+
+  @override
   String get commonImport => 'Importar';
 
   @override
@@ -10396,6 +10399,13 @@ class UiStringsEs extends UiStrings {
       'Permite que Kiosk Satellite controle las luces.';
 
   @override
+  String get settingLedBrightnessTitle => 'Brillo';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Cuánto brillan las luces en general. El brillo de cada grupo de abajo es un porcentaje de este.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animar los efectos';
 
   @override
@@ -14146,6 +14156,14 @@ class UiStringsEs extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Tocar el quinto izquierdo o derecho de la pantalla muestra la imagen anterior o siguiente en lugar de cerrar el protector de pantalla.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Tocar dos veces para cerrar';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Un solo toque no hace nada y dos toques cierran el protector de pantalla.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle =>

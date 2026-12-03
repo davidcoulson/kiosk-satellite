@@ -769,6 +769,9 @@ class UiStringsIt extends UiStrings {
   String get cameraViewerMissing => 'Flusso mancante in Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Tocca due volte per chiudere';
+
+  @override
   String get commonImport => 'Importa';
 
   @override
@@ -10376,6 +10379,13 @@ class UiStringsIt extends UiStrings {
       'Consente a Kiosk Satellite di controllare le luci.';
 
   @override
+  String get settingLedBrightnessTitle => 'Luminosità';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Quanto sono luminose le luci in generale. La luminosità di ogni gruppo qui sotto è una percentuale di questa.';
+
+  @override
   String get settingLedAnimationsTitle => 'Anima gli effetti';
 
   @override
@@ -14122,6 +14132,14 @@ class UiStringsIt extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Un tocco sul quinto sinistro o destro dello schermo mostra l\'immagine precedente o successiva invece di chiudere il salvaschermo.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Doppio tocco per chiudere';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Un tocco singolo non fa nulla e un doppio tocco chiude il salvaschermo.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle =>

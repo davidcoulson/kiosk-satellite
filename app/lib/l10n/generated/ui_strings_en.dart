@@ -765,6 +765,9 @@ class UiStringsEn extends UiStrings {
   String get cameraViewerMissing => 'Stream missing from Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Double tap to close';
+
+  @override
   String get commonImport => 'Import';
 
   @override
@@ -10226,6 +10229,13 @@ class UiStringsEn extends UiStrings {
       'Let Kiosk Satellite control the lights.';
 
   @override
+  String get settingLedBrightnessTitle => 'Brightness';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'How bright the lights shine overall. The brightness of each group below is a percentage of this.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animate effects';
 
   @override
@@ -13899,6 +13909,13 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'A tap on the left or right fifth of the screen shows the previous or next slide instead of dismissing.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle => 'Double tap to dismiss';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'A single tap does nothing and a double tap dismisses the screensaver.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle => 'Show progress bar';

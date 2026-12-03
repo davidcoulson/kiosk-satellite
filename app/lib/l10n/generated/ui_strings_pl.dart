@@ -770,6 +770,9 @@ class UiStringsPl extends UiStrings {
   String get cameraViewerMissing => 'Brak strumienia w Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Dotknij dwukrotnie, aby zamknąć';
+
+  @override
   String get commonImport => 'Importuj';
 
   @override
@@ -10333,6 +10336,13 @@ class UiStringsPl extends UiStrings {
       'Pozwól aplikacji Kiosk Satellite sterować diodami.';
 
   @override
+  String get settingLedBrightnessTitle => 'Jasność';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Ogólna jasność diod. Jasność każdej grupy poniżej jest procentem tej wartości.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animuj efekty';
 
   @override
@@ -14050,6 +14060,14 @@ class UiStringsPl extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Dotknięcie lewej lub prawej połowy ekranu pokazuje poprzedni lub następny slajd zamiast zamykać wygaszacz.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Zamykanie dwukrotnym dotknięciem';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Pojedyncze dotknięcie nic nie robi, a dwukrotne zamyka wygaszacz.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle => 'Pokaż pasek postępu';

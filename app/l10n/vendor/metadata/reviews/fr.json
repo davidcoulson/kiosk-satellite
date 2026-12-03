@@ -32430,5 +32430,35 @@
     "translation": "d7253af55da352f7d626a55f51d519828b2f7362f81cc6d4ac09cbb43b3478cc",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "cameraViewerDoubleTapHint": {
+    "source": "e9b19851e5113dc13fe611694b29abd4a99b412e81481b72e695ac51a68b2131",
+    "translation": "01b6427bb7dba2cf090e185361368d6726adac68118e5169b286b4c79a0b8809",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLedBrightnessDescription": {
+    "source": "23ba9d609eb1d6b4f978a51c0654fabbd4642f9fc272ee535e8e1a284cc754de",
+    "translation": "1a437e0767424c9d8f48b9bd8c39cf81c724ff164d8c59213125517e60c7cc7a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingLedBrightnessTitle": {
+    "source": "4b58a651688afd4006b644c10ed4b4925175576fbcd4d8576f9c35307567623a",
+    "translation": "5b661b4e3e14e1638dc11ffe214ce5a06e17d17a05c7ae36f9e208c2decc9251",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverImmichDoubleTapTitle": {
+    "source": "4b313e7dc229141e4fe9e695c396eb1a79e246966aad10b68061bea3016caaf6",
+    "translation": "07f40f5a071e52fcf0ac6fb39e028e48a3f74e1536411a2028fb94c3e31600a2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingScreensaverImmichDoubleTapDescription": {
+    "source": "82b76291bbde46ec211d907a0cfed198ac2ff16e17c578cc721bb8c762df8798",
+    "translation": "8d7564577b7f7ce75d80c3dbf1c436b4008290e434194156d5e68470e7fe1662",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

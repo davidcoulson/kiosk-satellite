@@ -752,6 +752,9 @@ class UiStringsZh extends UiStrings {
   String get cameraViewerMissing => 'Go2RTC 中缺少此视频流';
 
   @override
+  String get cameraViewerDoubleTapHint => '双击关闭';
+
+  @override
   String get commonImport => '导入';
 
   @override
@@ -9796,6 +9799,12 @@ class UiStringsZh extends UiStrings {
   String get settingLedEnabledDescription => '让 Kiosk Satellite 控制灯光。';
 
   @override
+  String get settingLedBrightnessTitle => '亮度';
+
+  @override
+  String get settingLedBrightnessDescription => '灯光的整体亮度。下方每组的亮度是此亮度的百分比。';
+
+  @override
   String get settingLedAnimationsTitle => '动画效果';
 
   @override
@@ -13270,6 +13279,12 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       '点击屏幕左侧或右侧五分之一区域，显示上一张或下一张幻灯片，而非关闭屏保。';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle => '双击关闭';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription => '单击无反应，双击关闭屏保。';
 
   @override
   String get settingScreensaverImmichProgressBarTitle => '显示进度条';
@@ -18060,6 +18075,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get cameraViewerMissing => 'Go2RTC 中缺少此视频流';
 
   @override
+  String get cameraViewerDoubleTapHint => '双击关闭';
+
+  @override
   String get commonImport => '导入';
 
   @override
@@ -27104,6 +27122,12 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingLedEnabledDescription => '让 Kiosk Satellite 控制灯光。';
 
   @override
+  String get settingLedBrightnessTitle => '亮度';
+
+  @override
+  String get settingLedBrightnessDescription => '灯光的整体亮度。下方每组的亮度是此亮度的百分比。';
+
+  @override
   String get settingLedAnimationsTitle => '动画效果';
 
   @override
@@ -30578,6 +30602,12 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       '点击屏幕左侧或右侧五分之一区域，显示上一张或下一张幻灯片，而非关闭屏保。';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle => '双击关闭';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription => '单击无反应，双击关闭屏保。';
 
   @override
   String get settingScreensaverImmichProgressBarTitle => '显示进度条';

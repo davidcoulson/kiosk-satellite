@@ -5441,6 +5441,23 @@ const screensaverImmichEdgeTaps = SettingDef<bool>(
   dependsOn: 'screensaver.immich_validated',
 );
 
+// A photo frame that only shows Immich should not close on a stray touch
+// (issue #1692). The same chain as the Website and Home Assistant Dashboard
+// toggles, run in the screensaver manager. The edge zones still step the
+// slides.
+const screensaverImmichDoubleTap = SettingDef<bool>(
+  key: 'screensaver.immich_double_tap',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Double tap to dismiss',
+  description:
+      'A single tap does nothing and a double tap dismisses the screensaver.',
+  category: 'Screensaver',
+  section: 'Slideshow',
+  subpage: 'Immich Media screensaver',
+  dependsOn: 'screensaver.immich_validated',
+);
+
 // A bar along the top or bottom edge that fills over each slide's hold, so a
 // photo worth calling someone over for says how long it has left (issue
 // #1522). Videos fill it over their own length unless Video length holds
@@ -16198,6 +16215,24 @@ const ledEnabled = SettingDef<bool>(
   category: 'LED Control',
 );
 
+// Every group's own brightness is a percentage of this one, so the whole
+// ring dims at once, such as at night from Home Assistant (issue #1688).
+const ledBrightness = SettingDef<num>(
+  key: 'led.brightness',
+  type: SettingType.number,
+  defaultValue: 100,
+  min: 5,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Brightness',
+  description:
+      'How bright the lights shine overall. The brightness of each group '
+      'below is a percentage of this.',
+  category: 'LED Control',
+  dependsOn: 'led.enabled',
+);
+
 const ledAnimations = SettingDef<bool>(
   key: 'led.animations',
   type: SettingType.boolean,
@@ -16617,6 +16652,7 @@ const ledMediaStyle = SettingDef<String>(
 /// Every LED Control setting, hidden together where there are no lights.
 const ledSettings = <SettingDef<Object>>[
   ledEnabled,
+  ledBrightness,
   ledAnimations,
   ledIdleEnabled,
   ledIdleBrightness,
@@ -16973,6 +17009,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverImmichPairPortrait,
   screensaverImmichPairLandscape,
   screensaverImmichEdgeTaps,
+  screensaverImmichDoubleTap,
   screensaverImmichProgressBar,
   screensaverImmichProgressBarPosition,
   screensaverImmichProgressBarColor,

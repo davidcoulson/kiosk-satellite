@@ -2827,6 +2827,19 @@
     },
     "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
   },
+  "cameraViewerDoubleTapHint": "Touchez deux fois pour fermer",
+  "@cameraViewerDoubleTapHint": {
+    "context": "Live camera view",
+    "description": "Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.",
+    "x-locations": {
+      "device": [
+        "Drawer > Camera view",
+        "Settings > Camera Streams > Views > Show view"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Shown on the kiosk, including views opened by commands or gestures."
+  },
   "commonImport": "Importer",
   "@commonImport": {
     "context": "Common:Actions",
@@ -38624,6 +38637,32 @@
       ]
     }
   },
+  "settingLedBrightnessTitle": "Luminosité",
+  "@settingLedBrightnessTitle": {
+    "context": "Settings > LED Control",
+    "description": "Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
+  "settingLedBrightnessDescription": "La luminosité globale des voyants. La luminosité de chaque groupe ci-dessous est un pourcentage de celle-ci.",
+  "@settingLedBrightnessDescription": {
+    "context": "Settings > LED Control",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
   "settingLedAnimationsTitle": "Animer les effets",
   "@settingLedAnimationsTitle": {
     "context": "Settings > LED Control",
@@ -52328,6 +52367,32 @@
   },
   "settingScreensaverImmichEdgeTapsDescription": "Un appui sur le cinquième gauche ou droit de l'écran affiche la diapositive précédente ou suivante au lieu de fermer l'économiseur d'écran.",
   "@settingScreensaverImmichEdgeTapsDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapTitle": "Double appui pour fermer",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Un appui simple ne fait rien et un double appui ferme l'économiseur d'écran.",
+  "@settingScreensaverImmichDoubleTapDescription": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
     "description": "Help below the setting.",
     "x-locations": {

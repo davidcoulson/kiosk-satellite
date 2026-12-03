@@ -2827,6 +2827,19 @@
     },
     "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
   },
+  "cameraViewerDoubleTapHint": "Zum Schließen doppelt tippen",
+  "@cameraViewerDoubleTapHint": {
+    "context": "Live camera view",
+    "description": "Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.",
+    "x-locations": {
+      "device": [
+        "Drawer > Camera view",
+        "Settings > Camera Streams > Views > Show view"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Shown on the kiosk, including views opened by commands or gestures."
+  },
   "commonImport": "Importieren",
   "@commonImport": {
     "context": "Common:Actions",
@@ -38624,6 +38637,32 @@
       ]
     }
   },
+  "settingLedBrightnessTitle": "Helligkeit",
+  "@settingLedBrightnessTitle": {
+    "context": "Settings > LED Control",
+    "description": "Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
+  "settingLedBrightnessDescription": "Wie hell die Leuchten insgesamt leuchten. Die Helligkeit jeder Gruppe darunter ist ein Prozentsatz davon.",
+  "@settingLedBrightnessDescription": {
+    "context": "Settings > LED Control",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
   "settingLedAnimationsTitle": "Effekte animieren",
   "@settingLedAnimationsTitle": {
     "context": "Settings > LED Control",
@@ -52328,6 +52367,32 @@
   },
   "settingScreensaverImmichEdgeTapsDescription": "Ein Tippen auf das linke oder rechte Fünftel des Bildschirms zeigt das vorherige bzw. nächste Bild an, anstatt den Bildschirmschoner zu schließen.",
   "@settingScreensaverImmichEdgeTapsDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapTitle": "Zum Schließen doppeltippen",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Ein einfacher Tipp bewirkt nichts, ein Doppeltipp schließt den Bildschirmschoner.",
+  "@settingScreensaverImmichDoubleTapDescription": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
     "description": "Help below the setting.",
     "x-locations": {

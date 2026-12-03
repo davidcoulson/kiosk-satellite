@@ -770,6 +770,9 @@ class UiStringsRu extends UiStrings {
   String get cameraViewerMissing => 'Поток отсутствует в Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Коснитесь дважды, чтобы закрыть';
+
+  @override
   String get commonImport => 'Импорт';
 
   @override
@@ -10297,6 +10300,13 @@ class UiStringsRu extends UiStrings {
       'Позволяет Kiosk Satellite управлять индикаторами.';
 
   @override
+  String get settingLedBrightnessTitle => 'Яркость';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Общая яркость индикаторов. Яркость каждой группы ниже составляет процент от неё.';
+
+  @override
   String get settingLedAnimationsTitle => 'Анимировать эффекты';
 
   @override
@@ -14006,6 +14016,14 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Касание левой или правой пятой части экрана показывает предыдущий или следующий слайд вместо закрытия.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Двойное касание для закрытия';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Одиночное касание ничего не делает, а двойное закрывает заставку.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle =>

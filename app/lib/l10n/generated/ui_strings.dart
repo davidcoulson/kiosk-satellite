@@ -1422,6 +1422,12 @@ abstract class UiStrings {
   /// **'Stream missing from Go2RTC'**
   String get cameraViewerMissing;
 
+  /// Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to close'**
+  String get cameraViewerDoubleTapHint;
+
   /// Button to import a configuration file.
   ///
   /// In en, this message translates to:
@@ -17859,6 +17865,18 @@ abstract class UiStrings {
   /// **'Let Kiosk Satellite control the lights.'**
   String get settingLedEnabledDescription;
 
+  /// Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get settingLedBrightnessTitle;
+
+  /// Setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'How bright the lights shine overall. The brightness of each group below is a percentage of this.'**
+  String get settingLedBrightnessDescription;
+
   /// Setting label.
   ///
   /// In en, this message translates to:
@@ -24302,6 +24320,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'A tap on the left or right fifth of the screen shows the previous or next slide instead of dismissing.'**
   String get settingScreensaverImmichEdgeTapsDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to dismiss'**
+  String get settingScreensaverImmichDoubleTapTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'A single tap does nothing and a double tap dismisses the screensaver.'**
+  String get settingScreensaverImmichDoubleTapDescription;
 
   /// Setting label.
   ///

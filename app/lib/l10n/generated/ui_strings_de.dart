@@ -770,6 +770,9 @@ class UiStringsDe extends UiStrings {
   String get cameraViewerMissing => 'Stream in Go2RTC nicht verfügbar';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Zum Schließen doppelt tippen';
+
+  @override
   String get commonImport => 'Importieren';
 
   @override
@@ -10437,6 +10440,13 @@ class UiStringsDe extends UiStrings {
       'Lässt Kiosk Satellite die Leuchten steuern.';
 
   @override
+  String get settingLedBrightnessTitle => 'Helligkeit';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Wie hell die Leuchten insgesamt leuchten. Die Helligkeit jeder Gruppe darunter ist ein Prozentsatz davon.';
+
+  @override
   String get settingLedAnimationsTitle => 'Effekte animieren';
 
   @override
@@ -14181,6 +14191,14 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Ein Tippen auf das linke oder rechte Fünftel des Bildschirms zeigt das vorherige bzw. nächste Bild an, anstatt den Bildschirmschoner zu schließen.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Zum Schließen doppeltippen';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Ein einfacher Tipp bewirkt nichts, ein Doppeltipp schließt den Bildschirmschoner.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle =>

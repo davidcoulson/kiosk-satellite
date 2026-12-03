@@ -2827,6 +2827,19 @@
     },
     "x-notes": "Shown on the kiosk, including views opened by commands or gestures. Keep product, protocol and codec names unchanged."
   },
+  "cameraViewerDoubleTapHint": "Коснитесь дважды, чтобы закрыть",
+  "@cameraViewerDoubleTapHint": {
+    "context": "Live camera view",
+    "description": "Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.",
+    "x-locations": {
+      "device": [
+        "Drawer > Camera view",
+        "Settings > Camera Streams > Views > Show view"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Shown on the kiosk, including views opened by commands or gestures."
+  },
   "commonImport": "Импорт",
   "@commonImport": {
     "context": "Common:Actions",
@@ -38624,6 +38637,32 @@
       ]
     }
   },
+  "settingLedBrightnessTitle": "Яркость",
+  "@settingLedBrightnessTitle": {
+    "context": "Settings > LED Control",
+    "description": "Setting label: the master brightness of the LED Control page. Every group's own brightness is a percentage of it.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
+  "settingLedBrightnessDescription": "Общая яркость индикаторов. Яркость каждой группы ниже составляет процент от неё.",
+  "@settingLedBrightnessDescription": {
+    "context": "Settings > LED Control",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > LED Control > Brightness"
+      ],
+      "remoteAdmin": [
+        "LED Control > Brightness"
+      ]
+    }
+  },
   "settingLedAnimationsTitle": "Анимировать эффекты",
   "@settingLedAnimationsTitle": {
     "context": "Settings > LED Control",
@@ -52328,6 +52367,32 @@
   },
   "settingScreensaverImmichEdgeTapsDescription": "Касание левой или правой пятой части экрана показывает предыдущий или следующий слайд вместо закрытия.",
   "@settingScreensaverImmichEdgeTapsDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapTitle": "Двойное касание для закрытия",
+  "@settingScreensaverImmichDoubleTapTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Slideshow"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Slideshow"
+      ]
+    }
+  },
+  "settingScreensaverImmichDoubleTapDescription": "Одиночное касание ничего не делает, а двойное закрывает заставку.",
+  "@settingScreensaverImmichDoubleTapDescription": {
     "context": "Settings:Screensaver:Immich Media screensaver:Slideshow",
     "description": "Help below the setting.",
     "x-locations": {

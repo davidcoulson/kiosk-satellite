@@ -771,6 +771,9 @@ class UiStringsFr extends UiStrings {
   String get cameraViewerMissing => 'Flux absent de Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Touchez deux fois pour fermer';
+
+  @override
   String get commonImport => 'Importer';
 
   @override
@@ -10394,6 +10397,13 @@ class UiStringsFr extends UiStrings {
       'Laisse Kiosk Satellite contrôler les voyants.';
 
   @override
+  String get settingLedBrightnessTitle => 'Luminosité';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'La luminosité globale des voyants. La luminosité de chaque groupe ci-dessous est un pourcentage de celle-ci.';
+
+  @override
   String get settingLedAnimationsTitle => 'Animer les effets';
 
   @override
@@ -14151,6 +14161,14 @@ class UiStringsFr extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Un appui sur le cinquième gauche ou droit de l\'écran affiche la diapositive précédente ou suivante au lieu de fermer l\'économiseur d\'écran.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Double appui pour fermer';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Un appui simple ne fait rien et un double appui ferme l\'économiseur d\'écran.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle =>

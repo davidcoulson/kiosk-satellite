@@ -766,6 +766,9 @@ class UiStringsNl extends UiStrings {
   String get cameraViewerMissing => 'Stream ontbreekt in Go2RTC';
 
   @override
+  String get cameraViewerDoubleTapHint => 'Tik twee keer om te sluiten';
+
+  @override
   String get commonImport => 'Importeren';
 
   @override
@@ -10337,6 +10340,13 @@ class UiStringsNl extends UiStrings {
       'Laat Kiosk Satellite de lampjes bedienen.';
 
   @override
+  String get settingLedBrightnessTitle => 'Helderheid';
+
+  @override
+  String get settingLedBrightnessDescription =>
+      'Hoe fel de lampjes in het algemeen branden. De helderheid van elke groep hieronder is een percentage hiervan.';
+
+  @override
   String get settingLedAnimationsTitle => 'Effecten animeren';
 
   @override
@@ -14059,6 +14069,14 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingScreensaverImmichEdgeTapsDescription =>
       'Een tik op het linker- of rechtervijfde deel van het scherm toont de vorige of volgende dia in plaats van de schermbeveiliging te sluiten.';
+
+  @override
+  String get settingScreensaverImmichDoubleTapTitle =>
+      'Dubbele tik om af te sluiten';
+
+  @override
+  String get settingScreensaverImmichDoubleTapDescription =>
+      'Een enkele tik doet niets en een dubbele tik sluit de schermbeveiliging af.';
 
   @override
   String get settingScreensaverImmichProgressBarTitle => 'Voortgangsbalk tonen';
