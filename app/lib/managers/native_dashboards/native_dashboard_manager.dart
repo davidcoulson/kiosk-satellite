@@ -1,0 +1,696 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../core/command_registry.dart';
+import '../../core/manager.dart';
+import '../kiosk/kiosk_link.dart';
+import 'dashboard_builder.dart';
+import 'dashboard_editing.dart';
+import 'dashboard_model.dart';
+import 'dashboard_socket.dart';
+import 'entity_store.dart';
+
+/// What a touch on a native dashboard gave: a press or a hold that ran
+/// something, or a drag crossing a step.
+enum TouchFeedback { tap, tick }
+
+/// Native Dashboards: Home Assistant dashboards Kiosk Satellite draws itself,
+/// with no WebView. This manager keeps the stored dashboards, the one that is
+/// open, the entity states its cards read and the Home Assistant connection
+/// that feeds them.
+///
+/// A dashboard opens over the kiosk with `ks://dashboard/<path>/<view>` or
+/// the `openNativeDashboard` command.
+class NativeDashboardManager extends Manager {
+  NativeDashboardManager(
+    super.bus,
+    super.commands,
+    super.log, {
+    required String Function() baseUrl,
+    required String Function() token,
+    required String Function() language,
+    Future<Directory> Function()? directory,
+    DashboardHaSocket? socket,
+  }) : _directory = directory ?? _defaultDirectory {
+    this.socket =
+        socket ??
+        DashboardHaSocket(
+          baseUrl: baseUrl,
+          token: token,
+          log: log,
+          language: language,
+          onEntities: _onEntities,
+          onTranslations: (words) => this.words.value = words,
+        );
+  }
+
+  static Future<Directory> _defaultDirectory() async =>
+      Directory('${(await getApplicationSupportDirectory()).path}/dashboards');
+
+  final Future<Directory> Function() _directory;
+  late final DashboardHaSocket socket;
+
+  @override
+  String get name => 'dashboards';
+
+  /// Every stored dashboard, by id.
+  final dashboards = ValueNotifier<Map<String, NativeDashboard>>(const {});
+
+  /// The dashboard on screen, or null when none is open.
+  final current = ValueNotifier<NativeDashboard?>(null);
+
+  /// The path of the view on screen.
+  final viewPath = ValueNotifier<String?>(null);
+
+  /// The start dashboard: a native dashboard the start URL links to, drawn
+  /// in the page's place so no WebView is made for it. Null when the start
+  /// URL is a web page or names no stored dashboard.
+  final home = ValueNotifier<NativeDashboard?>(null);
+
+  /// The path of the start dashboard's view on screen.
+  final homeViewPath = ValueNotifier<String?>(null);
+
+  /// The start URL as last set, a `ks://dashboard` link or anything else.
+  String _homeLink = '';
+
+  /// Whether the start URL is a `ks://dashboard` link, found or not.
+  bool get homeLinked =>
+      kioskLinkAction(_homeLink)?['type'] == 'native_dashboard';
+
+  final entities = EntityStore();
+
+  /// Home Assistant's words in the app's language: its `entity_component`
+  /// state and attribute names and its `services` names.
+  final words = ValueNotifier<Map<String, String>>(const {});
+
+  /// The theme native dashboards wear, from Settings > Native Dashboards >
+  /// Theme: `default` or `glass`. Set by the container.
+  final themeId = ValueNotifier<String>('default');
+
+  /// What lies behind the cards when the person overrides the theme's own
+  /// background: `color` with "r,g,b", or `image` with a path or URL. Null
+  /// keeps the theme's. Set by the container.
+  final background = ValueNotifier<({String kind, String value})?>(null);
+
+  /// The working copy of the dashboard on screen while it is in edit mode,
+  /// or null when none is being edited.
+  final editor = ValueNotifier<DashboardEditor?>(null);
+
+  /// Opens the dashboard at [path] in edit mode, on [view] or its first.
+  bool edit(String path, {String? view}) {
+    final d = byPath(path);
+    if (d == null) return false;
+    closeMoreInfo();
+    editor.value?.removeListener(_follow);
+    editor.value = DashboardEditor(d.toJson())..addListener(_follow);
+    open(path, view: view);
+    return true;
+  }
+
+  /// Leaves edit mode, saving the working copy when it changed. The
+  /// dashboard stays open.
+  Future<void> finishEditing() async {
+    final e = editor.value;
+    if (e == null) return;
+    e.removeListener(_follow);
+    editor.value = null;
+    if (e.changed) {
+      final saved = await put(e.doc);
+      if (current.value?.id == saved.id) current.value = saved;
+      if (home.value?.id == saved.id) home.value = saved;
+    }
+    _follow();
+  }
+
+  /// The entity whose more info dialog is up, or null.
+  final moreInfo = ValueNotifier<String?>(null);
+
+  /// Area names by id, and each entity's area, as Home Assistant's
+  /// registries gave them this session.
+  Map<String, String>? _areas;
+  Map<String, String?>? _deviceAreas;
+  final _entityAreas = <String, String?>{};
+
+  /// Runs a `ks://` link's action the way a dashboard link does: set by
+  /// the container to GesturesManager.runGestureAction.
+  Future<CommandResult> Function(Map<String, Object?> action)? runKioskAction;
+
+  /// Plays the feedback for a touch with the theme's [sound]: set by the
+  /// container to follow Settings > Native Dashboards.
+  void Function(TouchFeedback kind, String sound)? onFeedback;
+
+  void feedback(TouchFeedback kind, {String sound = 'tock'}) =>
+      onFeedback?.call(kind, sound);
+
+  /// When the open command ran, for the first-frame and first-state timings.
+  Stopwatch? openedAt;
+  bool _firstStateLogged = false;
+
+  Directory? _dir;
+  Map<String, Object?> _stateCache = {};
+  Timer? _cacheWrite;
+
+  @override
+  Future<void> init() async {
+    _registerCommands();
+    try {
+      _dir = await _directory();
+      await _dir!.create(recursive: true);
+      await _load();
+      _resolveHome();
+      final cache = File('${_dir!.path}/state_cache.json');
+      if (await cache.exists()) {
+        final raw = jsonDecode(await cache.readAsString());
+        if (raw is Map) _stateCache = raw.cast<String, Object?>();
+      }
+    } catch (e) {
+      log.warn(name, 'Could not read the stored dashboards: $e');
+    }
+    current.addListener(_follow);
+    viewPath.addListener(_follow);
+    home.addListener(_follow);
+    homeViewPath.addListener(_follow);
+    moreInfo.addListener(_follow);
+    _follow();
+  }
+
+  Future<void> _load() async {
+    final found = <String, NativeDashboard>{};
+    await for (final entry in _dir!.list()) {
+      if (entry is! File || !entry.path.endsWith('.dashboard.json')) continue;
+      try {
+        final raw = jsonDecode(await entry.readAsString());
+        final d = NativeDashboard.fromJson(
+          (raw as Map).cast<String, Object?>(),
+        );
+        found[d.id] = d;
+      } catch (e) {
+        log.warn(name, 'Skipped ${entry.uri.pathSegments.last}: $e');
+      }
+    }
+    dashboards.value = Map.unmodifiable(found);
+  }
+
+  NativeDashboard? byPath(String path) {
+    for (final d in dashboards.value.values) {
+      if (d.path == path) return d;
+    }
+    return null;
+  }
+
+  /// Takes the start URL: a `ks://dashboard` link makes that dashboard the
+  /// start dashboard. The first call times the start dashboard's first
+  /// frame from here.
+  void setHomeLink(String url) {
+    if (url == _homeLink) return;
+    final first = _homeLink.isEmpty;
+    _homeLink = url;
+    if (first && homeLinked) {
+      openedAt = Stopwatch()..start();
+      _firstStateLogged = false;
+    }
+    _resolveHome();
+  }
+
+  void _resolveHome() {
+    final link = kioskLinkAction(_homeLink);
+    if (link?['type'] != 'native_dashboard') {
+      home.value = null;
+      return;
+    }
+    final d = byPath('${link!['path']}');
+    if (d != null) {
+      final keep = home.value?.id == d.id ? homeViewPath.value : null;
+      homeViewPath.value = d.view(keep ?? link['view'] as String?).path;
+    }
+    home.value = d;
+  }
+
+  /// Shows [path] over the kiosk, on [view] or its first view.
+  bool open(String path, {String? view}) {
+    final d = byPath(path);
+    if (d == null) return false;
+    openedAt = Stopwatch()..start();
+    _firstStateLogged = false;
+    viewPath.value = d.view(view).path;
+    current.value = d;
+    return true;
+  }
+
+  void close() {
+    // Closing in edit mode keeps the edits, as Done would.
+    if (editor.value != null) unawaited(finishEditing());
+    current.value = null;
+    moreInfo.value = null;
+    openedAt = null;
+  }
+
+  /// Opens the more info dialog of [entityId] over the dashboard.
+  void showMoreInfo(String entityId) => moreInfo.value = entityId;
+
+  void closeMoreInfo() => moreInfo.value = null;
+
+  /// Saves [doc], replacing the dashboard with the same id. Refuses a path
+  /// another dashboard has.
+  Future<NativeDashboard> put(Map<String, Object?> doc) async {
+    final d = NativeDashboard.fromJson(doc);
+    final clash = byPath(d.path);
+    if (clash != null && clash.id != d.id) {
+      throw FormatException('another dashboard has the path ${d.path}');
+    }
+    final file = File('${_dir!.path}/${_fileName(d.id)}');
+    final temp = File('${file.path}.tmp');
+    await temp.writeAsString(jsonEncode(d.toJson()));
+    await temp.rename(file.path);
+    dashboards.value = Map.unmodifiable({...dashboards.value, d.id: d});
+    _resolveHome();
+    if (current.value?.id == d.id) {
+      current.value = d;
+      if (!d.views.any((v) => v.path == viewPath.value)) {
+        viewPath.value = d.views.first.path;
+      }
+    }
+    return d;
+  }
+
+  Future<bool> delete(String id) async {
+    final d = dashboards.value[id];
+    if (d == null) return false;
+    final file = File('${_dir!.path}/${_fileName(id)}');
+    if (await file.exists()) await file.delete();
+    dashboards.value = Map.unmodifiable({...dashboards.value}..remove(id));
+    if (current.value?.id == id) close();
+    _resolveHome();
+    return true;
+  }
+
+  static String _fileName(String id) =>
+      '${id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.dashboard.json';
+
+  /// The entities on screen, the start dashboard's and any dashboard
+  /// opened over it, painted from the cache first, then subscribed live.
+  Set<String> get _visibleIds => {
+    if (current.value case final d?) ...d.view(viewPath.value).entityIds,
+    if (home.value case final d?) ...d.view(homeViewPath.value).entityIds,
+    // The more info dialog's entity, which need not be on the view.
+    ?moreInfo.value,
+    // Cards added in edit mode, live before they are saved.
+    if (editor.value case final e?)
+      ...e.dashboard.view(viewPath.value).entityIds,
+  };
+
+  void _follow() {
+    final ids = _visibleIds;
+    entities.seed({
+      for (final id in ids)
+        if (_stateCache[id] != null) id: _stateCache[id],
+    });
+    socket.watch(ids);
+  }
+
+  void _onEntities(Map event) {
+    entities.applyCompressed(event);
+    final opened = openedAt;
+    if (!_firstStateLogged && opened != null && event['a'] is Map) {
+      _firstStateLogged = true;
+      log.info(
+        name,
+        'Live states for ${(current.value ?? home.value)?.title} arrived ${opened.elapsedMilliseconds} ms after it opened',
+      );
+    }
+    _cacheWrite ??= Timer(const Duration(seconds: 5), _writeCache);
+  }
+
+  Future<void> _writeCache() async {
+    _cacheWrite = null;
+    final dir = _dir;
+    final ids = _visibleIds;
+    if (dir == null || ids.isEmpty) return;
+    _stateCache = {..._stateCache, ...entities.snapshot(ids)};
+    try {
+      final file = File('${dir.path}/state_cache.json');
+      final temp = File('${file.path}.tmp');
+      await temp.writeAsString(jsonEncode(_stateCache));
+      await temp.rename(file.path);
+    } catch (e) {
+      log.warn(name, 'Could not save the dashboard state cache: $e');
+    }
+  }
+
+  /// Home Assistant's name for an entity attribute in the app's language,
+  /// such as "Current position", or [fallback].
+  String attributeName(String domain, String attribute, String fallback) =>
+      words
+          .value['component.$domain.entity_component._.state_attributes.$attribute.name'] ??
+      fallback;
+
+  /// Home Assistant's word for an attribute's value in the app's language,
+  /// such as "Heating" for a thermostat's `hvac_action`, or [value] itself
+  /// tidied up.
+  String attributeWord(String domain, String attribute, String value) =>
+      words
+          .value['component.$domain.entity_component._.state_attributes.$attribute.state.$value'] ??
+      (value.isEmpty
+          ? value
+          : value[0].toUpperCase() + value.substring(1).replaceAll('_', ' '));
+
+  /// Home Assistant's name for a service ("Turn off") or one of its fields
+  /// ("Color temperature") in the app's language, or [fallback].
+  String serviceName(
+    String domain,
+    String service,
+    String fallback, {
+    String? field,
+  }) =>
+      words.value[field == null
+          ? 'component.$domain.services.$service.name'
+          : 'component.$domain.services.$service.fields.$field.name'] ??
+      fallback;
+
+  /// The name of the area [entityId] is in, its own or its device's, from
+  /// Home Assistant's registries. Null when it has none or they cannot be
+  /// read. The registries are read once a session.
+  Future<String?> areaName(String entityId) async {
+    if (!_entityAreas.containsKey(entityId)) {
+      final entry = await socket.call({
+        'type': 'config/entity_registry/get',
+        'entity_id': entityId,
+      });
+      if (entry?['success'] != true) return null;
+      final e = entry!['result'];
+      String? area = e is Map ? e['area_id'] as String? : null;
+      final device = e is Map ? e['device_id'] as String? : null;
+      if (area == null && device != null) {
+        if (_deviceAreas == null) {
+          final list = await socket.call({
+            'type': 'config/device_registry/list',
+          });
+          final r = list?['result'];
+          if (r is! List) return null;
+          _deviceAreas = {
+            for (final d in r)
+              if (d is Map && d['id'] is String)
+                d['id'] as String: d['area_id'] as String?,
+          };
+        }
+        area = _deviceAreas![device];
+      }
+      _entityAreas[entityId] = area;
+    }
+    final area = _entityAreas[entityId];
+    if (area == null) return null;
+    if (_areas == null) {
+      final list = await socket.call({'type': 'config/area_registry/list'});
+      final r = list?['result'];
+      if (r is! List) return null;
+      _areas = {
+        for (final a in r)
+          if (a is Map && a['area_id'] is String)
+            a['area_id'] as String: '${a['name'] ?? a['area_id']}',
+      };
+    }
+    return _areas![area];
+  }
+
+  /// The paths the stored dashboards hold.
+  Set<String> get _paths => {for (final d in dashboards.value.values) d.path};
+
+  /// A new dashboard path from [title], free among the stored ones.
+  String _newPath(String title) {
+    final slug = dashboardSlug(title);
+    return uniqueDashboardPath(slug.isEmpty ? 'dashboard' : slug, _paths);
+  }
+
+  /// A Home Assistant state word in the app's language: "On", "Closed".
+  String stateWord(String domain, String state, {String? deviceClass}) {
+    final w = words.value;
+    if (deviceClass != null) {
+      final byClass =
+          w['component.$domain.entity_component.$deviceClass.state.$state'];
+      if (byClass != null) return byClass;
+    }
+    return w['component.$domain.entity_component._.state.$state'] ??
+        (state.isEmpty
+            ? state
+            : state[0].toUpperCase() + state.substring(1).replaceAll('_', ' '));
+  }
+
+  /// Runs a card action: Home Assistant's `tap_action` shapes plus
+  /// `ks://` links for navigate and url.
+  Future<void> runAction(Map<String, Object?> action, {String? entity}) async {
+    switch (action['action']) {
+      case 'toggle':
+        if (entity == null) return;
+        final domain = entity.split('.').first;
+        final (d, s) = switch (domain) {
+          'script' => ('script', 'turn_on'),
+          'scene' => ('scene', 'turn_on'),
+          'button' || 'input_button' => (domain, 'press'),
+          'lock' =>
+            entities[entity]?.state == 'locked'
+                ? ('lock', 'unlock')
+                : ('lock', 'lock'),
+          _ => ('homeassistant', 'toggle'),
+        };
+        await socket.callService(d, s, target: {'entity_id': entity});
+      case 'perform-action' || 'call-service':
+        final name = '${action['perform_action'] ?? action['service'] ?? ''}';
+        final dot = name.indexOf('.');
+        if (dot <= 0) return;
+        final target = action['target'];
+        await socket.callService(
+          name.substring(0, dot),
+          name.substring(dot + 1),
+          data: action['data'] is Map
+              ? (action['data'] as Map).cast<String, Object?>()
+              : const {},
+          target: target is Map && target.isNotEmpty
+              ? target.cast<String, Object?>()
+              : null,
+        );
+      case 'more-info':
+        final id = action['entity'] as String? ?? entity;
+        if (id != null) showMoreInfo(id);
+      case 'navigate':
+        final path = '${action['navigation_path'] ?? ''}';
+        final link = kioskLinkAction(path);
+        if (link != null && link['type'] == 'native_dashboard') {
+          open('${link['path']}', view: link['view'] as String?);
+        } else if (link != null) {
+          await runKioskAction?.call(link);
+        } else if (path.isNotEmpty) {
+          // A bare view path of the dashboard on screen.
+          if (current.value case final d?) {
+            viewPath.value = d.view(path).path;
+          } else if (home.value case final d?) {
+            homeViewPath.value = d.view(path).path;
+          }
+        }
+      default:
+        return;
+    }
+  }
+
+  void _registerCommands() {
+    commands
+      ..register(
+        Command(
+          name: 'nativeMoreInfo',
+          description:
+              "Show an entity's more info dialog over the native dashboard "
+              'on screen, or close it.',
+          params: const {'entity_id': 'the entity, or empty to close it'},
+          handler: (p) async {
+            final id = '${p['entity_id'] ?? ''}'.trim();
+            if (id.isEmpty) {
+              closeMoreInfo();
+              return const CommandResult.ok();
+            }
+            if (!RegExp(r'^[a-z0-9_]+\.[a-z0-9_]+$').hasMatch(id)) {
+              return const CommandResult.fail('not an entity id');
+            }
+            if (current.value == null && home.value == null) {
+              return const CommandResult.fail(
+                'no native dashboard is on screen',
+              );
+            }
+            showMoreInfo(id);
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'openNativeDashboard',
+          description: 'Show a native dashboard over the kiosk.',
+          params: const {
+            'path': 'the dashboard path',
+            'view': 'optional: the view path',
+          },
+          handler: (p) async {
+            final ok = open('${p['path'] ?? ''}', view: p['view'] as String?);
+            return ok
+                ? const CommandResult.ok()
+                : const CommandResult.fail('no such dashboard');
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'closeNativeDashboard',
+          description: 'Close the native dashboard on screen.',
+          handler: (_) async {
+            close();
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardList',
+          description: 'The native dashboards on this kiosk.',
+          handler: (_) async => CommandResult.ok([
+            for (final d in dashboards.value.values)
+              {
+                'id': d.id,
+                'path': d.path,
+                'title': d.title,
+                'icon': ?d.icon,
+                'theme': d.theme,
+                'views': d.views.length,
+              },
+          ]),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardGet',
+          description: 'One native dashboard, by id or path.',
+          params: const {'id': 'the dashboard id', 'path': 'or its path'},
+          handler: (p) async {
+            final d = dashboards.value['${p['id']}'] ?? byPath('${p['path']}');
+            return d == null
+                ? const CommandResult.fail('no such dashboard')
+                : CommandResult.ok(d.toJson());
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardPut',
+          description:
+              'Save a native dashboard, replacing the one with the same id.',
+          params: const {'doc': 'the dashboard document'},
+          handler: (p) async {
+            final doc = p['doc'];
+            if (doc is! Map) return const CommandResult.fail('doc required');
+            try {
+              final d = await put(doc.cast<String, Object?>());
+              return CommandResult.ok({'id': d.id, 'path': d.path});
+            } on FormatException catch (e) {
+              return CommandResult.fail(e.message);
+            }
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardCreate',
+          description: 'Create a native dashboard with one empty view.',
+          params: const {'title': 'its name'},
+          handler: (p) async {
+            final title = '${p['title'] ?? ''}'.trim();
+            if (title.isEmpty) return const CommandResult.fail('name required');
+            final d = await put(
+              blankDashboard(title: title, path: _newPath(title)),
+            );
+            return CommandResult.ok({'id': d.id, 'path': d.path});
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'editNativeDashboard',
+          description: 'Open a native dashboard over the kiosk in edit mode.',
+          params: const {
+            'path': 'the dashboard path',
+            'view': 'optional: the view path',
+          },
+          handler: (p) async =>
+              edit('${p['path'] ?? ''}', view: p['view'] as String?)
+              ? const CommandResult.ok()
+              : const CommandResult.fail('no such dashboard'),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardDuplicate',
+          description: 'Copy a native dashboard under a new name.',
+          params: const {'id': 'the dashboard id', 'title': 'the copy name'},
+          handler: (p) async {
+            final d = dashboards.value['${p['id']}'];
+            final title = '${p['title'] ?? ''}'.trim();
+            if (d == null) return const CommandResult.fail('no such dashboard');
+            if (title.isEmpty) return const CommandResult.fail('name required');
+            final copy = await put(
+              duplicateDashboard(
+                d.toJson(),
+                path: _newPath(title),
+                title: title,
+              ),
+            );
+            return CommandResult.ok({'id': copy.id, 'path': copy.path});
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardRename',
+          description:
+              'Rename a native dashboard. Its link stays, so nothing that '
+              'opens it breaks.',
+          params: const {'id': 'the dashboard id', 'title': 'the new name'},
+          handler: (p) async {
+            final d = dashboards.value['${p['id']}'];
+            final title = '${p['title'] ?? ''}'.trim();
+            if (d == null) return const CommandResult.fail('no such dashboard');
+            if (title.isEmpty) return const CommandResult.fail('name required');
+            await put({...d.toJson(), 'title': title});
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'dashboardDelete',
+          description: 'Delete a native dashboard.',
+          params: const {'id': 'the dashboard id'},
+          handler: (p) async => await delete('${p['id']}')
+              ? const CommandResult.ok()
+              : const CommandResult.fail('no such dashboard'),
+        ),
+      );
+  }
+
+  @override
+  Future<void> dispose() async {
+    _cacheWrite?.cancel();
+    socket.dispose();
+    entities.dispose();
+    dashboards.dispose();
+    current.dispose();
+    viewPath.dispose();
+    home.dispose();
+    homeViewPath.dispose();
+    words.dispose();
+    moreInfo.dispose();
+    editor.value?.dispose();
+    editor.dispose();
+    themeId.dispose();
+    background.dispose();
+  }
+}

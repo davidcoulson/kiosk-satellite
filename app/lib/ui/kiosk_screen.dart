@@ -15,6 +15,8 @@ import 'alarm_ring_overlay.dart';
 import 'alarms_overlay.dart';
 import 'timers_overlay.dart';
 import 'calendar_overlay.dart';
+import 'native_dashboard/native_dashboard_overlay.dart';
+import 'native_dashboard/more_info.dart';
 import 'music_library_overlay.dart';
 import '../core/permissions.dart';
 
@@ -89,6 +91,7 @@ import 'compass/compass_controller.dart';
 import '../managers/navigation/compass_layout.dart';
 import 'compass/compass_stage.dart';
 import '../managers/browser/compass_page_script.dart';
+import '../managers/device/webview_freeze.dart';
 
 /// Watches the navigator for the kiosk screen (issue #377): a dialog
 /// pushed over it — the exit confirm, the PIN prompt, a picker — must flip
@@ -150,6 +153,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.voice.covers,
     c.musicLibrary.visible,
     c.calendar.visible,
+    c.nativeDashboards.current,
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     _compass.menuVisible,
@@ -177,6 +181,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.voice.covers.value ||
         c.musicLibrary.visible.value ||
         c.calendar.visible.value ||
+        c.nativeDashboards.current.value != null ||
         _compass.menuVisible.value ||
         _nowPlayingCovers;
   }
@@ -187,6 +192,13 @@ class _KioskScreenState extends State<KioskScreen>
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
     c.screensaver.dashboardShowing,
+  ]);
+
+  /// What the native dashboard's [_HiddenUnder] reads: the pages' covers
+  /// and the screensaver's view.
+  late final Listenable _dashboardCover = Listenable.merge([
+    _pagesCover,
+    c.screensaver.activeView,
   ]);
 
   /// The calendar and the music library are drawn under a voice turn whose
@@ -297,6 +309,11 @@ class _KioskScreenState extends State<KioskScreen>
     // so back first takes it out, as Back does in a browser. Anything else
     // would act on what cannot be seen (issue #1461).
     if (c.browser.exitPageFullscreen('back')) return;
+    // A native dashboard's more info dialog closes before the dashboard.
+    if (!c.screensaver.isActive && c.nativeDashboards.moreInfo.value != null) {
+      c.nativeDashboards.closeMoreInfo();
+      return;
+    }
     // The views layer draws over every page and view, so one of its
     // overlays closes before the page under it.
     final overViews = _navView.viewsLayerHidden.value || c.kiosk.lockdownActive
@@ -315,6 +332,7 @@ class _KioskScreenState extends State<KioskScreen>
         !c.voiceTimers.visible.value &&
         !c.calendar.visible.value &&
         !c.musicLibrary.visible.value &&
+        c.nativeDashboards.current.value == null &&
         c.camera.activeViewId.value == null &&
         !c.kiosk.lockdownActive &&
         (c.plugins.windows.value.isNotEmpty || c.plugins.backOverlay != null)) {
@@ -340,7 +358,8 @@ class _KioskScreenState extends State<KioskScreen>
           c.alarms.visible.value ||
           c.voiceTimers.visible.value ||
           c.calendar.visible.value ||
-          c.musicLibrary.visible.value,
+          c.musicLibrary.visible.value ||
+          c.nativeDashboards.current.value != null,
       overlayUp: c.browser.overlayUrl.value != null,
       overlayOnTop: _compass.enabled,
       cameraViewUp: c.camera.activeViewId.value != null,
@@ -386,6 +405,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.voiceTimers.visible.value = false;
         c.calendar.visible.value = false;
         c.musicLibrary.visible.value = false;
+        c.nativeDashboards.close();
       case BackAction.dismissOverlay:
         // A link or rotation page covers the dashboard: back uncovers it.
         c.browser.dismissOverlay();
@@ -1957,6 +1977,23 @@ class _KioskScreenState extends State<KioskScreen>
             builder: (context, reserve, child) =>
                 Padding(padding: reserve, child: child),
           ),
+        // A native start dashboard (a ks://dashboard start URL) takes the
+        // page's place, so no WebView is made for it. It stops drawing
+        // under a screensaver that covers it.
+        if (!c.browser.pageNeeded.value)
+          Positioned.fill(
+            child: ValueListenableBuilder<String?>(
+              valueListenable: c.screensaver.activeView,
+              child: NativeDashboardHome(manager: c.nativeDashboards),
+              builder: (context, view, home) {
+                final off = screensaverHidesDashboard(view);
+                return Offstage(
+                  offstage: off,
+                  child: TickerMode(enabled: !off, child: home!),
+                );
+              },
+            ),
+          ),
         // Directly over the dashboard: it hides Chromium's error page, and
         // everything below in this list (an overlay page, the player) is
         // content that belongs on top of the dashboard, error or not.
@@ -2200,6 +2237,30 @@ class _KioskScreenState extends State<KioskScreen>
                       hidden: _pagesHidden,
                       child: MusicLibraryOverlay(container: c),
                     ),
+                    // A native dashboard opened by a ks://dashboard link,
+                    // the same kind of page.
+                    // It also stops drawing under a screensaver that covers
+                    // it, so animated cards cost nothing there.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: NativeDashboardOverlay(container: c),
+                    ),
+                    // A native dashboard's more info dialog, over the opened
+                    // dashboard or the start one.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: NativeMoreInfoLayer(manager: c.nativeDashboards),
+                    ),
                     // Under Compass, a page opened by a link, open_url or
                     // Show Music Assistant belongs to no place of the
                     // layout: it floats over whatever view is up, the pages
@@ -2421,6 +2482,7 @@ class _KioskScreenState extends State<KioskScreen>
   }
 
   Widget _webView() {
+    WebViewFreeze.ensureHlsGuard();
     // unmap-then-map settles the URL on whichever origin the CURRENT
     // proxy state calls for: a rebuild triggered by the proxy toggle
     // moves a proxied currentUrl back to the real origin (or vice

@@ -935,6 +935,18 @@ class UiStringsNl extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Home Assistant-pagina';
 
   @override
+  String get dashboardPickerNativeGroup => 'Native dashboards';
+
+  @override
+  String get dashboardPickerHaGroup => 'HA-dashboards';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Ingress-pagina\'s';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'HA-pagina\'s';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Dit dashboard maakt zijn eigen weergaven, dus de kiosk opent het in zijn geheel.';
 
@@ -4131,6 +4143,10 @@ class UiStringsNl extends UiStrings {
       'Plug-ins voeren code uit binnen Kiosk Satellite en hebben toegang tot appgegevens en verleende Android-toestemmingen. Een defecte of schadelijke plug-in kan privégegevens openbaar maken of voorkomen dat de app werkt. Installeer alleen plug-ins van auteurs die je vertrouwt.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Deze plugin kan Android-instellingen wijzigen via de apparaateigenaar-toegang van Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'Nieuwe plug-ins zijn aanvankelijk uitgeschakeld. Bij updates blijft de ingeschakelde status behouden en worden actieve plug-ins automatisch opnieuw gestart.';
 
@@ -6214,12 +6230,16 @@ class UiStringsNl extends UiStrings {
       'een camera.*-entiteits-ID is vereist';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource moet auto, entity of off zijn';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource moet auto, entity, url of off zijn';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'een camera.*-snapshotEntityId is vereist';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'geldige URL voor momentopname vereist';
 
   @override
   String get cameraStreamsWhepRequired => 'geldige WHEP URL vereist';
@@ -6494,7 +6514,13 @@ class UiStringsNl extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'Van een Home Assistant-camera';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'Van een URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Camera voor momentopname';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'URL van momentopname';
 
   @override
   String get cameraStreamsWhep => 'WHEP-URL';
@@ -11847,6 +11873,186 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get settingsMenuGroundControlFeatures => 'Voice Match en Vision Match';
+
+  @override
+  String get settingsMenuNativeDashboards => 'Native dashboards';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Thema, haptische feedback en tikgeluiden';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Geef een trilsignaal bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards. Hiervoor is een trilmechanisme vereist.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Speel het tikgeluid van het thema af bij het gebruik van knoppen, schuifregelaars en draaiknoppen op native dashboards.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Hoe native dashboards eruitzien en klinken.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Standaard';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Uiterlijk, haptische feedback en tikgeluiden';
+
+  @override
+  String get nativeDashboardsThemeGlass => 'Glas';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Wat achter de kaarten ligt: de achtergrond van het thema, een kleur of een afbeelding.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'De kleur achter de kaarten.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle =>
+      'Achtergrondafbeelding';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Een foto uit de galerij van het apparaat.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Afbeelding';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Het adres van een afbeelding die het apparaat ophaalt.';
+
+  @override
+  String get nativeDashboardsNew => 'Nieuw dashboard';
+
+  @override
+  String get nativeDashboardsEmptyTitle => 'Nog geen native dashboards';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Native dashboards worden zonder browser getekend, daardoor openen ze sneller en gebruiken ze minder geheugen dan een Home Assistant-dashboard.';
+
+  @override
+  String get nativeDashboardsCreate => 'Maken';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Link kopiëren';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Link gekopieerd';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return '$name verwijderen?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText =>
+      'Links die het openen werken dan niet meer.';
+
+  @override
+  String get nativeDashboardsThemeNotebook => 'Notitieboek';
+
+  @override
+  String get nativeDashboardsRedo => 'Opnieuw';
+
+  @override
+  String get nativeDashboardsAddCard => 'Kaart toevoegen';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Kaartinstellingen';
+
+  @override
+  String get nativeDashboardsAddSection => 'Sectie toevoegen';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Sectie-instellingen';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Hoeveel kolommen van de weergave de sectie inneemt als het scherm er ruimte voor heeft.';
+
+  @override
+  String get nativeDashboardsCardTab => 'Kaart';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Van de entiteit';
+
+  @override
+  String get nativeDashboardsHeading => 'Kop';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Entiteit toevoegen';
+
+  @override
+  String get nativeDashboardsSize => 'Grootte';
+
+  @override
+  String get nativeDashboardsWidth => 'Breedte';
+
+  @override
+  String get nativeDashboardsRows => 'Rijen';
+
+  @override
+  String get nativeDashboardsTap => 'Tikken';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Meer info';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Aangepaste actie';
+
+  @override
+  String get nativeDashboardsTile => 'Tegel';
+
+  @override
+  String get nativeDashboardsLightCard => 'Licht';
+
+  @override
+  String get nativeDashboardsThermostat => 'Thermostaat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Elke entiteit, met functies zoals helderheid of knoppen voor raambekleding.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Een ronde helderheidsregelaar voor één lamp.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Een draaiknop voor een klimaatentiteit.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Voert met één tik een actie uit.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Een lijst met entiteiten, één per rij.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'De waarde van een sensor.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Een titel voor een sectie.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Helderheid van het licht';
+
+  @override
+  String get nativeDashboardsCoverOpenClose =>
+      'Raambekleding openen en sluiten';
+
+  @override
+  String get nativeDashboardsHvacModes => 'HVAC-modi';
+
+  @override
+  String get nativeDashboardsEmptyView =>
+      'Deze weergave heeft nog geen kaarten.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';

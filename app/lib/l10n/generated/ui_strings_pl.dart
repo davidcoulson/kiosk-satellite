@@ -939,6 +939,18 @@ class UiStringsPl extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Strona Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Natywne pulpity';
+
+  @override
+  String get dashboardPickerHaGroup => 'Pulpity HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Strony ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Strony HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Ten pulpit tworzy własne widoki, więc kiosk otwiera go w całości.';
 
@@ -4128,6 +4140,10 @@ class UiStringsPl extends UiStrings {
       'Wtyczki uruchamiają kod wewnątrz Kiosk Satellite i mają dostęp do danych aplikacji oraz przyznanych uprawnień systemu Android. Wadliwa lub złośliwa wtyczka może ujawnić prywatne informacje lub sprawić, że aplikacja przestanie działać. Instaluj tylko wtyczki od autorów, którym ufasz.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Ta wtyczka może zmieniać ustawienia Androida za pomocą uprawnień właściciela urządzenia Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'Nowe wtyczki są początkowo wyłączone. Aktualizacje zachowują stan włączenia i automatycznie uruchamiają ponownie działające wtyczki.';
 
@@ -6202,12 +6218,16 @@ class UiStringsPl extends UiStrings {
   String get cameraStreamsEntityRequired => 'wymagane entityId encji camera.*';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource musi mieć wartość auto, entity lub off';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource musi mieć wartość auto, entity, url lub off';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'wymagane snapshotEntityId encji camera.*';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'wymagany prawidłowy adres URL zdjęcia';
 
   @override
   String get cameraStreamsWhepRequired => 'wymagany prawidłowy adres URL WHEP';
@@ -6479,7 +6499,13 @@ class UiStringsPl extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'Z kamery Home Assistant';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'Z adresu URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Kamera dla zdjęcia';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'Adres URL zdjęcia';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';
@@ -11847,6 +11873,183 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get settingsMenuGroundControlFeatures => 'Voice Match i Vision Match';
+
+  @override
+  String get settingsMenuNativeDashboards => 'Natywne pulpity';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Motyw, haptyka i dźwięki dotknięcia';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Wibruj przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach. Wymaga silniczka wibracyjnego.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Odtwarzaj dźwięk dotknięcia motywu przy używaniu przycisków, suwaków i pokręteł na natywnych pulpitach.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Jak wyglądają i brzmią natywne pulpity.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Domyślny';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Wygląd, haptyka i dźwięki dotknięcia';
+
+  @override
+  String get nativeDashboardsThemeGlass => 'Szkło';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Co znajduje się pod kartami: tło motywu, kolor lub obraz.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Kolor pod kartami.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Obraz tła';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Zdjęcie z galerii urządzenia.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Obraz';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Adres obrazu, który pobiera urządzenie.';
+
+  @override
+  String get nativeDashboardsNew => 'Nowy pulpit';
+
+  @override
+  String get nativeDashboardsEmptyTitle => 'Nie ma jeszcze natywnych pulpitów';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Natywne pulpity są rysowane bez przeglądarki, więc otwierają się szybciej i zużywają mniej pamięci niż pulpit Home Assistant.';
+
+  @override
+  String get nativeDashboardsCreate => 'Utwórz';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Kopiuj link';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Skopiowano link';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return 'Usunąć $name?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText =>
+      'Linki, które go otwierają, przestaną działać.';
+
+  @override
+  String get nativeDashboardsThemeNotebook => 'Zeszyt';
+
+  @override
+  String get nativeDashboardsRedo => 'Ponów';
+
+  @override
+  String get nativeDashboardsAddCard => 'Dodaj kartę';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Ustawienia karty';
+
+  @override
+  String get nativeDashboardsAddSection => 'Dodaj sekcję';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Ustawienia sekcji';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Ile kolumn widoku zajmuje sekcja, gdy na ekranie jest na nie miejsce.';
+
+  @override
+  String get nativeDashboardsCardTab => 'Karta';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Z encji';
+
+  @override
+  String get nativeDashboardsHeading => 'Nagłówek';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Dodaj encję';
+
+  @override
+  String get nativeDashboardsSize => 'Rozmiar';
+
+  @override
+  String get nativeDashboardsWidth => 'Szerokość';
+
+  @override
+  String get nativeDashboardsRows => 'Wiersze';
+
+  @override
+  String get nativeDashboardsTap => 'Dotknięcie';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Więcej informacji';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Własna akcja';
+
+  @override
+  String get nativeDashboardsTile => 'Kafelek';
+
+  @override
+  String get nativeDashboardsLightCard => 'Światło';
+
+  @override
+  String get nativeDashboardsThermostat => 'Termostat';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Dowolna encja, z funkcjami takimi jak jasność czy przyciski rolet.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Okrągła regulacja jasności jednego światła.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Pokrętło dla encji klimatyzacji.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Wykonuje akcję jednym dotknięciem.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Lista encji, po jednej w wierszu.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'Wartość czujnika.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Tytuł sekcji.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Jasność światła';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Otwieranie i zamykanie rolety';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Tryby klimatyzacji';
+
+  @override
+  String get nativeDashboardsEmptyView => 'Ten widok nie ma jeszcze kart.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';

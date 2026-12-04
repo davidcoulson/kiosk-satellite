@@ -1,4 +1,24 @@
 {
+  "dashboards.theme": {
+    "title": "settingHaThemeTitle",
+    "description": "settingNativeDashboardsThemeDescription"
+  },
+  "dashboards.background": {
+    "title": "voiceBackground",
+    "description": "settingNativeDashboardsBackgroundDescription"
+  },
+  "dashboards.background_color": {
+    "title": "settingScreensaverClockBgColorTitle",
+    "description": "settingNativeDashboardsBackgroundColorDescription"
+  },
+  "dashboards.background_image": {
+    "title": "settingNativeDashboardsBackgroundImageTitle",
+    "description": "settingNativeDashboardsBackgroundImageDescription"
+  },
+  "dashboards.background_url": {
+    "title": "screensaverModeUrl",
+    "description": "settingNativeDashboardsBackgroundUrlDescription"
+  },
   "ha.url": {
     "title": "settingHaUrlTitle",
     "description": "settingHaUrlDescription"
@@ -3154,5 +3174,21 @@
   "voice.companion_mode": {
     "title": "settingVoiceCompanionModeTitle",
     "description": "settingVoiceCompanionModeDescription"
+  },
+  "dashboards.haptics": {
+    "title": "settingHaHapticsTitle",
+    "description": "settingNativeDashboardsHapticsDescription"
+  },
+  "dashboards.haptics_strength": {
+    "title": "settingHaHapticsStrengthTitle",
+    "description": "settingHaHapticsStrengthDescription"
+  },
+  "dashboards.tap_sound": {
+    "title": "settingHaTapSoundTitle",
+    "description": "settingNativeDashboardsTapSoundDescription"
+  },
+  "dashboards.tap_sound_volume": {
+    "title": "settingHaTapSoundVolumeTitle",
+    "description": "settingScreensaverGlanceTapSoundVolumeDescription"
   }
 }

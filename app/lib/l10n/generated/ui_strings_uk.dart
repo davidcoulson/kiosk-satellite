@@ -936,6 +936,18 @@ class UiStringsUk extends UiStrings {
   String get dashboardPickerBuiltInPage => 'Сторінка Home Assistant';
 
   @override
+  String get dashboardPickerNativeGroup => 'Нативні панелі керування';
+
+  @override
+  String get dashboardPickerHaGroup => 'Панелі керування HA';
+
+  @override
+  String get dashboardPickerIngressGroup => 'Сторінки Ingress';
+
+  @override
+  String get dashboardPickerBuiltInGroup => 'Сторінки HA';
+
+  @override
   String get dashboardPickerWholeHelp =>
       'Ця панель створює власні види, тому кіоск відкриває її повністю.';
 
@@ -4117,6 +4129,10 @@ class UiStringsUk extends UiStrings {
       'Плагіни виконують код всередині Kiosk Satellite і можуть мати доступ до даних програми та наданих дозволів Android. Несправний або зловмисний плагін може розкрити конфіденційні дані або порушити роботу програми. Встановлюйте плагіни лише від перевірених авторів.';
 
   @override
+  String get pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner =>
+      'Цей плагін може змінювати налаштування Android через доступ власника пристрою Kiosk Satellite.';
+
+  @override
   String get pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState =>
       'Нові плагіни спочатку вимкнені. Оновлення зберігають стан увімкнення та автоматично перезапускають активні плагіни.';
 
@@ -6189,12 +6205,16 @@ class UiStringsUk extends UiStrings {
       'потрібно вказати entityId виду camera.*';
 
   @override
-  String get cameraStreamsSnapshotSourceRequired =>
-      'snapshotSource має бути auto, entity або off';
+  String get cameraStreamsSnapshotSourceInvalid =>
+      'snapshotSource має бути auto, entity, url або off';
 
   @override
   String get cameraStreamsSnapshotEntityRequired =>
       'потрібно вказати snapshotEntityId виду camera.*';
+
+  @override
+  String get cameraStreamsSnapshotUrlRequired =>
+      'потрібно вказати дійсний URL знімка';
 
   @override
   String get cameraStreamsWhepRequired => 'потрібно вказати дійсний URL WHEP';
@@ -6466,7 +6486,13 @@ class UiStringsUk extends UiStrings {
   String get cameraStreamsSnapshotHaCamera => 'З камери Home Assistant';
 
   @override
+  String get cameraStreamsSnapshotUrlSource => 'За URL';
+
+  @override
   String get cameraStreamsSnapshotCamera => 'Камера для знімка';
+
+  @override
+  String get cameraStreamsSnapshotUrl => 'URL знімка';
 
   @override
   String get cameraStreamsWhep => 'URL WHEP';
@@ -11832,6 +11858,184 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get settingsMenuGroundControlFeatures => 'Voice Match і Vision Match';
+
+  @override
+  String get settingsMenuNativeDashboards => 'Нативні панелі керування';
+
+  @override
+  String get settingsMenuNativeDashboardsSummary =>
+      'Тема, тактильний відгук і звуки дотику';
+
+  @override
+  String get settingNativeDashboardsHapticsDescription =>
+      'Вібрувати при використанні кнопок, повзунків та регуляторів на нативних панелях керування. Потребує вібромотора.';
+
+  @override
+  String get settingNativeDashboardsTapSoundDescription =>
+      'Відтворювати звук дотику теми при використанні кнопок, повзунків та регуляторів на нативних панелях керування.';
+
+  @override
+  String get settingNativeDashboardsThemeDescription =>
+      'Як виглядають і звучать нативні панелі керування.';
+
+  @override
+  String get nativeDashboardsThemeDefault => 'Стандартна';
+
+  @override
+  String get nativeDashboardsThemeHint =>
+      'Вигляд, тактильний відгук і звуки дотику';
+
+  @override
+  String get nativeDashboardsThemeGlass => 'Скло';
+
+  @override
+  String get settingNativeDashboardsBackgroundDescription =>
+      'Що під картками: фон теми, колір або зображення.';
+
+  @override
+  String get settingNativeDashboardsBackgroundColorDescription =>
+      'Колір під картками.';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageTitle => 'Фонове зображення';
+
+  @override
+  String get settingNativeDashboardsBackgroundImageDescription =>
+      'Фото з галереї пристрою.';
+
+  @override
+  String get nativeDashboardsBackgroundImage => 'Зображення';
+
+  @override
+  String get settingNativeDashboardsBackgroundUrlDescription =>
+      'Адреса зображення, яке завантажує пристрій.';
+
+  @override
+  String get nativeDashboardsNew => 'Нова панель керування';
+
+  @override
+  String get nativeDashboardsEmptyTitle =>
+      'Нативних панелей керування ще немає';
+
+  @override
+  String get nativeDashboardsEmptyText =>
+      'Нативні панелі керування малюються без браузера, тому відкриваються швидше й використовують менше пам\'яті, ніж панель Home Assistant.';
+
+  @override
+  String get nativeDashboardsCreate => 'Створити';
+
+  @override
+  String get nativeDashboardsCopyLink => 'Копіювати посилання';
+
+  @override
+  String get nativeDashboardsLinkCopied => 'Посилання скопійовано';
+
+  @override
+  String nativeDashboardsDeleteTitle(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String get nativeDashboardsDeleteText =>
+      'Посилання, що її відкривають, перестануть працювати.';
+
+  @override
+  String get nativeDashboardsThemeNotebook => 'Зошит';
+
+  @override
+  String get nativeDashboardsRedo => 'Повторити';
+
+  @override
+  String get nativeDashboardsAddCard => 'Додати картку';
+
+  @override
+  String get nativeDashboardsCardSettings => 'Налаштування картки';
+
+  @override
+  String get nativeDashboardsAddSection => 'Додати розділ';
+
+  @override
+  String get nativeDashboardsSectionSettings => 'Налаштування розділу';
+
+  @override
+  String get nativeDashboardsSectionWidthHint =>
+      'Скільки стовпців подання займає розділ, коли на екрані для них є місце.';
+
+  @override
+  String get nativeDashboardsCardTab => 'Картка';
+
+  @override
+  String get nativeDashboardsFromEntity => 'Із сутності';
+
+  @override
+  String get nativeDashboardsHeading => 'Заголовок';
+
+  @override
+  String get nativeDashboardsAddEntity => 'Додати сутність';
+
+  @override
+  String get nativeDashboardsSize => 'Розмір';
+
+  @override
+  String get nativeDashboardsWidth => 'Ширина';
+
+  @override
+  String get nativeDashboardsRows => 'Рядки';
+
+  @override
+  String get nativeDashboardsTap => 'Дотик';
+
+  @override
+  String get nativeDashboardsMoreInfo => 'Докладніше';
+
+  @override
+  String get nativeDashboardsCustomAction => 'Власна дія';
+
+  @override
+  String get nativeDashboardsTile => 'Плитка';
+
+  @override
+  String get nativeDashboardsLightCard => 'Світло';
+
+  @override
+  String get nativeDashboardsThermostat => 'Термостат';
+
+  @override
+  String get nativeDashboardsTileHint =>
+      'Будь-яка сутність із функціями, як-от яскравість або кнопки штор.';
+
+  @override
+  String get nativeDashboardsLightHint =>
+      'Кругле керування яскравістю для одного світла.';
+
+  @override
+  String get nativeDashboardsThermostatHint =>
+      'Регулятор для сутності клімату.';
+
+  @override
+  String get nativeDashboardsButtonHint => 'Виконує дію одним дотиком.';
+
+  @override
+  String get nativeDashboardsEntitiesHint =>
+      'Список сутностей, по одній у рядку.';
+
+  @override
+  String get nativeDashboardsSensorHint => 'Значення датчика.';
+
+  @override
+  String get nativeDashboardsHeadingHint => 'Заголовок для розділу.';
+
+  @override
+  String get nativeDashboardsLightBrightness => 'Яскравість світла';
+
+  @override
+  String get nativeDashboardsCoverOpenClose => 'Відкрити й закрити штору';
+
+  @override
+  String get nativeDashboardsHvacModes => 'Режими клімату';
+
+  @override
+  String get nativeDashboardsEmptyView => 'У цьому виді ще немає карток.';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';

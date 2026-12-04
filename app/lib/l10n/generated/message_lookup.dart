@@ -239,6 +239,10 @@ final _messages = <String, String Function(UiStrings)>{
   'dashboardPickerBuildsOwn': (s) => s.dashboardPickerBuildsOwn,
   'dashboardPickerIngressPage': (s) => s.dashboardPickerIngressPage,
   'dashboardPickerBuiltInPage': (s) => s.dashboardPickerBuiltInPage,
+  'dashboardPickerNativeGroup': (s) => s.dashboardPickerNativeGroup,
+  'dashboardPickerHaGroup': (s) => s.dashboardPickerHaGroup,
+  'dashboardPickerIngressGroup': (s) => s.dashboardPickerIngressGroup,
+  'dashboardPickerBuiltInGroup': (s) => s.dashboardPickerBuiltInGroup,
   'dashboardPickerWholeHelp': (s) => s.dashboardPickerWholeHelp,
   'dashboardPickerOneView': (s) => s.dashboardPickerOneView,
   'dashboardPickerOffline': (s) => s.dashboardPickerOffline,
@@ -1099,6 +1103,8 @@ final _messages = <String, String Function(UiStrings)>{
   'pluginLicense': (s) => s.pluginLicense,
   'pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess': (s) =>
       s.pluginPluginsRunCodeInsideKioskSatelliteAndCanAccess,
+  'pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner': (s) =>
+      s.pluginThisPluginCanChangeAndroidSettingsThroughDeviceOwner,
   'pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState': (s) =>
       s.pluginNewPluginsStartDisabledUpdatesPreserveTheEnabledState,
   'pluginTrustAndUpdate': (s) => s.pluginTrustAndUpdate,
@@ -1681,10 +1687,11 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraStreamsServerRequired': (s) => s.cameraStreamsServerRequired,
   'cameraStreamsStreamRequired': (s) => s.cameraStreamsStreamRequired,
   'cameraStreamsEntityRequired': (s) => s.cameraStreamsEntityRequired,
-  'cameraStreamsSnapshotSourceRequired': (s) =>
-      s.cameraStreamsSnapshotSourceRequired,
+  'cameraStreamsSnapshotSourceInvalid': (s) =>
+      s.cameraStreamsSnapshotSourceInvalid,
   'cameraStreamsSnapshotEntityRequired': (s) =>
       s.cameraStreamsSnapshotEntityRequired,
+  'cameraStreamsSnapshotUrlRequired': (s) => s.cameraStreamsSnapshotUrlRequired,
   'cameraStreamsWhepRequired': (s) => s.cameraStreamsWhepRequired,
   'cameraStreamsCameraNotFound': (s) => s.cameraStreamsCameraNotFound,
   'cameraStreamsListRequired': (s) => s.cameraStreamsListRequired,
@@ -1768,7 +1775,9 @@ final _messages = <String, String Function(UiStrings)>{
   'cameraStreamsSnapshotOwn': (s) => s.cameraStreamsSnapshotOwn,
   'cameraStreamsSnapshotGo2Rtc': (s) => s.cameraStreamsSnapshotGo2Rtc,
   'cameraStreamsSnapshotHaCamera': (s) => s.cameraStreamsSnapshotHaCamera,
+  'cameraStreamsSnapshotUrlSource': (s) => s.cameraStreamsSnapshotUrlSource,
   'cameraStreamsSnapshotCamera': (s) => s.cameraStreamsSnapshotCamera,
+  'cameraStreamsSnapshotUrl': (s) => s.cameraStreamsSnapshotUrl,
   'cameraStreamsWhep': (s) => s.cameraStreamsWhep,
   'cameraStreamsSaveCameraFailed': (s) => s.cameraStreamsSaveCameraFailed,
   'cameraStreamsDeleteCameraHelp': (s) => s.cameraStreamsDeleteCameraHelp,
@@ -3535,6 +3544,67 @@ final _messages = <String, String Function(UiStrings)>{
   'settingsMenuGroundControl': (s) => s.settingsMenuGroundControl,
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,
+  'settingsMenuNativeDashboards': (s) => s.settingsMenuNativeDashboards,
+  'settingsMenuNativeDashboardsSummary': (s) =>
+      s.settingsMenuNativeDashboardsSummary,
+  'settingNativeDashboardsHapticsDescription': (s) =>
+      s.settingNativeDashboardsHapticsDescription,
+  'settingNativeDashboardsTapSoundDescription': (s) =>
+      s.settingNativeDashboardsTapSoundDescription,
+  'settingNativeDashboardsThemeDescription': (s) =>
+      s.settingNativeDashboardsThemeDescription,
+  'nativeDashboardsThemeDefault': (s) => s.nativeDashboardsThemeDefault,
+  'nativeDashboardsThemeHint': (s) => s.nativeDashboardsThemeHint,
+  'nativeDashboardsThemeGlass': (s) => s.nativeDashboardsThemeGlass,
+  'settingNativeDashboardsBackgroundDescription': (s) =>
+      s.settingNativeDashboardsBackgroundDescription,
+  'settingNativeDashboardsBackgroundColorDescription': (s) =>
+      s.settingNativeDashboardsBackgroundColorDescription,
+  'settingNativeDashboardsBackgroundImageTitle': (s) =>
+      s.settingNativeDashboardsBackgroundImageTitle,
+  'settingNativeDashboardsBackgroundImageDescription': (s) =>
+      s.settingNativeDashboardsBackgroundImageDescription,
+  'nativeDashboardsBackgroundImage': (s) => s.nativeDashboardsBackgroundImage,
+  'settingNativeDashboardsBackgroundUrlDescription': (s) =>
+      s.settingNativeDashboardsBackgroundUrlDescription,
+  'nativeDashboardsNew': (s) => s.nativeDashboardsNew,
+  'nativeDashboardsEmptyTitle': (s) => s.nativeDashboardsEmptyTitle,
+  'nativeDashboardsEmptyText': (s) => s.nativeDashboardsEmptyText,
+  'nativeDashboardsCreate': (s) => s.nativeDashboardsCreate,
+  'nativeDashboardsCopyLink': (s) => s.nativeDashboardsCopyLink,
+  'nativeDashboardsLinkCopied': (s) => s.nativeDashboardsLinkCopied,
+  'nativeDashboardsDeleteText': (s) => s.nativeDashboardsDeleteText,
+  'nativeDashboardsThemeNotebook': (s) => s.nativeDashboardsThemeNotebook,
+  'nativeDashboardsRedo': (s) => s.nativeDashboardsRedo,
+  'nativeDashboardsAddCard': (s) => s.nativeDashboardsAddCard,
+  'nativeDashboardsCardSettings': (s) => s.nativeDashboardsCardSettings,
+  'nativeDashboardsAddSection': (s) => s.nativeDashboardsAddSection,
+  'nativeDashboardsSectionSettings': (s) => s.nativeDashboardsSectionSettings,
+  'nativeDashboardsSectionWidthHint': (s) => s.nativeDashboardsSectionWidthHint,
+  'nativeDashboardsCardTab': (s) => s.nativeDashboardsCardTab,
+  'nativeDashboardsFromEntity': (s) => s.nativeDashboardsFromEntity,
+  'nativeDashboardsHeading': (s) => s.nativeDashboardsHeading,
+  'nativeDashboardsAddEntity': (s) => s.nativeDashboardsAddEntity,
+  'nativeDashboardsSize': (s) => s.nativeDashboardsSize,
+  'nativeDashboardsWidth': (s) => s.nativeDashboardsWidth,
+  'nativeDashboardsRows': (s) => s.nativeDashboardsRows,
+  'nativeDashboardsTap': (s) => s.nativeDashboardsTap,
+  'nativeDashboardsMoreInfo': (s) => s.nativeDashboardsMoreInfo,
+  'nativeDashboardsCustomAction': (s) => s.nativeDashboardsCustomAction,
+  'nativeDashboardsTile': (s) => s.nativeDashboardsTile,
+  'nativeDashboardsLightCard': (s) => s.nativeDashboardsLightCard,
+  'nativeDashboardsThermostat': (s) => s.nativeDashboardsThermostat,
+  'nativeDashboardsTileHint': (s) => s.nativeDashboardsTileHint,
+  'nativeDashboardsLightHint': (s) => s.nativeDashboardsLightHint,
+  'nativeDashboardsThermostatHint': (s) => s.nativeDashboardsThermostatHint,
+  'nativeDashboardsButtonHint': (s) => s.nativeDashboardsButtonHint,
+  'nativeDashboardsEntitiesHint': (s) => s.nativeDashboardsEntitiesHint,
+  'nativeDashboardsSensorHint': (s) => s.nativeDashboardsSensorHint,
+  'nativeDashboardsHeadingHint': (s) => s.nativeDashboardsHeadingHint,
+  'nativeDashboardsLightBrightness': (s) => s.nativeDashboardsLightBrightness,
+  'nativeDashboardsCoverOpenClose': (s) => s.nativeDashboardsCoverOpenClose,
+  'nativeDashboardsHvacModes': (s) => s.nativeDashboardsHvacModes,
+  'nativeDashboardsEmptyView': (s) => s.nativeDashboardsEmptyView,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -1750,6 +1750,7 @@
 .dp-tag.dp-showing { background: var(--primary-soft); color: var(--primary); }
 .dp-subhead { padding: 18px 12px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .dp-views .dp-subhead { padding-left: 0; }
+.dp-dashes .dp-group-head:first-child { padding-top: 4px; }
 .dp-group { display: flex; align-items: center; gap: 8px; padding: 12px 12px 6px;
   font-size: 14px; font-weight: 600; color: var(--primary); }
 .dp-mark { background: var(--primary-soft); color: inherit; border-radius: 4px; }
@@ -2252,3 +2253,39 @@
 /* Hidden while the kiosk is a companion screen, in place so the switch
    never re-renders the Voice Satellite page. */
 .companion-hidden { display: none !important; }
+
+/* Settings > Native Dashboards > Theme: the background image row, its
+   file name and the Clear and Browse buttons. */
+.dp-bg-image { display: flex; align-items: center; gap: 4px; flex: none;
+  max-width: 60%; }
+.dp-bg-name { min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; color: var(--muted); font-size: 14px; margin-right: 4px; }
+
+/* Settings > Native Dashboards: the dashboard list, its row menu, the New
+   dashboard row and the name dialog (native_dashboards.js). */
+.nd-panel { margin-bottom: 8px; }
+.nd-row .nd-icon { flex: none; width: 24px; height: 24px; margin-right: 12px;
+  color: var(--primary); display: grid; place-items: center; }
+.nd-row .nd-icon svg { width: 24px; height: 24px; }
+.nd-more { flex: none; }
+.nd-more svg { width: 22px; height: 22px; }
+button.nd-add { width: 100%; border: 0; background: transparent; color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; }
+button.nd-add .name { color: var(--text); }
+/* The last row of its card, which adds 7px of its own under it: as much
+   room under the words as the divider leaves above them. */
+button.nd-add { padding-bottom: 6px; }
+.nd-empty { padding: 18px 20px 6px; }
+.nd-empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.nd-note { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.nd-input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); font: inherit; font-size: 15px; }
+.nd-menu { position: absolute; z-index: 1000; width: 220px; padding: 6px 0;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.nd-menu-item { display: block; width: 100%; text-align: left; height: 40px;
+  padding: 0 16px; border: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 14.5px; cursor: pointer; }
+.nd-menu-item:hover { background: var(--primary-soft); }
+.nd-menu-item.danger { color: var(--error); }
