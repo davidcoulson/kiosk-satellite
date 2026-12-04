@@ -1210,6 +1210,10 @@ class SettingsManager extends Manager {
       case SettingType.select
           when value is String &&
               (optionsFor(def).contains(value) ||
+                  // A provider's model or voice: the list comes from the
+                  // provider once this kiosk holds a working key, which a
+                  // fleet push or a backup brings in the same batch.
+                  _realtimeLists.containsKey(def.key) ||
                   (def.key == cameraRtspResolution.key &&
                       isCameraStreamResolution(value)) ||
                   (def.key == screensaverMode.key &&
