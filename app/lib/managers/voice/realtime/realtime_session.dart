@@ -985,6 +985,9 @@ class RealtimeSession {
     _ready = true;
     _touch();
     onTrace?.call('connected');
+    // A voice matched on the wake word arrives before the backend is ready,
+    // which drops it: tell the model now, before the held audio goes out.
+    if (_speakerName.isNotEmpty) _backend?.speaker(_speakerName);
     if (_opening.isNotEmpty) {
       // Nobody has spoken yet: what the microphone held is only the room.
       _held.clear();
