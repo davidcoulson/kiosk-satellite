@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -89,7 +87,6 @@ class _MusicDialCardState extends State<MusicDialCard> {
   /// The album art the rings take their color from, and that color.
   String? _artKey;
   Color? _artColor;
-  Uint8List? _artBytes;
   Timer? _overT, _tick;
   var _sentAt = DateTime(0);
   int? _sent;
@@ -184,24 +181,18 @@ class _MusicDialCardState extends State<MusicDialCard> {
     _artKey = key;
     if (art == null) {
       _artColor = null;
-      _artBytes = null;
       return;
     }
     unawaited(() async {
       Color? color;
-      Uint8List? bytes;
       try {
         final r = await http
             .get(art.uri, headers: art.headers)
             .timeout(const Duration(seconds: 10));
-        if (r.statusCode == 200) {
-          bytes = r.bodyBytes;
-          color = await dominantColorOf(bytes);
-        }
+        if (r.statusCode == 200) color = await dominantColorOf(r.bodyBytes);
       } catch (_) {}
       if (!mounted || _artKey != key) return;
       setState(() {
-        _artBytes = bytes;
         _artColor = color == null
             ? null
             : (HSLColor.fromColor(color).withLightness(
@@ -559,48 +550,24 @@ class _MusicDialCardState extends State<MusicDialCard> {
       unavailable: na,
       child: Stack(
         children: [
-          // The cover, decoded tiny and stretched, as a soft wash behind
-          // everything, with the card's own color over it to keep it calm.
-          // The bytes the ring's color came from, so no second fetch.
-          if (_artBytes case final bytes? when !na)
+          // A glow in the ring's color, from the cover, just outside the
+          // ring and fading into the card, as if the record lit it.
+          if (_artColor case final c? when !na)
             Positioned.fill(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 600),
-                // A switcher lays its child out loosely: expand it to the card.
-                child: SizedBox.expand(
-                  key: ValueKey(_artKey),
-                  child: ImageFiltered(
-                    imageFilter: ui.ImageFilter.blur(
-                      sigmaX: 24,
-                      sigmaY: 24,
-                      tileMode: TileMode.clamp,
+              child: IgnorePointer(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 600),
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -.27),
+                      radius: .62,
+                      colors: [
+                        c.withValues(alpha: .3),
+                        c.withValues(alpha: .2),
+                        c.withValues(alpha: 0),
+                      ],
+                      stops: const [0, .5, 1],
                     ),
-                    child: Image.memory(
-                      bytes,
-                      cacheWidth: 32,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (_artBytes != null && !na)
-            Positioned.fill(
-              // A halo behind the disc that fades into the card by the
-              // edges and the controls, so it reads as light from the cover.
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -.3),
-                    radius: .85,
-                    colors: [
-                      _scope.theme.card.withValues(alpha: .6),
-                      _scope.theme.card.withValues(alpha: .85),
-                      _scope.theme.card,
-                    ],
-                    stops: const [0, .55, 1],
                   ),
                 ),
               ),
