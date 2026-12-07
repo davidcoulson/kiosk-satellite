@@ -566,19 +566,22 @@ class _MusicDialCardState extends State<MusicDialCard> {
             Positioned.fill(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 600),
-                child: ImageFiltered(
+                // A switcher lays its child out loosely: expand it to the card.
+                child: SizedBox.expand(
                   key: ValueKey(_artKey),
-                  imageFilter: ui.ImageFilter.blur(
-                    sigmaX: 24,
-                    sigmaY: 24,
-                    tileMode: TileMode.clamp,
-                  ),
-                  child: Image.memory(
-                    bytes,
-                    cacheWidth: 32,
-                    fit: BoxFit.cover,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: 24,
+                      sigmaY: 24,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: Image.memory(
+                      bytes,
+                      cacheWidth: 32,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
