@@ -139,7 +139,13 @@ class MapCard extends StatelessWidget {
     final n = 1 << zoom;
     // The world pixel at the card's top left: the entity in the middle.
     final origin = at * _tile - Offset(size.width / 2, size.height / 2);
-    final style = dark ? 'dark_all' : 'rastertiles/voyager';
+    // Esri's tiles need no key; the dark canvas carries its labels in a second layer.
+    final layers = dark
+        ? const [
+            'Canvas/World_Dark_Gray_Base',
+            'Canvas/World_Dark_Gray_Reference',
+          ]
+        : const ['World_Street_Map'];
     final tiles = <Widget>[
       for (
         var y = (origin.dy / _tile).floor();
@@ -157,12 +163,19 @@ class MapCard extends StatelessWidget {
               top: y * _tile - origin.dy,
               width: _tile,
               height: _tile,
-              child: Image.network(
-                'https://basemaps.cartocdn.com/$style/$zoom/${x % n}/$y@2x.png',
-                headers: const {'User-Agent': 'Kiosk Satellite'},
-                fit: BoxFit.fill,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (final layer in layers)
+                    Image.network(
+                      'https://server.arcgisonline.com/ArcGIS/rest/services/'
+                      '$layer/MapServer/tile/$zoom/$y/${x % n}',
+                      headers: const {'User-Agent': 'Kiosk Satellite'},
+                      fit: BoxFit.fill,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                ],
               ),
             ),
     ];
@@ -227,7 +240,7 @@ class MapCard extends StatelessWidget {
           right: 4,
           bottom: 2,
           child: Text(
-            '© OpenStreetMap © CARTO',
+            '© Esri, HERE, Garmin, © OpenStreetMap',
             style: TextStyle(
               fontSize: 10,
               color: dark ? Colors.white70 : Colors.black54,
