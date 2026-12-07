@@ -278,8 +278,9 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
           if (humidity is num)
             detail(
               null,
-              l10n(context)
-                  .nativeDashboardsWeatherHumidity('${humidity.round()}%'),
+              l10n(
+                context,
+              ).nativeDashboardsWeatherHumidity('${humidity.round()}%'),
             ),
           if (wind is num)
             detail(
@@ -452,6 +453,8 @@ class _CalendarCardState extends State<CalendarCard> {
         _stale = false;
       });
       _fetch();
+    } else {
+      _loadDrive();
     }
   }
 
@@ -546,8 +549,9 @@ class _CalendarCardState extends State<CalendarCard> {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                l10n(context)
-                    .calendarLeaveBy('${minutes!.ceil()}', _clock(leave)),
+                l10n(
+                  context,
+                ).calendarLeaveBy('${minutes!.ceil()}', _clock(leave)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: base.copyWith(
@@ -1426,9 +1430,9 @@ class InkCentered extends StatefulWidget {
 class _InkCenteredState extends State<InkCentered> {
   @override
   Widget build(BuildContext context) {
-    final style = DefaultTextStyle.of(context).style
-        .merge(widget.style)
-        .copyWith(height: 1);
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(widget.style).copyWith(height: 1);
     final key = _inkKey(widget.text, style);
     final ink = _inkOffsets[key];
     if (ink == null) {

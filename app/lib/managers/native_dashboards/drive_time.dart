@@ -124,6 +124,7 @@ class DriveTimes {
     if (!wait.isNegative) await Future<void>.delayed(wait);
     _lastRequest = DateTime.now();
     List<double>? found;
+    var answered = false;
     try {
       final r = await _client
           .get(
@@ -131,11 +132,15 @@ class DriveTimes {
               'format': 'jsonv2',
               'limit': '1',
               'q': location,
+              // Prefers matches near home, for an address without a city.
+              if (home() case final h?)
+                'viewbox': '${h.$2 - 1},${h.$1 + 1},${h.$2 + 1},${h.$1 - 1}',
             }),
             headers: {'User-Agent': 'Kiosk Satellite'},
           )
           .timeout(const Duration(seconds: 15));
       if (r.statusCode == 200) {
+        answered = true;
         final list = jsonDecode(r.body);
         if (list is List && list.isNotEmpty && list.first is Map) {
           final lat = double.tryParse('${list.first['lat']}');
@@ -144,6 +149,8 @@ class DriveTimes {
         }
       }
     } catch (_) {}
+    // A timeout or an error status is tried again later, not remembered.
+    if (!answered) return null;
     geo[location] = found;
     while (geo.length > _keep) {
       geo.remove(geo.keys.first);
@@ -159,13 +166,26 @@ class DriveTimes {
 
   /// The fastest route's minutes from home to [location], null when it
   /// cannot be told (no home, no match, Waze not set up or failing).
-  Future<double?> minutes(String location, {bool fresh = false}) async {
-    final kept = _minutes[location];
-    if (!fresh && kept != null && DateTime.now().difference(kept.$1) < ttl) {
-      return kept.$2;
-    }
+  Future<double?> minutes(String location, {bool fresh = false}) {
     final from = home();
-    if (from == null) return null;
+    if (from == null) return Future.value();
+    final key = '${from.$1},${from.$2}|$location';
+    final kept = _minutes[key];
+    if (!fresh && kept != null && DateTime.now().difference(kept.$1) < ttl) {
+      return Future.value(kept.$2);
+    }
+    return _inflight[key] ??= _route(key, from, location).whenComplete(() {
+      _inflight.remove(key);
+    });
+  }
+
+  final _inflight = <String, Future<double?>>{};
+
+  Future<double?> _route(
+    String key,
+    (double, double) from,
+    String location,
+  ) async {
     final to = await geocode(location);
     double? best;
     if (to != null) {
@@ -190,7 +210,7 @@ class DriveTimes {
         }
       }
     }
-    _minutes[location] = (DateTime.now(), best);
+    _minutes[key] = (DateTime.now(), best);
     return best;
   }
 }
