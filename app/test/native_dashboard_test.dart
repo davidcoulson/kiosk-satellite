@@ -2068,6 +2068,42 @@ void main() {
       expect(find.text('UV Low'), findsOneWidget);
       expect(find.text('Humidity 55%'), findsNothing);
       expect(socket.watched, containsAll(['sensor.aqi', 'sensor.uv']));
+
+      // After noon the days start tomorrow, since today's are above them.
+      // A fresh entity, so the card opens its own forecast subscription.
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.away': {
+            's': 'cloudy',
+            'a': {'temperature': 40, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await showCards(tester, [
+        sized({...weather, 'entity': 'weather.away'}, 4),
+      ]);
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'forecast': [
+          for (var i = 0; i < 8; i++)
+            {
+              'datetime': DateTime(
+                now.year,
+                now.month,
+                now.day + i,
+                12,
+              ).toUtc().toIso8601String(),
+              'condition': 'cloudy',
+              'temperature': 50 + i,
+              'templow': 30,
+            },
+        ],
+      });
+      await tester.pump();
+      expect(
+        find.text('50°C'),
+        now.hour >= 12 ? findsOneWidget : findsNWidgets(2),
+      );
     });
 
     testWidgets('a Calendar card shows the next event, today or the week', (

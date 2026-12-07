@@ -284,55 +284,70 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
     final gust = double.tryParse(reading('gust_entity') ?? '');
     final l = l10n(context);
     final wind = a['wind_speed'];
-    // One line, smaller rather than clipped on a narrow card.
+    // Spread across the card, smaller rather than clipped on a narrow one.
     final details = FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Row(
-        spacing: m.inset,
-        children: [
-          if (high != null)
-            detail(
-              'mdi:thermometer-high',
-              deg(high),
-              label: l.nativeDashboardsWeatherHigh(deg(high)),
-            ),
-          if (low != null && !(hourly && low == high))
-            detail(
-              'mdi:thermometer-low',
-              deg(low),
-              label: l.nativeDashboardsWeatherLow(deg(low)),
-            ),
-          if (aqi != null)
-            detail(
-              'mdi:weather-hazy',
-              '${double.tryParse(aqi)?.round() ?? aqi} AQI',
-              label: 'Air quality $aqi',
-            ),
-          if (uv != null) detail('mdi:weather-sunny-alert', 'UV $uv'),
-          if (humidity is num && aqi == null && uv == null)
-            detail(
-              null,
-              l10n(
-                context,
-              ).nativeDashboardsWeatherHumidity('${humidity.round()}%'),
-            ),
-          if (wind is num)
-            detail(
-              'mdi:weather-windy',
-              [
-                '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
-                if (gust != null) 'gust ${gust.round()}',
-              ].join(', '),
-            ),
-        ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: math.max(0, box.maxWidth - 2 * m.inset),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: m.inset,
+          children: [
+            if (high != null)
+              detail(
+                'mdi:thermometer-high',
+                deg(high),
+                label: l.nativeDashboardsWeatherHigh(deg(high)),
+              ),
+            if (low != null && !(hourly && low == high))
+              detail(
+                'mdi:thermometer-low',
+                deg(low),
+                label: l.nativeDashboardsWeatherLow(deg(low)),
+              ),
+            if (aqi != null)
+              detail(
+                'mdi:weather-hazy',
+                '${double.tryParse(aqi)?.round() ?? aqi} AQI',
+                label: 'Air quality $aqi',
+              ),
+            if (uv != null) detail('mdi:weather-sunny-alert', 'UV $uv'),
+            if (humidity is num && aqi == null && uv == null)
+              detail(
+                null,
+                l10n(
+                  context,
+                ).nativeDashboardsWeatherHumidity('${humidity.round()}%'),
+              ),
+            if (wind is num)
+              detail(
+                'mdi:weather-windy',
+                [
+                  '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
+                  if (gust != null) 'gust ${gust.round()}',
+                ].join(', '),
+              ),
+          ],
+        ),
       ),
     );
 
     // As many hours or days as fit across the card.
     final column = m.name * 3.4;
+    // After noon today's numbers are the ones above, so the days start
+    // tomorrow.
+    final clock = DateTime.now();
+    final skipToday =
+        !hourly &&
+        clock.hour >= 12 &&
+        forecast.isNotEmpty &&
+        DateUtils.isSameDay(forecast.first.at, clock);
     final strip = room == CardRoom.large && forecast.isNotEmpty
         ? forecast
+              .skip(skipToday ? 1 : 0)
               .take(
                 math.max(1, ((box.maxWidth - 2 * m.inset) / column).floor()),
               )
