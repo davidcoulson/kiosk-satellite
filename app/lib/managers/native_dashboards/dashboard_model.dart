@@ -476,6 +476,8 @@ class DashboardCard {
     ?_string(config['toggle_entity']),
     // A Clock and weather card's temperature now, and the sun, which
     // tells day from night for its weather now.
+    // A Weather card's glyph tells day from night by the sun too.
+    if (type == 'weather-forecast') 'sun.sun',
     if (type == 'clock-weather') ...[
       ?_string(config['temperature_sensor']),
       'sun.sun',

@@ -242,8 +242,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final supported =
         (now?['supportedCommands'] as List?)?.map((e) => '$e').toSet() ??
         const <String>{};
+    // The kiosk's player lists no commands when it takes them all; a Home
+    // Assistant player takes only those its features name.
     bool has(String command) =>
-        now != null && (supported.isEmpty || supported.contains(command));
+        now != null &&
+        ((supported.isEmpty && !_ofEntity) || supported.contains(command));
     final title = '${now?['title'] ?? ''}';
     final artist = [
       now?['artist'],
@@ -360,7 +363,9 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          now == null ? l.libraryNothingPlaying : title,
+                          now == null || title.isEmpty
+                              ? l.libraryNothingPlaying
+                              : title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: now == null
@@ -433,7 +438,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                   SizedBox(width: volume ? m.gap : m.inset),
                   // The speaker mutes and unmutes, as the one beside the
                   // Now Playing view's volume.
-                  if (volume)
+                  if (volume && (_entityMedia?.muteAvailable ?? true))
                     Semantics(
                       button: true,
                       label: media!.muted ? l.mediaUnmute : l.mediaMute,
@@ -726,12 +731,11 @@ class EntityMedia implements DashboardMedia {
   void _read() {
     final s = _state.value;
     final title = _a['media_title'];
-    // Off, asleep or unreachable, or idle with nothing loaded: nothing
-    // plays.
+    // Off, asleep or unreachable. Idle with nothing loaded still takes
+    // play and the volume, and says nothing plays.
     if (s == null ||
         s.unavailable ||
-        const {'off', 'standby'}.contains(s.state) ||
-        (title == null && s.state != 'playing' && s.state != 'paused')) {
+        const {'off', 'standby'}.contains(s.state)) {
       _now.value = null;
       return;
     }
@@ -784,6 +788,9 @@ class EntityMedia implements DashboardMedia {
     final num v => (v * 100).round(),
     _ => null,
   };
+
+  /// Whether the player takes a mute, its VOLUME_MUTE feature.
+  bool get muteAvailable => _features & 8 != 0;
 
   @override
   bool get muted => _a['is_volume_muted'] == true;

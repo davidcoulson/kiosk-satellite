@@ -1937,6 +1937,38 @@ void main() {
       ]);
       expect(find.bySemanticsLabel('Volume'), findsOneWidget);
 
+      // An idle player with nothing loaded still plays and takes a
+      // volume, and offers only what its features name: no next, no mute.
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'idle',
+            'a': {
+              'friendly_name': 'Den speaker',
+              'volume_level': .4,
+              'supported_features': 4 | 16384,
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mute'), findsNothing);
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Play'));
+      await tester.pump();
+      expect(socket.calls, ['media_player.media_play media_player.den']);
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'playing',
+            'a': {'media_title': 'Teardrop', 'supported_features': 1 | 16384},
+          },
+        },
+      });
+
       // A one row card keeps the track and play or pause.
       await showCards(tester, [sized(player, 1)]);
       expect(find.text('Teardrop'), findsOneWidget);
@@ -2014,7 +2046,8 @@ void main() {
           'events': [
             {
               'summary': 'Dentist',
-              'start': now.add(const Duration(hours: 1)).toIso8601String(),
+              // Under way since midnight, so today at any time of day.
+              'start': today.toIso8601String(),
               'end': now.add(const Duration(hours: 2)).toIso8601String(),
             },
           ],
@@ -2080,6 +2113,15 @@ void main() {
         socket.calls.last,
         'todo.update_item todo.shopping {item: a, status: completed}',
       );
+      // A tick Home Assistant did not take goes back.
+      socket.reachable = false;
+      await tester.tap(find.text('Eggs'));
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.text('Eggs')).style?.decoration,
+        TextDecoration.lineThrough,
+      );
+      socket.reachable = true;
       await tester.enterText(find.byType(TextField), 'Bread');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();

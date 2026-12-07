@@ -258,21 +258,25 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
     );
     final humidity = a['humidity'];
     final wind = a['wind_speed'];
-    final details = Wrap(
-      spacing: m.inset,
-      runSpacing: 4,
-      children: [
-        if (high != null) detail('mdi:arrow-up-thin', deg(high)),
-        if (low != null && !(hourly && low == high))
-          detail('mdi:arrow-down-thin', deg(low)),
-        if (humidity is num)
-          detail('mdi:water-percent', '${humidity.round()}%'),
-        if (wind is num)
-          detail(
-            'mdi:weather-windy',
-            '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
-          ),
-      ],
+    // One line, smaller rather than clipped on a narrow card.
+    final details = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        spacing: m.inset,
+        children: [
+          if (high != null) detail('mdi:arrow-up-thin', deg(high)),
+          if (low != null && !(hourly && low == high))
+            detail('mdi:arrow-down-thin', deg(low)),
+          if (humidity is num)
+            detail('mdi:water-percent', '${humidity.round()}%'),
+          if (wind is num)
+            detail(
+              'mdi:weather-windy',
+              '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
+            ),
+        ],
+      ),
     );
 
     // As many hours or days as fit across the card.
@@ -357,6 +361,10 @@ class _CalendarCardState extends State<CalendarCard> {
   List<CalendarEvent>? _events;
   Timer? _timer;
 
+  /// Counts the requests, so an answer for calendars no longer picked is
+  /// dropped.
+  int _generation = 0;
+
   List<String> get _calendars => [
     for (final row in widget.card.entityRows) row['entity'] as String,
   ];
@@ -366,6 +374,13 @@ class _CalendarCardState extends State<CalendarCard> {
     super.initState();
     _fetch();
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _fetch());
+    // Read again as Home Assistant connects, as after a dashboard opened
+    // before the connection or a dropped one.
+    widget.scope.manager.socket.connected.addListener(_onConnected);
+  }
+
+  void _onConnected() {
+    if (widget.scope.manager.socket.connected.value) _fetch();
   }
 
   @override
@@ -374,6 +389,7 @@ class _CalendarCardState extends State<CalendarCard> {
     if (!listEquals([
       for (final r in old.card.entityRows) r['entity'],
     ], _calendars)) {
+      setState(() => _events = null);
       _fetch();
     }
   }
@@ -381,10 +397,12 @@ class _CalendarCardState extends State<CalendarCard> {
   @override
   void dispose() {
     _timer?.cancel();
+    widget.scope.manager.socket.connected.removeListener(_onConnected);
     super.dispose();
   }
 
   Future<void> _fetch() async {
+    final generation = ++_generation;
     final now = DateTime.now();
     final from = DateTime(now.year, now.month, now.day);
     final events = await widget.scope.manager.calendarEvents(
@@ -393,7 +411,9 @@ class _CalendarCardState extends State<CalendarCard> {
       addDays(from, 7),
     );
     // Null when Home Assistant could not be asked: the last events stay.
-    if (mounted && events != null) setState(() => _events = events);
+    if (mounted && events != null && generation == _generation) {
+      setState(() => _events = events);
+    }
   }
 
   @override
@@ -413,7 +433,7 @@ class _CalendarCardState extends State<CalendarCard> {
     };
     final time = DateFormat.jm();
     String dayName(DateTime d) {
-      final days = DateTime(d.year, d.month, d.day).difference(today).inDays;
+      final days = daysBetween(today, d);
       return days <= 0
           ? l.calendarToday
           : days == 1
@@ -466,7 +486,11 @@ class _CalendarCardState extends State<CalendarCard> {
       padding: EdgeInsets.only(top: m.gap, bottom: 2),
       child: Text(text, style: scope.captionText.copyWith(color: t.muted)),
     );
-    final empty = Text(l.calendarNothingPlanned, style: scope.secondaryText);
+    // Nothing said until the events are read, so a card still waiting for
+    // Home Assistant never claims an empty week.
+    final empty = _events == null
+        ? const SizedBox.shrink()
+        : Text(l.calendarNothingPlanned, style: scope.secondaryText);
 
     return CardShell(
       scope: scope,
@@ -591,6 +615,11 @@ class _TodoListCardState extends State<TodoListCard> {
       _run('update_item', {
         'item': key,
         'status': done ? 'completed' : 'needs_action',
+      }).then((ok) {
+        // Not taken: show it as it was, unless tapped again since.
+        if (!ok && mounted && _ticked[key] == done) {
+          setState(() => _ticked.remove(key));
+        }
       }),
     );
   }

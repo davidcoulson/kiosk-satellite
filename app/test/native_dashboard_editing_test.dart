@@ -278,6 +278,11 @@ void main() {
       expect(card({'type': 'todo-list'}).grid, (columns: 6, rows: 4));
       expect(card({'type': 'weather-forecast'}).grid, (columns: 6, rows: 2));
       expect(card({'type': 'weather-forecast'}).autoHeight, isFalse);
+      // The sun tells a Weather card's day glyph from its night one.
+      expect(
+        card({'type': 'weather-forecast', 'entity': 'weather.home'}).entityIds,
+        {'weather.home', 'sun.sun'},
+      );
       expect(
         card({
           'type': 'calendar',
