@@ -856,7 +856,7 @@ class _CalendarCardState extends State<CalendarCard> {
         if (clock)
           Text(
             _clock(now),
-            style: scope.valueText.copyWith(fontSize: m.title * 1.9),
+            style: scope.valueText.copyWith(fontSize: m.title * 2.8, height: 1),
           ),
       ],
     );
