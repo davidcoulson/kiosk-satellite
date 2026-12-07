@@ -3223,6 +3223,39 @@ void main() {
           'media_player.play_media media_player.office {media_content_id: library://playlist/12, media_content_type: music}',
         ]);
       });
+
+      testWidgets(
+        'the music dial can drop its header and show progress as a ring',
+        (tester) async {
+          manager.entities.applyCompressed({
+            'a': {
+              'media_player.kitchen': {
+                's': 'paused',
+                'a': {
+                  'friendly_name': 'Kitchen',
+                  'supported_features': 1 | 4 | 16 | 32,
+                  'volume_level': .2,
+                  'media_title': 'Beautiful Eyes',
+                  'media_artist': 'Taylor Swift',
+                  'media_duration': 179,
+                  'media_position': 123,
+                },
+              },
+            },
+          });
+          await pumpCard(tester, height: 900, {
+            'type': 'music-dial',
+            'entity': 'media_player.kitchen',
+            'show_header': false,
+            'progress': 'ring',
+          }, width: 320);
+          expect(tester.takeException(), isNull);
+          expect(find.text('Kitchen'), findsNothing);
+          expect(find.text('Paused'), findsNothing);
+          expect(find.text('Taylor Swift · 2:03 / 2:59'), findsOneWidget);
+          expect(find.byType(LinearProgressIndicator), findsNothing);
+        },
+      );
     });
 
     testWidgets('a gauge draws its value in each style', (tester) async {

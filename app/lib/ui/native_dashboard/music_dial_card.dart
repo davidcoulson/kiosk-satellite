@@ -252,9 +252,12 @@ class _MusicDialCardState extends State<MusicDialCard> {
       final num d => math.min(d.toDouble().clamp(120.0, 340.0), auto),
       _ => auto,
     };
+    // `progress: ring` draws the song's position as a thin ring round the art.
+    final ring = cfg['progress'] == 'ring';
     final dial = _dial(
       look,
       dialSize,
+      ring && p != null ? p.$1 / p.$2 : null,
       v,
       canVol,
       a['is_volume_muted'] == true,
@@ -387,6 +390,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
     final subLine = [
       a['media_artist'],
       a['media_album_name'],
+      if (ring && p != null) '${_clock(p.$1)} / ${_clock(p.$2)}',
     ].whereType<String>().where((t) => t.isNotEmpty).join(' · ');
     final favorites = musicFavorites(cfg['favorites']);
     final side = <Widget>[
@@ -415,7 +419,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
           ),
         ],
       ),
-      if (p != null)
+      if (p != null && !ring)
         Row(
           children: [
             Text(_clock(p.$1), style: s.small),
@@ -502,8 +506,11 @@ class _MusicDialCardState extends State<MusicDialCard> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            header,
-            SizedBox(height: s.gap * 2),
+            // `show_header: false` leaves out the speaker's icon, name and state.
+            if (cfg['show_header'] != false) ...[
+              header,
+              SizedBox(height: s.gap * 2),
+            ],
             Opacity(
               opacity: na ? .4 : 1,
               child: IgnorePointer(ignoring: na, child: body),
@@ -518,6 +525,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
   Widget _dial(
     StudioLook look,
     double size,
+    double? progress,
     int v,
     bool canVol,
     bool muted,
@@ -570,6 +578,16 @@ class _MusicDialCardState extends State<MusicDialCard> {
             Center(
               child: SizedBox.square(dimension: inner, child: disc),
             ),
+            if (progress != null)
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _ProgressRing(
+                    progress.clamp(0, 1).toDouble(),
+                    inner / 2 + stroke * .9,
+                    look.text,
+                  ),
+                ),
+              ),
             if (dressed)
               Positioned.fill(
                 child: CustomPaint(
@@ -632,4 +650,38 @@ class _ArtHubPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ArtHubPainter old) =>
       old.theme != theme || old.r != r || old.cover != cover;
+}
+
+/// The song's position as a thin ring, clockwise from the top.
+class _ProgressRing extends CustomPainter {
+  const _ProgressRing(this.value, this.r, this.color);
+  final double value, r;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: r);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      paint..color = const Color(0x33808080),
+    );
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      math.pi * 2 * value,
+      false,
+      paint..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ProgressRing old) =>
+      old.value != value || old.r != r || old.color != color;
 }
