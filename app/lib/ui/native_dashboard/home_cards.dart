@@ -1636,7 +1636,11 @@ class _TodoListCardState extends State<TodoListCard> {
         bool done(Map item) =>
             _ticked['${item['uid'] ?? item['summary']}'] ??
             item['status'] == 'completed';
-        final all = _items?.value ?? const <Map>[];
+        var all = _items?.value ?? const <Map>[];
+        // Lists keep the order items were added in, so reversed is newest first.
+        if (widget.card.config['display_order'] == 'newest_first') {
+          all = all.reversed.toList();
+        }
         final items = [
           ...all.where((i) => !done(i)),
           if (widget.card.config['hide_completed'] != true) ...all.where(done),

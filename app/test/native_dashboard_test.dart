@@ -2351,6 +2351,22 @@ void main() {
       expect(find.text('Eggs'), findsNothing);
       expect(find.byType(TextField), findsNothing);
       expect(tester.takeException(), isNull);
+
+      // Newest first: the last item added comes first.
+      await showCards(tester, [
+        sized({...list, 'display_order': 'newest_first'}, 4),
+      ]);
+      socket.subscriptions['todo/item/subscribe']!.$2({
+        'items': [
+          {'uid': 'a', 'summary': 'Milk', 'status': 'needs_action'},
+          {'uid': 'c', 'summary': 'Tea', 'status': 'needs_action'},
+        ],
+      });
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.text('Tea')).dy,
+        lessThan(tester.getTopLeft(find.text('Milk')).dy),
+      );
     });
 
     testWidgets(
