@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -690,17 +691,20 @@ class _CalendarCardState extends State<CalendarCard> {
               shape: BoxShape.circle,
               border: Border.all(color: bar ?? t.card, width: 2),
             ),
-            child: Text(
-              who[i].$1,
-              style: TextStyle(
-                fontSize: m.name * .85,
-                height: 1,
-                fontWeight: FontWeight.w700,
-                color:
-                    ThemeData.estimateBrightnessForColor(who[i].$2) ==
-                        Brightness.dark
-                    ? Colors.white
-                    : Colors.black87,
+            // A long count shrinks to fit rather than being cut.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: InkCentered(
+                who[i].$1,
+                style: TextStyle(
+                  fontSize: m.name * .85,
+                  fontWeight: FontWeight.w700,
+                  color:
+                      ThemeData.estimateBrightnessForColor(who[i].$2) ==
+                          Brightness.dark
+                      ? Colors.white
+                      : Colors.black87,
+                ),
               ),
             ),
           ),
@@ -916,6 +920,108 @@ class _CalendarCardState extends State<CalendarCard> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Where each text's ink sits from the middle of its line box, in font
+/// sizes, by text and font: read once by drawing it large off screen.
+final _inkOffsets = <String, Offset>{};
+final _inkPending = <String, Future<Offset>>{};
+
+const _evenLines = TextHeightBehavior(
+  applyHeightToFirstAscent: false,
+  applyHeightToLastDescent: false,
+  leadingDistribution: TextLeadingDistribution.even,
+);
+
+String _inkKey(String text, TextStyle s) =>
+    '$text|${s.fontFamily}|${s.fontWeight}|${s.fontStyle}';
+
+/// How far [text]'s ink sits from the middle of its line box, in font
+/// sizes, drawn in [style].
+@visibleForTesting
+Future<Offset> measureInk(String text, TextStyle style) =>
+    _inkPending[_inkKey(text, style)] ??= () async {
+      const size = 100.0;
+      final p = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: style.copyWith(
+            fontSize: size,
+            height: 1,
+            color: const Color(0xFF000000),
+          ),
+        ),
+        textDirection: ui.TextDirection.ltr,
+        textHeightBehavior: _evenLines,
+      )..layout();
+      // Room around the box, for ink that spills out of it.
+      const pad = 20;
+      final w = p.width.ceil() + pad * 2, h = p.height.ceil() + pad * 2;
+      final recorder = ui.PictureRecorder();
+      p.paint(Canvas(recorder), const Offset(pad + 0.0, pad + 0.0));
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(w, h);
+      final bytes = (await image.toByteData())!;
+      picture.dispose();
+      image.dispose();
+      var left = w, top = h, right = -1, bottom = -1;
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          if (bytes.getUint8((y * w + x) * 4 + 3) > 96) {
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+          }
+        }
+      }
+      final box = Offset(pad + p.width / 2, pad + p.height / 2);
+      p.dispose();
+      // Nothing drawn, such as a zero-width space: centered on its box.
+      final ink = right < 0
+          ? box
+          : Offset((left + right + 1) / 2, (top + bottom + 1) / 2);
+      return _inkOffsets[_inkKey(text, style)] = (ink - box) / size;
+    }();
+
+/// A short text, such as an initial, centered on its ink rather than on its
+/// line box, so a capital sits in the middle of a disc in any font and size.
+/// It is centered on its box until its ink has been read.
+class InkCentered extends StatefulWidget {
+  const InkCentered(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<InkCentered> createState() => _InkCenteredState();
+}
+
+class _InkCenteredState extends State<InkCentered> {
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(widget.style).copyWith(height: 1);
+    final key = _inkKey(widget.text, style);
+    final ink = _inkOffsets[key];
+    if (ink == null) {
+      measureInk(widget.text, style).then((_) {
+        if (mounted) setState(() {});
+      });
+    }
+    final size = MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14);
+    return Transform.translate(
+      offset: -(ink ?? Offset.zero) * size,
+      child: Text(
+        widget.text,
+        style: style,
+        textHeightBehavior: _evenLines,
+        maxLines: 1,
+        softWrap: false,
+      ),
     );
   }
 }
