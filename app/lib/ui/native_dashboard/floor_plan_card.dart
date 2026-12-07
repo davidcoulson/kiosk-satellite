@@ -62,6 +62,14 @@ class FloorPlanCard extends StatelessWidget {
               final String t => t,
               _ => null,
             },
+            zoom: switch (card.config['zoom']) {
+              final num z => z.toDouble().clamp(1.0, 4.0),
+              _ => 1.0,
+            },
+            markerSize: switch (card.config['marker_size']) {
+              final num s => s.toDouble().clamp(16.0, 96.0),
+              _ => 28.0,
+            },
           );
         },
       ),
@@ -85,6 +93,11 @@ class FloorPlanCard extends StatelessWidget {
       attributes: attributes,
       xKey: '${row['x_attribute'] ?? card.config['x_attribute'] ?? 'x'}',
       yKey: '${row['y_attribute'] ?? card.config['y_attribute'] ?? 'y'}',
+      // A picture of its own, such as the pet's photo on its person.
+      picture: switch (row['picture']) {
+        final String p when p.trim().isNotEmpty => p.trim(),
+        _ => null,
+      },
     );
   }
 }
@@ -97,9 +110,18 @@ class _FloorPlanView extends StatefulWidget {
     required this.look,
     required this.scope,
     required this.title,
+    this.zoom = 1,
+    this.markerSize = 28,
   });
 
   final List<FloorPlanFloor> floors;
+
+  /// How far the plan is magnified around the first tracked entity, 1 for
+  /// the whole floor.
+  final double zoom;
+
+  /// The dots' width in logical pixels.
+  final double markerSize;
 
   /// The marks on each floor, by floor.
   final List<List<FloorMark>> marks;
@@ -256,50 +278,93 @@ class _FloorPlanViewState extends State<_FloorPlanView> {
               child: AspectRatio(
                 aspectRatio: aspect,
                 child: LayoutBuilder(
-                  builder: (context, box) => Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Image(
-                          image: provider,
-                          fit: BoxFit.fill,
-                          errorBuilder: (_, _, _) => Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              size: 40,
-                              color: t.muted,
+                  builder: (context, box) {
+                    final size = box.biggest;
+                    final z = widget.zoom;
+                    // The plan moved and magnified so the first dot is as
+                    // near the middle as the picture's edges allow.
+                    final focus = [
+                      for (final m in marks) ?(m.at ?? m.room?.center),
+                    ].firstOrNull;
+                    final shift = z <= 1 || focus == null
+                        ? Offset.zero
+                        : Offset(
+                            (size.width / 2 - focus.dx * size.width * z).clamp(
+                              size.width - size.width * z,
+                              0,
+                            ),
+                            (size.height / 2 - focus.dy * size.height * z)
+                                .clamp(size.height - size.height * z, 0),
+                          );
+                    final scale = focus == null ? 1.0 : z;
+                    return ClipRect(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Transform.translate(
+                              offset: shift,
+                              child: Transform.scale(
+                                scale: scale,
+                                alignment: Alignment.topLeft,
+                                child: _plan(provider),
+                              ),
                             ),
                           ),
-                        ),
+                          for (final m in marks)
+                            if (m.at ?? m.room?.center case final p?)
+                              _Dot(
+                                mark: m,
+                                at: p,
+                                box: size * scale,
+                                shift: shift,
+                                size: widget.markerSize,
+                                scope: widget.scope,
+                              ),
+                        ],
                       ),
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: FloorRoomsPainter(
-                            rooms: floor.rooms,
-                            lit: {
-                              for (final m in marks)
-                                if (m.room != null) m.room!.key,
-                            },
-                            color: t.primary,
-                            outline: t.muted,
-                          ),
-                        ),
-                      ),
-                      for (final m in marks)
-                        if (m.at ?? m.room?.center case final p?)
-                          _Dot(
-                            mark: m,
-                            at: p,
-                            box: box.biggest,
-                            scope: widget.scope,
-                          ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// The floor's picture with its rooms drawn over it.
+  Widget _plan(ImageProvider provider) {
+    final t = widget.scope.theme;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image(
+            image: provider,
+            fit: BoxFit.fill,
+            errorBuilder: (_, _, _) => Center(
+              child: Icon(
+                Icons.broken_image_outlined,
+                size: 40,
+                color: t.muted,
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: CustomPaint(
+            painter: FloorRoomsPainter(
+              rooms: floor.rooms,
+              lit: {
+                for (final m in marks)
+                  if (m.room != null) m.room!.key,
+              },
+              color: t.primary,
+              outline: t.muted,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -361,6 +426,8 @@ class _Dot extends StatelessWidget {
     required this.at,
     required this.box,
     required this.scope,
+    this.shift = Offset.zero,
+    this.size = 28,
   });
 
   final FloorMark mark;
@@ -368,24 +435,26 @@ class _Dot extends StatelessWidget {
   final Size box;
   final CardScope scope;
 
-  static const _size = 28.0;
+  /// Where the plan's top left corner stands, when it is magnified.
+  final Offset shift;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = scope.theme;
     final picture = scope.manager.haImage(mark.picture);
     return Positioned(
-      left: at.dx * box.width - _size / 2,
-      top: at.dy * box.height - _size / 2,
-      width: _size,
-      height: _size,
+      left: shift.dx + at.dx * box.width - size / 2,
+      top: shift.dy + at.dy * box.height - size / 2,
+      width: size,
+      height: size,
       child: Semantics(
         label: mark.label,
         child: DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: t.primary,
-            border: Border.all(color: Colors.white, width: 2),
+            border: Border.all(color: Colors.white, width: size > 40 ? 3 : 2),
             boxShadow: const [
               BoxShadow(blurRadius: 4, color: Color(0x66000000)),
             ],
@@ -395,10 +464,10 @@ class _Dot extends StatelessWidget {
                 ? Center(
                     child: Text(
                       mark.initial,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: size / 2,
                       ),
                     ),
                   )

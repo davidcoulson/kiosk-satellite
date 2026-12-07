@@ -12,6 +12,7 @@ import '../../core/locale_dates.dart';
 import '../../l10n/messages.dart';
 import '../../managers/calendar/calendar_model.dart';
 import '../../managers/native_dashboards/drive_time.dart';
+import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -420,7 +421,14 @@ class _CalendarCardState extends State<CalendarCard> {
     // Read again as Home Assistant connects, as after a dashboard opened
     // before the connection or a dropped one.
     widget.scope.manager.socket.connected.addListener(_onConnected);
+    // The drive starts from home, which the dashboard follows only while
+    // something holds it; its first state starts the drive times.
+    widget.scope.manager.holdEntities(this, const {'zone.home'});
+    _home = widget.scope.manager.entities.watch('zone.home')
+      ..addListener(_loadDrive);
   }
+
+  ValueListenable<EntityState?>? _home;
 
   void _nextMinute() {
     final now = DateTime.now();
@@ -464,6 +472,8 @@ class _CalendarCardState extends State<CalendarCard> {
     _minute?.cancel();
     _driveTimer?.cancel();
     widget.scope.manager.socket.connected.removeListener(_onConnected);
+    _home?.removeListener(_loadDrive);
+    widget.scope.manager.releaseEntities(this);
     super.dispose();
   }
 

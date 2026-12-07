@@ -2280,6 +2280,8 @@ void main() {
       await showCards(tester, [sized(card, 8)]);
       await tester.pump();
       expect(find.text('Dentist'), findsWidgets);
+      // The drive times start from home, so the card follows zone.home.
+      expect(socket.watched, contains('zone.home'));
       expect(find.textContaining('Updated'), findsNothing);
       socket.calendarFails = true;
       await tester.pump(const Duration(minutes: 5));

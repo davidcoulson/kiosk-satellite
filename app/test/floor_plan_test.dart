@@ -122,6 +122,19 @@ void main() {
       expect(m.room!.key, 'Dining Room');
     });
 
+    test('a picture of its own wins over the entity\'s', () {
+      FloorMark withPicture(String? picture) => floorMark(
+        entity: 'sensor.socks',
+        label: 'socks',
+        rooms: rooms,
+        value: 'Great Room',
+        attributes: const {'entity_picture': '/sensor.png'},
+        picture: picture,
+      );
+      expect(withPicture('/person.png').picture, '/person.png');
+      expect(withPicture(null).picture, '/sensor.png');
+    });
+
     test('the name wins over the position', () {
       final m = mark('Great Room', {'x': 0.7, 'y': 0.25});
       expect(m.room!.key, 'great_room');

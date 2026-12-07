@@ -224,6 +224,7 @@ FloorMark floorMark({
   required Map<String, Object?> attributes,
   String xKey = 'x',
   String yKey = 'y',
+  String? picture,
 }) {
   final at = floorPosition(attributes, xKey, yKey);
   return FloorMark(
@@ -231,7 +232,7 @@ FloorMark floorMark({
     label: label,
     room: roomNamed(rooms, value) ?? (at == null ? null : roomAt(rooms, at)),
     at: at,
-    picture: attributes['entity_picture'] as String?,
+    picture: picture ?? attributes['entity_picture'] as String?,
   );
 }
 
