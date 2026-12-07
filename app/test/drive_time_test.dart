@@ -52,6 +52,17 @@ void main() {
     }
   });
 
+  test('a name over an address is looked up by the address', () {
+    const place =
+        'North Royalton High School\n14713 Ridge Rd, North Royalton, OH  44133';
+    expect(travelQuery(place), '14713 Ridge Rd, North Royalton, OH  44133');
+    expect(
+      travelQuery('North Royalton High School'),
+      'North Royalton High School',
+    );
+    expect(isDrivable(place), isTrue);
+  });
+
   test('online meetings are told from places', () {
     expect(isOnlineMeeting('https://zoom.us/j/1'), isTrue);
     expect(isOnlineMeeting('Microsoft Teams Meeting'), isTrue);

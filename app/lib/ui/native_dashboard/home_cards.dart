@@ -573,7 +573,9 @@ class _CalendarCardState extends State<CalendarCard> {
       line(
         'mdi:map-marker-outline',
         Icons.place_outlined,
-        looksLikeAddress(place) ? shortAddress(place) : place,
+        looksLikeAddress(place)
+            ? shortAddress(place)
+            : place.split('\n').first.trim(),
         muted,
       ),
       if (leave != null)

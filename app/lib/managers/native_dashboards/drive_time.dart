@@ -30,6 +30,17 @@ bool looksLikeAddress(String location) {
           ).hasMatch(text));
 }
 
+/// What to look [location] up by: its street address line when it has one
+/// (Google puts a place's name on the first line and its address on the
+/// next), else its lines joined.
+String travelQuery(String location) {
+  final lines = [
+    for (final l in location.split('\n'))
+      if (l.trim().isNotEmpty) l.trim(),
+  ];
+  return lines.firstWhere(looksLikeAddress, orElse: () => lines.join(', '));
+}
+
 /// Whether a drive to [location] can be looked up: a street address, or a
 /// named place such as "North Royalton High School" (two words or more),
 /// not a call, a room code or a placeholder.
@@ -209,7 +220,7 @@ class DriveTimes {
     (double, double) from,
     String location,
   ) async {
-    final to = await geocode(location);
+    final to = await geocode(travelQuery(location));
     double? best;
     if (to != null) {
       final result = await call({
