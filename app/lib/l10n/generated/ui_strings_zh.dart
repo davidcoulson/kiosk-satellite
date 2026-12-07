@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'ui_strings.dart';
 
 // ignore_for_file: type=lint
@@ -687,6 +688,17 @@ class UiStringsZh extends UiStrings {
   String calendarUpNextFor(String name) {
     return '$name 接下来';
   }
+
+  @override
+  String get calendarFree => 'Free';
+
+  @override
+  String calendarMoreToday(String count) {
+    return '$count more today';
+  }
+
+  @override
+  String get calendarComingUp => 'Coming up';
 
   @override
   String get cameraViewerConnecting => '正在连接…';
@@ -12287,6 +12299,15 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarNowNext => 'Now and next';
+
+  @override
+  String get nativeDashboardsCalendarShared => 'Family calendar';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -19087,6 +19108,17 @@ class UiStringsZhCn extends UiStringsZh {
   }
 
   @override
+  String get calendarFree => 'Free';
+
+  @override
+  String calendarMoreToday(String count) {
+    return '$count more today';
+  }
+
+  @override
+  String get calendarComingUp => 'Coming up';
+
+  @override
   String get cameraViewerConnecting => '正在连接…';
 
   @override
@@ -30685,6 +30717,15 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarNowNext => 'Now and next';
+
+  @override
+  String get nativeDashboardsCalendarShared => 'Family calendar';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

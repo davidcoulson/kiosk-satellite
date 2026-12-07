@@ -347,6 +347,11 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
 /// `entities`: the next event on a small card, today's events and the ones
 /// after on a medium one, and the week ahead day by day on a large one.
 /// The events are read again every five minutes while it shows.
+///
+/// `layout: agenda` and `layout: now_next` are built for a tall, narrow
+/// card instead: the date at the top, then one list of every calendar's
+/// events by day, or each person's event now and next. The row marked
+/// `shared: true` is the family's calendar.
 class CalendarCard extends StatefulWidget {
   const CalendarCard({super.key, required this.card, required this.scope});
 
@@ -361,6 +366,9 @@ class _CalendarCardState extends State<CalendarCard> {
   List<CalendarEvent>? _events;
   Timer? _timer;
 
+  /// Redraws on the minute, for the date, the time and what is on now.
+  Timer? _minute;
+
   /// Counts the requests, so an answer for calendars no longer picked is
   /// dropped.
   int _generation = 0;
@@ -374,9 +382,19 @@ class _CalendarCardState extends State<CalendarCard> {
     super.initState();
     _fetch();
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _fetch());
+    _nextMinute();
     // Read again as Home Assistant connects, as after a dashboard opened
     // before the connection or a dropped one.
     widget.scope.manager.socket.connected.addListener(_onConnected);
+  }
+
+  void _nextMinute() {
+    final now = DateTime.now();
+    _minute = Timer(Duration(seconds: 60 - now.second), () {
+      if (!mounted) return;
+      setState(() {});
+      _nextMinute();
+    });
   }
 
   void _onConnected() {
@@ -397,6 +415,7 @@ class _CalendarCardState extends State<CalendarCard> {
   @override
   void dispose() {
     _timer?.cancel();
+    _minute?.cancel();
     widget.scope.manager.socket.connected.removeListener(_onConnected);
     super.dispose();
   }
@@ -492,6 +511,13 @@ class _CalendarCardState extends State<CalendarCard> {
         ? const SizedBox.shrink()
         : Text(l.calendarNothingPlanned, style: scope.secondaryText);
 
+    switch (widget.card.config['layout']) {
+      case 'agenda':
+        return CardShell(scope: scope, child: _agenda(context, events, now));
+      case 'now_next':
+        return CardShell(scope: scope, child: _nowNext(context, events, now));
+    }
+
     return CardShell(
       scope: scope,
       child: LayoutBuilder(
@@ -545,6 +571,320 @@ class _CalendarCardState extends State<CalendarCard> {
 
   static bool _onDay(CalendarEvent e, DateTime day) =>
       e.start.isBefore(addDays(day, 1)) && e.end.isAfter(day);
+
+  /// The family's calendar: the row marked `shared: true`.
+  String? get _shared =>
+      widget.card.entityRows
+              .where((r) => r['shared'] == true)
+              .firstOrNull?['entity']
+          as String?;
+
+  Color _color(String calendar) {
+    final t = widget.scope.theme;
+    for (final row in widget.card.entityRows) {
+      if (row['entity'] == calendar) {
+        return t.namedColor(row['color']) ?? t.primary;
+      }
+    }
+    return t.primary;
+  }
+
+  /// A calendar's name: its row's own, else Home Assistant's.
+  String _name(String calendar) {
+    for (final row in widget.card.entityRows) {
+      if (row['entity'] == calendar && row['name'] is String) {
+        return row['name'] as String;
+      }
+    }
+    return widget.scope.manager.entities[calendar]?.friendlyName ??
+        calendar.split('.').last;
+  }
+
+  /// A day's events, all-day ones first, then by start.
+  static List<CalendarEvent> _day(List<CalendarEvent> events, DateTime day) =>
+      events.where((e) => _onDay(e, day)).toList()..sort(
+        (a, b) => a.allDay != b.allDay
+            ? (a.allDay ? -1 : 1)
+            : a.start.compareTo(b.start),
+      );
+
+  /// The day of the month large, the weekday and month beside it, and with
+  /// [clock] the time at the end.
+  Widget _date(DateTime now, {bool clock = false}) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    return Row(
+      children: [
+        Text(
+          '${now.day}',
+          style: TextStyle(
+            fontSize: m.title * 2.6,
+            height: 1,
+            fontWeight: FontWeight.w600,
+            color: t.text,
+          ),
+        ),
+        SizedBox(width: m.gap),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                DateFormat.EEEE().format(now),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: scope.titleText,
+              ),
+              Text(
+                DateFormat.yMMMM().format(now),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: scope.secondaryText,
+              ),
+            ],
+          ),
+        ),
+        if (clock) Text(_clock(now), style: scope.valueText),
+      ],
+    );
+  }
+
+  /// One event on a line: [label] (its time), the title and a dot for each
+  /// calendar it is on; the family's events as a bar in its color.
+  Widget _line(CalendarEvent e, String label, {double? labelWidth}) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final shared = _shared != null && e.calendars.contains(_shared);
+    final bar = shared ? _color(_shared!) : null;
+    // Words that read on the bar, light or dark.
+    final ink = bar == null
+        ? null
+        : ThemeData.estimateBrightnessForColor(bar) == Brightness.dark
+        ? Colors.white
+        : Colors.black87;
+    final dots = [
+      for (final c in e.calendars)
+        if (!shared || c != _shared)
+          Container(
+            width: m.state * .6,
+            height: m.state * .6,
+            margin: const EdgeInsets.only(left: 3),
+            decoration: BoxDecoration(
+              color: _color(c),
+              shape: BoxShape.circle,
+              border: ink == null ? null : Border.all(color: ink),
+            ),
+          ),
+    ];
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: shared ? 2 : 0),
+      padding: EdgeInsets.symmetric(
+        horizontal: shared ? m.gap * .75 : 0,
+        vertical: m.gap * .4,
+      ),
+      decoration: shared
+          ? BoxDecoration(
+              color: bar,
+              borderRadius: BorderRadius.circular(m.radius * .5),
+            )
+          : null,
+      child: Row(
+        children: [
+          SizedBox(
+            width: labelWidth ?? m.state * 5.2,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: scope.secondaryText.copyWith(color: ink),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              e.summary,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: scope.bodyText.copyWith(color: ink ?? t.text),
+            ),
+          ),
+          ...dots,
+        ],
+      ),
+    );
+  }
+
+  /// The time of day in the dashboard's 12- or 24-hour clock.
+  String _clock(DateTime t) =>
+      (MediaQuery.alwaysUse24HourFormatOf(context)
+              ? DateFormat.Hm()
+              : DateFormat.jm())
+          .format(t);
+
+  /// An event's time on [day]: its start, or its end when it began on an
+  /// earlier day.
+  String _time(CalendarEvent e, DateTime day) => e.allDay
+      ? l10n(context).calendarAllDay
+      : e.start.isBefore(day)
+      ? '– ${_clock(e.end)}'
+      : _clock(e.start);
+
+  Widget _heading(String text) {
+    final scope = widget.scope;
+    return Padding(
+      padding: EdgeInsets.only(top: scope.metrics.gap, bottom: 2),
+      child: Text(
+        text,
+        style: scope.captionText.copyWith(color: scope.theme.muted),
+      ),
+    );
+  }
+
+  String _dayName(DateTime day, DateTime today) {
+    final l = l10n(context);
+    final days = daysBetween(today, day);
+    return days <= 0
+        ? l.calendarToday
+        : days == 1
+        ? l.calendarTomorrow
+        : DateFormat.MMMEd().format(day);
+  }
+
+  /// Layout A: the date, then every calendar's events in one list by day.
+  Widget _agenda(
+    BuildContext context,
+    List<CalendarEvent> events,
+    DateTime now,
+  ) {
+    final scope = widget.scope, m = scope.metrics;
+    final today = DateTime(now.year, now.month, now.day);
+    return ListView(
+      padding: EdgeInsets.all(m.inset),
+      children: [
+        _date(now),
+        if (events.isEmpty && _events != null)
+          Padding(
+            padding: EdgeInsets.only(top: m.gap),
+            child: Text(
+              l10n(context).calendarNothingPlanned,
+              style: scope.secondaryText,
+            ),
+          ),
+        for (var d = 0; d < 7; d++)
+          if (_day(events, addDays(today, d)) case final day
+              when day.isNotEmpty) ...[
+            _heading(_dayName(addDays(today, d), today)),
+            for (final e in day) _line(e, _time(e, addDays(today, d))),
+          ],
+      ],
+    );
+  }
+
+  /// Layout B: the date and time, the family's next event today, a tile for
+  /// each person with their event now and next, then the next few days.
+  Widget _nowNext(
+    BuildContext context,
+    List<CalendarEvent> events,
+    DateTime now,
+  ) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final l = l10n(context);
+    final today = DateTime(now.year, now.month, now.day);
+    final todays = _day(events, today);
+    final shared = _shared;
+    final family = shared == null
+        ? null
+        : todays.where((e) => e.calendars.contains(shared)).firstOrNull;
+
+    Widget tile(String calendar, List<Widget> lines) {
+      final color = _color(calendar);
+      return Container(
+        margin: EdgeInsets.only(top: m.gap * .75),
+        padding: EdgeInsets.all(m.gap * .75),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: t.dark ? .22 : .14),
+          border: Border(left: BorderSide(color: color, width: 4)),
+          borderRadius: BorderRadius.circular(m.radius * .5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _name(calendar),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: scope.captionText.copyWith(color: color),
+            ),
+            ...lines,
+          ],
+        ),
+      );
+    }
+
+    Text line(String text, {bool strong = false}) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: strong ? scope.bodyText : scope.secondaryText,
+    );
+
+    final coming = [
+      for (var d = 1; d < 7; d++)
+        for (final e in _day(events, addDays(today, d)))
+          if (!e.start.isBefore(addDays(today, d))) (e, addDays(today, d)),
+    ].take(5);
+
+    // Nobody is called free before the events are read.
+    final read = _events != null;
+    final people = <Widget>[];
+    for (final row in widget.card.entityRows) {
+      final calendar = row['entity'];
+      if (calendar is! String || calendar == shared) continue;
+      final mine = [
+        for (final e in todays)
+          if (e.calendars.contains(calendar)) e,
+      ];
+      final current = mine
+          .where((e) => !e.allDay && !e.start.isAfter(now))
+          .firstOrNull;
+      final next = mine
+          .where((e) => !e.allDay && e.start.isAfter(now))
+          .firstOrNull;
+      final more =
+          mine.length - (current == null ? 0 : 1) - (next == null ? 0 : 1);
+      people.add(
+        tile(calendar, [
+          if (read) line(current?.summary ?? l.calendarFree, strong: true),
+          if (next != null) line('${_time(next, today)} · ${next.summary}'),
+          if (more > 0) line(l.calendarMoreToday('$more')),
+        ]),
+      );
+    }
+
+    return ListView(
+      padding: EdgeInsets.all(m.inset),
+      children: [
+        _date(now, clock: true),
+        if (shared != null)
+          tile(shared, [
+            if (read)
+              line(
+                family == null
+                    ? l.calendarNothingElseToday
+                    : '${_time(family, today)} · ${family.summary}',
+                strong: true,
+              ),
+          ]),
+        ...people,
+        if (coming.isNotEmpty) ...[
+          _heading(l.calendarComingUp),
+          for (final (e, day) in coming)
+            _line(
+              e,
+              '${DateFormat.E().format(day)} ${_time(e, day)}',
+              labelWidth: m.state * 8,
+            ),
+        ],
+      ],
+    );
+  }
 }
 
 /// Home Assistant's To-do list card (`todo-list`), such as a shopping

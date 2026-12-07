@@ -1332,6 +1332,24 @@ abstract class UiStrings {
   /// **'Up next for {name}'**
   String calendarUpNextFor(String name);
 
+  /// On a person's tile in the Now and next calendar card, when nothing on their calendar is happening now.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get calendarFree;
+
+  /// On a person's tile in the Now and next calendar card, under their next event: how many more events they have later today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more today'**
+  String calendarMoreToday(String count);
+
+  /// Heading of the next few days' events at the bottom of the Now and next calendar card.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get calendarComingUp;
+
   /// Status shown over a camera tile.
   ///
   /// In en, this message translates to:
@@ -22574,6 +22592,24 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Hourly'**
   String get nativeDashboardsForecastHourly;
+
+  /// A Calendar card layout: the date, then one list of every calendar's events by day, with a colored dot for each calendar an event is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get nativeDashboardsCalendarAgenda;
+
+  /// A Calendar card layout: the date and time, the family calendar's next event, then each person's event now and next today, and the next few days.
+  ///
+  /// In en, this message translates to:
+  /// **'Now and next'**
+  String get nativeDashboardsCalendarNowNext;
+
+  /// Setting of a Calendar card: which of its calendars is the one the whole family shares. Its events show as wide bars and in a banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Family calendar'**
+  String get nativeDashboardsCalendarShared;
 
   /// Setting label.
   ///

@@ -1192,5 +1192,41 @@
         "description": "The person's name, such as Maya."
       }
     }
+  },
+  "calendarFree": "Free",
+  "@calendarFree": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, when nothing on their calendar is happening now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "calendarMoreToday": "{count} more today",
+  "@calendarMoreToday": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, under their next event: how many more events they have later today.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many more events, such as 3."
+      }
+    }
+  },
+  "calendarComingUp": "Coming up",
+  "@calendarComingUp": {
+    "context": "Calendar",
+    "description": "Heading of the next few days' events at the bottom of the Now and next calendar card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
   }
 }

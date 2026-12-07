@@ -631,11 +631,9 @@ void main() {
   });
 
   test('the light and thermostat cards take their sizes', () {
-    final cards = NativeDashboard.fromJson(dialsDoc())
-        .view(null)
-        .sections
-        .first
-        .cards;
+    final cards = NativeDashboard.fromJson(
+      dialsDoc(),
+    ).view(null).sections.first.cards;
     // The Light card spans the section and sizes itself to its rows.
     expect(cards[0].grid.columns, 12);
     expect(cards[0].autoHeight, isTrue);
@@ -1874,12 +1872,21 @@ void main() {
 
     testWidgets('the Music player, Calendar, Shopping list and Weather '
         'cards draw in every theme at every size', (tester) async {
-      const cards = [
+      final cards = [
         {'type': 'media-control', 'entity': 'media_player.den'},
         {
           'type': 'calendar',
           'entities': ['calendar.family'],
         },
+        for (final layout in const ['agenda', 'now_next'])
+          {
+            'type': 'calendar',
+            'layout': layout,
+            'entities': [
+              {'entity': 'calendar.family', 'shared': true},
+              'calendar.kids',
+            ],
+          },
         {'type': 'todo-list', 'entity': 'todo.shopping'},
         {'type': 'weather-forecast', 'entity': 'weather.home'},
       ];
@@ -1889,7 +1896,7 @@ void main() {
           for (final c in cards)
             for (final rows in const [1, 2, 4]) sized(c, rows),
         ], size: const Size(1280, 3000));
-        expect(find.byType(CalendarCard), findsNWidgets(3), reason: theme);
+        expect(find.byType(CalendarCard), findsNWidgets(9), reason: theme);
         expect(tester.takeException(), isNull, reason: theme);
       }
     });
@@ -2090,6 +2097,84 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Today'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Calendar card lays out an Agenda and Now and next', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final tomorrow = today.add(const Duration(days: 1));
+      String day(DateTime d) =>
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      final soccer = {
+        'summary': 'Soccer',
+        'start': tomorrow.add(const Duration(hours: 10)).toIso8601String(),
+        'end': tomorrow.add(const Duration(hours: 11)).toIso8601String(),
+      };
+      socket.calendarEvents = {
+        'calendar.family': {
+          'events': [
+            {
+              'summary': 'Pizza night',
+              'start': today.toIso8601String(),
+              'end': now.add(const Duration(minutes: 5)).toIso8601String(),
+            },
+          ],
+        },
+        'calendar.david': {
+          'events': [
+            {
+              'summary': 'Swim',
+              'start': today.toIso8601String(),
+              'end': now.add(const Duration(minutes: 5)).toIso8601String(),
+            },
+            soccer,
+          ],
+        },
+        'calendar.jack': {
+          'events': [
+            {'summary': 'School', 'start': day(today), 'end': day(tomorrow)},
+            soccer,
+          ],
+        },
+        'calendar.michelle': {'events': []},
+      };
+      Map<String, Object?> calendar(String layout) => {
+        'type': 'calendar',
+        'layout': layout,
+        'entities': [
+          {'entity': 'calendar.family', 'color': 'purple', 'shared': true},
+          {'entity': 'calendar.david', 'color': 'blue', 'name': 'David'},
+          {'entity': 'calendar.michelle', 'color': 'red', 'name': 'Michelle'},
+          {'entity': 'calendar.jack', 'color': 'green', 'name': 'Jack'},
+        ],
+      };
+      await showCards(tester, [
+        sized(calendar('agenda'), 10),
+        sized(calendar('now_next'), 10),
+      ], size: const Size(1280, 2400));
+      await tester.pump();
+      // The date on both.
+      expect(find.text(DateFormat.EEEE().format(now)), findsNWidgets(2));
+      expect(find.text(DateFormat.yMMMM().format(now)), findsNWidgets(2));
+      // Soccer, on two calendars, once on each card: the Agenda's
+      // tomorrow and Now and next's coming up.
+      expect(find.text('Soccer'), findsNWidgets(2));
+      expect(find.text('Tomorrow'), findsOneWidget);
+      expect(find.text('Coming up'), findsOneWidget);
+      // The Agenda puts the all-day event first in its day.
+      expect(
+        tester.getTopLeft(find.text('School')).dy,
+        lessThan(tester.getTopLeft(find.text('Swim').first).dy),
+      );
+      // Now and next: the family's banner, what each person is doing.
+      expect(find.textContaining('Pizza night'), findsNWidgets(2));
+      expect(find.text('Michelle'), findsOneWidget);
+      expect(find.text('Free'), findsNWidgets(2));
+      expect(find.text('Swim'), findsNWidgets(2));
+      expect(find.text('1 more today'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -3414,17 +3499,57 @@ void main() {
         'climate.set_swing_mode climate.office {swing_mode: on}',
       ]);
       expect(
-        NativeDashboard.fromJson(doc)
-            .views
-            .single
-            .sections
-            .single
-            .cards[1]
-            .grid
-            .rows,
+        NativeDashboard.fromJson(
+          doc,
+        ).views.single.sections.single.cards[1].grid.rows,
         5,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Calendar card picks its layout and family calendar', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      const card = {
+        'type': 'calendar',
+        'entities': [
+          'calendar.a',
+          {'entity': 'calendar.b', 'color': 'red', 'shared': true},
+        ],
+      };
+      SettingRow row(Map<String, Object?> c, String id) => cardSettings(
+        context,
+        c,
+        h24: false,
+      ).expand((g) => g.rows).firstWhere((r) => r.id == id);
+      expect(row(card, 'layout').value, 'auto');
+      expect(row(card, 'shared').value, 'calendar.b');
+      final agenda = row(card, 'layout').apply!('agenda');
+      expect(agenda['layout'], 'agenda');
+      expect(
+        row(agenda, 'layout').apply!('auto').containsKey('layout'),
+        isFalse,
+      );
+      // One family calendar at a time; the other rows keep their colors.
+      expect(row(card, 'shared').apply!('calendar.a')['entities'], [
+        {'entity': 'calendar.a', 'shared': true},
+        {'entity': 'calendar.b', 'color': 'red'},
+      ]);
+      expect(row(card, 'shared').apply!('none')['entities'], [
+        {'entity': 'calendar.a'},
+        {'entity': 'calendar.b', 'color': 'red'},
+      ]);
     });
 
     testWidgets('an entity list names its entities for the editors', (
@@ -3537,8 +3662,11 @@ void main() {
         'dry',
       ]);
       // All of them again follows the entity's own list.
-      final all = row('modes:climate-hvac-modes')
-          .apply!(['off', 'cool', 'dry']);
+      final all = row('modes:climate-hvac-modes').apply!([
+        'off',
+        'cool',
+        'dry',
+      ]);
       expect(
         ((all['features'] as List).single as Map).containsKey('hvac_modes'),
         isFalse,

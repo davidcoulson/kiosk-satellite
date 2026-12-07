@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'ui_strings.dart';
 
 // ignore_for_file: type=lint
@@ -703,6 +704,17 @@ class UiStringsDe extends UiStrings {
   String calendarUpNextFor(String name) {
     return 'Als Nächstes für $name';
   }
+
+  @override
+  String get calendarFree => 'Free';
+
+  @override
+  String calendarMoreToday(String count) {
+    return '$count more today';
+  }
+
+  @override
+  String get calendarComingUp => 'Coming up';
 
   @override
   String get cameraViewerConnecting => 'Verbindung wird hergestellt...';
@@ -13087,6 +13099,15 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarNowNext => 'Now and next';
+
+  @override
+  String get nativeDashboardsCalendarShared => 'Family calendar';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
@@ -1058,6 +1059,8 @@ List<SettingGroup> cardSettings(
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
+    if (type == 'calendar')
+      ...calendarRows(l, card, set, entityNames(card['entities'])),
   ];
 
   final show = (card['show'] as Map?)?.cast<String, Object?>() ?? const {};
@@ -1940,5 +1943,63 @@ List<SettingGroup> dockSettings(
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, dock),
     ]),
+  ];
+}
+
+/// The Calendar card's layout, and which of its calendars is the family's
+/// (`shared: true` on that row), shown as a bar in Agenda and a banner in
+/// Now and next.
+List<SettingRow> calendarRows(
+  UiStrings l,
+  Map<String, Object?> card,
+  Map<String, Object?> Function(String, Object?) set,
+  List<(String, String)> entityNames,
+) {
+  final rows = [
+    for (final row in (card['entities'] as List? ?? const []))
+      if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
+  ];
+  final names = {for (final (id, name) in entityNames) id: name};
+  return [
+    SettingRow(
+      id: 'layout',
+      kind: 'choice',
+      title: l.nativeDashboardsLayout,
+      value: switch (card['layout']) {
+        'agenda' => 'agenda',
+        'now_next' => 'now_next',
+        _ => 'auto',
+      },
+      options: [
+        ('auto', l.nativeDashboardsAuto),
+        ('agenda', l.nativeDashboardsCalendarAgenda),
+        ('now_next', l.nativeDashboardsCalendarNowNext),
+      ],
+      apply: (v) => set('layout', v == 'auto' ? null : v),
+    ),
+    if (rows.isNotEmpty)
+      SettingRow(
+        id: 'shared',
+        kind: 'choice',
+        title: l.nativeDashboardsCalendarShared,
+        value:
+            '${rows.where((r) => r['shared'] == true).firstOrNull?['entity'] ?? 'none'}',
+        options: [
+          ('none', l.calendarEditPersonNone),
+          for (final r in rows)
+            (
+              '${r['entity']}',
+              '${r['name'] ?? names[r['entity']] ?? r['entity']}',
+            ),
+        ],
+        apply: (v) => set('entities', [
+          for (final r in rows)
+            {
+              for (final e in r.entries)
+                if (e.key != 'shared') e.key: e.value,
+              if (r['entity'] == v) 'shared': true,
+            },
+        ]),
+      ),
   ];
 }

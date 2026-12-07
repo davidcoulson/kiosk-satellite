@@ -2563,6 +2563,42 @@
       }
     }
   },
+  "calendarFree": "Free",
+  "@calendarFree": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, when nothing on their calendar is happening now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "calendarMoreToday": "{count} more today",
+  "@calendarMoreToday": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, under their next event: how many more events they have later today.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many more events, such as 3."
+      }
+    }
+  },
+  "calendarComingUp": "Coming up",
+  "@calendarComingUp": {
+    "context": "Calendar",
+    "description": "Heading of the next few days' events at the bottom of the Now and next calendar card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
   "cameraViewerConnecting": "Verbindung wird hergestellt...",
   "@cameraViewerConnecting": {
     "context": "Live camera view and camera screensaver",
@@ -48489,6 +48525,39 @@
       "remoteAdmin": [
         "Native dashboard editor"
       ]
+    }
+  },
+  "nativeDashboardsCalendarAgenda": "Agenda",
+  "@nativeDashboardsCalendarAgenda": {
+    "context": "Native Dashboards:Editor",
+    "description": "A Calendar card layout: the date, then one list of every calendar's events by day, with a colored dot for each calendar an event is on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarNowNext": "Now and next",
+  "@nativeDashboardsCalendarNowNext": {
+    "context": "Native Dashboards:Editor",
+    "description": "A Calendar card layout: the date and time, the family calendar's next event, then each person's event now and next today, and the next few days.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarShared": "Family calendar",
+  "@nativeDashboardsCalendarShared": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: which of its calendars is the one the whole family shares. Its events show as wide bars and in a banner.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
     }
   },
   "settingAdaptiveBrightnessTitle": "Adaptive Helligkeit",
