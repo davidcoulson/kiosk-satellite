@@ -66,25 +66,106 @@ class MoreInfoDialog extends StatefulWidget {
 /// either side of the line over the state.
 const _footGap = 16.0;
 
-class _MoreInfoDialogState extends State<MoreInfoDialog> {
-  late final Future<String?> _area = widget.manager.areaName(widget.entityId);
+/// The frame of a native dashboard's dialogs: the scrim a tap on closes, the
+/// panel in the theme's surface (glass, notebook paper and plugin skins
+/// included) with its close button, and the Material theme its controls
+/// draw in. The more info dialog and the answer popup are both set in it.
+class NativeDialogFrame extends StatelessWidget {
+  const NativeDialogFrame({
+    super.key,
+    required this.manager,
+    required this.onClose,
+    required this.child,
+    this.width,
+    this.heightFactor = 1,
+  });
 
-  /// Which light control the swatches show: color temperature or color.
-  String _lightTab = 'temp';
+  final NativeDashboardManager manager;
+  final VoidCallback onClose;
+  final Widget child;
 
-  NativeDashboardManager get m => widget.manager;
+  /// The panel's width on a tablet or a wall panel; the more info dialog's
+  /// 460 when null.
+  final double? width;
+
+  /// The share of the screen's height the panel may take, less its margin.
+  final double heightFactor;
 
   @override
   Widget build(BuildContext context) {
+    final m = manager;
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
-    final metrics = DashboardMetrics.of(
-      screen,
-    ).withTextScale(m.textScale.value);
     final t = DashboardTheme.of(context, id: m.themeId.value);
-    final scope = CardScope(m, t, metrics);
     // The dialog is a card of the theme: its surface and its colors.
     final panelColor = t.dialog ?? t.card;
+    final phone = screen == ScreenClass.phone;
+    // A notebook dialog is a sheet of paper, nearly square.
+    final round = t.sketch ? 6.0 : 28.0;
+    final radius = phone
+        ? BorderRadius.vertical(top: Radius.circular(round))
+        : BorderRadius.circular(round);
+    Widget panel = Material(
+      // On glass the pane under it carries the color and the rim.
+      color: t.glass ? Colors.transparent : panelColor,
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: t.text,
+        shadows: t.textShadows,
+        fontFamily: t.fontFamily,
+      ),
+      clipBehavior: Clip.antiAlias,
+      // The close button keeps the dialog's top right corner on every
+      // layout. The header leaves room for it.
+      child: Stack(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: (size.height - (phone ? 48 : 32)) * heightFactor,
+            ),
+            child: SingleChildScrollView(
+              padding: phone
+                  ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
+                  : const EdgeInsets.fromLTRB(28, _footGap, 28, _footGap),
+              child: child,
+            ),
+          ),
+          Positioned(
+            // In line with the area and the name.
+            top: phone ? 12 : _footGap - 8,
+            right: phone ? 8 : 12,
+            child: IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              color: t.muted,
+              onPressed: onClose,
+              icon: const Icon(Icons.close),
+            ),
+          ),
+        ],
+      ),
+    );
+    // Glass bends and frosts what lies under the dialog, as the cards do
+    // with what lies under them: the dashboard, held still while the dialog
+    // is up, so one picture of it is enough.
+    if (t.glass) {
+      panel = GlassBody(
+        radius: radius,
+        tint: panelColor,
+        fallback: BoxDecoration(
+          color: panelColor,
+          borderRadius: radius,
+          border: Border.all(color: Colors.white.withValues(alpha: .22)),
+        ),
+        child: panel,
+      );
+    }
+    // Notebook draws its frame by hand, like its cards.
+    if (t.sketch) {
+      panel = CustomPaint(
+        foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: panel,
+      );
+    }
     final dialog = Stack(
       children: [
         Positioned.fill(
@@ -93,7 +174,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: m.closeMoreInfo,
+              onTap: onClose,
               // A lighter scrim on glass, so its colors still show.
               child: ColoredBox(
                 color: t.glass
@@ -103,105 +184,15 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ),
           ),
         ),
-        ListenableBuilder(
-          listenable: Listenable.merge([
-            m.entities.watch(widget.entityId),
-            m.words,
-            m.precisions,
-          ]),
-          builder: (context, _) {
-            final s = m.entities.watch(widget.entityId).value;
-            final phone = screen == ScreenClass.phone;
-            final content = _content(context, scope, s, size, screen);
-            // A notebook dialog is a sheet of paper, nearly square.
-            final round = t.sketch ? 6.0 : 28.0;
-            final radius = phone
-                ? BorderRadius.vertical(top: Radius.circular(round))
-                : BorderRadius.circular(round);
-            Widget panel = Material(
-              // On glass the pane under it carries the color and the rim.
-              color: t.glass ? Colors.transparent : panelColor,
-              shape: RoundedRectangleBorder(borderRadius: radius),
-              textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: t.text,
-                shadows: t.textShadows,
-                fontFamily: t.fontFamily,
-              ),
-              clipBehavior: Clip.antiAlias,
-              // The close button keeps the dialog's top right corner on
-              // every layout. The header leaves room for it.
-              child: Stack(
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: size.height - (phone ? 48 : 32),
-                    ),
-                    child: SingleChildScrollView(
-                      padding: phone
-                          ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
-                          : const EdgeInsets.fromLTRB(
-                              28,
-                              _footGap,
-                              28,
-                              _footGap,
-                            ),
-                      child: content,
-                    ),
-                  ),
-                  Positioned(
-                    // In line with the area and the name.
-                    top: phone ? 12 : _footGap - 8,
-                    right: phone ? 8 : 12,
-                    child: IconButton(
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).closeButtonTooltip,
-                      color: t.muted,
-                      onPressed: m.closeMoreInfo,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                ],
-              ),
-            );
-            // Glass bends and frosts what lies under the dialog, as the
-            // cards do with what lies under them: the dashboard, held still
-            // while the dialog is up, so one picture of it is enough.
-            if (t.glass) {
-              panel = GlassBody(
-                radius: radius,
-                tint: panelColor,
-                fallback: BoxDecoration(
-                  color: panelColor,
-                  borderRadius: radius,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: .22),
-                  ),
-                ),
-                child: panel,
-              );
-            }
-            // Notebook draws its frame by hand, like its cards.
-            if (t.sketch) {
-              panel = CustomPaint(
-                foregroundPainter: SketchBoxPainter(
-                  color: t.cardBorder,
-                  width: 1.8,
-                ),
-                child: panel,
-              );
-            }
-            if (phone) {
-              return Align(alignment: Alignment.bottomCenter, child: panel);
-            }
-            return Center(
-              child: SizedBox(
-                width: math.min(460.0, size.width - 32),
-                child: panel,
-              ),
-            );
-          },
-        ),
+        if (phone)
+          Align(alignment: Alignment.bottomCenter, child: panel)
+        else
+          Center(
+            child: SizedBox(
+              width: math.min(width ?? 460.0, size.width - 32),
+              child: panel,
+            ),
+          ),
       ],
     );
     // Glass is dark whatever the app's theme: its chips and buttons too.
@@ -227,6 +218,41 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       // The picture the dialog's glass looks through is taken once, when
       // the dialog comes up.
       child: t.glass ? GlassStill(child: dialog) : dialog,
+    );
+  }
+}
+
+class _MoreInfoDialogState extends State<MoreInfoDialog> {
+  late final Future<String?> _area = widget.manager.areaName(widget.entityId);
+
+  /// Which light control the swatches show: color temperature or color.
+  String _lightTab = 'temp';
+
+  NativeDashboardManager get m => widget.manager;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final screen = screenClassOf(size);
+    final metrics = DashboardMetrics.of(
+      screen,
+    ).withTextScale(m.textScale.value);
+    final t = DashboardTheme.of(context, id: m.themeId.value);
+    final scope = CardScope(m, t, metrics);
+    return NativeDialogFrame(
+      manager: m,
+      onClose: m.closeMoreInfo,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([
+          m.entities.watch(widget.entityId),
+          m.words,
+          m.precisions,
+        ]),
+        builder: (context, _) {
+          final s = m.entities.watch(widget.entityId).value;
+          return _content(context, scope, s, size, screen);
+        },
+      ),
     );
   }
 

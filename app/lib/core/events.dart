@@ -1641,6 +1641,13 @@ class NotificationsChanged extends AppEvent {
   bool get showing => count > 0;
 }
 
+/// The answer popup (a few cards over the screen) came up or went. Like a
+/// notification, it lifts the screensaver's dimming while it is up.
+class PopupChanged extends AppEvent {
+  const PopupChanged({required this.showing});
+  final bool showing;
+}
+
 // ── Settings ───────────────────────────────────────────────────────────
 
 class SettingChanged extends AppEvent {

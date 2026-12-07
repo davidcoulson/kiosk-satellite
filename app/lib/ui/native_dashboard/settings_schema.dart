@@ -368,6 +368,47 @@ List<SettingGroup> cardSettings(
         placeholder: '## {{ now().strftime("%A") }}',
       ),
     ],
+    // A house plan: its picture, the attribute that names a room, and the
+    // rooms as a JSON map from area id or name to its corner points.
+    if (type == 'floor-plan') ...[
+      SettingRow(
+        id: 'title',
+        kind: 'text',
+        title: l.nativeDashboardsHeadingStyleTitle,
+        value: '${card['title'] ?? ''}',
+        merge: true,
+        apply: (v) => set('title', '${v ?? ''}'.trim()),
+      ),
+      SettingRow(
+        id: 'image',
+        kind: 'text',
+        title: l.screensaverModeUrl,
+        value: '${card['image'] ?? ''}',
+        placeholder: '/local/floor-plan.png',
+        merge: true,
+        apply: (v) => set('image', '${v ?? ''}'.trim()),
+      ),
+      SettingRow(
+        id: 'attribute',
+        kind: 'text',
+        title: l.nativeDashboardsFloorPlanAttribute,
+        value: '${card['attribute'] ?? ''}',
+        placeholder: 'area_id',
+        merge: true,
+        apply: (v) => set('attribute', '${v ?? ''}'.trim()),
+      ),
+      SettingRow(
+        id: 'rooms',
+        kind: 'json',
+        title: l.nativeDashboardsFloorPlanRooms,
+        value: card['rooms'] is Map && (card['rooms'] as Map).isNotEmpty
+            ? card['rooms']
+            : null,
+        placeholder: '{"great_room": [[0.1, 0.1], [0.5, 0.1], [0.5, 0.6]]}',
+        merge: true,
+        apply: (v) => v == null || v is Map ? set('rooms', v) : card,
+      ),
+    ],
     if (type == 'picture') ...[
       SettingRow(
         id: 'image',
@@ -433,6 +474,7 @@ List<SettingGroup> cardSettings(
           'markdown',
           'vertical-stack',
           'horizontal-stack',
+          'floor-plan',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera) &&
         !isPluginCardType(type))
@@ -459,6 +501,7 @@ List<SettingGroup> cardSettings(
           'template',
           'vertical-stack',
           'horizontal-stack',
+          'floor-plan',
         }.contains(type) &&
         !isPluginCardType(type))
       SettingRow(
@@ -1851,6 +1894,7 @@ List<SettingGroup> cardSettings(
       'glance',
       'badges',
       'calendar',
+      'floor-plan',
     }.contains(type))
       SettingGroup(
         'entities',

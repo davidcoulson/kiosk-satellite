@@ -3955,6 +3955,23 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCalendarNowNext': (s) => s.nativeDashboardsCalendarNowNext,
   'nativeDashboardsCalendarShared': (s) => s.nativeDashboardsCalendarShared,
   'nativeDashboardsAddFailed': (s) => s.nativeDashboardsAddFailed,
+  'nativeDashboardsFloorPlan': (s) => s.nativeDashboardsFloorPlan,
+  'nativeDashboardsFloorPlanHint': (s) => s.nativeDashboardsFloorPlanHint,
+  'nativeDashboardsFloorPlanAttribute': (s) =>
+      s.nativeDashboardsFloorPlanAttribute,
+  'nativeDashboardsFloorPlanRooms': (s) => s.nativeDashboardsFloorPlanRooms,
+  'nativeDashboardPopupFailed': (s) => s.nativeDashboardPopupFailed,
+  'nativeDashboardsFloorPlanUpload': (s) => s.nativeDashboardsFloorPlanUpload,
+  'nativeDashboardsFloorPlanDraw': (s) => s.nativeDashboardsFloorPlanDraw,
+  'nativeDashboardsFloorPlanRoomName': (s) =>
+      s.nativeDashboardsFloorPlanRoomName,
+  'nativeDashboardsFloorPlanFinishRoom': (s) =>
+      s.nativeDashboardsFloorPlanFinishRoom,
+  'nativeDashboardsFloorPlanUndo': (s) => s.nativeDashboardsFloorPlanUndo,
+  'nativeDashboardsFloorPlanDrawHelp': (s) =>
+      s.nativeDashboardsFloorPlanDrawHelp,
+  'nativeDashboardsFloorPlanNoPicture': (s) =>
+      s.nativeDashboardsFloorPlanNoPicture,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

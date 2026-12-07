@@ -354,6 +354,13 @@ final _measureKeys = Expando<int>();
 int measureKey(DashboardCard card) =>
     _measureKeys[card.config] ??= jsonEncode(card.config).hashCode;
 
+/// The cards laid out at [width] on the section grid, as a popup draws them.
+({List<CardPlacement> cards, double height}) packCards(
+  List<DashboardCard> cards,
+  double width,
+  DashboardMetrics m,
+) => _packSection(cards, width, m);
+
 /// The cards of [section] at [sectionWidth], from its top left corner, and
 /// the height they take.
 ({List<CardPlacement> cards, double height}) _packSection(

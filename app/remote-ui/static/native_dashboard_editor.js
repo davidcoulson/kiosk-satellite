@@ -36,7 +36,7 @@ const ICONS = {
 // their names, what they show and their icons.
 const CARD_GROUPS = [
   ['controls', 'nativeDashboardsControls', ['tile', 'light', 'light-studio', 'thermostat', 'cover', 'button', 'media-control', 'mini-media-player', 'music-dial', 'todo-list']],
-  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'weather-forecast', 'clock-weather', 'calendar', 'clock', 'picture-entity', 'glance', 'badges', 'template']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'weather-forecast', 'clock-weather', 'calendar', 'clock', 'picture-entity', 'glance', 'badges', 'template', 'floor-plan']],
   ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack']],
 ];
 const CARD_TEXT = {
@@ -67,8 +67,10 @@ const CARD_TEXT = {
   calendar: ['calendarTitle', 'nativeDashboardsCalendarHint'],
   'todo-list': ['nativeDashboardsShoppingList', 'nativeDashboardsShoppingListHint'],
   'weather-forecast': ['screensaverOverlayWeather', 'nativeDashboardsWeatherHint'],
+  'floor-plan': ['nativeDashboardsFloorPlan', 'nativeDashboardsFloorPlanHint'],
 };
 const CARD_ICONS = {
+  'floor-plan': 'M3,3H21V21H3V3M5,5V11H9V5H5M11,5V13H19V5H11M5,13V19H9V13H5M11,15V19H19V15H11Z',
   'media-control': 'M21,3V15.5A3.5,3.5 0 0,1 17.5,19A3.5,3.5 0 0,1 14,15.5A3.5,3.5 0 0,1 17.5,12C18.04,12 18.55,12.12 19,12.34V6.47L9,8.6V17.5A3.5,3.5 0 0,1 5.5,21A3.5,3.5 0 0,1 2,17.5A3.5,3.5 0 0,1 5.5,14C6.04,14 6.55,14.12 7,14.34V6L21,3Z',
   'calendar': 'M9,10V12H7V10H9M13,10V12H11V10H13M17,10V12H15V10H17M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H6V1H8V3H16V1H18V3H19M19,19V8H5V19H19M9,14V16H7V14H9M13,14V16H11V14H13M17,14V16H15V14H17Z',
   'todo-list': 'M17,18A2,2 0 0,1 19,20A2,2 0 0,1 17,22C15.89,22 15,21.1 15,20C15,18.89 15.89,18 17,18M1,2H4.27L5.21,4H20A1,1 0 0,1 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2M7,18A2,2 0 0,1 9,20A2,2 0 0,1 7,22C5.89,22 5,21.1 5,20C5,18.89 5.89,18 7,18M16,11L18.78,6H6.14L8.5,11H16Z',

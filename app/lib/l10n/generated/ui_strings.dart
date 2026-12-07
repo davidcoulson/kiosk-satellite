@@ -22833,6 +22833,78 @@ abstract class UiStrings {
   /// **'Humidity {percent}'**
   String nativeDashboardsWeatherHumidity(String percent);
 
+  /// The name of the Floor plan card in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plan'**
+  String get nativeDashboardsFloorPlan;
+
+  /// What the Floor plan card is, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A house plan with the room of each tracked person, pet or device lit up'**
+  String get nativeDashboardsFloorPlanHint;
+
+  /// On a Floor plan card: the attribute that holds the room, such as area_id. Empty reads the entity state.
+  ///
+  /// In en, this message translates to:
+  /// **'Room attribute'**
+  String get nativeDashboardsFloorPlanAttribute;
+
+  /// On a Floor plan card: the rooms as JSON, each area id or name with its corner points.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get nativeDashboardsFloorPlanRooms;
+
+  /// Shown in place of a native dashboard popup that failed to draw; a tap closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'This popup could not be drawn. Tap to close it.'**
+  String get nativeDashboardPopupFailed;
+
+  /// Button beside a Floor plan card's picture address: choose a picture file to keep on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload picture'**
+  String get nativeDashboardsFloorPlanUpload;
+
+  /// Button that opens the room drawing tool for a Floor plan card.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw rooms'**
+  String get nativeDashboardsFloorPlanDraw;
+
+  /// Field for the name of the room being drawn on a Floor plan card, such as great_room.
+  ///
+  /// In en, this message translates to:
+  /// **'Area id or name'**
+  String get nativeDashboardsFloorPlanRoomName;
+
+  /// Button that closes the room being drawn and keeps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish room'**
+  String get nativeDashboardsFloorPlanFinishRoom;
+
+  /// Button that removes the last corner point drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo point'**
+  String get nativeDashboardsFloorPlanUndo;
+
+  /// Help above the room drawing tool.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the corners of a room on the picture, give it the area id or name, then Finish room.'**
+  String get nativeDashboardsFloorPlanDrawHelp;
+
+  /// Shown when the room drawing tool has no picture it can load.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the picture first: upload one, or give a full http or https address.'**
+  String get nativeDashboardsFloorPlanNoPicture;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

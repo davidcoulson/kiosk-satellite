@@ -62,6 +62,7 @@ String cardTypeName(BuildContext context, String type) {
     'calendar' => l.calendarTitle,
     'todo-list' => l.nativeDashboardsShoppingList,
     'weather-forecast' => l.screensaverOverlayWeather,
+    'floor-plan' => l.nativeDashboardsFloorPlan,
     // A plugin's card by the name it gives.
     _ => dashboardPluginCards[type]?.name ?? type,
   };
@@ -97,6 +98,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'calendar' => l.nativeDashboardsCalendarHint,
     'todo-list' => l.nativeDashboardsShoppingListHint,
     'weather-forecast' => l.nativeDashboardsWeatherHint,
+    'floor-plan' => l.nativeDashboardsFloorPlanHint,
     _ => dashboardPluginCards[type]?.description ?? '',
   };
 }
@@ -136,6 +138,7 @@ const _cardTypeIcons = {
   'calendar': 'mdi:calendar-month',
   'todo-list': 'mdi:cart-outline',
   'weather-forecast': 'mdi:weather-partly-cloudy',
+  'floor-plan': 'mdi:floor-plan',
 };
 
 /// The card types by kind, as the Add card picker groups them.
@@ -165,6 +168,7 @@ const cardTypeGroups = {
     'glance',
     'badges',
     'template',
+    'floor-plan',
   ],
   'layout': ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack'],
 };

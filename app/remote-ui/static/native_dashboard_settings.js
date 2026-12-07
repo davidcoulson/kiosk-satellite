@@ -1,9 +1,10 @@
 import { t } from './localization.js';
-import { cmd } from './core.js';
+import { api, cmd } from './core.js';
 import { entitySpec, pickEntity, pickField, pickItem, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
 import { actionField, iconField, iconPaths } from './plugin_lists.js';
 import { orderable } from './orderable.js';
+import { drawRooms } from './floor_plan_draw.js';
 import { modalShell, pickColor, timeBox } from './widgets.js';
 
 /* The settings panels of the remote dashboard editor. The kiosk describes
@@ -437,6 +438,9 @@ export function settingsPanel({
     if (next) { st.data = { ...st.data, ...next }; paint(); }
   }
 
+  // Another row of the same card's settings, by id.
+  const siblingRow = (id) => (st.data?.groups || []).flatMap((g) => g.rows).find((r) => r.id === id);
+
   function rowFor(row, data) {
     const send = (v) => set(row, v);
     switch (row.kind) {
@@ -452,6 +456,35 @@ export function settingsPanel({
           typing.set(row.id, now);
           timer = setTimeout(now, 400);
         });
+        // A Floor plan card's picture can be uploaded to the kiosk instead.
+        if (row.id === 'image' && siblingRow('rooms')) {
+          const picker = el('input');
+          picker.type = 'file';
+          picker.accept = 'image/*';
+          picker.hidden = true;
+          const upload = el('button', 'btn-text', t('nativeDashboardsFloorPlanUpload'));
+          upload.type = 'button';
+          upload.addEventListener('click', () => picker.click());
+          picker.addEventListener('change', async () => {
+            const file = picker.files?.[0];
+            picker.value = '';
+            if (!file) return;
+            upload.disabled = true;
+            try {
+              const res = await api(`/api/dashboards/image?name=${encodeURIComponent(file.name)}`,
+                { method: 'POST', body: file });
+              const out = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+              await send(out.data?.image || out.image);
+            } catch (e) {
+              alert(`${t('filesUploadFailed')}: ${e.message || e}`);
+            }
+            upload.disabled = false;
+          });
+          const box = el('div', 'nds-json-box');
+          box.append(input, upload, picker);
+          return rowShell(row.title, { child: box });
+        }
         return rowShell(row.title, { child: input });
       }
       // A Home Assistant template: several lines in a typewriter face.
@@ -525,6 +558,16 @@ export function settingsPanel({
         });
         const box = el('div', 'nds-json-box');
         box.append(area, error);
+        // A Floor plan card's rooms: click their corners on the picture.
+        if (row.id === 'rooms' && siblingRow('image')) {
+          const draw = el('button', 'btn-text', t('nativeDashboardsFloorPlanDraw'));
+          draw.type = 'button';
+          draw.addEventListener('click', async () => {
+            const rooms = await drawRooms({ image: String(siblingRow('image').value || ''), rooms: row.value || {} });
+            if (rooms) await send(Object.keys(rooms).length ? rooms : null);
+          });
+          box.appendChild(draw);
+        }
         return rowShell(row.title, { child: box });
       }
       case 'choice':

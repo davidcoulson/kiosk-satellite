@@ -20,6 +20,7 @@ import 'native_dashboard/dashboard_preview.dart';
 import 'native_dashboard/native_dashboard_overlay.dart';
 import 'plugin_list_setting.dart' show PluginActionField;
 import 'native_dashboard/more_info.dart';
+import 'native_dashboard/native_popup.dart';
 import 'music_library_overlay.dart';
 import '../core/permissions.dart';
 
@@ -330,6 +331,12 @@ class _KioskScreenState extends State<KioskScreen>
     // so back first takes it out, as Back does in a browser. Anything else
     // would act on what cannot be seen (issue #1461).
     if (c.browser.exitPageFullscreen('back')) return;
+    // The answer popup closes first, then the more info dialog, then the
+    // dashboard.
+    if (c.nativeDashboards.popup.value != null) {
+      c.nativeDashboards.closePopup();
+      return;
+    }
     // A native dashboard's more info dialog closes before the dashboard.
     if (!c.screensaver.isActive && c.nativeDashboards.moreInfo.value != null) {
       c.nativeDashboards.closeMoreInfo();
@@ -2449,6 +2456,17 @@ class _KioskScreenState extends State<KioskScreen>
                     _OverScreensaver(
                       container: c,
                       child: AnnouncementOverlay(container: c),
+                    ),
+                    // The answer popup: a few cards over whatever is on
+                    // screen, the screensaver included, in the same slot
+                    // as a notification, so a voice answer shows on a
+                    // dimmed panel.
+                    _OverScreensaver(
+                      container: c,
+                      child: DashboardUiScale(
+                        manager: c.nativeDashboards,
+                        child: NativePopupLayer(manager: c.nativeDashboards),
+                      ),
                     ),
                     // Native Voice Satellite: the assist overlay, in the same
                     // slot, over the screensaver and the camera views.

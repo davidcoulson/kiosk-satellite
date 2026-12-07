@@ -49024,6 +49024,159 @@
       }
     }
   },
+  "nativeDashboardsFloorPlan": "Floor plan",
+  "@nativeDashboardsFloorPlan": {
+    "context": "Native Dashboards",
+    "description": "The name of the Floor plan card in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanHint": "A house plan with the room of each tracked person, pet or device lit up",
+  "@nativeDashboardsFloorPlanHint": {
+    "context": "Native Dashboards",
+    "description": "What the Floor plan card is, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanAttribute": "Room attribute",
+  "@nativeDashboardsFloorPlanAttribute": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the attribute that holds the room, such as area_id. Empty reads the entity state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanRooms": "Rooms",
+  "@nativeDashboardsFloorPlanRooms": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the rooms as JSON, each area id or name with its corner points.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardPopupFailed": "This popup could not be drawn. Tap to close it.",
+  "@nativeDashboardPopupFailed": {
+    "context": "Native Dashboards",
+    "description": "Shown in place of a native dashboard popup that failed to draw; a tap closes it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanUpload": "Upload picture",
+  "@nativeDashboardsFloorPlanUpload": {
+    "context": "Native Dashboards",
+    "description": "Button beside a Floor plan card's picture address: choose a picture file to keep on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanDraw": "Draw rooms",
+  "@nativeDashboardsFloorPlanDraw": {
+    "context": "Native Dashboards",
+    "description": "Button that opens the room drawing tool for a Floor plan card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanRoomName": "Area id or name",
+  "@nativeDashboardsFloorPlanRoomName": {
+    "context": "Native Dashboards",
+    "description": "Field for the name of the room being drawn on a Floor plan card, such as great_room.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanFinishRoom": "Finish room",
+  "@nativeDashboardsFloorPlanFinishRoom": {
+    "context": "Native Dashboards",
+    "description": "Button that closes the room being drawn and keeps it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanUndo": "Undo point",
+  "@nativeDashboardsFloorPlanUndo": {
+    "context": "Native Dashboards",
+    "description": "Button that removes the last corner point drawn.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanDrawHelp": "Click the corners of a room on the picture, give it the area id or name, then Finish room.",
+  "@nativeDashboardsFloorPlanDrawHelp": {
+    "context": "Native Dashboards",
+    "description": "Help above the room drawing tool.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanNoPicture": "Set the picture first: upload one, or give a full http or https address.",
+  "@nativeDashboardsFloorPlanNoPicture": {
+    "context": "Native Dashboards",
+    "description": "Shown when the room drawing tool has no picture it can load.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive Helligkeit",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",
