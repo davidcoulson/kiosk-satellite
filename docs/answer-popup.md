@@ -159,7 +159,7 @@ In the remote admin, **Draw rooms** under Rooms opens the picture: click the cor
 
 ## Map card
 
-The `map` card shows where one entity is, such as `person.eilee`, on a street map (Esri tiles, dark gray on a dark skin). The entity's picture marks the spot, and the header names the zone it is in and how far it is from `zone.home`. Set `entity` and `zoom` (3 to 18, default 14). An entity without `latitude` and `longitude` shows "No location".
+The `map` card shows where one entity is, such as `person.eilee`, on a street map (Esri street map, its colors turned dark on a dark skin). The entity's picture marks the spot, and the header names the zone it is in and how far it is from `zone.home`. Set `entity` and `zoom` (3 to 18, default 14). An entity without `latitude` and `longitude` shows "No location".
 
 ### Where is Socks
 

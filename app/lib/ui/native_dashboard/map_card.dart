@@ -139,13 +139,6 @@ class MapCard extends StatelessWidget {
     final n = 1 << zoom;
     // The world pixel at the card's top left: the entity in the middle.
     final origin = at * _tile - Offset(size.width / 2, size.height / 2);
-    // Esri's tiles need no key; the dark canvas carries its labels in a second layer.
-    final layers = dark
-        ? const [
-            'Canvas/World_Dark_Gray_Base',
-            'Canvas/World_Dark_Gray_Reference',
-          ]
-        : const ['World_Street_Map'];
     final tiles = <Widget>[
       for (
         var y = (origin.dy / _tile).floor();
@@ -163,19 +156,13 @@ class MapCard extends StatelessWidget {
               top: y * _tile - origin.dy,
               width: _tile,
               height: _tile,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  for (final layer in layers)
-                    Image.network(
-                      'https://server.arcgisonline.com/ArcGIS/rest/services/'
-                      '$layer/MapServer/tile/$zoom/$y/${x % n}',
-                      headers: const {'User-Agent': 'Kiosk Satellite'},
-                      fit: BoxFit.fill,
-                      gaplessPlayback: true,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                ],
+              child: Image.network(
+                'https://server.arcgisonline.com/ArcGIS/rest/services/'
+                'World_Street_Map/MapServer/tile/$zoom/$y/${x % n}',
+                headers: const {'User-Agent': 'Kiosk Satellite'},
+                fit: BoxFit.fill,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
     ];
@@ -188,7 +175,20 @@ class MapCard extends StatelessWidget {
             color: dark ? const Color(0xFF262626) : const Color(0xFFF2EFE9),
           ),
         ),
-        ...tiles,
+        // No colored dark map is free: invert the street map and turn its hue
+        // round, so roads stay orange and water blue, at 85% brightness.
+        if (dark)
+          ColorFiltered(
+            colorFilter: const ColorFilter.matrix([
+              0.488, -1.216, -0.122, 0, 216.75, //
+              -0.362, -0.366, -0.122, 0, 216.75, //
+              -0.362, -1.216, 0.728, 0, 216.75, //
+              0, 0, 0, 1, 0,
+            ]),
+            child: Stack(children: tiles),
+          )
+        else
+          ...tiles,
         // The pin: the picture in a white frame, its point on the spot.
         Positioned(
           left: size.width / 2 - pin / 2 - 4,
