@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import '../dominant_color.dart';
 import '../mdi_icon.dart';
+import '../resized_image.dart';
 import 'card_picture.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
@@ -81,6 +84,10 @@ class _MusicDialCardState extends State<MusicDialCard> {
 
   /// A finger is on the volume ring, so it glows.
   var _turning = false;
+
+  /// The album art the rings take their color from, and that color.
+  String? _artKey;
+  Color? _artColor;
   Timer? _overT, _tick;
   var _sentAt = DateTime(0);
   int? _sent;
@@ -167,6 +174,35 @@ class _MusicDialCardState extends State<MusicDialCard> {
     );
   }
 
+  /// Reads the cover's own color for the rings, lifted so it shows on a
+  /// dark card. A cover that will not load keeps the skin's color.
+  void _followArt(({Uri uri, Map<String, String> headers})? art) {
+    final key = art?.uri.toString();
+    if (key == _artKey) return;
+    _artKey = key;
+    if (art == null) {
+      _artColor = null;
+      return;
+    }
+    unawaited(() async {
+      Color? color;
+      try {
+        final r = await http
+            .get(art.uri, headers: art.headers)
+            .timeout(const Duration(seconds: 10));
+        if (r.statusCode == 200) color = await dominantColorOf(r.bodyBytes);
+      } catch (_) {}
+      if (!mounted || _artKey != key) return;
+      setState(
+        () => _artColor = color == null
+            ? null
+            : (HSLColor.fromColor(color).withLightness(
+                math.max(.62, HSLColor.fromColor(color).lightness),
+              )).toColor(),
+      );
+    }());
+  }
+
   Widget _card(EntityState st, double width) {
     final cfg = widget.card.config, a = st.attributes;
     final look = StudioLook.of(cfg, _scope);
@@ -187,6 +223,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
       a['entity_picture'],
     ].whereType<String>().where((u) => u.isNotEmpty).firstOrNull;
     final at = _scope.manager.haImage(pic);
+    _followArt(at);
     final p = mediaPosition(st, DateTime.now());
     final more = runCardAction(_scope, const {
       'action': 'more-info',
@@ -260,15 +297,21 @@ class _MusicDialCardState extends State<MusicDialCard> {
     };
     // `progress: ring` draws the song's position as a thin ring round the art.
     final ring = cfg['progress'] == 'ring';
-    final dial = _dial(
-      look,
-      dialSize,
-      ring && p != null ? p.$1 / p.$2 : null,
-      v,
-      canVol,
-      a['is_volume_muted'] == true,
-      at,
-      more,
+    // The rings take the cover's color, and ease to the next song's.
+    final dial = TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: _artColor ?? look.text),
+      duration: const Duration(milliseconds: 600),
+      builder: (context, ringColor, _) => _dial(
+        look,
+        dialSize,
+        ring && p != null ? p.$1 / p.$2 : null,
+        ringColor ?? look.text,
+        v,
+        canVol,
+        a['is_volume_muted'] == true,
+        at,
+        more,
+      ),
     );
 
     Widget button(
@@ -506,23 +549,54 @@ class _MusicDialCardState extends State<MusicDialCard> {
       look: look,
       on: !off && !na,
       unavailable: na,
-      child: Padding(
-        padding: EdgeInsets.all(s.pad),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // `show_header: false` leaves out the speaker's icon, name and state.
-            if (cfg['show_header'] != false) ...[
-              header,
-              SizedBox(height: s.gap * 2),
-            ],
-            Opacity(
-              opacity: na ? .4 : 1,
-              child: IgnorePointer(ignoring: na, child: body),
+      child: Stack(
+        children: [
+          // The cover, decoded tiny and stretched, as a soft wash behind
+          // everything, with the card's own color over it to keep it calm.
+          if (at != null && !na)
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 600),
+                child: Image(
+                  key: ValueKey(at.uri),
+                  image: SizedImage.network(
+                    at.uri.toString(),
+                    headers: at.headers,
+                    width: 12,
+                    height: 12,
+                  ),
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.medium,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
             ),
-          ],
-        ),
+          if (at != null && !na)
+            Positioned.fill(
+              child: ColoredBox(
+                color: _scope.theme.card.withValues(alpha: .72),
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.all(s.pad),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // `show_header: false` leaves out the speaker's icon, name and state.
+                if (cfg['show_header'] != false) ...[
+                  header,
+                  SizedBox(height: s.gap * 2),
+                ],
+                Opacity(
+                  opacity: na ? .4 : 1,
+                  child: IgnorePointer(ignoring: na, child: body),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -532,6 +606,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
     StudioLook look,
     double size,
     double? progress,
+    Color ring,
     int v,
     bool canVol,
     bool muted,
@@ -558,10 +633,15 @@ class _MusicDialCardState extends State<MusicDialCard> {
                   ),
           )
         : ClipOval(
-            child: CardPicture(
-              url: art.uri.toString(),
-              headers: art.headers,
-              errorBuilder: (_, _, _) => ColoredBox(color: look.chip),
+            // A new song's cover fades in over the last one.
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 600),
+              child: CardPicture(
+                key: ValueKey(art.uri),
+                url: art.uri.toString(),
+                headers: art.headers,
+                errorBuilder: (_, _, _) => ColoredBox(color: look.chip),
+              ),
             ),
           );
     return Semantics(
@@ -594,7 +674,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
                   painter: _ProgressRing(
                     progress.clamp(0, 1).toDouble(),
                     inner / 2 + stroke * .9,
-                    look.text,
+                    ring,
                   ),
                 ),
               ),
@@ -613,7 +693,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
                     painter: DialPainter(
                       value: v / 100,
                       track: const Color(0x47808080),
-                      color: look.text,
+                      color: ring,
                       stroke: stroke,
                       glow: glow,
                     ),
