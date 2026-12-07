@@ -588,8 +588,21 @@ class _MusicDialCardState extends State<MusicDialCard> {
             ),
           if (_artBytes != null && !na)
             Positioned.fill(
-              child: ColoredBox(
-                color: _scope.theme.card.withValues(alpha: .72),
+              // A halo behind the disc that fades into the card by the
+              // edges and the controls, so it reads as light from the cover.
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -.3),
+                    radius: .85,
+                    colors: [
+                      _scope.theme.card.withValues(alpha: .6),
+                      _scope.theme.card.withValues(alpha: .85),
+                      _scope.theme.card,
+                    ],
+                    stops: const [0, .55, 1],
+                  ),
+                ),
               ),
             ),
           Padding(
