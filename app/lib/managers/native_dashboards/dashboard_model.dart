@@ -43,6 +43,7 @@ const nativeCardTypes = {
   'calendar',
   'todo-list',
   'weather-forecast',
+  'gauge',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -353,6 +354,26 @@ class DashboardCard {
   final String id;
 
   String get type => _string(config['type']) ?? 'tile';
+
+  /// Home Assistant's vertical-stack or horizontal-stack: cards one above
+  /// the other or side by side, as one card.
+  bool get isStack => type == 'vertical-stack' || type == 'horizontal-stack';
+
+  /// The cards of a stack, in order. None for another card. A stack in a
+  /// stack is left out.
+  late final List<DashboardCard> stackCards = [
+    if (isStack)
+      if (config['cards'] case final List list)
+        for (final (i, c) in list.indexed)
+          if (c is Map &&
+              c['type'] != 'vertical-stack' &&
+              c['type'] != 'horizontal-stack')
+            DashboardCard.fromJson(c.cast<String, Object?>(), '$id-$i'),
+  ];
+
+  /// A stack drawn as one card, its cards inside one frame with no gaps
+  /// between them.
+  bool get framed => isStack && config['frame'] == true;
   String? get entity => _string(config['entity']);
   String? get name => _string(config['name'])?.trim();
   String? get icon => _string(config['icon']);
@@ -365,6 +386,14 @@ class DashboardCard {
       for (final f in list)
         if (f is Map && f['type'] is String) f['type'] as String,
   ];
+
+  /// Whether a tile shows its first feature beside its name, as Home
+  /// Assistant's `features_position: inline`, rather than in rows under
+  /// it. A vertical tile keeps them under it, as in Home Assistant.
+  bool get featuresInline =>
+      config['features_position'] == 'inline' &&
+      config['vertical'] != true &&
+      features.isNotEmpty;
 
   /// The card's size on its section's 12 column grid: `grid_options` when
   /// set, else the size Home Assistant gives the type.
@@ -381,6 +410,8 @@ class DashboardCard {
 
   /// The card types sized to their content unless they set their rows.
   static const contentHeightTypes = {
+    'vertical-stack',
+    'horizontal-stack',
     'button',
     'mini-graph',
     'clock-weather',
@@ -414,8 +445,13 @@ class DashboardCard {
 
   (int, int) get _defaultGrid => switch (type) {
     'heading' => (12, 1),
+    // A stack across the section, as tall as its cards.
+    'vertical-stack' || 'horizontal-stack' => (12, 2),
     'button' => (3, 2),
     'sensor' => (6, 2),
+    // Half a section, as Home Assistant's gauge, and a bar as tall as a
+    // sensor's card.
+    'gauge' => (6, config['gauge_style'] == 'bar' ? 2 : 3),
     'entities' => (12, 1 + _entityRows.length),
     // A light's card across the section, sized to its rows, and a
     // thermostat's ring with a row under it for each feature, such as its
@@ -456,11 +492,14 @@ class DashboardCard {
     'media-control' => (12, 3),
     'calendar' || 'todo-list' => (6, 4),
     'weather-forecast' => (6, 2),
-    // A tile is one row, plus one for each feature row it shows.
-    // A vertical tile takes a second row for its icon over its name.
+    // A tile is one row, plus one for each feature row it shows, none
+    // when its feature sits beside the name. A vertical tile takes a
+    // second row for its icon over its name.
     _ => (
       6,
-      (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
+      featuresInline
+          ? 1
+          : (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
     ),
   };
 
@@ -496,6 +535,7 @@ class DashboardCard {
         else if (row is Map && row['entity'] is String)
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
+    for (final c in stackCards) ...c.entityIds,
   };
 }
 

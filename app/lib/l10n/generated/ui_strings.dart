@@ -20799,6 +20799,186 @@ abstract class UiStrings {
   /// **'Left'**
   String get nativeDashboardsMarginLeft;
 
+  /// Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the lowest and highest reading of the hours shown, with when each was read, under the state. Off by default, as mini-graph-card's extrema.
+  ///
+  /// In en, this message translates to:
+  /// **'Min and max'**
+  String get nativeDashboardsGraphExtrema;
+
+  /// Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the average of the hours shown under the state. Off by default, as mini-graph-card's average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get nativeDashboardsGraphAverageShown;
+
+  /// Mini graph card setting: the color of the graph's line, used when the entity has no color of its own and no colors by value apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Line color'**
+  String get nativeDashboardsLineColor;
+
+  /// Mini graph card setting, a list of colors each with the value it starts at: the line and its fill take the color of the value they show, blending between them, as mini-graph-card's color_thresholds.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors by value'**
+  String get nativeDashboardsColorThresholds;
+
+  /// Button under Colors by value in Mini graph card settings that adds another color and the value it starts at.
+  ///
+  /// In en, this message translates to:
+  /// **'Add color'**
+  String get nativeDashboardsAddColor;
+
+  /// Mini graph card setting: how many points the graph draws for each hour, each combining the readings of its time.
+  ///
+  /// In en, this message translates to:
+  /// **'Points per hour'**
+  String get nativeDashboardsPointsPerHour;
+
+  /// Mini graph card setting: what a point of the graph shows of the readings it combines. Choices: Average, Highest, Lowest, First, Last.
+  ///
+  /// In en, this message translates to:
+  /// **'Each point shows'**
+  String get nativeDashboardsPointValue;
+
+  /// Choice of Each point shows in Mini graph card settings: the highest reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get nativeDashboardsPointHighest;
+
+  /// Choice of Each point shows in Mini graph card settings: the lowest reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get nativeDashboardsPointLowest;
+
+  /// Choice of Each point shows in Mini graph card settings: the first reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'First'**
+  String get nativeDashboardsPointFirst;
+
+  /// Choice of Each point shows in Mini graph card settings: the last reading of the point's time.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get nativeDashboardsPointLast;
+
+  /// Mini graph card setting: the size of the value shown above the graph, in percent of its usual size.
+  ///
+  /// In en, this message translates to:
+  /// **'State size'**
+  String get nativeDashboardsStateSize;
+
+  /// Camera card setting: the shape of the card, such as 16:9 or 4:3. Auto follows the video.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect ratio'**
+  String get nativeDashboardsAspectRatio;
+
+  /// Navigation card setting: the size of the icons on its buttons, in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon size'**
+  String get nativeDashboardsIconSize;
+
+  /// The Stack card in Add card, as Home Assistant's vertical and horizontal stack: several cards kept together as one card, one above the other or side by side.
+  ///
+  /// In en, this message translates to:
+  /// **'Stack'**
+  String get nativeDashboardsStack;
+
+  /// What the Stack card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards one above the other or side by side, kept together as one card.'**
+  String get nativeDashboardsStackHint;
+
+  /// Stack card setting: draws the stack's cards inside one card with no gaps between them, instead of each with its own card.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as one card'**
+  String get nativeDashboardsStackFrame;
+
+  /// Stack card settings: the group and list of the cards inside the stack, each opened by a tap to change its own settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get nativeDashboardsStackCards;
+
+  /// The Gauge card in Add card, as Home Assistant's gauge card: a sensor's value drawn on a dial or a bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauge'**
+  String get nativeDashboardsGauge;
+
+  /// What the Gauge card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'A sensor\'s value on a dial or a bar.'**
+  String get nativeDashboardsGaugeHint;
+
+  /// Gauge card Style choice: Home Assistant's half circle gauge.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get nativeDashboardsGaugeClassic;
+
+  /// Gauge card Style choice: a ring open at the bottom, as a thermostat's dial. A noun, the shape, not the verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get nativeDashboardsGaugeRing;
+
+  /// Gauge card Style choice: a straight horizontal bar filled up to the value. A noun, the shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get nativeDashboardsGaugeBar;
+
+  /// Gauge card setting: shows every color range along the gauge with a needle pointing at the value, as Home Assistant's gauge needle option.
+  ///
+  /// In en, this message translates to:
+  /// **'Needle'**
+  String get nativeDashboardsGaugeNeedle;
+
+  /// Gauge card setting: the unit shown after the value, such as kWh. Left empty, the entity's own unit shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get nativeDashboardsUnit;
+
+  /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get nativeDashboardsGraphMin;
+
+  /// Mini graph card: label over the average of the hours shown, as mini-graph-card's average. Keep it short, an abbreviation is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg'**
+  String get nativeDashboardsGraphAverage;
+
+  /// Mini graph card: label over the highest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get nativeDashboardsGraphMax;
+
+  /// Tile card setting, shown once a feature such as Brightness is on: whether the features sit under the tile's name (Bottom) or the first one beside it (Inline), as Home Assistant's tile card offers.
+  ///
+  /// In en, this message translates to:
+  /// **'Features position'**
+  String get nativeDashboardsFeaturesPosition;
+
+  /// Choice of Features position on a Tile card: the first feature, such as a brightness slider, sits beside the tile's name in the same row. The other choice is Bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Inline'**
+  String get nativeDashboardsFeaturesInline;
+
   /// View settings margins row: the room under the last cards.
   ///
   /// In en, this message translates to:

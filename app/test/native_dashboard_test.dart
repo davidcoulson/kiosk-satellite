@@ -32,6 +32,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/home_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
@@ -2502,6 +2503,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Navigation card draws its icons at the size it sets', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation', 'icon_size': 40},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      final icon = tester
+          .widgetList<MdiIcon>(find.byType(MdiIcon))
+          .firstWhere((i) => i.name == 'mdi:view-dashboard-outline');
+      expect(icon.size, 40);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a word wider than a narrow rail stays whole', (tester) async {
       final doc = officeDoc();
       (doc['views'] as List).add({
@@ -2599,6 +2623,101 @@ void main() {
       await tester.tap(find.byTooltip('Undo'));
       await tester.pump();
       expect(manager.editor.value!.dashboard.docks, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a stack opens its cards in the editor and goes back', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final first = ((doc['views'] as List).first as Map)['sections'] as List;
+      final cards = (first.first as Map)['cards'] as List;
+      cards.add({
+        'type': 'vertical-stack',
+        'cards': [
+          {'type': 'heading', 'heading': 'Inside'},
+        ],
+      });
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final editor = manager.editor.value!;
+      editor.select((view: 0, section: 0, card: cards.length - 1));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show as one card'), findsOneWidget);
+      await tester.tap(find.text('Cards').last);
+      await tester.pumpAndSettle();
+      // The stack's heading opens in the panel, its own text editable.
+      await tester.tap(find.text('Heading · Inside'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Renamed');
+      await tester.pump();
+      Map<String, Object?> stack() {
+        final views = manager.editor.value!.doc['views'] as List;
+        final sections = (views.first as Map)['sections'] as List;
+        return ((sections.first as Map)['cards'] as List).last
+            as Map<String, Object?>;
+      }
+
+      expect(((stack()['cards'] as List).single as Map)['heading'], 'Renamed');
+      // Back to the stack.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Heading · Renamed'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Mini graph sets its colors by value in the editor', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final first = ((doc['views'] as List).first as Map)['sections'] as List;
+      final cards = (first.first as Map)['cards'] as List;
+      cards.add({
+        'type': 'mini-graph',
+        'entities': [
+          {'entity': 'light.office_cove_lights'},
+        ],
+        'color_thresholds': [
+          {'value': 0, 'color': '#95a5a6'},
+          {'value': 2800, 'color': '#4caf50'},
+        ],
+      });
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final editor = manager.editor.value!;
+      editor.select((view: 0, section: 0, card: cards.length - 1));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Graph'));
+      await tester.pumpAndSettle();
+      expect(find.text('Colors by value'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '2800'), findsOneWidget);
+      List thresholds() {
+        final views = manager.editor.value!.doc['views'] as List;
+        final sections = (views.first as Map)['sections'] as List;
+        final cards = (sections.first as Map)['cards'] as List;
+        return (cards.last as Map)['color_thresholds'] as List;
+      }
+
+      // A value typed in, then another color added above the highest.
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '2800'),
+        '3000',
+      );
+      await tester.pump();
+      expect((thresholds()[1] as Map)['value'], 3000);
+      await tester.ensureVisible(find.text('Add color'));
+      await tester.tap(find.text('Add color'));
+      await tester.pumpAndSettle();
+      expect(thresholds(), hasLength(3));
+      expect((thresholds()[2] as Map)['value'], 3001);
       expect(tester.takeException(), isNull);
     });
 
@@ -3077,6 +3196,89 @@ void main() {
       });
     });
 
+    testWidgets('a gauge draws its value in each style', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.power': {
+            's': '750',
+            'a': {'unit_of_measurement': 'W', 'friendly_name': 'Power'},
+          },
+        },
+      });
+      GaugePainter painter() => tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GaugePainter>()
+          .single;
+      final segments = [
+        {'from': 0, 'color': 'green'},
+        {'from': 500, 'color': 'red'},
+      ];
+      for (final style in gaugeStyles) {
+        final config = {
+          'type': 'gauge',
+          'entity': 'sensor.power',
+          'gauge_style': style,
+          'min': 0,
+          'max': 1000,
+          'segments': segments,
+        };
+        await pumpCard(tester, config);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('750 W', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.text('Power'), findsOneWidget);
+        final p = painter();
+        expect(p.style, style);
+        expect(p.fraction, closeTo(.75, 1e-9));
+        final theme = DashboardTheme.of(tester.element(find.byType(GaugeCard)));
+        // The value takes the color of the segment it is in.
+        expect(p.color, cardColor(theme, 'red'));
+        expect(p.bands, isEmpty);
+        expect(tester.takeException(), isNull);
+        // Half a section, and a bar as tall as a sensor's card.
+        expect(DashboardCard.fromJson(config, 'g').grid, (
+          columns: 6,
+          rows: style == 'bar' ? 2 : 3,
+        ));
+      }
+      // With a needle the whole track shows its segments.
+      await pumpCard(tester, {
+        'type': 'gauge',
+        'entity': 'sensor.power',
+        'needle': true,
+        'max': 1000,
+        'segments': segments,
+      });
+      await tester.pumpAndSettle();
+      expect(painter().needle, isTrue);
+      expect(painter().bands.map((b) => (b.from, b.to)), [(0, .5), (.5, 1)]);
+      // A segment's label stands for the value.
+      await pumpCard(tester, {
+        'type': 'gauge',
+        'entity': 'sensor.power',
+        'name': 'Load',
+        'max': 1000,
+        'segments': [
+          {'from': 700, 'color': 'red', 'label': 'High'},
+        ],
+      });
+      await tester.pumpAndSettle();
+      expect(find.textContaining('High', findRichText: true), findsOneWidget);
+      expect(find.textContaining('750', findRichText: true), findsNothing);
+      expect(find.text('Load'), findsOneWidget);
+      // Home Assistant's older severity reads as segments.
+      expect(
+        gaugeSegments({
+          'severity': {'red': 80, 'green': 0, 'yellow': 40},
+        }).map((s) => (s.from, s.color)),
+        [(0, 'green'), (40, 'amber'), (80, 'red')],
+      );
+      expect(gaugeRange({'min': 10, 'max': 5}), (10, 11));
+    });
+
     testWidgets('a mini graph draws its states, legend and history', (
       tester,
     ) async {
@@ -3117,6 +3319,51 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a tile can show its brightness beside its name', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.hall': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Hall',
+              'brightness': 128,
+              'supported_color_modes': ['brightness'],
+            },
+          },
+        },
+      });
+      final tile = {
+        'type': 'tile',
+        'entity': 'light.hall',
+        'features': [
+          {'type': 'light-brightness'},
+        ],
+        'features_position': 'inline',
+      };
+      // One row, as Home Assistant's tile with features_position: inline.
+      expect(DashboardCard.fromJson(tile, 'card').grid.rows, 1);
+      expect(
+        DashboardCard.fromJson({...tile, 'vertical': true}, 'card').grid.rows,
+        3,
+      );
+      await pumpCard(tester, {
+        ...tile,
+        'grid_options': {'columns': 12},
+      });
+      final name = tester.getRect(find.text('Hall'));
+      final bar = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w.runtimeType.toString() == '_BrightnessFeature',
+        ),
+      );
+      // The bar sits to the right of the name, on the same line.
+      expect(bar.left, greaterThan(name.right));
+      expect((bar.center.dy - name.center.dy).abs(), lessThan(20));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a sensor shows the decimals Home Assistant sets for it', (
       tester,
     ) async {
@@ -3146,6 +3393,130 @@ void main() {
       });
       expect(find.text('41.5 °F'), findsOneWidget);
       expect(find.text('1,235 W'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a mini graph shows min, average and max and colors its '
+        'line by value', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.grid': {
+            's': '2311',
+            'a': {'unit_of_measurement': 'W'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'mini-graph',
+        'entities': [
+          {'entity': 'sensor.grid'},
+        ],
+        'show': {
+          'name': false,
+          'icon': false,
+          'extrema': true,
+          'average': true,
+        },
+        'color_thresholds': [
+          {'value': 2800, 'color': '#4caf50'},
+          {'value': 0, 'color': '#95a5a6'},
+          {'value': 6500, 'color': '#e74c3c'},
+        ],
+      });
+      expect(find.text('Min'), findsOneWidget);
+      expect(find.text('Avg'), findsOneWidget);
+      expect(find.text('Max'), findsOneWidget);
+      final graph = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GraphPainter>()
+          .single;
+      // The thresholds, lowest first, color the line by value.
+      expect(
+        [for (final (v, _) in graph.lines.single.thresholds) v],
+        [0, 2800, 6500],
+      );
+      // A line of its own color is not colored by value.
+      await pumpCard(tester, {
+        'type': 'mini-graph',
+        'entities': [
+          {'entity': 'sensor.grid', 'color': '#3498db'},
+        ],
+        'color_thresholds': [
+          {'value': 0, 'color': '#95a5a6'},
+        ],
+      });
+      expect(
+        tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((w) => w.painter)
+            .whereType<GraphPainter>()
+            .single
+            .lines
+            .single
+            .thresholds,
+        isEmpty,
+      );
+      expect(find.text('Min'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a stack lays its cards out and can frame them as one', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'friendly_name': 'Desk'},
+          },
+          'light.hall': {
+            's': 'off',
+            'a': {'friendly_name': 'Hall'},
+          },
+        },
+      });
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> stack(String type, {bool frame = false}) => {
+        'type': type,
+        if (frame) 'frame': true,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.desk'},
+          {'type': 'tile', 'entity': 'light.hall'},
+          // A stack in a stack is left out.
+          {'type': 'vertical-stack', 'cards': <Object?>[]},
+        ],
+      };
+      final vertical = DashboardCard.fromJson(stack('vertical-stack'), 's');
+      expect(vertical.stackCards, hasLength(2));
+      expect(vertical.entityIds, {'light.desk', 'light.hall'});
+      expect(vertical.autoHeight, isTrue);
+      // One under the other with a gap, or with none as one card.
+      final tile = m.rowHeight;
+      expect(cardAutoHeight(vertical, 600, m), tile * 2 + m.gap);
+      expect(
+        cardAutoHeight(
+          DashboardCard.fromJson(stack('vertical-stack', frame: true), 's'),
+          600,
+          m,
+        ),
+        tile * 2,
+      );
+      // Side by side in equal widths, as tall as one.
+      final across = stackLayout(
+        DashboardCard.fromJson(stack('horizontal-stack'), 's'),
+        600,
+        m,
+      );
+      expect(across.height, tile);
+      expect(across.cards[1].$2.left, (600 - m.gap) / 2 + m.gap);
+      await pumpCard(tester, stack('horizontal-stack', frame: true));
+      expect(find.text('Desk'), findsOneWidget);
+      expect(find.text('Hall'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('Hall')).left,
+        greaterThan(tester.getRect(find.text('Desk')).right),
+      );
       expect(tester.takeException(), isNull);
     });
 

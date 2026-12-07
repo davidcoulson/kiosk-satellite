@@ -12,8 +12,10 @@ import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../entity_picker.dart';
 import 'cover_card.dart';
+import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 
 /// The settings of a card, a section or a view, described once: the groups
 /// of rows the kiosk's settings panels draw and the remote admin's editor
@@ -127,11 +129,25 @@ class SettingRow {
     if (!rowIcons) 'rowIcons': false,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
-      if (settingColor(value) case final c?)
-        'rgb':
-            '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}',
+      if (settingColor(value) case final c?) 'rgb': _rgbText(c),
+    // The same for each named color of a list of colors by value, such as
+    // a Gauge's green, amber and red, so its swatches show them.
+    if (kind == 'thresholds')
+      if (_namedRgbs(value) case final rgbs when rgbs.isNotEmpty) 'rgbs': rgbs,
   };
 }
+
+String _rgbText(Color c) =>
+    '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
+
+/// The RGB of each color [list]'s entries name rather than give as hex.
+Map<String, String> _namedRgbs(Object? list) => {
+  if (list is List)
+    for (final e in list)
+      if (e is Map && e['color'] is String && !'${e['color']}'.startsWith('#'))
+        if (settingColor(e['color']) case final c?)
+          '${e['color']}': _rgbText(c),
+};
 
 /// A `color` row's value as a color to draw: a named Home Assistant color
 /// or `#rrggbb`, null for Default.
@@ -236,6 +252,22 @@ List<SettingGroup> cardSettings(
   );
   int number(String key, int fallback) =>
       card[key] is int ? card[key] as int : fallback;
+  // A number typed in, such as a Gauge's Min and Max. What does not read
+  // as a number leaves the default.
+  SettingRow numberField(String key, String title, {String? placeholder}) =>
+      SettingRow(
+        id: key,
+        kind: 'text',
+        title: title,
+        value: switch (card[key]) {
+          final num n when n == n.roundToDouble() => '${n.round()}',
+          final num n => '$n',
+          _ => '',
+        },
+        placeholder: placeholder,
+        merge: true,
+        apply: (v) => set(key, num.tryParse('${v ?? ''}'.trim())),
+      );
   final kioskCameras = manager?.cameras?.list ?? const [];
   final kioskCamera = card['camera'] is String;
   // The camera picked, as this kiosk knows it: another kiosk of the fleet
@@ -244,7 +276,33 @@ List<SettingGroup> cardSettings(
       ? pickedCamera(manager?.cameras, card['camera'], card['camera_source'])
       : null;
 
+  final stack = type == 'vertical-stack' || type == 'horizontal-stack';
   final general = <SettingRow>[
+    // Home Assistant's two stacks are one card here: its Layout picks
+    // which, and a frame draws its cards as one.
+    if (stack) ...[
+      SettingRow(
+        id: 'stack_layout',
+        kind: 'choice',
+        title: l.nativeDashboardsLayout,
+        value: type == 'horizontal-stack' ? 'horizontal' : 'vertical',
+        options: [
+          ('vertical', l.nativeDashboardsVertical),
+          ('horizontal', l.nativeDashboardsHorizontal),
+        ],
+        apply: (v) => set(
+          'type',
+          v == 'horizontal' ? 'horizontal-stack' : 'vertical-stack',
+        ),
+      ),
+      SettingRow(
+        id: 'frame',
+        kind: 'switch',
+        title: l.nativeDashboardsStackFrame,
+        value: card['frame'] == true,
+        apply: (v) => set('frame', v == true ? true : null),
+      ),
+    ],
     if (type == 'heading') ...[
       SettingRow(
         id: 'heading',
@@ -373,6 +431,8 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'markdown',
+          'vertical-stack',
+          'horizontal-stack',
         }.contains(type) &&
         !(type == 'picture-entity' && kioskCamera) &&
         !isPluginCardType(type))
@@ -397,6 +457,8 @@ List<SettingGroup> cardSettings(
           'mini-media-player',
           'markdown',
           'template',
+          'vertical-stack',
+          'horizontal-stack',
         }.contains(type) &&
         !isPluginCardType(type))
       SettingRow(
@@ -798,12 +860,104 @@ List<SettingGroup> cardSettings(
         on: card['show_name'] != false,
         store: (v) => v ? null : false,
       ),
+      SettingRow(
+        id: 'icon_size',
+        kind: 'step',
+        title: l.nativeDashboardsIconSize,
+        value: number('icon_size', 24),
+        shown: '${number('icon_size', 24)} px',
+        min: 12,
+        max: 64,
+        step: 2,
+        apply: (v) => set('icon_size', v == 24 ? null : v),
+      ),
+    ] else if (type == 'gauge') ...[
+      // Home Assistant's half circle, or the kiosk's ring or bar.
+      SettingRow(
+        id: 'gauge_style',
+        kind: 'choice',
+        title: l.nativeDashboardsHeadingStyle,
+        value: gaugeStyle(card['gauge_style']),
+        options: [
+          ('classic', l.nativeDashboardsGaugeClassic),
+          ('ring', l.nativeDashboardsGaugeRing),
+          ('bar', l.nativeDashboardsGaugeBar),
+        ],
+        apply: (v) => set('gauge_style', v == 'classic' ? null : v),
+      ),
+      toggle(
+        'needle',
+        l.nativeDashboardsGaugeNeedle,
+        on: card['needle'] == true,
+        store: (v) => v ? true : null,
+      ),
+      numberField('min', l.nativeDashboardsGraphMin, placeholder: '0'),
+      numberField('max', l.nativeDashboardsGraphMax, placeholder: '100'),
+      SettingRow(
+        id: 'unit',
+        kind: 'text',
+        title: l.nativeDashboardsUnit,
+        value: '${card['unit'] ?? ''}',
+        placeholder: l.nativeDashboardsFromEntity,
+        merge: true,
+        apply: (v) => set('unit', '${v ?? ''}'.trim()),
+      ),
+      // Home Assistant's segments: the gauge takes each color from its
+      // value up. An older severity turns into segments once changed here.
+      SettingRow(
+        id: 'segments',
+        kind: 'thresholds',
+        title: l.nativeDashboardsColorThresholds,
+        value: [
+          for (final seg in gaugeSegments(card))
+            {'value': seg.from, 'color': seg.color, 'label': ?seg.label},
+        ],
+        apply: (v) => withField(
+          set('segments', [
+            if (v is List)
+              for (final th in v)
+                if (th is Map)
+                  {
+                    'from': switch (th['value']) {
+                      final num n when n == n.roundToDouble() => n.round(),
+                      final num n => n,
+                      _ => 0,
+                    },
+                    'color': th['color'] is String ? th['color'] : 'primary',
+                    'label': ?th['label'],
+                  },
+          ]),
+          'severity',
+          null,
+        ),
+      ),
     ] else if (type == 'picture-entity') ...[
       toggle(
         'camera_view',
         l.nativeDashboardsLiveVideo,
         on: card['camera_view'] == 'live',
         store: (v) => v ? 'live' : null,
+      ),
+      // Home Assistant's aspect_ratio: the card's shape, else the video's.
+      SettingRow(
+        id: 'aspect_ratio',
+        kind: 'select',
+        title: l.nativeDashboardsAspectRatio,
+        value: switch ('${card['aspect_ratio'] ?? ''}') {
+          '16:9' ||
+          '4:3' ||
+          '3:2' ||
+          '1:1' ||
+          '21:9' ||
+          '9:16' => '${card['aspect_ratio']}',
+          _ => 'auto',
+        },
+        options: [
+          ('auto', l.nativeDashboardsAuto),
+          for (final r in const ['16:9', '4:3', '3:2', '1:1', '21:9', '9:16'])
+            (r, r),
+        ],
+        apply: (v) => set('aspect_ratio', v == 'auto' ? null : v),
       ),
       SettingRow(
         id: 'fit_mode',
@@ -1094,6 +1248,94 @@ List<SettingGroup> cardSettings(
       max: 10,
       apply: (v) => set('line_width', v == 5 ? null : v),
     ),
+    // The first line's color when it has none of its own and no colors
+    // by value apply.
+    SettingRow(
+      id: 'line_color',
+      kind: 'color',
+      title: l.nativeDashboardsLineColor,
+      value: switch (card['line_color']) {
+        final List list when list.isNotEmpty => '${list.first}',
+        final String c => c,
+        _ => null,
+      },
+      apply: (v) => set('line_color', v),
+    ),
+    // mini-graph-card's color_thresholds: the line and its fill take each
+    // color from its value up, blending between them.
+    SettingRow(
+      id: 'color_thresholds',
+      kind: 'thresholds',
+      title: l.nativeDashboardsColorThresholds,
+      value: [
+        if (card['color_thresholds'] case final List list)
+          for (final th in list)
+            if (th is Map) th.cast<String, Object?>(),
+      ],
+      apply: (v) => set(
+        'color_thresholds',
+        v is List && v.isNotEmpty
+            ? [
+                for (final th in v)
+                  if (th is Map)
+                    {
+                      'value': th['value'] is num ? th['value'] : 0,
+                      'color': ?th['color'],
+                    },
+              ]
+            : null,
+      ),
+    ),
+    SettingRow(
+      id: 'points_per_hour',
+      kind: 'select',
+      title: l.nativeDashboardsPointsPerHour,
+      value: switch (card['points_per_hour']) {
+        final num n when n == n.roundToDouble() => '${n.round()}',
+        final num n => '$n',
+        _ => '0.5',
+      },
+      options: [
+        for (final n in const ['0.5', '1', '2', '4', '6', '12', '30', '60'])
+          (n, n),
+      ],
+      // mini-graph-card's default, one point each two hours, left out.
+      apply: (v) {
+        final n = num.tryParse('$v');
+        return set(
+          'points_per_hour',
+          n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
+        );
+      },
+    ),
+    SettingRow(
+      id: 'aggregate_func',
+      kind: 'select',
+      title: l.nativeDashboardsPointValue,
+      value: switch (card['aggregate_func']) {
+        'max' || 'min' || 'first' || 'last' => '${card['aggregate_func']}',
+        _ => 'avg',
+      },
+      options: [
+        ('avg', l.nativeDashboardsGraphAverageShown),
+        ('max', l.nativeDashboardsPointHighest),
+        ('min', l.nativeDashboardsPointLowest),
+        ('first', l.nativeDashboardsPointFirst),
+        ('last', l.nativeDashboardsPointLast),
+      ],
+      apply: (v) => set('aggregate_func', v == 'avg' ? null : v),
+    ),
+    SettingRow(
+      id: 'font_size',
+      kind: 'step',
+      title: l.nativeDashboardsStateSize,
+      value: number('font_size', 100),
+      shown: '${number('font_size', 100)} %',
+      min: 50,
+      max: 200,
+      step: 5,
+      apply: (v) => set('font_size', v == 100 ? null : v),
+    ),
     SettingRow(
       id: 'decimals',
       kind: 'step',
@@ -1120,7 +1362,8 @@ List<SettingGroup> cardSettings(
       ],
       apply: (v) => set('align_state', v == 'left' ? null : v),
     ),
-    // mini-graph-card's `show` switches.
+    // mini-graph-card's `show` switches: name to fill on unless turned
+    // off, extrema and average off unless turned on, as there.
     SettingRow(
       id: 'show',
       kind: 'chips',
@@ -1128,6 +1371,8 @@ List<SettingGroup> cardSettings(
       value: [
         for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
           if (show[key] != false) key,
+        for (final key in const ['extrema', 'average'])
+          if (show[key] == true) key,
       ],
       options: [
         ('name', l.calendarEditName),
@@ -1135,6 +1380,8 @@ List<SettingGroup> cardSettings(
         ('state', l.nativeDashboardsInfoState),
         ('legend', l.nativeDashboardsLegend),
         ('fill', l.nativeDashboardsFill),
+        ('extrema', l.nativeDashboardsGraphExtrema),
+        ('average', l.nativeDashboardsGraphAverageShown),
       ],
       apply: (v) {
         final on = {if (v is List) ...v.map((e) => '$e')};
@@ -1142,6 +1389,8 @@ List<SettingGroup> cardSettings(
           ...show,
           for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
             key: on.contains(key) ? null : false,
+          for (final key in const ['extrema', 'average'])
+            key: on.contains(key) ? true : null,
         }..removeWhere((_, x) => x == null);
         return set('show', next.isEmpty ? null : next);
       },
@@ -1286,6 +1535,21 @@ List<SettingGroup> cardSettings(
           ];
         }(),
     ],
+    // Where a tile's features sit: under its name or the first beside
+    // it, as Home Assistant's features_position. A vertical tile has them
+    // under it only.
+    if (type == 'tile' && featureOn.isNotEmpty && card['vertical'] != true)
+      SettingRow(
+        id: 'features_position',
+        kind: 'choice',
+        title: l.nativeDashboardsFeaturesPosition,
+        value: card['features_position'] == 'inline' ? 'inline' : 'bottom',
+        options: [
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('inline', l.nativeDashboardsFeaturesInline),
+        ],
+        apply: (v) => set('features_position', v == 'inline' ? 'inline' : null),
+      ),
   ];
 
   /// A Tap or Hold action's rows: the kind, then what it needs under it.
@@ -1514,6 +1778,7 @@ List<SettingGroup> cardSettings(
         'picture',
         'cover',
         'template',
+        'gauge',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -1521,14 +1786,58 @@ List<SettingGroup> cardSettings(
   // to content goes off, which hands the height to Rows.
   final fits = DashboardCard.contentHeightTypes.contains(type);
   final auto = parsed.autoHeight;
+  // A stack's cards, each named by its kind and what it shows. One added
+  // by its kind alone, as the remote admin adds it, starts as Add card
+  // starts it.
+  final stackCards = [
+    if (card['cards'] case final List list)
+      for (final c in list)
+        if (c is Map) c.cast<String, Object?>(),
+  ];
+  String cardLabel(Map<String, Object?> c) {
+    final kind = cardTypeName(context, '${c['type'] ?? 'tile'}');
+    final entity = c['entity'] is String ? c['entity'] as String : null;
+    final what =
+        [
+          c['name'],
+          c['heading'],
+          c['title'],
+        ].whereType<String>().where((x) => x.trim().isNotEmpty).firstOrNull ??
+        (entity == null
+            ? null
+            : manager?.entities[entity]?.friendlyName ?? entity);
+    return what == null ? kind : '$kind · $what';
+  }
+
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
+    if (stack)
+      SettingGroup('cards', l.nativeDashboardsStackCards, [
+        SettingRow(
+          id: 'cards',
+          kind: 'cards',
+          title: l.nativeDashboardsStackCards,
+          value: stackCards,
+          options: [
+            for (final (i, c) in stackCards.indexed) ('$i', cardLabel(c)),
+          ],
+          apply: (v) => set('cards', [
+            if (v is List)
+              for (final c in v)
+                if (c is Map)
+                  c.length == 1 && c['type'] is String
+                      ? newCard(c['type'] as String)
+                      : c.cast<String, Object?>(),
+          ]),
+        ),
+      ]),
     if (pluginRows.isNotEmpty) SettingGroup('plugin', plugin!.name, pluginRows),
     if (type == 'navigation')
       SettingGroup('buttons', l.nativeDashboardsCoverButtons, [
         navigationButtonsRow(context, card, views),
       ]),
-    if (appearance.isNotEmpty)
+    // A stack's look is its cards' own.
+    if (appearance.isNotEmpty && !stack)
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
       SettingGroup('controls', l.nativeDashboardsControls, controls),
@@ -1929,7 +2238,8 @@ List<SettingGroup> dockSettings(
         title: side ? l.nativeDashboardsWidth : l.nativeDashboardsHeight,
         value: size,
         shown: '$size px',
-        min: 48,
+        // Down to a slim bar of icons.
+        min: 32,
         max: 320,
         step: 4,
         apply: (v) => set('size', v == usual ? null : v),

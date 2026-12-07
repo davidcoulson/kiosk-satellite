@@ -11875,6 +11875,98 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Left';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Min and max';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Average';
+
+  @override
+  String get nativeDashboardsLineColor => 'Line color';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Colors by value';
+
+  @override
+  String get nativeDashboardsAddColor => 'Add color';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Points per hour';
+
+  @override
+  String get nativeDashboardsPointValue => 'Each point shows';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Highest';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Lowest';
+
+  @override
+  String get nativeDashboardsPointFirst => 'First';
+
+  @override
+  String get nativeDashboardsPointLast => 'Last';
+
+  @override
+  String get nativeDashboardsStateSize => 'State size';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Aspect ratio';
+
+  @override
+  String get nativeDashboardsIconSize => 'Icon size';
+
+  @override
+  String get nativeDashboardsStack => 'Stack';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Cards one above the other or side by side, kept together as one card.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Show as one card';
+
+  @override
+  String get nativeDashboardsStackCards => 'Cards';
+
+  @override
+  String get nativeDashboardsGauge => 'Gauge';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'A sensor\'s value on a dial or a bar.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Classic';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Ring';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Bar';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Needle';
+
+  @override
+  String get nativeDashboardsUnit => 'Unit';
+
+  @override
+  String get nativeDashboardsGraphMin => 'Min';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Avg';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Max';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => 'Features position';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'Inline';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Bottom';
 
   @override

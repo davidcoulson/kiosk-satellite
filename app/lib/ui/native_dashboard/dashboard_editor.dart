@@ -35,6 +35,7 @@ import 'settings_schema.dart';
 String cardTypeName(BuildContext context, String type) {
   final l = l10n(context);
   return switch (type) {
+    'vertical-stack' || 'horizontal-stack' => l.nativeDashboardsStack,
     'tile' => l.nativeDashboardsTile,
     'light' => l.nativeDashboardsLightCard,
     'light-studio' => l.nativeDashboardsLightStudio,
@@ -43,6 +44,7 @@ String cardTypeName(BuildContext context, String type) {
     'button' => l.gestureButton,
     'entities' => l.settingScreensaverGlanceEntitiesTitle,
     'sensor' => l.esphomeTypeSensorGroup,
+    'gauge' => l.nativeDashboardsGauge,
     'heading' => l.nativeDashboardsHeading,
     'mini-graph' => l.nativeDashboardsMiniGraph,
     'clock-weather' => l.nativeDashboardsClockWeather,
@@ -68,6 +70,7 @@ String cardTypeName(BuildContext context, String type) {
 String _cardTypeHint(BuildContext context, String type) {
   final l = l10n(context);
   return switch (type) {
+    'vertical-stack' || 'horizontal-stack' => l.nativeDashboardsStackHint,
     'tile' => l.nativeDashboardsTileHint,
     'light' => l.nativeDashboardsLightHint,
     'light-studio' => l.nativeDashboardsLightStudioHint,
@@ -76,6 +79,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'button' => l.nativeDashboardsButtonHint,
     'entities' => l.nativeDashboardsEntitiesHint,
     'sensor' => l.nativeDashboardsSensorHint,
+    'gauge' => l.nativeDashboardsGaugeHint,
     'heading' => l.nativeDashboardsHeadingHint,
     'mini-graph' => l.nativeDashboardsMiniGraphHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
@@ -104,6 +108,8 @@ String _cardTypeIcon(String type) =>
     'mdi:puzzle-outline';
 
 const _cardTypeIcons = {
+  'vertical-stack': 'mdi:view-agenda-outline',
+  'horizontal-stack': 'mdi:view-agenda-outline',
   'tile': 'mdi:card-outline',
   'light': 'mdi:lightbulb',
   'light-studio': 'mdi:lightbulb-on-outline',
@@ -112,6 +118,7 @@ const _cardTypeIcons = {
   'button': 'mdi:gesture-tap-button',
   'entities': 'mdi:format-list-bulleted',
   'sensor': 'mdi:eye',
+  'gauge': 'mdi:gauge',
   'heading': 'mdi:format-header-1',
   'mini-graph': 'mdi:chart-bell-curve-cumulative',
   'clock-weather': 'mdi:weather-partly-cloudy',
@@ -147,6 +154,7 @@ const cardTypeGroups = {
   ],
   'information': [
     'sensor',
+    'gauge',
     'entities',
     'mini-graph',
     'weather-forecast',
@@ -158,26 +166,29 @@ const cardTypeGroups = {
     'badges',
     'template',
   ],
-  'layout': ['heading', 'navigation', 'picture', 'markdown'],
+  'layout': ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack'],
 };
 
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card, and a tile for each
 /// type with its icon, name and what it shows. The type, or null when
 /// dismissed.
-Future<String?> showCardPicker(BuildContext context) => showDialog<String>(
-  context: context,
-  barrierDismissible: false,
-  builder: (context) => PickerDialog<String>(
-    title: l10n(context).nativeDashboardsAddCard,
-    builder: (close) => _CardPicker(onPick: close),
-  ),
-);
+/// [inStack] leaves out the Stack, as a stack holds no stack.
+Future<String?> showCardPicker(BuildContext context, {bool inStack = false}) =>
+    showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PickerDialog<String>(
+        title: l10n(context).nativeDashboardsAddCard,
+        builder: (close) => _CardPicker(onPick: close, inStack: inStack),
+      ),
+    );
 
 class _CardPicker extends StatefulWidget {
-  const _CardPicker({required this.onPick});
+  const _CardPicker({required this.onPick, this.inStack = false});
 
   final void Function(String?) onPick;
+  final bool inStack;
 
   @override
   State<_CardPicker> createState() => _CardPickerState();
@@ -263,9 +274,16 @@ class _CardPickerState extends State<_CardPicker> {
             for (final card in dashboardPluginCards.all)
               if (card.group == group) card.type,
           ])
-            if (_query.isEmpty ||
-                cardTypeName(context, type).toLowerCase().contains(_query) ||
-                _cardTypeHint(context, type).toLowerCase().contains(_query))
+            if (!(widget.inStack && type == 'vertical-stack') &&
+                (_query.isEmpty ||
+                    cardTypeName(
+                      context,
+                      type,
+                    ).toLowerCase().contains(_query) ||
+                    _cardTypeHint(
+                      context,
+                      type,
+                    ).toLowerCase().contains(_query)))
               type,
     ];
     return LayoutBuilder(
@@ -2763,23 +2781,59 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   /// The open group.
   String _open = 'general';
 
+  /// The card of a stack whose settings show, by its place in the stack,
+  /// or null for the card itself.
+  int? _child;
+
   DashboardEditor get editor => widget.editor;
-  Map<String, Object?> get _card => cardAt(editor.doc, widget.at);
+  Map<String, Object?> get _picked => cardAt(editor.doc, widget.at);
+
+  List<Object?> get _children => switch (_picked['cards']) {
+    final List list => list,
+    _ => const [],
+  };
+
+  Map<String, Object?> get _card {
+    final child = _child;
+    if (child != null && child < _children.length) {
+      final c = _children[child];
+      if (c is Map) return c.cast<String, Object?>();
+    }
+    return _picked;
+  }
+
   String get _type => '${_card['type'] ?? 'tile'}';
 
-  void _set(Map<String, Object?> next, {String? merge}) => editor.apply(
-    replaceCard(editor.doc, widget.at, next),
-    select: widget.at,
-    merge: merge == null ? null : '${widget.at}:$merge',
-  );
+  void _set(Map<String, Object?> next, {String? merge}) {
+    final child = _child;
+    final whole = child == null || child >= _children.length
+        ? next
+        : withField(_picked, 'cards', [
+            for (final (i, c) in _children.indexed) i == child ? next : c,
+          ]);
+    editor.apply(
+      replaceCard(editor.doc, widget.at, whole),
+      select: widget.at,
+      merge: merge == null ? null : '${widget.at}:$_child:$merge',
+    );
+  }
 
   @override
   Widget build(BuildContext context) => _PanelShell(
     title: cardTypeName(context, _type),
     onClose: widget.onClose,
+    // Back from one of a stack's cards to the stack.
+    onBack: _child == null
+        ? null
+        : () => setState(() {
+            _child = null;
+            _open = 'cards';
+          }),
     child: ListenableBuilder(
       listenable: editor,
       builder: (context, _) {
+        // The stack's card was removed meanwhile, as by Undo.
+        if (_child != null && _child! >= _children.length) _child = null;
         final groups = cardSettings(
           context,
           _card,
@@ -2798,6 +2852,10 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           manager: widget.scope.manager,
           onChanged: (row, value, merge) =>
               _set(row.apply!(value), merge: merge ? row.id : null),
+          onOpenCard: (i) => setState(() {
+            _child = i;
+            _open = 'general';
+          }),
         );
       },
     ),
@@ -2814,6 +2872,7 @@ class _SchemaGroups extends StatelessWidget {
     required this.manager,
     required this.onChanged,
     this.trailing = const [],
+    this.onOpenCard,
   });
 
   final List<SettingGroup> groups;
@@ -2821,6 +2880,9 @@ class _SchemaGroups extends StatelessWidget {
   final ValueChanged<String> onToggle;
   final NativeDashboardManager manager;
   final void Function(SettingRow row, Object? value, bool merge) onChanged;
+
+  /// Opens one of a stack's cards, by its place in the stack.
+  final ValueChanged<int>? onOpenCard;
 
   /// What follows the groups, such as a section's Duplicate and Remove.
   final List<Widget> trailing;
@@ -2851,6 +2913,7 @@ class _SchemaGroups extends StatelessWidget {
       row: row,
       manager: manager,
       onChanged: (value, {merge = false}) => onChanged(row, value, merge),
+      onOpenCard: onOpenCard,
     );
     return [
       for (final row in rows)
@@ -2957,11 +3020,13 @@ class _SchemaRow extends StatefulWidget {
     required this.row,
     required this.manager,
     required this.onChanged,
+    this.onOpenCard,
   });
 
   final SettingRow row;
   final NativeDashboardManager manager;
   final void Function(Object? value, {bool merge}) onChanged;
+  final ValueChanged<int>? onOpenCard;
 
   @override
   State<_SchemaRow> createState() => _SchemaRowState();
@@ -3156,6 +3221,17 @@ class _SchemaRowState extends State<_SchemaRow> {
         return _NavButtons(row: row, onChanged: changed);
       case 'views':
         return _ViewOrder(row: row, onChanged: changed);
+      case 'cards':
+        return _StackCards(
+          row: row,
+          onChanged: changed,
+          onOpen: widget.onOpenCard,
+        );
+      case 'thresholds':
+        return _Row(
+          title: row.title,
+          child: _Thresholds(row: row, onChanged: changed),
+        );
       case 'entities':
         // An Entities card's rows or a Mini graph's lines, each with a
         // remove button, a graph's with its color, and Add entity.
@@ -3306,11 +3382,16 @@ class _PanelShell extends StatelessWidget {
     required this.title,
     required this.onClose,
     required this.child,
+    this.onBack,
   });
 
   final String title;
   final VoidCallback onClose;
   final Widget child;
+
+  /// Back to the panel this one opened from, as a stack's from one of its
+  /// cards. No back button without it.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -3329,6 +3410,12 @@ class _PanelShell extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
                 child: Row(
                   children: [
+                    if (onBack != null)
+                      IconButton(
+                        tooltip: l.commonBack,
+                        onPressed: onBack,
+                        icon: const Icon(Icons.arrow_back),
+                      ),
                     Expanded(
                       child: Text(
                         title,
@@ -3923,6 +4010,182 @@ class IconField extends StatelessWidget {
           onChanged(picked.isEmpty ? null : picked);
         },
       ),
+    );
+  }
+}
+
+/// A stack's cards, each named by its kind and what it shows: dragged by
+/// the handle into another place, a tap to open its settings, a remove
+/// button, then Add card.
+class _StackCards extends StatelessWidget {
+  const _StackCards({required this.row, required this.onChanged, this.onOpen});
+
+  final SettingRow row;
+  final ValueChanged<Object?> onChanged;
+  final ValueChanged<int>? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final list = [
+      for (final c in row.value as List? ?? const [])
+        (c as Map).cast<String, Object?>(),
+    ];
+    final labels = {for (final (k, v) in row.options) k: v};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          // The index arrives adjusted for the removal.
+          onReorderItem: (from, to) {
+            final next = [...list];
+            next.insert(to, next.removeAt(from));
+            onChanged(next);
+          },
+          children: [
+            for (final (i, c) in list.indexed)
+              Material(
+                key: ValueKey(i),
+                color: Colors.transparent,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  onTap: onOpen == null ? null : () => onOpen!(i),
+                  leading: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ReorderableDragStartListener(
+                        index: i,
+                        child: Icon(
+                          Icons.drag_indicator,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      MdiIcon(
+                        name: _cardTypeIcon('${c['type'] ?? 'tile'}'),
+                        size: 22,
+                        color: scheme.onSurface,
+                        fallback: Icons.dashboard_outlined,
+                      ),
+                    ],
+                  ),
+                  title: Text(
+                    labels['$i'] ?? '${c['type']}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    tooltip: l.commonRemove,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => onChanged([...list]..removeAt(i)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () async {
+              final type = await showCardPicker(context, inStack: true);
+              if (type == null) return;
+              onChanged([...list, newCard(type)]);
+            },
+            icon: const Icon(Icons.add),
+            label: Text(l.nativeDashboardsAddCard),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A Mini graph's colors by value: each a color and the value it starts
+/// at, with a remove button, then Add color. The value is typed in.
+class _Thresholds extends StatelessWidget {
+  const _Thresholds({required this.row, required this.onChanged});
+
+  final SettingRow row;
+  final ValueChanged<Object?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10n(context);
+    final list = [
+      for (final th in row.value as List? ?? const [])
+        (th as Map).cast<String, Object?>(),
+    ];
+    String text(Object? v) => switch (v) {
+      final num n when n == n.roundToDouble() => '${n.round()}',
+      final num n => '$n',
+      _ => '',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, th) in list.indexed)
+          Padding(
+            key: ValueKey(i),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                _RowColor(
+                  value: th['color'] as String?,
+                  onChanged: (c) => onChanged([
+                    for (final (j, x) in list.indexed)
+                      j == i ? withField(x, 'color', c) : x,
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    initialValue: text(th['value']),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    decoration: const InputDecoration(isDense: true),
+                    onChanged: (v) {
+                      final n = num.tryParse(v.trim());
+                      if (n == null) return;
+                      onChanged([
+                        for (final (j, x) in list.indexed)
+                          j == i ? withField(x, 'value', n) : x,
+                      ]);
+                    },
+                  ),
+                ),
+                IconButton(
+                  tooltip: l.commonRemove,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => onChanged([...list]..removeAt(i)),
+                ),
+              ],
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () {
+              // The next color starts above the highest so far.
+              final top = list
+                  .map((th) => th['value'])
+                  .whereType<num>()
+                  .fold<num>(0, (a, b) => b > a ? b : a);
+              onChanged([
+                ...list,
+                {'value': list.isEmpty ? 0 : top + 1, 'color': '#3498db'},
+              ]);
+            },
+            icon: const Icon(Icons.add),
+            label: Text(l.nativeDashboardsAddColor),
+          ),
+        ),
+      ],
     );
   }
 }

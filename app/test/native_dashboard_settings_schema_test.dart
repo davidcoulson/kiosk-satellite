@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
@@ -53,6 +54,22 @@ void main() {
       'entity',
     ).apply!('cover.blind');
     expect(cover['features'], isNull);
+    // With a feature on, it can sit beside the name. Not on a vertical
+    // tile, nor before a feature is on.
+    final position = row(
+      cardSettings(context, withFeature, h24: false),
+      'features_position',
+    );
+    expect(position.value, 'bottom');
+    expect(position.apply!('inline')['features_position'], 'inline');
+    expect(position.apply!('bottom').containsKey('features_position'), isFalse);
+    bool offers(Map<String, Object?> c) => cardSettings(
+      context,
+      c,
+      h24: false,
+    ).expand((g) => g.rows).any((r) => r.id == 'features_position');
+    expect(offers(card), isFalse);
+    expect(offers({...withFeature, 'vertical': true}), isFalse);
     // The size as grid_options.
     final wide = row(groups, 'columns').apply!(12);
     expect((wide['grid_options'] as Map)['columns'], 12);
@@ -176,6 +193,180 @@ void main() {
       ],
       ['climate', 'ks://calendar', 'home', 'lights'],
     );
+  });
+
+  testWidgets('a Mini graph turns min, max and average on under Show', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'mini-graph',
+      'entities': [
+        {'entity': 'sensor.grid'},
+      ],
+    };
+    final show = row(cardSettings(context, card, h24: false), 'show');
+    // On by default but these two, as in mini-graph-card.
+    expect(show.value, ['name', 'icon', 'state', 'legend', 'fill']);
+    final on = show.apply!([
+      'name',
+      'icon',
+      'state',
+      'legend',
+      'fill',
+      'extrema',
+      'average',
+    ]);
+    expect(on['show'], {'extrema': true, 'average': true});
+    final again = row(cardSettings(context, on, h24: false), 'show');
+    expect(again.value, contains('extrema'));
+    // Name off and min and max off again: only what differs is kept.
+    final off = again.apply!(['icon', 'state', 'legend', 'fill', 'average']);
+    expect(off['show'], {'name': false, 'average': true});
+    // Its look: line color, colors by value, points, state size.
+    final groups = cardSettings(context, card, h24: false);
+    expect(
+      row(groups, 'line_color').apply!('#ff9800')['line_color'],
+      '#ff9800',
+    );
+    final colored = row(groups, 'color_thresholds').apply!([
+      {'value': 2800, 'color': '#4caf50'},
+      {'value': 0, 'color': '#95a5a6'},
+    ]);
+    expect(colored['color_thresholds'], [
+      {'value': 2800, 'color': '#4caf50'},
+      {'value': 0, 'color': '#95a5a6'},
+    ]);
+    expect(
+      row(
+        groups,
+        'color_thresholds',
+      ).apply!(<Object?>[]).containsKey('color_thresholds'),
+      isFalse,
+    );
+    expect(row(groups, 'points_per_hour').value, '0.5');
+    expect(row(groups, 'points_per_hour').apply!('30')['points_per_hour'], 30);
+    expect(
+      row(
+        groups,
+        'points_per_hour',
+      ).apply!('0.5').containsKey('points_per_hour'),
+      isFalse,
+    );
+    expect(row(groups, 'aggregate_func').value, 'avg');
+    expect(
+      row(groups, 'aggregate_func').apply!('max')['aggregate_func'],
+      'max',
+    );
+    expect(row(groups, 'font_size').apply!(130)['font_size'], 130);
+    expect(
+      row(groups, 'font_size').apply!(100).containsKey('font_size'),
+      isFalse,
+    );
+  });
+
+  testWidgets('a camera takes an aspect ratio and a Navigation card an icon '
+      'size', (tester) async {
+    final context = await contextOf(tester);
+    final camera = row(
+      cardSettings(context, {'type': 'picture-entity'}, h24: false),
+      'aspect_ratio',
+    );
+    expect(camera.value, 'auto');
+    expect(camera.apply!('4:3')['aspect_ratio'], '4:3');
+    expect(camera.apply!('auto').containsKey('aspect_ratio'), isFalse);
+    final nav = row(
+      cardSettings(context, {'type': 'navigation'}, h24: false),
+      'icon_size',
+    );
+    expect(nav.value, 24);
+    expect(nav.apply!(32)['icon_size'], 32);
+    expect(nav.apply!(24).containsKey('icon_size'), isFalse);
+  });
+
+  testWidgets('a stack sets its layout, its frame and its cards', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'vertical-stack',
+      'cards': [
+        {'type': 'tile', 'entity': 'light.desk', 'name': 'Desk'},
+      ],
+    };
+    final groups = cardSettings(context, card, h24: false);
+    expect(groups.map((g) => g.key), contains('cards'));
+    expect(groups.map((g) => g.key), [
+      'general',
+      'cards',
+      'visibility',
+      'size',
+    ]);
+    expect(groups.expand((g) => g.rows).any((r) => r.id == 'entity'), isFalse);
+    expect(
+      row(groups, 'stack_layout').apply!('horizontal')['type'],
+      'horizontal-stack',
+    );
+    expect(row(groups, 'frame').apply!(true)['frame'], true);
+    expect(row(groups, 'frame').apply!(false).containsKey('frame'), isFalse);
+    final cards = row(groups, 'cards');
+    expect(cards.options.single.$2, 'Tile · Desk');
+    // A card added by its kind alone starts as Add card starts it.
+    final added = cards.apply!([
+      ...card['cards'] as List,
+      {'type': 'thermostat'},
+    ]);
+    expect((added['cards'] as List).last, newCard('thermostat'));
+  });
+
+  testWidgets('a gauge sets its style, needle, range, unit and segments', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'gauge',
+      'entity': 'sensor.power',
+      'severity': {'green': 0, 'yellow': 40, 'red': 80},
+    };
+    final groups = cardSettings(context, card, h24: false);
+    expect(groups.map((g) => g.key), contains('actions'));
+    expect(row(groups, 'entity').domains, contains('sensor'));
+    final style = row(groups, 'gauge_style');
+    expect(style.value, 'classic');
+    expect(style.apply!('ring')['gauge_style'], 'ring');
+    expect(style.apply!('classic').containsKey('gauge_style'), isFalse);
+    expect(row(groups, 'needle').apply!(true)['needle'], true);
+    expect(row(groups, 'needle').apply!(false).containsKey('needle'), isFalse);
+    expect(row(groups, 'min').apply!('-20')['min'], -20);
+    expect(row(groups, 'max').value, '');
+    expect(row(groups, 'max').apply!('1.5')['max'], 1.5);
+    // What is not a number leaves the default.
+    expect(row(groups, 'max').apply!('-').containsKey('max'), isFalse);
+    expect(row(groups, 'unit').apply!(' kWh ')['unit'], 'kWh');
+    expect(row(groups, 'unit').apply!(' ').containsKey('unit'), isFalse);
+    // An older severity shows as segments, and turns into them once changed.
+    final segments = row(groups, 'segments');
+    expect(segments.value, [
+      {'value': 0, 'color': 'green'},
+      {'value': 40, 'color': 'amber'},
+      {'value': 80, 'color': 'red'},
+    ]);
+    final next = segments.apply!([
+      ...segments.value! as List,
+      {'value': 95, 'color': 'purple', 'label': 'Peak'},
+    ]);
+    expect(next.containsKey('severity'), isFalse);
+    expect(next['segments'], [
+      {'from': 0, 'color': 'green'},
+      {'from': 40, 'color': 'amber'},
+      {'from': 80, 'color': 'red'},
+      {'from': 95, 'color': 'purple', 'label': 'Peak'},
+    ]);
+    expect(segments.apply!(const []).containsKey('segments'), isFalse);
+    // The remote admin draws a named color's swatch from its RGB.
+    final rgbs = segments.toJson()['rgbs'] as Map?;
+    expect(rgbs?.keys, unorderedEquals(['green', 'amber', 'red']));
+    expect(rgbs?['red'], matches(RegExp(r'^\d+,\d+,\d+$')));
   });
 
   testWidgets('a dock and a Navigation card describe their settings', (

@@ -630,6 +630,9 @@ const editableCardTypes = [
   'calendar',
   'todo-list',
   'weather-forecast',
+  'vertical-stack',
+  'horizontal-stack',
+  'gauge',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -639,6 +642,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
   'mini-graph' => const ['sensor'],
+  'gauge' => const ['sensor', 'number', 'input_number', 'counter'],
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
   'cover' => const ['cover'],
@@ -657,6 +661,7 @@ bool cardNeedsEntity(String type) => const {
   'music-dial',
   'thermostat',
   'sensor',
+  'gauge',
   'clock-weather',
   'picture-entity',
   'cover',
@@ -681,6 +686,8 @@ Map<String, Object?> newCard(String type) => switch (type) {
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
+  'vertical-stack' ||
+  'horizontal-stack' => {'type': type, 'cards': <Object?>[]},
   _ => _pluginCard(type) ?? {'type': type},
 };
 

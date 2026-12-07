@@ -12060,6 +12060,98 @@ class UiStringsIt extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Sinistro';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Min. e max.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Media';
+
+  @override
+  String get nativeDashboardsLineColor => 'Colore della linea';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Colori per valore';
+
+  @override
+  String get nativeDashboardsAddColor => 'Aggiungi colore';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Punti all\'ora';
+
+  @override
+  String get nativeDashboardsPointValue => 'Ogni punto mostra';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Massimo';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Minimo';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Primo';
+
+  @override
+  String get nativeDashboardsPointLast => 'Ultimo';
+
+  @override
+  String get nativeDashboardsStateSize => 'Dimensione del valore';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Proporzioni';
+
+  @override
+  String get nativeDashboardsIconSize => 'Dimensione icone';
+
+  @override
+  String get nativeDashboardsStack => 'Pila';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Schede una sotto l\'altra o affiancate, riunite in un\'unica scheda.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Mostra come un\'unica scheda';
+
+  @override
+  String get nativeDashboardsStackCards => 'Schede';
+
+  @override
+  String get nativeDashboardsGauge => 'Indicatore';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Il valore di un sensore su un quadrante o una barra.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Classico';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Anello';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Barra';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Lancetta';
+
+  @override
+  String get nativeDashboardsUnit => 'Unità';
+
+  @override
+  String get nativeDashboardsGraphMin => 'Min';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Media';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Max';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => 'Posizione delle funzioni';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'In linea';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Inferiore';
 
   @override

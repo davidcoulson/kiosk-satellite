@@ -86,6 +86,26 @@ class DashboardHaSocket {
   /// True while authenticated.
   final connected = ValueNotifier<bool>(false);
 
+  /// Why the last attempt to connect failed, as the error said it, or null
+  /// once a connection opens. The Overview shows it beside Connecting.
+  final failure = ValueNotifier<String?>(null);
+
+  /// Notes why an attempt to reach [at] failed: in the log once and again
+  /// only when the reason changes, so a connection that keeps failing the
+  /// same way says so once, not on every retry.
+  void _failed(String at, Object error) {
+    var reason = '$error'.split('\n').first.trim();
+    // The channel wraps the socket's own error.
+    reason = reason.replaceFirst(RegExp(r'^WebSocketChannelException:\s*'), '');
+    if (reason.isEmpty) reason = error.runtimeType.toString();
+    if (failure.value == reason) return;
+    failure.value = reason;
+    log.warn(
+      'dashboards',
+      'Native dashboards could not connect to Home Assistant at $at: $reason',
+    );
+  }
+
   /// From this many characters on, a frame is decoded off the UI thread.
   @visibleForTesting
   static int offThreadFrom = 64 * 1024;
@@ -110,6 +130,12 @@ class DashboardHaSocket {
   /// display precision.
   int? _registrySub;
   Timer? _precisionsSoon;
+
+  /// The display precisions known, by sensor, the sensors already asked
+  /// about on this connection and those whose registry entry changed since.
+  final _precisions = <String, int>{};
+  final _precisionsAsked = <String>{};
+  final _precisionsDue = <String>{};
   Set<String> _subscribed = const {};
   bool _running = false;
   Timer? _retry;
@@ -144,6 +170,7 @@ class DashboardHaSocket {
       unawaited(_connect());
     } else if (connected.value) {
       _subscribe();
+      _askPrecisions();
     }
   }
 
@@ -271,19 +298,33 @@ class DashboardHaSocket {
         .replaceFirst(RegExp('^https://'), 'wss://')
         .replaceFirst(RegExp('^http://'), 'ws://');
     final WebSocketChannel channel;
+    final at = '$ws/api/websocket';
     try {
-      channel = _channelFactory(Uri.parse('$ws/api/websocket'));
-    } catch (_) {
+      channel = _channelFactory(Uri.parse(at));
+    } catch (e) {
+      _failed(at, e);
       _reconnectSoon();
       return;
     }
     _channel = channel;
-    void lost() {
+    void lost([Object? error]) {
       if (generation != _generation) return;
       if (connected.value) {
         log.warn(
           'dashboards',
           'Home Assistant connection for native dashboards lost, reconnecting',
+        );
+      } else {
+        // Closed before Home Assistant let it in: the handshake failed, or
+        // the server hung up, as a proxy that does not pass WebSockets on.
+        final code = channel.closeCode;
+        _failed(
+          at,
+          error ??
+              (code == null
+                  ? 'closed before signing in'
+                  : 'closed before signing in, code $code'
+                        '${channel.closeReason == null || channel.closeReason!.isEmpty ? '' : ' (${channel.closeReason})'}'),
         );
       }
       _drop();
@@ -331,11 +372,11 @@ class DashboardHaSocket {
               if (identical(_decoding, mine)) _decoding = null;
             });
       },
-      onError: (Object _) => lost(),
+      onError: (Object e) => lost(e),
       onDone: lost,
       cancelOnError: true,
     );
-    unawaited(channel.ready.then<void>((_) {}, onError: (Object _) => lost()));
+    unawaited(channel.ready.then<void>((_) {}, onError: (Object e) => lost(e)));
   }
 
   void _onFrame(WebSocketChannel channel, Map frame, String key) {
@@ -344,6 +385,7 @@ class DashboardHaSocket {
         channel.sink.add(jsonEncode({'type': 'auth', 'access_token': key}));
       case 'auth_ok':
         connected.value = true;
+        failure.value = null;
         _retrySeconds = 1;
         log.info(
           'dashboards',
@@ -360,6 +402,7 @@ class DashboardHaSocket {
           'dashboards',
           'Home Assistant refused the token for native dashboards',
         );
+        failure.value = 'auth_invalid: Home Assistant refused the token';
         _running = false;
         _drop();
       case 'result':
@@ -381,13 +424,20 @@ class DashboardHaSocket {
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
         } else if (frame['id'] == _registrySub) {
-          // A run of registry changes, as while an integration loads,
+          // A sensor on screen whose entry changed, perhaps its Display
+          // precision. A run of changes, as while an integration loads,
           // asks once.
-          _precisionsSoon?.cancel();
-          _precisionsSoon = Timer(
-            const Duration(seconds: 2),
-            () => unawaited(_fetchPrecisions()),
-          );
+          if (frame['event'] case {
+            'data': {'entity_id': final String id},
+          } when _wanted.contains(id) && _hasPrecision(id)) {
+            _precisionsDue.add(id);
+            _precisionsSoon?.cancel();
+            _precisionsSoon = Timer(const Duration(seconds: 2), () {
+              final due = _precisionsDue.toList();
+              _precisionsDue.clear();
+              unawaited(_fetchPrecisions(due));
+            });
+          }
         } else if (frame['event'] is Map) {
           for (final e in _subIds.entries) {
             if (e.value == frame['id']) {
@@ -523,12 +573,13 @@ class DashboardHaSocket {
     onTranslations!(words);
   }
 
-  /// Fetches the display precisions now and again when the entity registry
-  /// changes.
+  /// Fetches the display precisions of the sensors on screen now, of those
+  /// that come on screen later and of those whose registry entry changes.
   void _watchPrecisions() {
     final channel = _channel;
     if (onPrecisions == null || channel == null) return;
-    unawaited(_fetchPrecisions());
+    _precisionsAsked.clear();
+    _askPrecisions();
     final id = _nextId++;
     _registrySub = id;
     channel.sink.add(
@@ -540,21 +591,61 @@ class DashboardHaSocket {
     );
   }
 
-  Future<void> _fetchPrecisions() async {
+  /// Only a sensor has a display precision in Home Assistant.
+  static bool _hasPrecision(String id) => id.startsWith('sensor.');
+
+  /// Asks for the display precision of the sensors on screen not asked
+  /// about yet on this connection.
+  void _askPrecisions() {
+    if (onPrecisions == null || !connected.value) return;
+    final ids = [
+      for (final id in _wanted)
+        if (_hasPrecision(id) && !_precisionsAsked.contains(id)) id,
+    ];
+    if (ids.isEmpty) return;
+    _precisionsAsked.addAll(ids);
+    unawaited(_fetchPrecisions(ids));
+  }
+
+  /// The registry entries of [ids] only, a few KB, where the whole
+  /// registry for display runs past a megabyte in a big home. The one a
+  /// person set wins over the integration's suggestion, as in Home
+  /// Assistant's own frontend.
+  Future<void> _fetchPrecisions(List<String> ids) async {
+    if (ids.isEmpty) return;
     final result = await call({
-      'type': 'config/entity_registry/list_for_display',
+      'type': 'config/entity_registry/get_entries',
+      'entity_ids': ids,
     });
-    if (result?['result'] case {'entities': final List rows}) {
-      onPrecisions!({
-        for (final r in rows)
-          if (r case {'ei': final String id, 'dp': final int dp}) id: dp,
-      });
+    final entries = result?['result'];
+    if (entries is! Map) {
+      // Asked again on the next view or connection.
+      _precisionsAsked.removeAll(ids);
+      return;
     }
+    var changed = false;
+    for (final id in ids) {
+      final precision = switch (entries[id]) {
+        {'options': {'sensor': final Map sensor}} =>
+          sensor['display_precision'] ?? sensor['suggested_display_precision'],
+        _ => null,
+      };
+      if (precision is int) {
+        if (_precisions[id] != precision) {
+          _precisions[id] = precision;
+          changed = true;
+        }
+      } else if (_precisions.remove(id) != null) {
+        changed = true;
+      }
+    }
+    if (changed) onPrecisions!(Map.unmodifiable(_precisions));
   }
 
   void _drop() {
     _generation++;
     _precisionsSoon?.cancel();
+    _precisionsDue.clear();
     _registrySub = null;
     unawaited(_listener?.cancel());
     _listener = null;
@@ -587,5 +678,6 @@ class DashboardHaSocket {
   void dispose() {
     stop();
     connected.dispose();
+    failure.dispose();
   }
 }

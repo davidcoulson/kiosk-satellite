@@ -11370,6 +11370,96 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMarginLeft => '左';
 
   @override
+  String get nativeDashboardsGraphExtrema => '最低和最高';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => '平均值';
+
+  @override
+  String get nativeDashboardsLineColor => '线条颜色';
+
+  @override
+  String get nativeDashboardsColorThresholds => '按数值着色';
+
+  @override
+  String get nativeDashboardsAddColor => '添加颜色';
+
+  @override
+  String get nativeDashboardsPointsPerHour => '每小时点数';
+
+  @override
+  String get nativeDashboardsPointValue => '每个点显示';
+
+  @override
+  String get nativeDashboardsPointHighest => '最高';
+
+  @override
+  String get nativeDashboardsPointLowest => '最低';
+
+  @override
+  String get nativeDashboardsPointFirst => '第一个';
+
+  @override
+  String get nativeDashboardsPointLast => '最后一个';
+
+  @override
+  String get nativeDashboardsStateSize => '数值大小';
+
+  @override
+  String get nativeDashboardsAspectRatio => '宽高比';
+
+  @override
+  String get nativeDashboardsIconSize => '图标大小';
+
+  @override
+  String get nativeDashboardsStack => '堆叠';
+
+  @override
+  String get nativeDashboardsStackHint => '上下或并排排列的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsStackFrame => '显示为一张卡片';
+
+  @override
+  String get nativeDashboardsStackCards => '卡片';
+
+  @override
+  String get nativeDashboardsGauge => '仪表';
+
+  @override
+  String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
+
+  @override
+  String get nativeDashboardsGaugeClassic => '经典';
+
+  @override
+  String get nativeDashboardsGaugeRing => '圆环';
+
+  @override
+  String get nativeDashboardsGaugeBar => '条形';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => '指针';
+
+  @override
+  String get nativeDashboardsUnit => '单位';
+
+  @override
+  String get nativeDashboardsGraphMin => '最低';
+
+  @override
+  String get nativeDashboardsGraphAverage => '平均';
+
+  @override
+  String get nativeDashboardsGraphMax => '最高';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => '功能位置';
+
+  @override
+  String get nativeDashboardsFeaturesInline => '同一行';
+
+  @override
   String get nativeDashboardsMarginBottom => '下';
 
   @override
@@ -29821,6 +29911,96 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsMarginLeft => '左';
+
+  @override
+  String get nativeDashboardsGraphExtrema => '最低和最高';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => '平均值';
+
+  @override
+  String get nativeDashboardsLineColor => '线条颜色';
+
+  @override
+  String get nativeDashboardsColorThresholds => '按数值着色';
+
+  @override
+  String get nativeDashboardsAddColor => '添加颜色';
+
+  @override
+  String get nativeDashboardsPointsPerHour => '每小时点数';
+
+  @override
+  String get nativeDashboardsPointValue => '每个点显示';
+
+  @override
+  String get nativeDashboardsPointHighest => '最高';
+
+  @override
+  String get nativeDashboardsPointLowest => '最低';
+
+  @override
+  String get nativeDashboardsPointFirst => '第一个';
+
+  @override
+  String get nativeDashboardsPointLast => '最后一个';
+
+  @override
+  String get nativeDashboardsStateSize => '数值大小';
+
+  @override
+  String get nativeDashboardsAspectRatio => '宽高比';
+
+  @override
+  String get nativeDashboardsIconSize => '图标大小';
+
+  @override
+  String get nativeDashboardsStack => '堆叠';
+
+  @override
+  String get nativeDashboardsStackHint => '上下或并排排列的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsStackFrame => '显示为一张卡片';
+
+  @override
+  String get nativeDashboardsStackCards => '卡片';
+
+  @override
+  String get nativeDashboardsGauge => '仪表';
+
+  @override
+  String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
+
+  @override
+  String get nativeDashboardsGaugeClassic => '经典';
+
+  @override
+  String get nativeDashboardsGaugeRing => '圆环';
+
+  @override
+  String get nativeDashboardsGaugeBar => '条形';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => '指针';
+
+  @override
+  String get nativeDashboardsUnit => '单位';
+
+  @override
+  String get nativeDashboardsGraphMin => '最低';
+
+  @override
+  String get nativeDashboardsGraphAverage => '平均';
+
+  @override
+  String get nativeDashboardsGraphMax => '最高';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => '功能位置';
+
+  @override
+  String get nativeDashboardsFeaturesInline => '同一行';
 
   @override
   String get nativeDashboardsMarginBottom => '下';

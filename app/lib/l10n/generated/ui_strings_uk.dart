@@ -11999,6 +11999,98 @@ class UiStringsUk extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Зліва';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Мін. і макс.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Середнє';
+
+  @override
+  String get nativeDashboardsLineColor => 'Колір лінії';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Кольори за значенням';
+
+  @override
+  String get nativeDashboardsAddColor => 'Додати колір';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Точок на годину';
+
+  @override
+  String get nativeDashboardsPointValue => 'Кожна точка показує';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Найвище';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Найнижче';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Перше';
+
+  @override
+  String get nativeDashboardsPointLast => 'Останнє';
+
+  @override
+  String get nativeDashboardsStateSize => 'Розмір значення';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Співвідношення сторін';
+
+  @override
+  String get nativeDashboardsIconSize => 'Розмір значків';
+
+  @override
+  String get nativeDashboardsStack => 'Стос';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Картки одна під одною або поруч, зібрані в одну картку.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Показувати як одну картку';
+
+  @override
+  String get nativeDashboardsStackCards => 'Картки';
+
+  @override
+  String get nativeDashboardsGauge => 'Шкала';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Значення сенсора на шкалі або смузі.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Класичний';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Кільце';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Смуга';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Стрілка';
+
+  @override
+  String get nativeDashboardsUnit => 'Одиниця';
+
+  @override
+  String get nativeDashboardsGraphMin => 'Мін';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Сер';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Макс';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => 'Розташування функцій';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'В один рядок';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Знизу';
 
   @override

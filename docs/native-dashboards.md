@@ -79,8 +79,8 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Light, Light studio, Thermostat, Cover, Button, Mini media player and Music dial |
-| Information | Sensor, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
-| Layout | Heading, Navigation, Picture and Markdown |
+| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
+| Layout | Heading, Navigation, Picture, Markdown and Stack |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
 
@@ -93,6 +93,26 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 **Music dial** is a media player with a volume dial around its album art, the track, its progress and the buttons the player supports, beside the dial on a card 520 wide or more. A tap on the art opens more info. **Favorites** takes one button a line: a name, a media content ID and an optional type, such as `Jazz | library://playlist/12 | playlist`.
 
 **Look** is the dashboard's skin by default, or one of the cards' own: Graphite, Midnight, Paper, Ember, Ocean, Forest and High contrast; Automatic (Midnight in the dark theme, Paper in the light one); the seasonal Thanksgiving, Christmas, Winter, New Year and Birthday, with moving art behind the controls and a dressed-up dial; and US holidays, which picks the seasonal look by the date and is Automatic the rest of the year. **Birthdays** takes dates as `MM-DD` on which the card wears Birthday. The art stands still when the device asks for less motion. Birthdays stay home when a dashboard is exported without entity IDs.
+
+### Gauges
+
+A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless you set them. Its **Style** picks how:
+
+- **Classic** is Home Assistant's half circle, with the value inside it.
+- **Ring** is a ring open at the bottom, like the Thermostat card's dial.
+- **Bar** is a straight bar with the name and value above it.
+
+**Colors by value** colors the gauge by the range the value is in. Each color applies from its value up to the next one. **Needle** shows every color range along the gauge and points a needle at the value. **Unit** replaces the entity's own unit.
+
+A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
+
+### Stacks
+
+A **Stack** keeps several cards together as one card, which moves, sizes and copies as one. Its **Layout** puts them one under the other (**Vertical**) or side by side in equal widths (**Horizontal**). **Show as one card** draws them inside a single card with no gaps between them, such as a graph and a list of entities in one panel.
+
+The stack's **Cards** list adds, orders and removes its cards. Tap one to open its own settings, then **Back** to return to the stack. Each card keeps its own tap and hold actions and its visibility conditions. A stack cannot hold another stack.
+
+A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards shows them as stacks.
 
 ### Tap and hold
 

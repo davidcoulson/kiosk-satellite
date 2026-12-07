@@ -44972,6 +44972,358 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsGraphExtrema": "Min. et max.",
+  "@nativeDashboardsGraphExtrema": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the lowest and highest reading of the hours shown, with when each was read, under the state. Off by default, as mini-graph-card's extrema.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphAverageShown": "Moyenne",
+  "@nativeDashboardsGraphAverageShown": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show beside Name, Icon, State, Legend and Fill: shows the average of the hours shown under the state. Off by default, as mini-graph-card's average.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLineColor": "Couleur de la ligne",
+  "@nativeDashboardsLineColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: the color of the graph's line, used when the entity has no color of its own and no colors by value apply.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorThresholds": "Couleurs selon la valeur",
+  "@nativeDashboardsColorThresholds": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting, a list of colors each with the value it starts at: the line and its fill take the color of the value they show, blending between them, as mini-graph-card's color_thresholds.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddColor": "Ajouter une couleur",
+  "@nativeDashboardsAddColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under Colors by value in Mini graph card settings that adds another color and the value it starts at.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointsPerHour": "Points par heure",
+  "@nativeDashboardsPointsPerHour": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: how many points the graph draws for each hour, each combining the readings of its time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointValue": "Chaque point montre",
+  "@nativeDashboardsPointValue": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: what a point of the graph shows of the readings it combines. Choices: Average, Highest, Lowest, First, Last.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointHighest": "Plus haut",
+  "@nativeDashboardsPointHighest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the highest reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointLowest": "Plus bas",
+  "@nativeDashboardsPointLowest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the lowest reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointFirst": "Premier",
+  "@nativeDashboardsPointFirst": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the first reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPointLast": "Dernier",
+  "@nativeDashboardsPointLast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Each point shows in Mini graph card settings: the last reading of the point's time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStateSize": "Taille de la valeur",
+  "@nativeDashboardsStateSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card setting: the size of the value shown above the graph, in percent of its usual size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAspectRatio": "Format d'image",
+  "@nativeDashboardsAspectRatio": {
+    "context": "Native Dashboards:Editor",
+    "description": "Camera card setting: the shape of the card, such as 16:9 or 4:3. Auto follows the video.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsIconSize": "Taille des icônes",
+  "@nativeDashboardsIconSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Navigation card setting: the size of the icons on its buttons, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStack": "Pile",
+  "@nativeDashboardsStack": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Stack card in Add card, as Home Assistant's vertical and horizontal stack: several cards kept together as one card, one above the other or side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStackHint": "Des cartes les unes sous les autres ou côte à côte, réunies en une seule carte.",
+  "@nativeDashboardsStackHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Stack card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStackFrame": "Afficher comme une seule carte",
+  "@nativeDashboardsStackFrame": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack card setting: draws the stack's cards inside one card with no gaps between them, instead of each with its own card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsStackCards": "Cartes",
+  "@nativeDashboardsStackCards": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack card settings: the group and list of the cards inside the stack, each opened by a tap to change its own settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGauge": "Jauge",
+  "@nativeDashboardsGauge": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Gauge card in Add card, as Home Assistant's gauge card: a sensor's value drawn on a dial or a bar.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeHint": "La valeur d'un capteur sur un cadran ou une barre.",
+  "@nativeDashboardsGaugeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Gauge card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeClassic": "Classique",
+  "@nativeDashboardsGaugeClassic": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card Style choice: Home Assistant's half circle gauge.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeRing": "Anneau",
+  "@nativeDashboardsGaugeRing": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card Style choice: a ring open at the bottom, as a thermostat's dial. A noun, the shape, not the verb.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeBar": "Barre",
+  "@nativeDashboardsGaugeBar": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card Style choice: a straight horizontal bar filled up to the value. A noun, the shape.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGaugeNeedle": "Aiguille",
+  "@nativeDashboardsGaugeNeedle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card setting: shows every color range along the gauge with a needle pointing at the value, as Home Assistant's gauge needle option.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUnit": "Unité",
+  "@nativeDashboardsUnit": {
+    "context": "Native Dashboards:Editor",
+    "description": "Gauge card setting: the unit shown after the value, such as kWh. Left empty, the entity's own unit shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsGraphMin": "Min",
+  "@nativeDashboardsGraphMin": {
+    "context": "Native Dashboards:Cards",
+    "description": "Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphAverage": "Moy",
+  "@nativeDashboardsGraphAverage": {
+    "context": "Native Dashboards:Cards",
+    "description": "Mini graph card: label over the average of the hours shown, as mini-graph-card's average. Keep it short, an abbreviation is fine.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphMax": "Max",
+  "@nativeDashboardsGraphMax": {
+    "context": "Native Dashboards:Cards",
+    "description": "Mini graph card: label over the highest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFeaturesPosition": "Position des fonctionnalités",
+  "@nativeDashboardsFeaturesPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile card setting, shown once a feature such as Brightness is on: whether the features sit under the tile's name (Bottom) or the first one beside it (Inline), as Home Assistant's tile card offers.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFeaturesInline": "En ligne",
+  "@nativeDashboardsFeaturesInline": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Features position on a Tile card: the first feature, such as a brightness slider, sits beside the tile's name in the same row. The other choice is Bottom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsMarginBottom": "Bas",
   "@nativeDashboardsMarginBottom": {
     "context": "Native Dashboards:Editor",

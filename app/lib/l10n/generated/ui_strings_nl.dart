@@ -12014,6 +12014,98 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Links';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Min. en max.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Gemiddelde';
+
+  @override
+  String get nativeDashboardsLineColor => 'Lijnkleur';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Kleuren per waarde';
+
+  @override
+  String get nativeDashboardsAddColor => 'Kleur toevoegen';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Punten per uur';
+
+  @override
+  String get nativeDashboardsPointValue => 'Elk punt toont';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Hoogste';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Laagste';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Eerste';
+
+  @override
+  String get nativeDashboardsPointLast => 'Laatste';
+
+  @override
+  String get nativeDashboardsStateSize => 'Grootte van de waarde';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Beeldverhouding';
+
+  @override
+  String get nativeDashboardsIconSize => 'Pictogramgrootte';
+
+  @override
+  String get nativeDashboardsStack => 'Stapel';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Kaarten onder of naast elkaar, samen als één kaart.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Als één kaart tonen';
+
+  @override
+  String get nativeDashboardsStackCards => 'Kaarten';
+
+  @override
+  String get nativeDashboardsGauge => 'Meter';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'De waarde van een sensor op een wijzerplaat of balk.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Klassiek';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Ring';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Balk';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Naald';
+
+  @override
+  String get nativeDashboardsUnit => 'Eenheid';
+
+  @override
+  String get nativeDashboardsGraphMin => 'Min';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Gem';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Max';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => 'Positie van functies';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'Op één regel';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Onder';
 
   @override

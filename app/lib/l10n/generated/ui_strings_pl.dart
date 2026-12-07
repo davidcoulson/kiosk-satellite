@@ -12012,6 +12012,98 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsMarginLeft => 'Lewy';
 
   @override
+  String get nativeDashboardsGraphExtrema => 'Min. i maks.';
+
+  @override
+  String get nativeDashboardsGraphAverageShown => 'Średnia';
+
+  @override
+  String get nativeDashboardsLineColor => 'Kolor linii';
+
+  @override
+  String get nativeDashboardsColorThresholds => 'Kolory według wartości';
+
+  @override
+  String get nativeDashboardsAddColor => 'Dodaj kolor';
+
+  @override
+  String get nativeDashboardsPointsPerHour => 'Punkty na godzinę';
+
+  @override
+  String get nativeDashboardsPointValue => 'Każdy punkt pokazuje';
+
+  @override
+  String get nativeDashboardsPointHighest => 'Najwyższa';
+
+  @override
+  String get nativeDashboardsPointLowest => 'Najniższa';
+
+  @override
+  String get nativeDashboardsPointFirst => 'Pierwsza';
+
+  @override
+  String get nativeDashboardsPointLast => 'Ostatnia';
+
+  @override
+  String get nativeDashboardsStateSize => 'Rozmiar wartości';
+
+  @override
+  String get nativeDashboardsAspectRatio => 'Proporcje obrazu';
+
+  @override
+  String get nativeDashboardsIconSize => 'Rozmiar ikon';
+
+  @override
+  String get nativeDashboardsStack => 'Stos';
+
+  @override
+  String get nativeDashboardsStackHint =>
+      'Karty jedna pod drugą lub obok siebie, połączone w jedną kartę.';
+
+  @override
+  String get nativeDashboardsStackFrame => 'Pokaż jako jedną kartę';
+
+  @override
+  String get nativeDashboardsStackCards => 'Karty';
+
+  @override
+  String get nativeDashboardsGauge => 'Wskaźnik';
+
+  @override
+  String get nativeDashboardsGaugeHint =>
+      'Wartość czujnika na tarczy lub pasku.';
+
+  @override
+  String get nativeDashboardsGaugeClassic => 'Klasyczny';
+
+  @override
+  String get nativeDashboardsGaugeRing => 'Pierścień';
+
+  @override
+  String get nativeDashboardsGaugeBar => 'Pasek';
+
+  @override
+  String get nativeDashboardsGaugeNeedle => 'Wskazówka';
+
+  @override
+  String get nativeDashboardsUnit => 'Jednostka';
+
+  @override
+  String get nativeDashboardsGraphMin => 'Min';
+
+  @override
+  String get nativeDashboardsGraphAverage => 'Śr.';
+
+  @override
+  String get nativeDashboardsGraphMax => 'Maks';
+
+  @override
+  String get nativeDashboardsFeaturesPosition => 'Położenie funkcji';
+
+  @override
+  String get nativeDashboardsFeaturesInline => 'W jednym wierszu';
+
+  @override
   String get nativeDashboardsMarginBottom => 'Dolny';
 
   @override
