@@ -13093,6 +13093,64 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
+  String get nativeDashboardsFloorPlan => 'Floor plan';
+
+  @override
+  String get nativeDashboardsFloorPlanHint =>
+      'A house plan with the room of each tracked person, pet or device lit up';
+
+  @override
+  String get nativeDashboardsFloorPlanAttribute => 'Room attribute';
+
+  @override
+  String get nativeDashboardsFloorPlanRooms => 'Rooms';
+
+  @override
+  String get nativeDashboardPopupFailed =>
+      'This popup could not be drawn. Tap to close it.';
+
+  @override
+  String get nativeDashboardsFloorPlanUpload => 'Upload picture';
+
+  @override
+  String get nativeDashboardsFloorPlanDraw => 'Draw rooms';
+
+  @override
+  String get nativeDashboardsFloorPlanRoomName => 'Area id or name';
+
+  @override
+  String get nativeDashboardsFloorPlanFinishRoom => 'Finish room';
+
+  @override
+  String get nativeDashboardsFloorPlanUndo => 'Undo point';
+
+  @override
+  String get nativeDashboardsFloorPlanDrawHelp =>
+      'Click the corners of a room on the picture, give it the area id or name, then Finish room.';
+
+  @override
+  String get nativeDashboardsFloorPlanNoPicture =>
+      'Set the picture first: upload one, or give a full http or https address.';
+
+  @override
+  String get nativeDashboardsFloorPlanImageBlue => 'Blue picture';
+
+  @override
+  String get nativeDashboardsFloorPlanLook => 'Look';
+
+  @override
+  String get nativeDashboardsFloorPlanLookAuto => 'Follow the skin';
+
+  @override
+  String get nativeDashboardsFloorPlanLookWhite => 'White';
+
+  @override
+  String get nativeDashboardsFloorPlanLookBlue => 'Blue';
+
+  @override
+  String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
 
   @override

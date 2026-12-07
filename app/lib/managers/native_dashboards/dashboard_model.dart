@@ -44,6 +44,7 @@ const nativeCardTypes = {
   'todo-list',
   'weather-forecast',
   'gauge',
+  'floor-plan',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -492,6 +493,8 @@ class DashboardCard {
     'media-control' => (12, 3),
     'calendar' || 'todo-list' => (6, 4),
     'weather-forecast' => (6, 2),
+    // A house plan across the section, tall enough to read its rooms.
+    'floor-plan' => (12, 6),
     // A tile is one row, plus one for each feature row it shows, none
     // when its feature sits beside the name. A vertical tile takes a
     // second row for its icon over its name.

@@ -83,6 +83,16 @@ Map<String, Object?>? kioskLinkAction(String url) {
       if (args.length == 2) 'view': args[1]!.toLowerCase(),
     };
   }
+  // ks://popup/<dashboard> and ks://popup/<dashboard>/<view> show a native
+  // dashboard's cards in a popup over the screen, not in place of it.
+  if (name == 'popup') {
+    if (args.isEmpty || args.length > 2) return null;
+    return {
+      'type': 'native_popup',
+      'dashboard': arg!.toLowerCase(),
+      if (args.length == 2) 'view': args[1]!.toLowerCase(),
+    };
+  }
   if (args.length > 1) return null;
 
   switch (name) {

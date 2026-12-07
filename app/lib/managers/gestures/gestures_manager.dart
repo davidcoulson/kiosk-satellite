@@ -649,6 +649,12 @@ class GesturesManager extends Manager {
           'path': a['path'],
           if (a['view'] is String) 'view': a['view'],
         });
+      case 'native_popup':
+        // A ks://popup link: a dashboard's cards in a popup over the screen.
+        return _run('showPopup', {
+          'dashboard': a['dashboard'],
+          if (a['view'] is String) 'view': a['view'],
+        });
       case 'ha_script':
       case 'ha_automation':
         // Both take variables: script.turn_on as the script's, and

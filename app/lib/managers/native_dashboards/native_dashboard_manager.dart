@@ -20,6 +20,7 @@ import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_media.dart';
 import 'dashboard_model.dart';
+import 'dashboard_popup.dart';
 import 'dashboard_socket.dart';
 import 'drive_time.dart';
 import 'entity_store.dart';
@@ -499,6 +500,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     });
     homeViewPath.addListener(_follow);
     moreInfo.addListener(_follow);
+    popup.addListener(_follow);
+    // A popup that asked to go with the voice session goes when it ends.
+    _voice = bus.on<VoiceInteractionChanged>().listen((e) {
+      if (!e.active && popup.value?.closeOnVoiceEnd == true) closePopup();
+    });
     _follow();
   }
 
@@ -626,6 +632,81 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   String? moreInfoOpens;
 
   void closeMoreInfo() => moreInfo.value = null;
+
+  /// The answer popup on screen, if any: a few cards over whatever is
+  /// showing, for a voice answer such as a movie or where the cat is.
+  final popup = ValueNotifier<DashboardPopup?>(null);
+  int _popupSerial = 0;
+  Timer? _popupTimer;
+
+  /// Shows a popup of [cards], or of the cards of [dashboard]'s [view], over
+  /// the kiosk, in place of one already up. Null when it is up, else why
+  /// not: `kiosk_editing`, `no such dashboard` or what is wrong with the
+  /// cards, size or timeout.
+  String? showPopup({
+    List<Map<String, Object?>>? cards,
+    String? dashboard,
+    String? view,
+    String? title,
+    Object? size,
+    Object? timeout,
+    bool closeOnVoiceEnd = false,
+  }) {
+    // The editor stays over everything until Done or Discard, so a popup
+    // under it would not be seen, and one over it would hide the edits.
+    if (editor.value case final e?)
+      return 'kiosk_editing: ${e.dashboard.title}';
+    final List<DashboardCard> shown;
+    if (cards != null) {
+      shown = [
+        for (final (i, c) in cards.indexed)
+          DashboardCard.fromJson(c, 'popup/$i'),
+      ];
+    } else {
+      final d = byPath((dashboard ?? '').toLowerCase());
+      if (d == null) return 'no such dashboard';
+      final v = d.view(view?.toLowerCase());
+      shown = [
+        for (final s in v.sections) ...s.cards,
+      ].take(maxPopupCards).toList();
+      if (shown.isEmpty) return 'no cards';
+    }
+    final sized = popupSizeOf(size);
+    if (sized == null) return 'size must be small, medium or large';
+    final Duration? after;
+    try {
+      after = popupTimeoutOf(timeout);
+    } on FormatException catch (e) {
+      return e.message;
+    }
+    final heading = title?.trim() ?? '';
+    if (heading.length > maxPopupTitle) return 'title too long';
+    _popupTimer?.cancel();
+    final id = ++_popupSerial;
+    popup.value = DashboardPopup(
+      id: id,
+      cards: shown,
+      title: heading.isEmpty ? null : heading,
+      size: sized,
+      timeout: after,
+      closeOnVoiceEnd: closeOnVoiceEnd,
+    );
+    if (after != null) {
+      // A timer of an earlier popup must never close this one.
+      _popupTimer = Timer(after, () {
+        if (popup.value?.id == id) closePopup();
+      });
+    }
+    bus.publish(const PopupChanged(showing: true));
+    return null;
+  }
+
+  void closePopup() {
+    _popupTimer?.cancel();
+    if (popup.value == null) return;
+    popup.value = null;
+    bus.publish(const PopupChanged(showing: false));
+  }
 
   /// Saves [doc], replacing the dashboard with the same id. Refuses a path
   /// another dashboard has. While the fleet shares dashboards with this
@@ -939,6 +1020,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
+    // The cards of an answer popup.
+    ...?popup.value?.entityIds,
     ..._previewIds,
     // Entities a template card reads besides its own.
     for (final held in _heldIds.values) ...held,
@@ -1837,6 +1920,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final networkUp = ValueNotifier<bool>(true);
   Timer? _unreachableGrace;
   StreamSubscription<NetworkStateChanged>? _network;
+  StreamSubscription<VoiceInteractionChanged>? _voice;
 
   void _reachMoved() {
     // Connected, or with nothing on screen that wants a connection.
@@ -1911,6 +1995,70 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             return ok
                 ? const CommandResult.ok()
                 : const CommandResult.fail('no such dashboard');
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'showPopup',
+          description:
+              'Show a small card dashboard over whatever is on screen, '
+              'without replacing it: the answer to a voice question. A new '
+              'popup replaces the one up.',
+          params: const {
+            'cards':
+                'the cards as a JSON or YAML list (the native dashboard '
+                'card schema), up to 12',
+            'dashboard':
+                'instead of cards: a stored dashboard path, whose view is '
+                'shown',
+            'view': 'optional: the view path of that dashboard',
+            'title': 'optional heading',
+            'timeout': 'optional seconds until it closes by itself, 0 for none',
+            'size': 'small, medium (default) or large',
+            'close_on_voice_end':
+                'optional: close it when the voice session ends',
+          },
+          handler: (p) async {
+            final raw = p['cards'];
+            List<Map<String, Object?>>? cards;
+            try {
+              if (raw is String && raw.trim().isNotEmpty) {
+                cards = parsePopupCards(raw);
+              } else if (raw is List || raw is Map) {
+                cards = normalizePopupCards(raw);
+              }
+            } on FormatException catch (e) {
+              return CommandResult.fail(e.message);
+            }
+            final dashboard = '${p['dashboard'] ?? ''}'.trim();
+            if (cards == null && dashboard.isEmpty) {
+              return const CommandResult.fail('cards or dashboard required');
+            }
+            final error = showPopup(
+              cards: cards,
+              dashboard: dashboard,
+              view: p['view'] as String?,
+              title: p['title'] as String?,
+              size: p['size'],
+              timeout: p['timeout'],
+              closeOnVoiceEnd:
+                  p['close_on_voice_end'] == true ||
+                  p['close_on_voice_end'] == 'true',
+            );
+            return error == null
+                ? const CommandResult.ok()
+                : CommandResult.fail(error);
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'closePopup',
+          description: 'Close the answer popup, if one is up.',
+          handler: (_) async {
+            closePopup();
+            return const CommandResult.ok();
           },
         ),
       )
@@ -2274,6 +2422,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     socket.connected.removeListener(_reachMoved);
     _unreachableGrace?.cancel();
     await _network?.cancel();
+    await _voice?.cancel();
+    _popupTimer?.cancel();
     _cacheWrite?.cancel();
     socket.dispose();
     entities.dispose();
@@ -2287,6 +2437,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     words.dispose();
     precisions.dispose();
     moreInfo.dispose();
+    popup.dispose();
     editor.value?.dispose();
     editor.dispose();
     themeId.dispose();

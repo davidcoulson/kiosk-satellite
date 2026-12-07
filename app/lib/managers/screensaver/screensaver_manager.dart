@@ -490,6 +490,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// to the brightness it saved while one is up: a message nobody can read
   /// is not a message (issue #278).
   bool _notificationShowing = false;
+  bool _notesUp = false;
+  bool _popupUp = false;
 
   /// Whether the card of an announcement from Home Assistant is on screen.
   /// The screensaver stays up under it (issue #1441), lit so the card can
@@ -847,8 +849,15 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     // The last known reading stands until the sensor speaks, so the face
     // starts in the colors it left off in.
     _reviewNight();
+    // A notification or an answer popup lifts the dimming; it drops once
+    // neither is up.
     bus.on<NotificationsChanged>().listen((e) {
-      unawaited(_onNotificationsChanged(e.showing));
+      _notesUp = e.showing;
+      unawaited(_onNotificationsChanged(_notesUp || _popupUp));
+    });
+    bus.on<PopupChanged>().listen((e) {
+      _popupUp = e.showing;
+      unawaited(_onNotificationsChanged(_notesUp || _popupUp));
     });
     bus.on<IntercomStateChanged>().listen((e) {
       unawaited(

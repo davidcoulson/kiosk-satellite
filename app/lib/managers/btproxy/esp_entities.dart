@@ -15,6 +15,8 @@ import '../gestures/remote_keys_manager.dart' show remoteKeyEventTypes;
 import '../intercom/intercom_sensors.dart';
 import 'dashboard_views.dart';
 import '../home_assistant/custom_pages.dart';
+import '../native_dashboards/dashboard_model.dart' show dashboardPathPattern;
+import '../native_dashboards/dashboard_popup.dart';
 import 'interaction_stamp.dart';
 import '../sendspin/music_assistant_api.dart';
 import '../settings/definitions.dart' as defs;
@@ -2125,6 +2127,25 @@ class EspEntitySurface {
         {'name': 'id', 'type': 'int'},
       ],
     },
+    // A few cards in a popup over the screen, for a voice answer: a movie,
+    // a recipe, where the cat is. Either the cards (JSON or YAML text, the
+    // native dashboard card schema) or a stored dashboard and its view.
+    // Every argument but `close_on_voice_end` is text or a number an action
+    // cannot leave out: empty is "none", a timeout of 0 or less stays up
+    // until closed, and an empty size is medium.
+    {
+      'name': 'popup',
+      'args': [
+        {'name': 'cards', 'type': 'string'},
+        {'name': 'dashboard', 'type': 'string'},
+        {'name': 'view', 'type': 'string'},
+        {'name': 'title', 'type': 'string'},
+        {'name': 'timeout', 'type': 'int'},
+        {'name': 'size', 'type': 'string'},
+        {'name': 'close_on_voice_end', 'type': 'bool'},
+      ],
+    },
+    {'name': 'popup_close', 'args': []},
     // The players the Now Playing surfaces can follow, as an automation
     // reads them through response_variable: every source's list, the
     // names and ids media_player_set takes, and the current pick.
@@ -2442,6 +2463,48 @@ class EspEntitySurface {
         return (result.data as Map?)?.cast<String, Object?>();
       case 'notification_dismiss':
         await commands.execute('dismissNotification', {'id': args['id'] ?? 0});
+        return null;
+      case 'popup':
+        // Home Assistant hands this device text it built, perhaps from what
+        // a language model said: nothing is drawn or looked up before it
+        // is checked here.
+        final dashboard = '${args['dashboard'] ?? ''}'.trim().toLowerCase();
+        final view = '${args['view'] ?? ''}'.trim().toLowerCase();
+        final title = '${args['title'] ?? ''}'.trim();
+        final cardText = '${args['cards'] ?? ''}'.trim();
+        if (dashboard.isNotEmpty && !dashboardPathPattern.hasMatch(dashboard)) {
+          throw StateError('not a dashboard path');
+        }
+        if (view.isNotEmpty && !dashboardPathPattern.hasMatch(view)) {
+          throw StateError('not a view path');
+        }
+        if (title.length > maxPopupTitle) throw StateError('title too long');
+        if (popupSizeOf(args['size']) == null) {
+          throw StateError('size must be small, medium or large');
+        }
+        final List<Map<String, Object?>>? cards;
+        try {
+          cards = cardText.isEmpty ? null : parsePopupCards(cardText);
+          popupTimeoutOf(args['timeout']);
+        } on FormatException catch (e) {
+          throw StateError(e.message);
+        }
+        if (cards == null && dashboard.isEmpty) {
+          throw StateError('give cards or a dashboard');
+        }
+        final result = await commands.execute('showPopup', {
+          'cards': ?cards,
+          if (cards == null) 'dashboard': dashboard,
+          if (cards == null && view.isNotEmpty) 'view': view,
+          'title': title,
+          'timeout': args['timeout'] ?? 0,
+          'size': '${args['size'] ?? ''}',
+          'close_on_voice_end': args['close_on_voice_end'] == true,
+        });
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return null;
+      case 'popup_close':
+        await commands.execute('closePopup', const {});
         return null;
       case 'media_player_list':
         final listed = await commands.execute('mediaPlayers', const {});

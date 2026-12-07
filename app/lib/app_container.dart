@@ -65,6 +65,7 @@ import 'managers/alarms/alarm_manager.dart';
 import 'managers/calendar/calendar_manager.dart';
 import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
+import 'managers/native_dashboards/floor_plan.dart' show dashboardImageName;
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
 import 'managers/analytics/analytics_manager.dart';
@@ -665,6 +666,60 @@ class AppContainer {
     'bmp',
   };
 
+  /// A floor plan picture, the raw body, kept in `dashboard_images` under a
+  /// safe file name for a Floor plan card's `image: ks-image:<name>`. Other
+  /// pictures there stay.
+  Future<CommandResult> _receiveDashboardImage(Map<String, Object?> p) async {
+    final body = p['stream'];
+    if (body is! Stream<List<int>>) return const CommandResult.fail('no body');
+    final name = dashboardImageName('${p['name'] ?? ''}');
+    final dot = name.lastIndexOf('.');
+    final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+    if (name.isEmpty || !_backgroundImageTypes.contains(ext)) {
+      await body.drain<void>();
+      return const CommandResult.fail('not an image');
+    }
+    const limit = 25 * 1024 * 1024;
+    if (((p['length'] as num?)?.toInt() ?? -1) > limit) {
+      await body.drain<void>();
+      return const CommandResult.fail('too large');
+    }
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/dashboard_images');
+    await dir.create(recursive: true);
+    final file = File('${dir.path}/$name');
+    // Written aside and moved in, so a dropped upload never leaves a
+    // picture other cards use cut short.
+    final temp = File('${file.path}.part');
+    final sink = temp.openWrite();
+    var written = 0;
+    try {
+      await for (final chunk in body) {
+        written += chunk.length;
+        if (written > limit) throw const FileSystemException('too large');
+        sink.add(chunk);
+      }
+      await sink.close();
+      await temp.rename(file.path);
+    } catch (e) {
+      await sink.close().catchError((_) {});
+      if (await temp.exists()) await temp.delete();
+      return CommandResult.fail(e is FileSystemException ? 'too large' : '$e');
+    }
+    return CommandResult.ok({'name': name, 'image': 'ks-image:$name'});
+  }
+
+  /// Where the floor plan picture [name] is, for the remote editor to show.
+  Future<CommandResult> _dashboardImagePath(Map<String, Object?> p) async {
+    final name = dashboardImageName('${p['name'] ?? ''}');
+    if (name.isEmpty) return const CommandResult.fail('no such image');
+    final docs = await getApplicationDocumentsDirectory();
+    final file = File('${docs.path}/dashboard_images/$name');
+    return await file.exists()
+        ? CommandResult.ok({'path': file.path})
+        : const CommandResult.fail('no such image');
+  }
+
   /// An image uploaded from the remote admin, kept where the device's own
   /// gallery pick goes (app documents, dashboard_bg) in place of the one
   /// before, and made the background. At most 25 MB.
@@ -1112,6 +1167,26 @@ class AppContainer {
     _followDashboardBackground();
     _followDashboardConditions();
     _holdScreensaverWhileEditing();
+    commands.register(
+      Command(
+        name: 'dashboardImageUpload',
+        description:
+            'Keep an uploaded picture, the raw body, for a Floor plan '
+            "card's image (ks-image:<name>).",
+        params: const {'name': 'the file name', 'stream': 'the body'},
+        quiet: true,
+        handler: _receiveDashboardImage,
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'dashboardImagePath',
+        description: 'Where an uploaded floor plan picture is kept.',
+        params: const {'name': 'the file name'},
+        quiet: true,
+        handler: _dashboardImagePath,
+      ),
+    );
     commands.register(
       Command(
         name: 'dashboardBackgroundUpload',

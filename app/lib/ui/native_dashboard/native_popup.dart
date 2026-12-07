@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/messages.dart';
+import '../../managers/native_dashboards/dashboard_popup.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../build_failure.dart';
+import 'dashboard_cards.dart';
+import 'dashboard_layout.dart';
+import 'dashboard_theme.dart';
+import 'more_info.dart';
+
+/// The answer popup in [NativeDashboardManager.popup], over whatever is on
+/// screen: a few cards in the more info dialog's frame, closed by a tap
+/// outside, its close button, its timeout or the end of the voice session.
+class NativePopupLayer extends StatelessWidget {
+  const NativePopupLayer({super.key, required this.manager});
+
+  final NativeDashboardManager manager;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<DashboardPopup?>(
+    valueListenable: manager.popup,
+    builder: (context, popup, _) => popup == null
+        ? const SizedBox.shrink()
+        : SizedBox.expand(
+            // A popup that could not be drawn says so and closes on a tap.
+            child: BuildFailureScope(
+              note: l10n(context).nativeDashboardPopupFailed,
+              onTap: manager.closePopup,
+              child: _PopupDialog(
+                key: ValueKey(popup.id),
+                manager: manager,
+                popup: popup,
+              ),
+            ),
+          ),
+  );
+}
+
+/// The share of the screen's width a popup takes, by its size.
+double popupWidthFactor(String size) => switch (size) {
+  'small' => .34,
+  'large' => .5,
+  _ => .42,
+};
+
+class _PopupDialog extends StatelessWidget {
+  const _PopupDialog({super.key, required this.manager, required this.popup});
+
+  final NativeDashboardManager manager;
+  final DashboardPopup popup;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final m = manager;
+    final metrics = DashboardMetrics.of(
+      screenClassOf(size),
+    ).withTextScale(m.textScale.value);
+    final t = DashboardTheme.of(context, id: m.themeId.value);
+    final radius = t.cardRadius;
+    final scope = CardScope(
+      m,
+      t,
+      radius == null ? metrics : metrics.withRadius(radius),
+    );
+    return NativeDialogFrame(
+      manager: m,
+      onClose: m.closePopup,
+      width: (size.width * popupWidthFactor(popup.size)).clamp(360.0, 900.0),
+      heightFactor: popup.size == 'large' ? 1 : .85,
+      child: LayoutBuilder(
+        builder: (context, box) => ListenableBuilder(
+          // A Markdown card's text is measured once drawn; the cards lay
+          // out again around it.
+          listenable: Listenable.merge([
+            measuredCardHeights,
+            m.words,
+            m.precisions,
+          ]),
+          builder: (context, _) {
+            final packed = packCards(popup.cards, box.maxWidth, scope.metrics);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (popup.title != null)
+                  Padding(
+                    // Room for the close button at the corner.
+                    padding: const EdgeInsets.only(right: 40, bottom: 12),
+                    child: Text(
+                      popup.title!,
+                      style: TextStyle(
+                        color: t.text,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                SizedBox(
+                  width: box.maxWidth,
+                  height: packed.height,
+                  child: Stack(
+                    children: [
+                      for (final p in packed.cards)
+                        Positioned.fromRect(
+                          rect: p.rect,
+                          child: DashboardCardView(card: p.card, scope: scope),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

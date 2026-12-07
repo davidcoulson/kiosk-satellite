@@ -340,6 +340,10 @@ binary_sensor:
 For best results, assign unique `chime_file` names within your automations for distinct alerts (like a leak, a delivery, or the laundry finishing) and rely on the default settings for everything else.
 
 
+## Answer popup
+
+`esphome.<node name>_popup` shows a few cards over whatever is on screen, such as a movie or a recipe, and `esphome.<node name>_popup_close` closes it. See [answer-popup.md](answer-popup.md) for the arguments, the card format and example scripts, including one a voice assistant can call.
+
 ## Launch an app
 
 `esphome.<node name>_launch_app` opens an installed Android app by its package name from a Home Assistant automation or script. Enable **Expose kiosk entities** under **Settings > ESPHome** to make the action available. The App launcher overlay does not need to be enabled.

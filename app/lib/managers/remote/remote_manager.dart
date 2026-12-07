@@ -900,6 +900,35 @@ class RemoteManager extends Manager {
           'length': request.contentLength,
         });
         return _json(r.ok ? 200 : 400, r.toJson());
+      // A floor plan picture for a Floor plan card, the raw body; and the
+      // picture back, for the remote editor's room drawing.
+      case ('POST', 'api/dashboards/image'):
+        final r = await commands.execute('dashboardImageUpload', {
+          'name': request.url.queryParameters['name'] ?? '',
+          'stream': request.read(),
+          'length': request.contentLength,
+        });
+        return _json(r.ok ? 200 : 400, r.toJson());
+      case ('GET', 'api/dashboards/image'):
+        final r = await commands.execute('dashboardImagePath', {
+          'name': request.url.queryParameters['name'] ?? '',
+        });
+        final path = r.data is Map ? (r.data as Map)['path'] as String? : null;
+        if (!r.ok || path == null)
+          return _json(404, {'error': 'no such image'});
+        final ext = path.split('.').last.toLowerCase();
+        return Response.ok(
+          File(path).openRead(),
+          headers: {
+            'content-type': switch (ext) {
+              'png' => 'image/png',
+              'webp' => 'image/webp',
+              'gif' => 'image/gif',
+              'svg' => 'image/svg+xml',
+              _ => 'image/jpeg',
+            },
+          },
+        );
       // A custom wake word file, the raw body, into the staging folder.
       // commitCustomWakeModels then checks the upload's files together.
       case ('POST', 'api/voice/wake-models/upload'):

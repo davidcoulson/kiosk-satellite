@@ -24,6 +24,7 @@ import 'more_info.dart';
 import 'navigation_card.dart';
 import 'dial_cards.dart';
 import 'extra_cards.dart';
+import 'floor_plan_card.dart';
 import 'glass_material.dart';
 import 'light_card.dart';
 import 'light_studio_card.dart';
@@ -236,6 +237,7 @@ class DashboardCardView extends StatelessWidget {
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
+    'floor-plan' => FloorPlanCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
     'media-control' => MiniMediaPlayerCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),

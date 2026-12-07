@@ -633,6 +633,7 @@ const editableCardTypes = [
   'vertical-stack',
   'horizontal-stack',
   'gauge',
+  'floor-plan',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -683,6 +684,11 @@ Map<String, Object?> newCard(String type) => switch (type) {
   'mini-graph' ||
   'glance' ||
   'badges' => {'type': type, 'entities': <Object?>[]},
+  'floor-plan' => {
+    'type': 'floor-plan',
+    'entities': <Object?>[],
+    'rooms': <String, Object?>{},
+  },
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
