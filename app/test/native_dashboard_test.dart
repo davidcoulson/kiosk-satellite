@@ -2164,6 +2164,11 @@ void main() {
       expect(find.text('Soccer'), findsNWidgets(2));
       expect(find.text('Tomorrow'), findsOneWidget);
       expect(find.text('Coming up'), findsOneWidget);
+      // Each calendar an event is on is a disc with the person's initial:
+      // Soccer's David and Jack on both cards, Swim's David and School's
+      // Jack on the Agenda.
+      expect(find.text('J'), findsNWidgets(3));
+      expect(find.text('D'), findsNWidgets(3));
       // The Agenda puts the all-day event first in its day.
       expect(
         tester.getTopLeft(find.text('School')).dy,

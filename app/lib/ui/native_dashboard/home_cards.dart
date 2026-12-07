@@ -600,6 +600,12 @@ class _CalendarCardState extends State<CalendarCard> {
         calendar.split('.').last;
   }
 
+  /// The first letter of a calendar's name, for its disc.
+  String _initial(String calendar) {
+    final name = _name(calendar).trim();
+    return name.isEmpty ? '?' : name.characters.first.toUpperCase();
+  }
+
   /// A day's events, all-day ones first, then by start.
   static List<CalendarEvent> _day(List<CalendarEvent> events, DateTime day) =>
       events.where((e) => _onDay(e, day)).toList()..sort(
@@ -660,19 +666,45 @@ class _CalendarCardState extends State<CalendarCard> {
         : ThemeData.estimateBrightnessForColor(bar) == Brightness.dark
         ? Colors.white
         : Colors.black87;
-    final dots = [
+    // Who it is for: a disc with each person's initial, as tall as the
+    // title so it reads across a room; several overlap a little.
+    final all = [
       for (final c in e.calendars)
-        if (!shared || c != _shared)
-          Container(
-            width: m.state * .6,
-            height: m.state * .6,
-            margin: const EdgeInsets.only(left: 3),
+        if (!shared || c != _shared) (_initial(c), _color(c)),
+    ];
+    // At most three, the last a count of the rest, so the title keeps room.
+    final who = all.length <= 3
+        ? all
+        : [...all.take(2), ('+${all.length - 2}', t.muted)];
+    final size = m.name * 1.6;
+    final dots = [
+      for (var i = 0; i < who.length; i++)
+        Align(
+          widthFactor: i == who.length - 1 ? 1 : .75,
+          child: Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: _color(c),
+              color: who[i].$2,
               shape: BoxShape.circle,
-              border: ink == null ? null : Border.all(color: ink),
+              border: Border.all(color: bar ?? t.card, width: 2),
+            ),
+            child: Text(
+              who[i].$1,
+              style: TextStyle(
+                fontSize: m.name * .85,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                color:
+                    ThemeData.estimateBrightnessForColor(who[i].$2) ==
+                        Brightness.dark
+                    ? Colors.white
+                    : Colors.black87,
+              ),
             ),
           ),
+        ),
     ];
     return Container(
       margin: EdgeInsets.symmetric(vertical: shared ? 2 : 0),
@@ -705,6 +737,7 @@ class _CalendarCardState extends State<CalendarCard> {
               style: scope.bodyText.copyWith(color: ink ?? t.text),
             ),
           ),
+          if (dots.isNotEmpty) SizedBox(width: m.gap * .5),
           ...dots,
         ],
       ),
