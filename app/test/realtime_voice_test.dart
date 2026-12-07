@@ -3959,6 +3959,22 @@ void main() {
       });
     });
 
+    test('a goodbye ends even when the player stops counting', () {
+      fakeAsync((time) {
+        final h = _Harness(time);
+        h.wakeAndConnect();
+        h.answer('a1');
+        h.backend.emit(const RealtimeEndRequested());
+        h.backend.emit(const RealtimeResponseDone());
+        // The player never reports a frame played: a second of answer and
+        // the slack, then it ends anyway.
+        time.elapse(const Duration(seconds: 3));
+        expect(h.session.busy, isTrue);
+        time.elapse(const Duration(seconds: 2));
+        expect(h.session.busy, isFalse);
+      });
+    });
+
     test('a goodbye ended on without a word is not replayed', () {
       fakeAsync((time) {
         final h = _Harness(time);

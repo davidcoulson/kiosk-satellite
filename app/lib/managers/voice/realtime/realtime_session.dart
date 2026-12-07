@@ -249,6 +249,20 @@ class RealtimeSession {
   /// tool's output, and that one is never played or waited for.
   bool _goodbyeDone = false;
 
+  /// When the goodbye has had time to play out, with some slack. A player
+  /// whose count stops moving (as after an answer cut short) otherwise kept
+  /// the conversation open, deaf to the wake word, for its full length.
+  DateTime? _goodbyeBy;
+
+  void _goodbye() {
+    _goodbyeDone = true;
+    final left = math.max(0, _written - _playedEstimate) + _stagedFrames;
+    _goodbyeBy = _now().add(
+      Duration(milliseconds: left * 1000 ~/ _outRate) +
+          const Duration(seconds: 3),
+    );
+  }
+
   /// Asked to end once the model has answered: an intercom call placed by
   /// voice waits for the conversation, and the closing silence would only
   /// keep it ringing later. [_answeredSinceEndAsk] is an answer finished
@@ -953,7 +967,7 @@ class RealtimeSession {
         }
       case RealtimeResponseDone():
         _responding = false;
-        if (_endRequested) _goodbyeDone = true;
+        if (_endRequested) _goodbye();
         if (_endAfterAnswer) _answeredSinceEndAsk = true;
         if (_staged.isNotEmpty) _release();
         _touch();
@@ -962,7 +976,7 @@ class RealtimeSession {
         _endRequested = true;
         // Called after its answer was done: there is nothing more to wait
         // for.
-        if (!_responding) _goodbyeDone = true;
+        if (!_responding) _goodbye();
       case RealtimeWarning(:final message):
         onWarning?.call(message);
       case RealtimeClosed(:final error):
@@ -1243,7 +1257,7 @@ class RealtimeSession {
       unawaited(_end(gen, sound: 'done', reason: 'timeout'));
       return;
     }
-    if (_goodbyeDone && !playing) {
+    if (_goodbyeDone && (!playing || now.isAfter(_goodbyeBy!))) {
       unawaited(_end(gen, sound: 'done', reason: 'goodbye'));
       return;
     }
@@ -1621,6 +1635,7 @@ class RealtimeSession {
     _toolsRunning = 0;
     _endRequested = false;
     _goodbyeDone = false;
+    _goodbyeBy = null;
     _endAfterAnswer = false;
     _answeredSinceEndAsk = false;
     _newExchange = false;
