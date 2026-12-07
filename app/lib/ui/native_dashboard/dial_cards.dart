@@ -40,7 +40,11 @@ class DialPainter extends CustomPainter {
     this.nowColor,
     this.knob = true,
     this.fillAbove = false,
+    this.glow = 0,
   });
+
+  /// 0 to 1: a soft halo round the value and the knob, while it is turned.
+  final double glow;
 
   final double value;
 
@@ -67,6 +71,20 @@ class DialPainter extends CustomPainter {
     canvas.drawArc(rect, rad(_start), rad(_sweep), false, line..color = track);
     final v = value.clamp(0, 1).toDouble();
     final (from, to) = fillAbove ? (v, 1.0) : (0.0, v);
+    if (glow > 0 && to > from) {
+      canvas.drawArc(
+        rect,
+        rad(_start + _sweep * from),
+        rad(_sweep * (to - from)),
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 1.6
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * .9)
+          ..color = color.withValues(alpha: .55 * glow),
+      );
+    }
     if (to > from) {
       canvas.drawArc(
         rect,
@@ -86,6 +104,15 @@ class DialPainter extends CustomPainter {
     }
     if (knob) {
       final k = at(v);
+      if (glow > 0) {
+        canvas.drawCircle(
+          k,
+          stroke / 2 + 3 + stroke * glow,
+          Paint()
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke)
+            ..color = color.withValues(alpha: .7 * glow),
+        );
+      }
       canvas.drawCircle(k, stroke / 2 + 3, Paint()..color = Colors.white);
       canvas.drawCircle(
         k,
@@ -107,7 +134,8 @@ class DialPainter extends CustomPainter {
       old.nowColor != nowColor ||
       old.stroke != stroke ||
       old.knob != knob ||
-      old.fillAbove != fillAbove;
+      old.fillAbove != fillAbove ||
+      old.glow != glow;
 }
 
 /// A ring the finger drags along. [onChanged] follows the finger and

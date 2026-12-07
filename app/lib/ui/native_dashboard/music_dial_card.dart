@@ -78,6 +78,9 @@ class _MusicDialCardState extends State<MusicDialCard> {
   /// The volume the person just set, shown until Home Assistant reports back.
   int? _over;
   var _overUntil = DateTime(0);
+
+  /// A finger is on the volume ring, so it glows.
+  var _turning = false;
   Timer? _overT, _tick;
   var _sentAt = DateTime(0);
   int? _sent;
@@ -569,8 +572,12 @@ class _MusicDialCardState extends State<MusicDialCard> {
         size: size,
         stroke: stroke,
         enabled: canVol,
-        onChanged: (f) => _setVolume((f * 100).round()),
+        onChanged: (f) {
+          _turning = true;
+          _setVolume((f * 100).round());
+        },
         onDone: () {
+          setState(() => _turning = false);
           if (_over != null && DateTime.now().isBefore(_overUntil)) {
             _setVolume(_over!, last: true);
           }
@@ -599,12 +606,17 @@ class _MusicDialCardState extends State<MusicDialCard> {
               ),
             if (canVol)
               Positioned.fill(
-                child: CustomPaint(
-                  painter: DialPainter(
-                    value: v / 100,
-                    track: const Color(0x47808080),
-                    color: look.text,
-                    stroke: stroke,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: _turning ? 1 : 0),
+                  duration: const Duration(milliseconds: 250),
+                  builder: (context, glow, _) => CustomPaint(
+                    painter: DialPainter(
+                      value: v / 100,
+                      track: const Color(0x47808080),
+                      color: look.text,
+                      stroke: stroke,
+                      glow: glow,
+                    ),
                   ),
                 ),
               ),
