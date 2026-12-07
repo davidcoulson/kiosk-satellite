@@ -825,7 +825,7 @@ class _CalendarCardState extends State<CalendarCard> {
         Text(
           '${now.day}',
           style: TextStyle(
-            fontSize: m.title * 2.6,
+            fontSize: m.title * 3.2,
             height: 1,
             fontWeight: FontWeight.w600,
             color: t.text,
@@ -840,18 +840,24 @@ class _CalendarCardState extends State<CalendarCard> {
                 DateFormat.EEEE().format(now),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: scope.titleText,
+                style: scope.titleText.copyWith(fontSize: m.title * 1.3),
               ),
               Text(
                 DateFormat.yMMMM().format(now),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: scope.secondaryText,
+                style: scope.secondaryText.copyWith(
+                  fontSize: scope.bodyText.fontSize,
+                ),
               ),
             ],
           ),
         ),
-        if (clock) Text(_clock(now), style: scope.valueText),
+        if (clock)
+          Text(
+            _clock(now),
+            style: scope.valueText.copyWith(fontSize: m.title * 1.9),
+          ),
       ],
     );
   }
@@ -908,8 +914,8 @@ class _CalendarCardState extends State<CalendarCard> {
   );
 
   /// One event: [label] (its time), the title on up to two lines and a disc
-  /// for each calendar it is on. The family's events are outlined in its
-  /// color, the outline out past the row so the times and titles line up.
+  /// for each calendar it is on. The family's events are shaded in its
+  /// color, the shade out past the row so the times and titles line up.
   Widget _line(CalendarEvent e, String label) {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
     final family = _shared != null && e.calendars.contains(_shared)
@@ -966,7 +972,6 @@ class _CalendarCardState extends State<CalendarCard> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: family.withValues(alpha: t.dark ? .16 : .10),
-              border: Border.all(color: family, width: 1.5),
               borderRadius: BorderRadius.circular(m.radius * .5),
             ),
           ),
