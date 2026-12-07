@@ -589,7 +589,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
           if (_artBytes != null && !na)
             Positioned.fill(
               child: ColoredBox(
-                color: _scope.theme.card.withValues(alpha: .55),
+                color: _scope.theme.card.withValues(alpha: .72),
               ),
             ),
           Padding(
