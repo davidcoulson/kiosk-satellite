@@ -247,9 +247,12 @@ class _MusicDialCardState extends State<MusicDialCard> {
     final auto = wide
         ? (width * .6 - 112).clamp(200.0, 340.0)
         : math.min(252.0, width - 2 * s.pad);
-    // `dial_size` shrinks the dial so the card fits a shorter slot.
+    // `dial_size` sizes the dial to its slot, up to the card's width.
     final dialSize = switch (cfg['dial_size']) {
-      final num d => math.min(d.toDouble().clamp(120.0, 340.0), auto),
+      final num d => math.min(
+        d.toDouble().clamp(120.0, 340.0),
+        wide ? auto : width - 2 * s.pad,
+      ),
       _ => auto,
     };
     // `progress: ring` draws the song's position as a thin ring round the art.
