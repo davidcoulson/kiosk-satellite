@@ -608,7 +608,8 @@ class _MusicDialCardState extends State<MusicDialCard> {
                   ),
                 ),
               ),
-            if (canVol)
+            // `volume_label: false` leaves the ring to show the volume alone.
+            if (canVol && widget.card.config['volume_label'] != false)
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Text(

@@ -2045,6 +2045,26 @@ void main() {
       expect(find.text(DateFormat.j().format(hour)), findsOneWidget);
       expect(find.text('41°C'), findsWidgets);
       expect(tester.takeException(), isNull);
+
+      // Air quality and UV take humidity's place when the card names them.
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.aqi': {'s': '26.4', 'a': {}},
+          'sensor.uv': {'s': 'Low', 'a': {}},
+        },
+      });
+      await showCards(tester, [
+        sized({
+          ...weather,
+          'aqi_entity': 'sensor.aqi',
+          'uv_entity': 'sensor.uv',
+        }, 2),
+      ]);
+      await tester.pump();
+      expect(find.text('26'), findsOneWidget);
+      expect(find.text('UV Low'), findsOneWidget);
+      expect(find.text('Humidity 55%'), findsNothing);
+      expect(socket.watched, containsAll(['sensor.aqi', 'sensor.uv']));
     });
 
     testWidgets('a Calendar card shows the next event, today or the week', (
@@ -2162,7 +2182,7 @@ void main() {
       await tester.pump();
       // The date on both.
       expect(find.text(DateFormat.EEEE().format(now)), findsNWidgets(2));
-      expect(find.text(DateFormat.yMMMM().format(now)), findsNWidgets(2));
+      expect(find.text(DateFormat.MMMM().format(now)), findsNWidgets(2));
       // Soccer, on two calendars, once in each card's days, and on Jack's
       // tile, as nothing else is on for him today.
       expect(find.text('Soccer'), findsNWidgets(3));

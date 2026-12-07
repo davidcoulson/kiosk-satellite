@@ -528,7 +528,11 @@ class DashboardCard {
     // A Clock and weather card's temperature now, and the sun, which
     // tells day from night for its weather now.
     // A Weather card's glyph tells day from night by the sun too.
-    if (type == 'weather-forecast') 'sun.sun',
+    if (type == 'weather-forecast') ...[
+      'sun.sun',
+      ?_string(config['aqi_entity']),
+      ?_string(config['uv_entity']),
+    ],
     // A Map card says how far from home.
     if (type == 'map') 'zone.home',
     if (type == 'clock-weather') ...[

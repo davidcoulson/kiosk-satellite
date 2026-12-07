@@ -135,6 +135,8 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       listenable: Listenable.merge([
         if (entity != null) store.watch(entity),
         store.watch('sun.sun'),
+        for (final k in const ['aqi_entity', 'uv_entity'])
+          if (card.config[k] case final String id) store.watch(id),
         ?_forecast,
       ]),
       builder: (context, _) {
@@ -247,8 +249,9 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       );
     }
 
-    // The high and low and humidity said in words, the wind with its icon.
-    Widget detail(String? icon, String text) => Row(
+    // The high and low by their thermometers, then humidity (or the air
+    // quality and UV, when the card names their sensors) and the wind.
+    Widget detail(String? icon, String text, {String? label}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
@@ -260,10 +263,25 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
           ),
           const SizedBox(width: 3),
         ],
-        Text(text, maxLines: 1, style: scope.secondaryText),
+        Text(
+          text,
+          maxLines: 1,
+          semanticsLabel: label,
+          style: scope.secondaryText,
+        ),
       ],
     );
     final humidity = a['humidity'];
+    final store = scope.manager.entities;
+    String? reading(String key) => switch (widget.card.config[key]) {
+      final String id => switch (store[id]?.state) {
+        null || 'unknown' || 'unavailable' => null,
+        final v => v,
+      },
+      _ => null,
+    };
+    final aqi = reading('aqi_entity'), uv = reading('uv_entity');
+    final l = l10n(context);
     final wind = a['wind_speed'];
     // One line, smaller rather than clipped on a narrow card.
     final details = FittedBox(
@@ -273,10 +291,25 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
         spacing: m.inset,
         children: [
           if (high != null)
-            detail(null, l10n(context).nativeDashboardsWeatherHigh(deg(high))),
+            detail(
+              'mdi:thermometer-high',
+              deg(high),
+              label: l.nativeDashboardsWeatherHigh(deg(high)),
+            ),
           if (low != null && !(hourly && low == high))
-            detail(null, l10n(context).nativeDashboardsWeatherLow(deg(low))),
-          if (humidity is num)
+            detail(
+              'mdi:thermometer-low',
+              deg(low),
+              label: l.nativeDashboardsWeatherLow(deg(low)),
+            ),
+          if (aqi != null)
+            detail(
+              'mdi:weather-hazy',
+              double.tryParse(aqi)?.round().toString() ?? aqi,
+              label: 'Air quality $aqi',
+            ),
+          if (uv != null) detail('mdi:weather-sunny-alert', 'UV $uv'),
+          if (humidity is num && aqi == null && uv == null)
             detail(
               null,
               l10n(
@@ -337,12 +370,21 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
                           night: f.day == false,
                         ),
                         const SizedBox(height: 4),
-                        Text(deg(f.high), maxLines: 1, style: scope.bodyText),
+                        Text(
+                          deg(f.high),
+                          maxLines: 1,
+                          style: scope.bodyText.copyWith(
+                            fontSize: m.name * 1.25,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         if (f.low != null)
                           Text(
                             deg(f.low),
                             maxLines: 1,
-                            style: scope.secondaryText,
+                            style: scope.secondaryText.copyWith(
+                              fontSize: m.name * 1.05,
+                            ),
                           ),
                       ],
                     ),
@@ -843,7 +885,7 @@ class _CalendarCardState extends State<CalendarCard> {
                 style: scope.titleText.copyWith(fontSize: m.title * 1.3),
               ),
               Text(
-                DateFormat.yMMMM().format(now),
+                DateFormat.MMMM().format(now),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: scope.secondaryText.copyWith(
