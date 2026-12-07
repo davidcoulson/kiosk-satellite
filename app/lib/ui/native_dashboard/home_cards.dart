@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import '../../core/locale_dates.dart';
 import '../../l10n/messages.dart';
 import '../../managers/calendar/calendar_model.dart';
+import '../../managers/native_dashboards/drive_time.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -277,9 +278,8 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
           if (humidity is num)
             detail(
               null,
-              l10n(
-                context,
-              ).nativeDashboardsWeatherHumidity('${humidity.round()}%'),
+              l10n(context)
+                  .nativeDashboardsWeatherHumidity('${humidity.round()}%'),
             ),
           if (wind is num)
             detail(
@@ -388,6 +388,16 @@ class _CalendarCardState extends State<CalendarCard> {
   /// Redraws on the minute, for the date, the time and what is on now.
   Timer? _minute;
 
+  /// Drive minutes by event location, read every ten minutes.
+  final _drive = <String, double>{};
+  Timer? _driveTimer;
+
+  bool get _showDrive => widget.card.config['show_drive_time'] != false;
+  int get _buffer => switch (widget.card.config['leave_buffer']) {
+    final int n when n >= 0 => n,
+    _ => 5,
+  };
+
   /// Counts the requests, so an answer for calendars no longer picked is
   /// dropped.
   int _generation = 0;
@@ -402,6 +412,10 @@ class _CalendarCardState extends State<CalendarCard> {
     _fetch();
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _fetch());
     _nextMinute();
+    _driveTimer = Timer.periodic(
+      const Duration(minutes: 10),
+      (_) => _loadDrive(fresh: true),
+    );
     // Read again as Home Assistant connects, as after a dashboard opened
     // before the connection or a dropped one.
     widget.scope.manager.socket.connected.addListener(_onConnected);
@@ -445,6 +459,7 @@ class _CalendarCardState extends State<CalendarCard> {
   void dispose() {
     _timer?.cancel();
     _minute?.cancel();
+    _driveTimer?.cancel();
     widget.scope.manager.socket.connected.removeListener(_onConnected);
     super.dispose();
   }
@@ -467,6 +482,83 @@ class _CalendarCardState extends State<CalendarCard> {
         _updated = DateTime.now();
       }
     });
+    _loadDrive();
+  }
+
+  /// The drive time to each address of an event near enough to show one.
+  Future<void> _loadDrive({bool fresh = false}) async {
+    final layout = widget.card.config['layout'];
+    if (!_showDrive || (layout != 'agenda' && layout != 'now_next')) return;
+    final now = DateTime.now();
+    final places = {
+      for (final e in _events ?? const <CalendarEvent>[])
+        if (showsTravel(e, now) && looksLikeAddress(e.location))
+          e.location.trim(),
+    };
+    for (final place in places) {
+      final m = await widget.scope.manager.driveTimes.minutes(
+        place,
+        fresh: fresh,
+      );
+      if (!mounted) return;
+      setState(() => m == null ? _drive.remove(place) : _drive[place] = m);
+    }
+  }
+
+  /// Under a title: the address, or the location text when it is no
+  /// address, and for an address the drive and when to leave.
+  List<Widget> _travel(CalendarEvent e, {TextStyle? style}) {
+    final now = DateTime.now();
+    if (!showsTravel(e, now)) return const [];
+    final scope = widget.scope, t = scope.theme;
+    final base = style ?? scope.secondaryText;
+    final place = e.location.trim();
+    if (!looksLikeAddress(place)) {
+      return [
+        Text(place, maxLines: 1, overflow: TextOverflow.ellipsis, style: base),
+      ];
+    }
+    final minutes = _showDrive ? _drive[place] : null;
+    final leave = minutes == null ? null : leaveBy(e.start, minutes, _buffer);
+    final color = leave == null
+        ? base.color
+        : switch (urgency(now, leave)) {
+            LeaveUrgency.now => const Color(0xFFE53935),
+            LeaveUrgency.soon => const Color(0xFFFFB300),
+            LeaveUrgency.calm => base.color,
+          };
+    return [
+      Text(
+        shortAddress(place),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: base,
+      ),
+      if (leave != null)
+        Row(
+          children: [
+            MdiIcon(
+              name: 'mdi:car',
+              size: (base.fontSize ?? 14) * 1.1,
+              color: color ?? t.text,
+              fallback: Icons.directions_car,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                l10n(context)
+                    .calendarLeaveBy('${minutes!.ceil()}', _clock(leave)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: base.copyWith(
+                  color: color,
+                  fontWeight: color == base.color ? null : FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+    ];
   }
 
   @override
@@ -767,11 +859,17 @@ class _CalendarCardState extends State<CalendarCard> {
             ),
           ),
           Expanded(
-            child: Text(
-              e.summary,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: scope.bodyText,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  e.summary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: scope.bodyText,
+                ),
+                ..._travel(e),
+              ],
             ),
           ),
           if (dots.isNotEmpty) SizedBox(width: m.gap * .5),
@@ -957,6 +1055,7 @@ class _CalendarCardState extends State<CalendarCard> {
                     overflow: TextOverflow.ellipsis,
                     style: strong,
                   ),
+                  ..._travel(e, style: small),
                 ],
               ),
             ),
@@ -1327,9 +1426,9 @@ class InkCentered extends StatefulWidget {
 class _InkCenteredState extends State<InkCentered> {
   @override
   Widget build(BuildContext context) {
-    final style = DefaultTextStyle.of(
-      context,
-    ).style.merge(widget.style).copyWith(height: 1);
+    final style = DefaultTextStyle.of(context).style
+        .merge(widget.style)
+        .copyWith(height: 1);
     final key = _inkKey(widget.text, style);
     final ink = _inkOffsets[key];
     if (ink == null) {

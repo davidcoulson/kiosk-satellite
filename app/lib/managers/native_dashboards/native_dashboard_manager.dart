@@ -21,6 +21,7 @@ import 'dashboard_editing.dart';
 import 'dashboard_media.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
+import 'drive_time.dart';
 import 'entity_store.dart';
 import 'plugin_cards.dart';
 
@@ -1501,6 +1502,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     _forecasts[key] = (value: kept.value, handle: kept.handle, refs: 0);
     _forecastLetGo[key] = DateTime.now();
   }
+
+  /// Drive times from `zone.home` to calendar events' addresses.
+  late final driveTimes = DriveTimes(
+    call: (m) => socket.call(m),
+    home: () {
+      final a = entities['zone.home']?.attributes;
+      final lat = a?['latitude'], lon = a?['longitude'];
+      return lat is num && lon is num ? (lat.toDouble(), lon.toDouble()) : null;
+    },
+  );
 
   /// The events of [calendars] from [from] to [to], merged across
   /// calendars and in order, from `calendar.get_events`. Null when Home

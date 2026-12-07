@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'ui_strings.dart';
 
 // ignore_for_file: type=lint
@@ -712,6 +713,11 @@ class UiStringsUk extends UiStrings {
   @override
   String calendarFreeUntil(String time) {
     return 'Free until $time';
+  }
+
+  @override
+  String calendarLeaveBy(String minutes, String time) {
+    return '$minutes min · Leave by $time';
   }
 
   @override
@@ -13080,6 +13086,12 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get nativeDashboardsCalendarShared => 'Family calendar';
+
+  @override
+  String get nativeDashboardsCalendarDriveTime => 'Show drive time';
+
+  @override
+  String get nativeDashboardsCalendarLeaveBuffer => 'Leave-by buffer (min)';
 
   @override
   String nativeDashboardsMoreRows(String count) {

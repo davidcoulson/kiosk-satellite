@@ -1,0 +1,196 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../calendar/calendar_model.dart';
+
+/// Whether [location] is a street address (a house number, a street, and a
+/// comma or a street word), not a room code, a meeting link or "Online".
+bool looksLikeAddress(String location) {
+  final text = location.trim();
+  if (text.isEmpty ||
+      RegExp(
+        r'^[a-z][a-z0-9+.-]*://|www\.',
+        caseSensitive: false,
+      ).hasMatch(text) ||
+      RegExp(
+        r'zoom|teams|meet\.|webex|online|virtual|remote|\btbd\b|phone',
+        caseSensitive: false,
+      ).hasMatch(text)) {
+    return false;
+  }
+  return RegExp(r'^\d+[a-z]?\s+\S+').hasMatch(text) &&
+      (text.contains(',') ||
+          RegExp(
+            r'\b(st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|'
+            r'ct|court|trl|trail|way|pkwy|parkway|pl|place|hwy|highway|cir|circle)\b',
+            caseSensitive: false,
+          ).hasMatch(text));
+}
+
+/// The street and the city: no zip, state or country.
+String shortAddress(String location) {
+  final parts = [
+    for (final p in location.split(','))
+      if (p.trim().isNotEmpty &&
+          !RegExp(
+            r'^\s*([A-Z]{2}\s*)?\d{5}(-\d{4})?\s*$|^\s*[A-Z]{2}(\s+\d{5}(-\d{4})?)?\s*$|^\s*(USA|US|United States( of America)?)\s*$',
+          ).hasMatch(p))
+        p.trim(),
+  ];
+  return parts.take(2).join(', ');
+}
+
+/// Whether [e] gets a location block now: timed, not started, within 6 h.
+bool showsTravel(CalendarEvent e, DateTime now) =>
+    !e.allDay &&
+    e.location.trim().isNotEmpty &&
+    e.start.isAfter(now) &&
+    e.start.difference(now) <= const Duration(hours: 6);
+
+/// When to leave: the start less the drive and the buffer.
+DateTime leaveBy(DateTime start, double driveMinutes, int bufferMinutes) =>
+    start.subtract(Duration(minutes: driveMinutes.ceil() + bufferMinutes));
+
+enum LeaveUrgency { calm, soon, now }
+
+/// Amber from 15 min before leaving, red from leave-by on.
+LeaveUrgency urgency(DateTime now, DateTime leave) => !now.isBefore(leave)
+    ? LeaveUrgency.now
+    : leave.difference(now) <= const Duration(minutes: 15)
+    ? LeaveUrgency.soon
+    : LeaveUrgency.calm;
+
+/// Drive times from home to an event's address: Nominatim turns the text
+/// into coordinates (cached on the device by text, failures too, one request
+/// a second), then Home Assistant's Waze Travel Time answers the minutes
+/// (kept [ttl]).
+class DriveTimes {
+  DriveTimes({
+    required this.call,
+    required this.home,
+    http.Client? client,
+    this.ttl = const Duration(minutes: 10),
+    this.gap = const Duration(seconds: 1),
+  }) : _client = client ?? http.Client();
+
+  final Future<Map?> Function(Map<String, Object?> message) call;
+
+  /// `zone.home`'s latitude and longitude, null when unknown.
+  final (double, double)? Function() home;
+  final http.Client _client;
+  final Duration ttl;
+  final Duration gap;
+
+  static const _key = 'drive_time_geocodes';
+  static const _keep = 200;
+
+  /// Text → [lat, lon], or null for a failed search; insertion-ordered.
+  Map<String, List<double>?>? _geo;
+  final _minutes = <String, (DateTime, double?)>{};
+  Future<void> _queue = Future.value();
+  DateTime _lastRequest = DateTime.fromMillisecondsSinceEpoch(0);
+
+  Future<Map<String, List<double>?>> _load() async {
+    if (_geo != null) return _geo!;
+    final geo = <String, List<double>?>{};
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_key);
+      if (raw != null) {
+        for (final e in (jsonDecode(raw) as Map).entries) {
+          final v = e.value;
+          geo['${e.key}'] = v is List && v.length == 2
+              ? [(v[0] as num).toDouble(), (v[1] as num).toDouble()]
+              : null;
+        }
+      }
+    } catch (_) {}
+    return _geo = geo;
+  }
+
+  Future<List<double>?> geocode(String location) {
+    // One at a time, so the pause between requests holds.
+    final done = _queue.then((_) => _geocode(location));
+    _queue = done.then((_) {}, onError: (_) {});
+    return done;
+  }
+
+  Future<List<double>?> _geocode(String location) async {
+    final geo = await _load();
+    if (geo.containsKey(location)) return geo[location];
+    final wait = gap - DateTime.now().difference(_lastRequest);
+    if (!wait.isNegative) await Future<void>.delayed(wait);
+    _lastRequest = DateTime.now();
+    List<double>? found;
+    try {
+      final r = await _client
+          .get(
+            Uri.https('nominatim.openstreetmap.org', '/search', {
+              'format': 'jsonv2',
+              'limit': '1',
+              'q': location,
+            }),
+            headers: {'User-Agent': 'Kiosk Satellite'},
+          )
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        final list = jsonDecode(r.body);
+        if (list is List && list.isNotEmpty && list.first is Map) {
+          final lat = double.tryParse('${list.first['lat']}');
+          final lon = double.tryParse('${list.first['lon']}');
+          if (lat != null && lon != null) found = [lat, lon];
+        }
+      }
+    } catch (_) {}
+    geo[location] = found;
+    while (geo.length > _keep) {
+      geo.remove(geo.keys.first);
+    }
+    try {
+      await (await SharedPreferences.getInstance()).setString(
+        _key,
+        jsonEncode(geo),
+      );
+    } catch (_) {}
+    return found;
+  }
+
+  /// The fastest route's minutes from home to [location], null when it
+  /// cannot be told (no home, no match, Waze not set up or failing).
+  Future<double?> minutes(String location, {bool fresh = false}) async {
+    final kept = _minutes[location];
+    if (!fresh && kept != null && DateTime.now().difference(kept.$1) < ttl) {
+      return kept.$2;
+    }
+    final from = home();
+    if (from == null) return null;
+    final to = await geocode(location);
+    double? best;
+    if (to != null) {
+      final result = await call({
+        'type': 'call_service',
+        'domain': 'waze_travel_time',
+        'service': 'get_travel_times',
+        'service_data': {
+          'origin': '${from.$1},${from.$2}',
+          'destination': '${to[0]},${to[1]}',
+          'region': 'us',
+        },
+        'return_response': true,
+      });
+      final inner = result?['result'];
+      final response = inner is Map ? inner['response'] : null;
+      final routes = response is Map ? response['routes'] : null;
+      if (result?['success'] == true && routes is List) {
+        for (final r in routes) {
+          final d = r is Map ? r['duration'] : null;
+          if (d is num && (best == null || d < best)) best = d.toDouble();
+        }
+      }
+    }
+    _minutes[location] = (DateTime.now(), best);
+    return best;
+  }
+}

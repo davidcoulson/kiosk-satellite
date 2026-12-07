@@ -3954,6 +3954,10 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
   'nativeDashboardsCalendarNowNext': (s) => s.nativeDashboardsCalendarNowNext,
   'nativeDashboardsCalendarShared': (s) => s.nativeDashboardsCalendarShared,
+  'nativeDashboardsCalendarDriveTime': (s) =>
+      s.nativeDashboardsCalendarDriveTime,
+  'nativeDashboardsCalendarLeaveBuffer': (s) =>
+      s.nativeDashboardsCalendarLeaveBuffer,
   'nativeDashboardsAddFailed': (s) => s.nativeDashboardsAddFailed,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>

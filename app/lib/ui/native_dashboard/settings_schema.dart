@@ -2287,6 +2287,23 @@ List<SettingRow> calendarRows(
       ],
       apply: (v) => set('layout', v == 'auto' ? null : v),
     ),
+    SettingRow(
+      id: 'show_drive_time',
+      kind: 'switch',
+      title: l.nativeDashboardsCalendarDriveTime,
+      value: card['show_drive_time'] != false,
+      apply: (v) => set('show_drive_time', v == true ? null : false),
+    ),
+    SettingRow(
+      id: 'leave_buffer',
+      kind: 'step',
+      title: l.nativeDashboardsCalendarLeaveBuffer,
+      value: card['leave_buffer'] is int ? card['leave_buffer'] : 5,
+      min: 0,
+      max: 60,
+      step: 5,
+      apply: (v) => set('leave_buffer', v == 5 ? null : v),
+    ),
     if (rows.isNotEmpty)
       SettingRow(
         id: 'shared',

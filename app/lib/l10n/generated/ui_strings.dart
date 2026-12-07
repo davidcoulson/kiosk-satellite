@@ -1350,6 +1350,12 @@ abstract class UiStrings {
   /// **'Free until {time}'**
   String calendarFreeUntil(String time);
 
+  /// Under an event in the Calendar card: the drive from home in minutes, and when to leave to be there on time. {time} is such as 2:10 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min · Leave by {time}'**
+  String calendarLeaveBy(String minutes, String time);
+
   /// Above the event happening now on a tile of the Now and next calendar card. {time} is when it ends, such as 3:00 PM.
   ///
   /// In en, this message translates to:
@@ -22802,6 +22808,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Family calendar'**
   String get nativeDashboardsCalendarShared;
+
+  /// Setting of a Calendar card: under an event with a street address, show the drive time from home and when to leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Show drive time'**
+  String get nativeDashboardsCalendarDriveTime;
+
+  /// Setting of a Calendar card: minutes of margin taken off the leave-by time, on top of the drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave-by buffer (min)'**
+  String get nativeDashboardsCalendarLeaveBuffer;
 
   /// Under the rows of a dashboard card, such as a calendar or a shopping list, when more rows do not fit: how many more.
   ///

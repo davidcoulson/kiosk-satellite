@@ -2605,6 +2605,26 @@
       }
     }
   },
+  "calendarLeaveBy": "{minutes} min · Leave by {time}",
+  "@calendarLeaveBy": {
+    "context": "Calendar",
+    "description": "Under an event in the Calendar card: the drive from home in minutes, and when to leave to be there on time. {time} is such as 2:10 PM.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "description": "Minutes of driving, such as 18."
+      },
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 2:10 PM."
+      }
+    }
+  },
   "calendarNowUntil": "Now, until {time}",
   "@calendarNowUntil": {
     "context": "Calendar",
@@ -48943,6 +48963,28 @@
   "@nativeDashboardsCalendarShared": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of a Calendar card: which of its calendars is the one the whole family shares. Its events show as wide bars and in a banner.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarDriveTime": "Show drive time",
+  "@nativeDashboardsCalendarDriveTime": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: under an event with a street address, show the drive time from home and when to leave.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarLeaveBuffer": "Leave-by buffer (min)",
+  "@nativeDashboardsCalendarLeaveBuffer": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: minutes of margin taken off the leave-by time, on top of the drive.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

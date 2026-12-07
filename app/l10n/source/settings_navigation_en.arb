@@ -5188,6 +5188,28 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsCalendarDriveTime": "Show drive time",
+  "@nativeDashboardsCalendarDriveTime": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: under an event with a street address, show the drive time from home and when to leave.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarLeaveBuffer": "Leave-by buffer (min)",
+  "@nativeDashboardsCalendarLeaveBuffer": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: minutes of margin taken off the leave-by time, on top of the drive.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsMoreRows": "+{count} more",
   "@nativeDashboardsMoreRows": {
     "context": "Native Dashboards",
