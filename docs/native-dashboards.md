@@ -79,7 +79,7 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Light, Light studio, Thermostat, Cover, Button, Mini media player and Music dial |
-| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Template and [Floor plan](answer-popup.md#floor-plan-card) |
+| Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Template, [Floor plan](answer-popup.md#floor-plan-card) and [Map](answer-popup.md#map-card) |
 | Layout | Heading, Navigation, Picture, Markdown and Stack |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.

@@ -364,6 +364,37 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
 /// `layout: agenda` and `layout: now_next` are built for a tall, narrow
 /// card instead: the date at the top, then one list of every calendar's
 /// events by day, or each person's event now and next. The row marked
+
+/// [events] less what a calendar's `exclude` pattern matches in the title,
+/// such as a student's classes ("Math Lecture RM 00109"). An event on
+/// several calendars leaves only the ones that hide it, and goes when none
+/// is left.
+List<CalendarEvent> withoutExcluded(
+  List<CalendarEvent> events,
+  Map<String, RegExp> exclude,
+) {
+  if (exclude.isEmpty) return events;
+  return [
+    for (final e in events)
+      if (e.calendars.where((c) => !(exclude[c]?.hasMatch(e.summary) ?? false))
+          case final kept when kept.isNotEmpty)
+        kept.length == e.calendars.length
+            ? e
+            : CalendarEvent(
+                summary: e.summary,
+                start: e.start,
+                end: e.end,
+                allDay: e.allDay,
+                calendars: kept.toList(),
+                description: e.description,
+                location: e.location,
+                uid: e.uid,
+                recurrenceId: e.recurrenceId,
+                rrule: e.rrule,
+              ),
+  ];
+}
+
 /// `shared: true` is the family's calendar.
 class CalendarCard extends StatefulWidget {
   const CalendarCard({super.key, required this.card, required this.scope});
@@ -477,6 +508,21 @@ class _CalendarCardState extends State<CalendarCard> {
     super.dispose();
   }
 
+  /// Each calendar's `exclude` pattern, for the events it hides.
+  Map<String, RegExp> get _excludes => {
+    for (final row in widget.card.entityRows)
+      if (row['exclude'] case final String p when p.trim().isNotEmpty)
+        row['entity'] as String: ?_pattern(p),
+  };
+
+  static RegExp? _pattern(String p) {
+    try {
+      return RegExp(p, caseSensitive: false);
+    } on FormatException {
+      return null;
+    }
+  }
+
   Future<void> _fetch() async {
     final generation = ++_generation;
     final now = DateTime.now();
@@ -491,7 +537,7 @@ class _CalendarCardState extends State<CalendarCard> {
     setState(() {
       _stale = events == null;
       if (events != null) {
-        _events = events;
+        _events = withoutExcluded(events, _excludes);
         _updated = DateTime.now();
       }
     });

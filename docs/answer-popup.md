@@ -148,10 +148,18 @@ The `floor-plan` card draws a picture of your house with the room of each tracke
 | Entities | The entities to track. Each can name its own `attribute` and `name`, and `x_attribute` and `y_attribute` (default `x` and `y`). |
 | Room attribute | The attribute that holds the room, such as `area_id`. Empty reads the entity's state. |
 | Rooms | A JSON map from area id or name to its corner points, `[x, y]` from 0 to 1 across the picture, `x` from the left and `y` from the top: `{"great_room": [[0.1, 0.1], [0.5, 0.1], [0.5, 0.6], [0.1, 0.6]]}`. `Great Room`, `great_room` and `great-room` are the same room. |
+| Zoom | From 1 to 4. Above 1 the picture is enlarged around the marker. |
+| Marker size | The marker's size in pixels, from 16 to 96 (default 28). |
+
+Each entity can also name its own `picture`, which replaces the entity's picture in the marker.
 
 The room whose name matches the entity's state (or the attribute) is lit, and a marker with the entity's picture, or its initial, stands in it. When the entity also reports a position, as numbers from 0 to 1 in its `x` and `y` attributes, the dot stands at that position, and the room it is in is lit even if the state does not name one. A room with fewer than three points or a point outside 0 to 1 is left out.
 
 In the remote admin, **Draw rooms** under Rooms opens the picture: click the corners of a room, type its area id or name, and choose **Finish room**. Click a room's name to edit it, and **Save** puts the rooms in the card. For a house with several floors use **Floors**; the drawing tool works on one floor's **Rooms**.
+
+## Map card
+
+The `map` card shows where one entity is, such as `person.eilee`, on a street map (OpenStreetMap tiles from CARTO, dark on a dark skin). The entity's picture marks the spot, and the header names the zone it is in and how far it is from `zone.home`. Set `entity` and `zoom` (3 to 18, default 14). An entity without `latitude` and `longitude` shows "No location".
 
 ### Where is Socks
 

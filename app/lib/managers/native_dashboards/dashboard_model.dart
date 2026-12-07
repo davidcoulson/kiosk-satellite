@@ -45,6 +45,7 @@ const nativeCardTypes = {
   'weather-forecast',
   'gauge',
   'floor-plan',
+  'map',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -495,6 +496,7 @@ class DashboardCard {
     'weather-forecast' => (6, 2),
     // A house plan across the section, tall enough to read its rooms.
     'floor-plan' => (12, 6),
+    'map' => (12, 6),
     // A tile is one row, plus one for each feature row it shows, none
     // when its feature sits beside the name. A vertical tile takes a
     // second row for its icon over its name.
@@ -527,6 +529,8 @@ class DashboardCard {
     // tells day from night for its weather now.
     // A Weather card's glyph tells day from night by the sun too.
     if (type == 'weather-forecast') 'sun.sun',
+    // A Map card says how far from home.
+    if (type == 'map') 'zone.home',
     if (type == 'clock-weather') ...[
       ?_string(config['temperature_sensor']),
       'sun.sun',
