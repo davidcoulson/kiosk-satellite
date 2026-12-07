@@ -114,8 +114,9 @@ class DialPainter extends CustomPainter {
 /// [onDone] runs once when it lifts. A touch on the ring band belongs to
 /// the dial at once, so a dashboard that scrolls does not take a drag along
 /// it. Taps and holds inside the ring go to [onTap] and [onHold].
-class _DialGestures extends StatelessWidget {
-  const _DialGestures({
+class DialGestures extends StatelessWidget {
+  const DialGestures({
+    super.key,
     required this.size,
     required this.stroke,
     required this.enabled,
@@ -718,7 +719,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                               value: target == null
                                   ? ''
                                   : ClimateTargetDraft.shown(s, target),
-                              child: _DialGestures(
+                              child: DialGestures(
                                 size: d,
                                 stroke: m.ring,
                                 enabled: !off && target != null,

@@ -13,6 +13,8 @@ import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'extra_cards.dart';
 import 'light_card.dart';
+import 'light_studio_card.dart';
+import 'music_dial_card.dart';
 import 'media_card.dart';
 import 'graph_cards.dart';
 import 'template_cards.dart';
@@ -244,6 +246,8 @@ double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
       'cover' => coverHeight(card, m),
       'glance' => glanceHeight(card, width, m),
       'light' => lightCardHeight(card, m),
+      'light-studio' => lightStudioHeight(card, width, m),
+      'music-dial' => musicDialHeight(card, width, m),
       'entities' => entitiesHeight(card, m),
       'clock' => clockHeight(card, m),
       'mini-media-player' => miniPlayerHeight(card, m),

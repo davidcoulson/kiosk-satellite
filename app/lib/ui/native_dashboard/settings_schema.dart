@@ -6,6 +6,7 @@ import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/light_studio.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../entity_picker.dart';
@@ -415,6 +416,102 @@ List<SettingGroup> cardSettings(
         placeholder: "{{ states('sensor.temperature') }} °C",
       ),
       template('secondary', l.nativeDashboardsSecondaryInfo),
+    ],
+    // light-studio-card's light and music cards.
+    if (type == 'light-studio') ...[
+      SettingRow(
+        id: 'entities',
+        kind: 'entities',
+        title: l.nativeDashboardsStudioParts,
+        value: [
+          for (final row in (card['entities'] as List? ?? const []))
+            if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
+        ],
+        domains: const ['light'],
+        rowIcons: false,
+        options: entityNames(card['entities']),
+        apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
+      ),
+      SettingRow(
+        id: 'subtitle',
+        kind: 'text',
+        title: l.nativeDashboardsStudioSubtitle,
+        value: '${card['subtitle'] ?? ''}',
+        merge: true,
+        apply: (v) => set('subtitle', '${v ?? ''}'.trim()),
+      ),
+      SettingRow(
+        id: 'layout',
+        kind: 'choice',
+        title: l.nativeDashboardsStudioLayout,
+        value: switch (card['layout']) {
+          'studio' => 'studio',
+          'compact' => 'compact',
+          _ => 'dial',
+        },
+        options: [
+          ('dial', l.nativeDashboardsStudioLayoutDial),
+          ('studio', l.nativeDashboardsStudioLayoutStudio),
+          ('compact', l.nativeDashboardsStudioLayoutCompact),
+        ],
+        apply: (v) => set('layout', v == 'dial' ? null : v),
+      ),
+      SettingRow(
+        id: 'presets',
+        kind: 'template',
+        title: l.nativeDashboardsStudioPresets,
+        value: presetsText(card['presets']),
+        placeholder: 'Focus | 100% | 5000 K',
+        merge: true,
+        apply: (v) => set('presets', parsePresets('${v ?? ''}')),
+      ),
+    ],
+    if (type == 'music-dial')
+      SettingRow(
+        id: 'favorites',
+        kind: 'template',
+        title: l.nativeDashboardsMusicFavorites,
+        value: favoritesText(card['favorites']),
+        placeholder: 'Jazz | library://playlist/12 | playlist',
+        merge: true,
+        apply: (v) => set('favorites', parseFavorites('${v ?? ''}')),
+      ),
+    if (type == 'light-studio' || type == 'music-dial') ...[
+      SettingRow(
+        id: 'theme',
+        kind: 'select',
+        title: l.nativeDashboardsStudioTheme,
+        value: lightStudioThemes.contains(card['theme'])
+            ? card['theme']
+            : 'skin',
+        options: [
+          ('skin', l.nativeDashboardsStudioThemeSkin),
+          ('auto', l.nativeDashboardsStudioThemeAuto),
+          ('us-holiday', l.nativeDashboardsStudioThemeHoliday),
+          ('glass', l.nativeDashboardsStudioThemeGlass),
+          ('midnight', l.nativeDashboardsStudioThemeMidnight),
+          ('paper', l.nativeDashboardsStudioThemePaper),
+          ('ember', l.nativeDashboardsStudioThemeEmber),
+          ('ocean', l.nativeDashboardsStudioThemeOcean),
+          ('forest', l.nativeDashboardsStudioThemeForest),
+          ('contrast', l.nativeDashboardsStudioThemeContrast),
+          ('thanksgiving', l.nativeDashboardsStudioThemeThanksgiving),
+          ('christmas', l.nativeDashboardsStudioThemeChristmas),
+          ('winter', l.nativeDashboardsStudioThemeWinter),
+          ('newyear', l.nativeDashboardsStudioThemeNewYear),
+          ('birthday', l.nativeDashboardsStudioThemeBirthday),
+        ],
+        apply: (v) => set('theme', v == 'skin' ? null : v),
+      ),
+      SettingRow(
+        id: 'birthdays',
+        kind: 'text',
+        title: l.nativeDashboardsStudioBirthdays,
+        value: (card['birthdays'] as List? ?? const []).join(', '),
+        placeholder: '06-15, 11-02',
+        merge: true,
+        apply: (v) => set('birthdays', parseBirthdays('${v ?? ''}')),
+      ),
     ],
   ];
 

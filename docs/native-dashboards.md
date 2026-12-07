@@ -78,11 +78,21 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Light, Thermostat, Cover, Button and Mini media player |
+| Controls | Tile, Light, Light studio, Thermostat, Cover, Button, Mini media player and Music dial |
 | Information | Sensor, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
 | Layout | Heading, Navigation, Picture and Markdown |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
+
+### Light studio and Music dial
+
+These two cards are the [light-studio-card](https://github.com/davidcoulson/light-studio-card) cards drawn natively.
+
+**Light studio** drives one light, or the parts of one bulb that are never on together, such as a white centre and a color ring: pick the first under **Entity** and the rest under **Other parts of the bulb**. Each tab drives the part that supports it, and moving to another part keeps the brightness and turns the lit part off. **Layout** is **Dial** (a brightness dial beside the presets, White, Color and Effects tabs, and a sun on the warmth slider for the warmth suggested at this hour), **Studio** (the brightness in large numbers with −10% and +10% in place of the dial) or **Compact** (a brightness slider and a row of presets). Tabs show only when the light supports them. **Presets** takes one preset a line, its parts separated by `|`: a name, a brightness, and a warmth, a color as hue/saturation or an effect, such as `Focus | 100% | 5000 K`, `Sunset | 90% | 23/95` or `Candle | 40% | Candle Flicker`. Without presets the card offers ones that fit the light.
+
+**Music dial** is a media player with a volume dial around its album art, the track, its progress and the buttons the player supports, beside the dial on a card 520 wide or more. A tap on the art opens more info. **Favorites** takes one button a line: a name, a media content ID and an optional type, such as `Jazz | library://playlist/12 | playlist`.
+
+**Look** is the dashboard's skin by default, or one of the cards' own: Graphite, Midnight, Paper, Ember, Ocean, Forest and High contrast; Automatic (Midnight in the dark theme, Paper in the light one); the seasonal Thanksgiving, Christmas, Winter, New Year and Birthday, with moving art behind the controls and a dressed-up dial; and US holidays, which picks the seasonal look by the date and is Automatic the rest of the year. **Birthdays** takes dates as `MM-DD` on which the card wears Birthday. The art stands still when the device asks for less motion. Birthdays stay home when a dashboard is exported without entity IDs.
 
 ### Tap and hold
 

@@ -311,8 +311,10 @@ Set<String> _pluginsOf(Object? v) {
   return out;
 }
 
-/// [v] without the Kiosk visibility condition, which names kiosks, and
-/// Camera cards on a kiosk camera view, which name this kiosk's cameras.
+/// [v] without the Kiosk visibility condition, which names kiosks,
+/// Camera cards on a kiosk camera view, which name this kiosk's cameras,
+/// and the Light studio and Music dial cards' `birthdays`, which are
+/// personal dates.
 Object? _stripHomeOnly(Object? v) {
   bool homeOnly(Object? i) =>
       i is Map &&
@@ -325,7 +327,10 @@ Object? _stripHomeOnly(Object? v) {
     ];
   }
   if (v is Map) {
-    return {for (final e in v.entries) '${e.key}': _stripHomeOnly(e.value)};
+    return {
+      for (final e in v.entries)
+        if (e.key != 'birthdays') '${e.key}': _stripHomeOnly(e.value),
+    };
   }
   return v;
 }

@@ -463,7 +463,7 @@ TemplateValue _value(Map op, String key) =>
 /// new paths, which must not pile up.
 final _paths = <String, ui.Path>{};
 
-ui.Path _svgPath(String d) {
+ui.Path svgPath(String d) {
   final kept = _paths.remove(d);
   if (kept != null) return _paths[d] = kept;
   final writer = _PathWriter();
@@ -880,7 +880,7 @@ class _VectorPainter extends CustomPainter {
         return path;
       case 'path':
         final data = _value(op, 'd').of(s);
-        return data is String && data.length <= 20000 ? _svgPath(data) : null;
+        return data is String && data.length <= 20000 ? svgPath(data) : null;
     }
     return null;
   }

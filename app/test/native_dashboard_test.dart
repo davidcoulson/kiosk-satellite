@@ -2688,6 +2688,7 @@ void main() {
       WidgetTester tester,
       Map<String, Object?> config, {
       double width = 600,
+      double height = 280,
     }) async {
       final card = DashboardCard.fromJson(config, 'card');
       await tester.pumpWidget(
@@ -2697,7 +2698,7 @@ void main() {
             builder: (context) => Center(
               child: SizedBox(
                 width: width,
-                height: 280,
+                height: height,
                 child: DashboardCardView(
                   card: card,
                   scope: CardScope(
@@ -2714,6 +2715,140 @@ void main() {
       await tester.pump();
       await tester.pump();
     }
+
+    group('light-studio-card ports', () {
+      const ct = {
+        'friendly_name': 'Office Center Lights',
+        'supported_color_modes': ['color_temp'],
+        'color_mode': 'color_temp',
+        'brightness': 204,
+        'color_temp_kelvin': 4000,
+        'min_color_temp_kelvin': 2200,
+        'max_color_temp_kelvin': 6500,
+      };
+      const rgb = {
+        'friendly_name': 'Office Accent Lights',
+        'supported_color_modes': ['hs'],
+        'effect_list': ['None', 'Candle'],
+        'effect': 'None',
+      };
+      void seedLights() => manager.entities.applyCompressed({
+        'a': {
+          'light.center': {'s': 'on', 'a': ct},
+          'light.accent': {'s': 'off', 'a': rgb},
+        },
+      });
+
+      testWidgets('two parts of one bulb share the tabs and switch safely', (
+        tester,
+      ) async {
+        seedLights();
+        await pumpCard(tester, height: 900, {
+          'type': 'light-studio',
+          'entity': 'light.center',
+          'entities': ['light.accent'],
+        });
+        expect(tester.takeException(), isNull);
+        for (final tab in ['White', 'Color', 'Effects']) {
+          expect(find.text(tab), findsOneWidget, reason: tab);
+        }
+        expect(find.textContaining('On · Center'), findsOneWidget);
+        await tester.tap(find.text('Color'));
+        await tester.pump();
+        await tester.tap(find.text('Green'));
+        await tester.pump();
+        expect(
+          socket.calls,
+          containsAll([
+            'light.turn_on light.accent {hs_color: [120, 100], brightness_pct: 80}',
+            'light.turn_off [light.center]',
+          ]),
+        );
+        await tester.pump(const Duration(seconds: 3));
+      });
+
+      testWidgets('a preset sends its warmth to the part that has it', (
+        tester,
+      ) async {
+        seedLights();
+        await pumpCard(tester, height: 900, {
+          'type': 'light-studio',
+          'entity': 'light.center',
+          'presets': [
+            {'name': 'Focus', 'brightness': 100, 'kelvin': 5000},
+          ],
+        });
+        await tester.tap(find.text('Focus'));
+        await tester.pump();
+        expect(
+          socket.calls.last,
+          'light.turn_on light.center {brightness_pct: 100, color_temp_kelvin: 5000}',
+        );
+      });
+
+      for (final (layout, theme, width) in const [
+        ('dial', 'christmas', 600.0),
+        ('dial', 'paper', 380.0),
+        ('studio', 'thanksgiving', 600.0),
+        ('compact', 'skin', 380.0),
+      ]) {
+        testWidgets('the $layout layout in $theme builds at $width', (
+          tester,
+        ) async {
+          seedLights();
+          await pumpCard(tester, height: 900, {
+            'type': 'light-studio',
+            'entity': 'light.center',
+            'layout': layout,
+            'theme': theme,
+          }, width: width);
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(tester.takeException(), isNull);
+          expect(find.text('Office Center Lights'), findsOneWidget);
+        });
+      }
+
+      testWidgets('the music dial plays, skips and starts a favorite', (
+        tester,
+      ) async {
+        manager.entities.applyCompressed({
+          'a': {
+            'media_player.office': {
+              's': 'paused',
+              'a': {
+                'friendly_name': 'Office Speaker',
+                'supported_features': 1 | 4 | 16 | 32 | 32768,
+                'volume_level': .4,
+                'media_title': 'So What',
+                'media_artist': 'Miles Davis',
+                'media_duration': 545,
+                'media_position': 60,
+              },
+            },
+          },
+        });
+        await pumpCard(tester, height: 900, {
+          'type': 'music-dial',
+          'entity': 'media_player.office',
+          'theme': 'winter',
+          'favorites': [
+            {'name': 'Jazz', 'media_content_id': 'library://playlist/12'},
+          ],
+        }, width: 600);
+        expect(tester.takeException(), isNull);
+        expect(find.text('So What'), findsOneWidget);
+        expect(find.text('VOL 40'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Play'));
+        await tester.tap(find.bySemanticsLabel('Next track'));
+        await tester.tap(find.text('Jazz'));
+        await tester.pump();
+        expect(socket.calls, [
+          'media_player.media_play_pause media_player.office',
+          'media_player.media_next_track media_player.office',
+          'media_player.play_media media_player.office {media_content_id: library://playlist/12, media_content_type: music}',
+        ]);
+      });
+    });
 
     testWidgets('a mini graph draws its states, legend and history', (
       tester,

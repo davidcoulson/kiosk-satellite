@@ -46065,6 +46065,325 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsLightStudio": "Light studio",
+  "@nativeDashboardsLightStudio": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Light studio card in the card picker and its settings: one light with a brightness dial, presets and warmth, color and effect tabs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightStudioHint": "A brightness dial with presets, warmth, color and effects.",
+  "@nativeDashboardsLightStudioHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Light studio in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMusicDial": "Music dial",
+  "@nativeDashboardsMusicDial": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Music dial card in the card picker and its settings: a media player with a volume dial around its album art.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMusicDialHint": "A volume dial around the album art, with the track and its buttons.",
+  "@nativeDashboardsMusicDialHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Music dial in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayout": "Layout",
+  "@nativeDashboardsStudioLayout": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: how it is laid out.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayoutDial": "Dial",
+  "@nativeDashboardsStudioLayoutDial": {
+    "context": "Native Dashboards:Editor",
+    "description": "Light studio card layout: a brightness dial beside the presets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayoutStudio": "Studio",
+  "@nativeDashboardsStudioLayoutStudio": {
+    "context": "Native Dashboards:Editor",
+    "description": "Light studio card layout: an output panel with the brightness in large numbers beside the presets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayoutCompact": "Compact",
+  "@nativeDashboardsStudioLayoutCompact": {
+    "context": "Native Dashboards:Editor",
+    "description": "Light studio card layout: the header, a brightness slider and a row of preset buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioParts": "Other parts of the bulb",
+  "@nativeDashboardsStudioParts": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: more lights that are parts of the same bulb, such as a white centre and a colour ring, which are never on together.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioSubtitle": "Subtitle",
+  "@nativeDashboardsStudioSubtitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: text shown after the light's state under its name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioPresets": "Presets",
+  "@nativeDashboardsStudioPresets": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: one preset per line, a name, a brightness and a warmth, a color or an effect, separated by |.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMusicFavorites": "Favorites",
+  "@nativeDashboardsMusicFavorites": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Music dial card: one button per line that starts something playing, a name, a media content ID and a type, separated by |.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioTheme": "Look",
+  "@nativeDashboardsStudioTheme": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio and Music dial cards: the look of the card, the dashboard skin or one of the card's own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeSkin": "Dashboard skin",
+  "@nativeDashboardsStudioThemeSkin": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: the same as the dashboard's skin.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeAuto": "Automatic",
+  "@nativeDashboardsStudioThemeAuto": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: Midnight in the dark theme, Paper in the light theme.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeHoliday": "US holidays",
+  "@nativeDashboardsStudioThemeHoliday": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: Thanksgiving, Christmas, New Year or Winter by the date, and Automatic the rest of the year.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeGlass": "Graphite",
+  "@nativeDashboardsStudioThemeGlass": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: a dark grey gradient.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeMidnight": "Midnight",
+  "@nativeDashboardsStudioThemeMidnight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: near black.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemePaper": "Paper",
+  "@nativeDashboardsStudioThemePaper": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: light cream with dark text.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeEmber": "Ember",
+  "@nativeDashboardsStudioThemeEmber": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: warm brown.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeOcean": "Ocean",
+  "@nativeDashboardsStudioThemeOcean": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: blue-teal.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeForest": "Forest",
+  "@nativeDashboardsStudioThemeForest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: dark green.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeContrast": "High contrast",
+  "@nativeDashboardsStudioThemeContrast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: black with white outlines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeThanksgiving": "Thanksgiving",
+  "@nativeDashboardsStudioThemeThanksgiving": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: falling leaves and a pumpkin.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeChristmas": "Christmas",
+  "@nativeDashboardsStudioThemeChristmas": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: snow over a row of lit trees, and Santa.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeWinter": "Winter",
+  "@nativeDashboardsStudioThemeWinter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: falling snow and a snow-capped dial.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeNewYear": "New Year",
+  "@nativeDashboardsStudioThemeNewYear": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: gold confetti and the New Year's Eve ball.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeBirthday": "Birthday",
+  "@nativeDashboardsStudioThemeBirthday": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: party confetti and a balloon.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioBirthdays": "Birthdays",
+  "@nativeDashboardsStudioBirthdays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio and Music dial cards: dates as MM-DD, separated by commas, on which the card wears the Birthday look.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsThermostatHint": "A dial for a climate entity.",
   "@nativeDashboardsThermostatHint": {
     "context": "Native Dashboards:Editor",

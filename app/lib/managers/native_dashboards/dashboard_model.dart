@@ -24,6 +24,8 @@ const nativeCardTypes = {
   'entities',
   'tile',
   'light',
+  'light-studio',
+  'music-dial',
   'thermostat',
   'mini-graph',
   'clock-weather',
@@ -388,6 +390,8 @@ class DashboardCard {
     'picture',
     'badges',
     'light',
+    'light-studio',
+    'music-dial',
     'entities',
     'clock',
     'mini-media-player',
@@ -417,6 +421,9 @@ class DashboardCard {
     // thermostat's ring with a row under it for each feature, such as its
     // HVAC modes.
     'light' => (12, 4),
+    // light-studio-card's light and music cards, as tall as they draw.
+    'light-studio' => (12, 6),
+    'music-dial' => (12, 8),
     // A compact one is a row with its features under it.
     'thermostat' => (
       12,
@@ -507,7 +514,13 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'media-control') return 'more-info';
   if (type == 'template') return 'more-info';
   // A Cover card's own buttons move it: a tap opens its more info.
-  if (type == 'light' || type == 'thermostat' || type == 'cover') {
+  if (const {
+    'light',
+    'light-studio',
+    'music-dial',
+    'thermostat',
+    'cover',
+  }.contains(type)) {
     return 'more-info';
   }
   switch (entity.split('.').first) {

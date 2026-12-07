@@ -608,6 +608,8 @@ const editableCardTypes = [
   'tile',
   'cover',
   'light',
+  'light-studio',
+  'music-dial',
   'thermostat',
   'button',
   'entities',
@@ -632,7 +634,8 @@ const editableCardTypes = [
 
 /// The entity domains a card type takes, empty for any.
 List<String> cardEntityDomains(String type) => switch (type) {
-  'light' => const ['light'],
+  'light' || 'light-studio' => const ['light'],
+  'music-dial' => const ['media_player'],
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
   'mini-graph' => const ['sensor'],
@@ -650,6 +653,8 @@ List<String> cardEntityDomains(String type) => switch (type) {
 bool cardNeedsEntity(String type) => const {
   'tile',
   'light',
+  'light-studio',
+  'music-dial',
   'thermostat',
   'sensor',
   'clock-weather',

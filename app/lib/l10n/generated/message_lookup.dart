@@ -3698,6 +3698,46 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsThermostat': (s) => s.nativeDashboardsThermostat,
   'nativeDashboardsTileHint': (s) => s.nativeDashboardsTileHint,
   'nativeDashboardsLightHint': (s) => s.nativeDashboardsLightHint,
+  'nativeDashboardsLightStudio': (s) => s.nativeDashboardsLightStudio,
+  'nativeDashboardsLightStudioHint': (s) => s.nativeDashboardsLightStudioHint,
+  'nativeDashboardsMusicDial': (s) => s.nativeDashboardsMusicDial,
+  'nativeDashboardsMusicDialHint': (s) => s.nativeDashboardsMusicDialHint,
+  'nativeDashboardsStudioLayout': (s) => s.nativeDashboardsStudioLayout,
+  'nativeDashboardsStudioLayoutDial': (s) => s.nativeDashboardsStudioLayoutDial,
+  'nativeDashboardsStudioLayoutStudio': (s) =>
+      s.nativeDashboardsStudioLayoutStudio,
+  'nativeDashboardsStudioLayoutCompact': (s) =>
+      s.nativeDashboardsStudioLayoutCompact,
+  'nativeDashboardsStudioParts': (s) => s.nativeDashboardsStudioParts,
+  'nativeDashboardsStudioSubtitle': (s) => s.nativeDashboardsStudioSubtitle,
+  'nativeDashboardsStudioPresets': (s) => s.nativeDashboardsStudioPresets,
+  'nativeDashboardsMusicFavorites': (s) => s.nativeDashboardsMusicFavorites,
+  'nativeDashboardsStudioTheme': (s) => s.nativeDashboardsStudioTheme,
+  'nativeDashboardsStudioThemeSkin': (s) => s.nativeDashboardsStudioThemeSkin,
+  'nativeDashboardsStudioThemeAuto': (s) => s.nativeDashboardsStudioThemeAuto,
+  'nativeDashboardsStudioThemeHoliday': (s) =>
+      s.nativeDashboardsStudioThemeHoliday,
+  'nativeDashboardsStudioThemeGlass': (s) => s.nativeDashboardsStudioThemeGlass,
+  'nativeDashboardsStudioThemeMidnight': (s) =>
+      s.nativeDashboardsStudioThemeMidnight,
+  'nativeDashboardsStudioThemePaper': (s) => s.nativeDashboardsStudioThemePaper,
+  'nativeDashboardsStudioThemeEmber': (s) => s.nativeDashboardsStudioThemeEmber,
+  'nativeDashboardsStudioThemeOcean': (s) => s.nativeDashboardsStudioThemeOcean,
+  'nativeDashboardsStudioThemeForest': (s) =>
+      s.nativeDashboardsStudioThemeForest,
+  'nativeDashboardsStudioThemeContrast': (s) =>
+      s.nativeDashboardsStudioThemeContrast,
+  'nativeDashboardsStudioThemeThanksgiving': (s) =>
+      s.nativeDashboardsStudioThemeThanksgiving,
+  'nativeDashboardsStudioThemeChristmas': (s) =>
+      s.nativeDashboardsStudioThemeChristmas,
+  'nativeDashboardsStudioThemeWinter': (s) =>
+      s.nativeDashboardsStudioThemeWinter,
+  'nativeDashboardsStudioThemeNewYear': (s) =>
+      s.nativeDashboardsStudioThemeNewYear,
+  'nativeDashboardsStudioThemeBirthday': (s) =>
+      s.nativeDashboardsStudioThemeBirthday,
+  'nativeDashboardsStudioBirthdays': (s) => s.nativeDashboardsStudioBirthdays,
   'nativeDashboardsThermostatHint': (s) => s.nativeDashboardsThermostatHint,
   'nativeDashboardsButtonHint': (s) => s.nativeDashboardsButtonHint,
   'nativeDashboardsEntitiesHint': (s) => s.nativeDashboardsEntitiesHint,

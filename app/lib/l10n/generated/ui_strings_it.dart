@@ -12366,6 +12366,95 @@ class UiStringsIt extends UiStrings {
       'Un controllo rotondo della luminosità per una luce.';
 
   @override
+  String get nativeDashboardsLightStudio => 'Light studio';
+
+  @override
+  String get nativeDashboardsLightStudioHint =>
+      'A brightness dial with presets, warmth, color and effects.';
+
+  @override
+  String get nativeDashboardsMusicDial => 'Music dial';
+
+  @override
+  String get nativeDashboardsMusicDialHint =>
+      'A volume dial around the album art, with the track and its buttons.';
+
+  @override
+  String get nativeDashboardsStudioLayout => 'Layout';
+
+  @override
+  String get nativeDashboardsStudioLayoutDial => 'Dial';
+
+  @override
+  String get nativeDashboardsStudioLayoutStudio => 'Studio';
+
+  @override
+  String get nativeDashboardsStudioLayoutCompact => 'Compact';
+
+  @override
+  String get nativeDashboardsStudioParts => 'Other parts of the bulb';
+
+  @override
+  String get nativeDashboardsStudioSubtitle => 'Subtitle';
+
+  @override
+  String get nativeDashboardsStudioPresets => 'Presets';
+
+  @override
+  String get nativeDashboardsMusicFavorites => 'Favorites';
+
+  @override
+  String get nativeDashboardsStudioTheme => 'Look';
+
+  @override
+  String get nativeDashboardsStudioThemeSkin => 'Dashboard skin';
+
+  @override
+  String get nativeDashboardsStudioThemeAuto => 'Automatic';
+
+  @override
+  String get nativeDashboardsStudioThemeHoliday => 'US holidays';
+
+  @override
+  String get nativeDashboardsStudioThemeGlass => 'Graphite';
+
+  @override
+  String get nativeDashboardsStudioThemeMidnight => 'Midnight';
+
+  @override
+  String get nativeDashboardsStudioThemePaper => 'Paper';
+
+  @override
+  String get nativeDashboardsStudioThemeEmber => 'Ember';
+
+  @override
+  String get nativeDashboardsStudioThemeOcean => 'Ocean';
+
+  @override
+  String get nativeDashboardsStudioThemeForest => 'Forest';
+
+  @override
+  String get nativeDashboardsStudioThemeContrast => 'High contrast';
+
+  @override
+  String get nativeDashboardsStudioThemeThanksgiving => 'Thanksgiving';
+
+  @override
+  String get nativeDashboardsStudioThemeChristmas => 'Christmas';
+
+  @override
+  String get nativeDashboardsStudioThemeWinter => 'Winter';
+
+  @override
+  String get nativeDashboardsStudioThemeNewYear => 'New Year';
+
+  @override
+  String get nativeDashboardsStudioThemeBirthday => 'Birthday';
+
+  @override
+  String get nativeDashboardsStudioBirthdays => 'Birthdays';
+
+  @override
   String get nativeDashboardsThermostatHint =>
       'Una manopola per un\'entità clima.';
 

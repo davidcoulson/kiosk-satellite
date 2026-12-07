@@ -23,7 +23,9 @@ import 'dial_cards.dart';
 import 'extra_cards.dart';
 import 'glass_material.dart';
 import 'light_card.dart';
+import 'light_studio_card.dart';
 import 'media_card.dart';
+import 'music_dial_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
@@ -214,6 +216,8 @@ class DashboardCardView extends StatelessWidget {
     'entities' => _EntitiesCard(card, scope),
     'tile' => _TileCard(card, scope),
     'light' => LightCard(card: card, scope: scope),
+    'light-studio' => LightStudioCard(card: card, scope: scope),
+    'music-dial' => MusicDialCard(card: card, scope: scope),
     'thermostat' => ThermostatCard(card: card, scope: scope),
     'mini-graph' => MiniGraphCard(card: card, scope: scope),
     'clock-weather' => ClockWeatherCard(card: card, scope: scope),

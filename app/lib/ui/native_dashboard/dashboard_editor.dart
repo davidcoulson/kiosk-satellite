@@ -37,6 +37,8 @@ String cardTypeName(BuildContext context, String type) {
   return switch (type) {
     'tile' => l.nativeDashboardsTile,
     'light' => l.nativeDashboardsLightCard,
+    'light-studio' => l.nativeDashboardsLightStudio,
+    'music-dial' => l.nativeDashboardsMusicDial,
     'thermostat' => l.nativeDashboardsThermostat,
     'button' => l.gestureButton,
     'entities' => l.settingScreensaverGlanceEntitiesTitle,
@@ -68,6 +70,8 @@ String _cardTypeHint(BuildContext context, String type) {
   return switch (type) {
     'tile' => l.nativeDashboardsTileHint,
     'light' => l.nativeDashboardsLightHint,
+    'light-studio' => l.nativeDashboardsLightStudioHint,
+    'music-dial' => l.nativeDashboardsMusicDialHint,
     'thermostat' => l.nativeDashboardsThermostatHint,
     'button' => l.nativeDashboardsButtonHint,
     'entities' => l.nativeDashboardsEntitiesHint,
@@ -102,6 +106,8 @@ String _cardTypeIcon(String type) =>
 const _cardTypeIcons = {
   'tile': 'mdi:card-outline',
   'light': 'mdi:lightbulb',
+  'light-studio': 'mdi:lightbulb-on-outline',
+  'music-dial': 'mdi:speaker',
   'thermostat': 'mdi:thermostat',
   'button': 'mdi:gesture-tap-button',
   'entities': 'mdi:format-list-bulleted',
@@ -130,11 +136,13 @@ const cardTypeGroups = {
   'controls': [
     'tile',
     'light',
+    'light-studio',
     'thermostat',
     'cover',
     'button',
     'media-control',
     'mini-media-player',
+    'music-dial',
     'todo-list',
   ],
   'information': [

@@ -21399,6 +21399,180 @@ abstract class UiStrings {
   /// **'A round brightness control for one light.'**
   String get nativeDashboardsLightHint;
 
+  /// Name of the Light studio card in the card picker and its settings: one light with a brightness dial, presets and warmth, color and effect tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Light studio'**
+  String get nativeDashboardsLightStudio;
+
+  /// Under Light studio in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A brightness dial with presets, warmth, color and effects.'**
+  String get nativeDashboardsLightStudioHint;
+
+  /// Name of the Music dial card in the card picker and its settings: a media player with a volume dial around its album art.
+  ///
+  /// In en, this message translates to:
+  /// **'Music dial'**
+  String get nativeDashboardsMusicDial;
+
+  /// Under Music dial in the card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A volume dial around the album art, with the track and its buttons.'**
+  String get nativeDashboardsMusicDialHint;
+
+  /// Setting of the Light studio card: how it is laid out.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get nativeDashboardsStudioLayout;
+
+  /// Light studio card layout: a brightness dial beside the presets.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial'**
+  String get nativeDashboardsStudioLayoutDial;
+
+  /// Light studio card layout: an output panel with the brightness in large numbers beside the presets.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get nativeDashboardsStudioLayoutStudio;
+
+  /// Light studio card layout: the header, a brightness slider and a row of preset buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get nativeDashboardsStudioLayoutCompact;
+
+  /// Setting of the Light studio card: more lights that are parts of the same bulb, such as a white centre and a colour ring, which are never on together.
+  ///
+  /// In en, this message translates to:
+  /// **'Other parts of the bulb'**
+  String get nativeDashboardsStudioParts;
+
+  /// Setting of the Light studio card: text shown after the light's state under its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get nativeDashboardsStudioSubtitle;
+
+  /// Setting of the Light studio card: one preset per line, a name, a brightness and a warmth, a color or an effect, separated by |.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get nativeDashboardsStudioPresets;
+
+  /// Setting of the Music dial card: one button per line that starts something playing, a name, a media content ID and a type, separated by |.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get nativeDashboardsMusicFavorites;
+
+  /// Setting of the Light studio and Music dial cards: the look of the card, the dashboard skin or one of the card's own.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get nativeDashboardsStudioTheme;
+
+  /// Look of a Light studio or Music dial card: the same as the dashboard's skin.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard skin'**
+  String get nativeDashboardsStudioThemeSkin;
+
+  /// Look of a Light studio or Music dial card: Midnight in the dark theme, Paper in the light theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get nativeDashboardsStudioThemeAuto;
+
+  /// Look of a Light studio or Music dial card: Thanksgiving, Christmas, New Year or Winter by the date, and Automatic the rest of the year.
+  ///
+  /// In en, this message translates to:
+  /// **'US holidays'**
+  String get nativeDashboardsStudioThemeHoliday;
+
+  /// Look of a Light studio or Music dial card: a dark grey gradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get nativeDashboardsStudioThemeGlass;
+
+  /// Look of a Light studio or Music dial card: near black.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get nativeDashboardsStudioThemeMidnight;
+
+  /// Look of a Light studio or Music dial card: light cream with dark text.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get nativeDashboardsStudioThemePaper;
+
+  /// Look of a Light studio or Music dial card: warm brown.
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get nativeDashboardsStudioThemeEmber;
+
+  /// Look of a Light studio or Music dial card: blue-teal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get nativeDashboardsStudioThemeOcean;
+
+  /// Look of a Light studio or Music dial card: dark green.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get nativeDashboardsStudioThemeForest;
+
+  /// Look of a Light studio or Music dial card: black with white outlines.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get nativeDashboardsStudioThemeContrast;
+
+  /// Seasonal look of a Light studio or Music dial card: falling leaves and a pumpkin.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanksgiving'**
+  String get nativeDashboardsStudioThemeThanksgiving;
+
+  /// Seasonal look of a Light studio or Music dial card: snow over a row of lit trees, and Santa.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas'**
+  String get nativeDashboardsStudioThemeChristmas;
+
+  /// Seasonal look of a Light studio or Music dial card: falling snow and a snow-capped dial.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter'**
+  String get nativeDashboardsStudioThemeWinter;
+
+  /// Seasonal look of a Light studio or Music dial card: gold confetti and the New Year's Eve ball.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year'**
+  String get nativeDashboardsStudioThemeNewYear;
+
+  /// Seasonal look of a Light studio or Music dial card: party confetti and a balloon.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get nativeDashboardsStudioThemeBirthday;
+
+  /// Setting of the Light studio and Music dial cards: dates as MM-DD, separated by commas, on which the card wears the Birthday look.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthdays'**
+  String get nativeDashboardsStudioBirthdays;
+
   /// Under Thermostat in the card picker.
   ///
   /// In en, this message translates to:
