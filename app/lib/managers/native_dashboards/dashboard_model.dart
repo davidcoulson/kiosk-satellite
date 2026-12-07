@@ -532,6 +532,7 @@ class DashboardCard {
       'sun.sun',
       ?_string(config['aqi_entity']),
       ?_string(config['uv_entity']),
+      ?_string(config['gust_entity']),
     ],
     // A Map card says how far from home.
     if (type == 'map') 'zone.home',

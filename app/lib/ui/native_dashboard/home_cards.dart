@@ -135,7 +135,7 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       listenable: Listenable.merge([
         if (entity != null) store.watch(entity),
         store.watch('sun.sun'),
-        for (final k in const ['aqi_entity', 'uv_entity'])
+        for (final k in const ['aqi_entity', 'uv_entity', 'gust_entity'])
           if (card.config[k] case final String id) store.watch(id),
         ?_forecast,
       ]),
@@ -281,6 +281,7 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       _ => null,
     };
     final aqi = reading('aqi_entity'), uv = reading('uv_entity');
+    final gust = double.tryParse(reading('gust_entity') ?? '');
     final l = l10n(context);
     final wind = a['wind_speed'];
     // One line, smaller rather than clipped on a narrow card.
@@ -305,7 +306,7 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
           if (aqi != null)
             detail(
               'mdi:weather-hazy',
-              double.tryParse(aqi)?.round().toString() ?? aqi,
+              '${double.tryParse(aqi)?.round() ?? aqi} AQI',
               label: 'Air quality $aqi',
             ),
           if (uv != null) detail('mdi:weather-sunny-alert', 'UV $uv'),
@@ -319,7 +320,10 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
           if (wind is num)
             detail(
               'mdi:weather-windy',
-              '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
+              [
+                '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
+                if (gust != null) 'gust ${gust.round()}',
+              ].join(', '),
             ),
         ],
       ),

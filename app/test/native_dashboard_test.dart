@@ -2051,6 +2051,7 @@ void main() {
         'a': {
           'sensor.aqi': {'s': '26.4', 'a': {}},
           'sensor.uv': {'s': 'Low', 'a': {}},
+          'sensor.gust': {'s': '7.07', 'a': {}},
         },
       });
       await showCards(tester, [
@@ -2058,10 +2059,12 @@ void main() {
           ...weather,
           'aqi_entity': 'sensor.aqi',
           'uv_entity': 'sensor.uv',
+          'gust_entity': 'sensor.gust',
         }, 2),
       ]);
       await tester.pump();
-      expect(find.text('26'), findsOneWidget);
+      expect(find.text('26 AQI'), findsOneWidget);
+      expect(find.text('12 km/h, gust 7'), findsOneWidget);
       expect(find.text('UV Low'), findsOneWidget);
       expect(find.text('Humidity 55%'), findsNothing);
       expect(socket.watched, containsAll(['sensor.aqi', 'sensor.uv']));
