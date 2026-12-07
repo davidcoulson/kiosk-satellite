@@ -3869,6 +3869,16 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsFromTemplateEntitiesHint': (s) =>
       s.nativeDashboardsFromTemplateEntitiesHint,
   'nativeDashboardsImportFileHint': (s) => s.nativeDashboardsImportFileHint,
+  'nativeDashboardsMusicPlayer': (s) => s.nativeDashboardsMusicPlayer,
+  'nativeDashboardsMusicPlayerHint': (s) => s.nativeDashboardsMusicPlayerHint,
+  'nativeDashboardsCalendarHint': (s) => s.nativeDashboardsCalendarHint,
+  'nativeDashboardsShoppingList': (s) => s.nativeDashboardsShoppingList,
+  'nativeDashboardsShoppingListHint': (s) => s.nativeDashboardsShoppingListHint,
+  'nativeDashboardsWeatherHint': (s) => s.nativeDashboardsWeatherHint,
+  'nativeDashboardsAddItem': (s) => s.nativeDashboardsAddItem,
+  'nativeDashboardsHideCompleted': (s) => s.nativeDashboardsHideCompleted,
+  'nativeDashboardsForecastDaily': (s) => s.nativeDashboardsForecastDaily,
+  'nativeDashboardsForecastHourly': (s) => s.nativeDashboardsForecastHourly,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

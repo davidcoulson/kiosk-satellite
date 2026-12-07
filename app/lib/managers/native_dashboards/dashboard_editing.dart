@@ -624,6 +624,10 @@ const editableCardTypes = [
   'badges',
   'markdown',
   'template',
+  'media-control',
+  'calendar',
+  'todo-list',
+  'weather-forecast',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -635,6 +639,10 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
   'cover' => const ['cover'],
+  'media-control' => const ['media_player'],
+  'calendar' => const ['calendar'],
+  'todo-list' => const ['todo'],
+  'weather-forecast' => const ['weather'],
   _ => const [],
 };
 
@@ -647,6 +655,9 @@ bool cardNeedsEntity(String type) => const {
   'clock-weather',
   'picture-entity',
   'cover',
+  'media-control',
+  'todo-list',
+  'weather-forecast',
 }.contains(type);
 
 /// A new card of [type], before its entity is picked.
@@ -658,6 +669,7 @@ Map<String, Object?> newCard(String type) => switch (type) {
     ],
   },
   'entities' ||
+  'calendar' ||
   'mini-graph' ||
   'glance' ||
   'badges' => {'type': type, 'entities': <Object?>[]},

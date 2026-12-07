@@ -48042,6 +48042,136 @@
       ]
     }
   },
+  "nativeDashboardsMusicPlayer": "Music player",
+  "@nativeDashboardsMusicPlayer": {
+    "context": "Native Dashboards:Editor",
+    "description": "The name of the Music player card, which shows and controls a Home Assistant media player, in the Add card picker and its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMusicPlayerHint": "A Home Assistant media player, with its controls",
+  "@nativeDashboardsMusicPlayerHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Music player card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarHint": "The next events of one or more calendars",
+  "@nativeDashboardsCalendarHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Calendar card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShoppingList": "Shopping list",
+  "@nativeDashboardsShoppingList": {
+    "context": "Native Dashboards:Editor",
+    "description": "The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShoppingListHint": "A to-do list to tick off and add to",
+  "@nativeDashboardsShoppingListHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Shopping list card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherHint": "The weather now and the forecast",
+  "@nativeDashboardsWeatherHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Weather card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsAddItem": "Add item",
+  "@nativeDashboardsAddItem": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder of the field at the bottom of a Shopping list card where a new item is typed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsHideCompleted": "Hide completed items",
+  "@nativeDashboardsHideCompleted": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shopping list card setting: leave ticked items off the card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsForecastDaily": "Daily",
+  "@nativeDashboardsForecastDaily": {
+    "context": "Native Dashboards:Editor",
+    "description": "Weather card setting: show the forecast day by day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsForecastHourly": "Hourly",
+  "@nativeDashboardsForecastHourly": {
+    "context": "Native Dashboards:Editor",
+    "description": "Weather card setting: show the forecast hour by hour.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Luminosità adattiva",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

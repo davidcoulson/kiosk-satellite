@@ -12167,6 +12167,39 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsImportFileHint => '上传之前导出的仪表盘。';
 
   @override
+  String get nativeDashboardsMusicPlayer => 'Music player';
+
+  @override
+  String get nativeDashboardsMusicPlayerHint =>
+      'A Home Assistant media player, with its controls';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'The next events of one or more calendars';
+
+  @override
+  String get nativeDashboardsShoppingList => 'Shopping list';
+
+  @override
+  String get nativeDashboardsShoppingListHint =>
+      'A to-do list to tick off and add to';
+
+  @override
+  String get nativeDashboardsWeatherHint => 'The weather now and the forecast';
+
+  @override
+  String get nativeDashboardsAddItem => 'Add item';
+
+  @override
+  String get nativeDashboardsHideCompleted => 'Hide completed items';
+
+  @override
+  String get nativeDashboardsForecastDaily => 'Daily';
+
+  @override
+  String get nativeDashboardsForecastHourly => 'Hourly';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -30441,6 +30474,39 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsImportFileHint => '上传之前导出的仪表盘。';
+
+  @override
+  String get nativeDashboardsMusicPlayer => 'Music player';
+
+  @override
+  String get nativeDashboardsMusicPlayerHint =>
+      'A Home Assistant media player, with its controls';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'The next events of one or more calendars';
+
+  @override
+  String get nativeDashboardsShoppingList => 'Shopping list';
+
+  @override
+  String get nativeDashboardsShoppingListHint =>
+      'A to-do list to tick off and add to';
+
+  @override
+  String get nativeDashboardsWeatherHint => 'The weather now and the forecast';
+
+  @override
+  String get nativeDashboardsAddItem => 'Add item';
+
+  @override
+  String get nativeDashboardsHideCompleted => 'Hide completed items';
+
+  @override
+  String get nativeDashboardsForecastDaily => 'Daily';
+
+  @override
+  String get nativeDashboardsForecastHourly => 'Hourly';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

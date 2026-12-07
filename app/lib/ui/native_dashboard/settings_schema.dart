@@ -362,6 +362,7 @@ List<SettingGroup> cardSettings(
     if (!const {
           'heading',
           'entities',
+          'calendar',
           'mini-graph',
           'navigation',
           'glance',
@@ -552,7 +553,34 @@ List<SettingGroup> cardSettings(
         on: card['show_date'] == true,
         store: (v) => v ? true : null,
       ),
-    ] else if (type == 'mini-media-player') ...[
+    ] else if (type == 'todo-list') ...[
+      toggle(
+        'hide_completed',
+        l.nativeDashboardsHideCompleted,
+        on: card['hide_completed'] == true,
+        store: (v) => v ? true : null,
+      ),
+    ] else if (type == 'weather-forecast') ...[
+      toggle(
+        'show_forecast',
+        l.nativeDashboardsShowForecast,
+        on: card['show_forecast'] != false,
+        store: (v) => v ? null : false,
+      ),
+      if (card['show_forecast'] != false)
+        SettingRow(
+          id: 'forecast_type',
+          kind: 'choice',
+          title: l.screensaverOverlayForecast,
+          value: card['forecast_type'] == 'hourly' ? 'hourly' : 'daily',
+          options: [
+            ('daily', l.nativeDashboardsForecastDaily),
+            ('hourly', l.nativeDashboardsForecastHourly),
+          ],
+          parent: 'show_forecast',
+          apply: (v) => set('forecast_type', v == 'hourly' ? v : null),
+        ),
+    ] else if (type == 'mini-media-player' || type == 'media-control') ...[
       // The artwork always shows beside the track. mini-media-player's
       // artwork: cover lays it behind the whole card as well.
       toggle(
@@ -567,12 +595,13 @@ List<SettingGroup> cardSettings(
         on: card['show_volume'] != false,
         store: (v) => v ? null : false,
       ),
-      toggle(
-        'show_library',
-        l.nativeDashboardsLibraryButton,
-        on: card['show_library'] != false,
-        store: (v) => v ? null : false,
-      ),
+      if (type == 'mini-media-player')
+        toggle(
+          'show_library',
+          l.nativeDashboardsLibraryButton,
+          on: card['show_library'] != false,
+          store: (v) => v ? null : false,
+        ),
     ] else if (type == 'thermostat') ...[
       // A row with the target between minus and plus, as Mushroom's
       // climate card, in place of the dial.
@@ -927,7 +956,8 @@ List<SettingGroup> cardSettings(
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
       colors: type != 'entities',
-      rowIcons: type != 'mini-graph',
+      rowIcons: type != 'mini-graph' && type != 'calendar',
+      domains: type == 'calendar' ? const ['calendar'] : null,
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
@@ -1406,10 +1436,18 @@ List<SettingGroup> cardSettings(
       SettingGroup('controls', l.nativeDashboardsControls, lightControls),
       SettingGroup('scenes', l.nativeDashboardsTemplateScenes, [lightScenes]),
     ],
-    if (const {'entities', 'mini-graph', 'glance', 'badges'}.contains(type))
+    if (const {
+      'entities',
+      'mini-graph',
+      'glance',
+      'badges',
+      'calendar',
+    }.contains(type))
       SettingGroup(
         'entities',
-        l.settingScreensaverGlanceEntitiesTitle,
+        type == 'calendar'
+            ? l.calendarFieldCalendars
+            : l.settingScreensaverGlanceEntitiesTitle,
         entities,
       ),
     if (type == 'mini-graph')
