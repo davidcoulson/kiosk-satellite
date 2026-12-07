@@ -220,6 +220,21 @@ void main() {
       );
     });
 
+    test('a switch while nothing is lit yet sends no zero level', () {
+      final plan = switchPlan(
+        parts: [
+          light('light.center', 'off', ctAttrs),
+          light('light.accent', 'off', rgbFx),
+        ],
+        id: 'light.center',
+        data: {'color_temp_kelvin': 3000},
+        pct: 0,
+        pending: 'light.accent',
+      )!;
+      expect(plan.off, ['light.accent']);
+      expect(plan.on, {'color_temp_kelvin': 3000});
+    });
+
     test('an on/off part is never sent a level', () {
       final plug = light('light.plug', 'off', {
         'supported_color_modes': ['onoff'],

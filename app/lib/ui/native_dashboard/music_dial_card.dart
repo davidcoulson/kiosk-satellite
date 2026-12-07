@@ -28,7 +28,10 @@ const _pause = 1,
     _prev = 16,
     _next = 32,
     _turnOn = 128,
-    _turnOff = 256;
+    _turnOff = 256,
+    _playMedia = 512,
+    _stop = 4096,
+    _play = 16384;
 const _shuffle = 32768, _repeat = 262144;
 
 /// Seconds played and seconds long, counting on from the last report while
@@ -127,6 +130,8 @@ class _MusicDialCardState extends State<MusicDialCard> {
       _sentAt = now;
       _call('volume_set', {'volume_level': v / 100});
     }
+    // The next gesture sends afresh, whatever moved the volume meanwhile.
+    if (last) _sent = null;
   }
 
   @override
@@ -270,24 +275,29 @@ class _MusicDialCardState extends State<MusicDialCard> {
         button: true,
         label: label,
         toggled: mode ? pressed : null,
-        child: Material(
-          color: bg,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: na ? null : _scope.tapped(onTap),
-            child: SizedBox.square(
-              dimension: size,
-              child: Center(
-                child: MdiIcon(
-                  name: icon,
-                  size: size * .47,
-                  color: main
-                      ? look.selText
-                      : mode && !pressed
-                      ? look.dim
-                      : look.text,
-                  fallback: Icons.circle_outlined,
+        enabled: onTap != null,
+        // A button the player does not support stays, greyed out.
+        child: Opacity(
+          opacity: onTap == null ? .35 : 1,
+          child: Material(
+            color: bg,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: na ? null : _scope.tapped(onTap),
+              child: SizedBox.square(
+                dimension: size,
+                child: Center(
+                  child: MdiIcon(
+                    name: icon,
+                    size: size * .47,
+                    color: main
+                        ? look.selText
+                        : mode && !pressed
+                        ? look.dim
+                        : look.text,
+                    fallback: Icons.circle_outlined,
+                  ),
                 ),
               ),
             ),
@@ -298,6 +308,11 @@ class _MusicDialCardState extends State<MusicDialCard> {
 
     // A player that cannot pause (a radio stream) stops instead.
     final stops = playing && feat & _pause == 0;
+    final playService = feat & _pause != 0
+        ? 'media_play_pause'
+        : playing
+        ? (feat & _stop != 0 ? 'media_stop' : null)
+        : (feat & _play != 0 ? 'media_play' : null);
     final repeat = a['repeat'];
     final controls = Row(
       mainAxisAlignment: wide
@@ -331,13 +346,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
                 : playing
                 ? 'Pause'
                 : 'Play',
-            () => _call(
-              feat & _pause != 0
-                  ? 'media_play_pause'
-                  : playing
-                  ? 'media_stop'
-                  : 'media_play',
-            ),
+            playService == null ? null : () => _call(playService),
             size: 64,
             main: true,
           ),
@@ -421,8 +430,9 @@ class _MusicDialCardState extends State<MusicDialCard> {
             Text(_clock(p.$2), style: s.small),
           ],
         ),
-      controls,
-      if (favorites.isNotEmpty)
+      // Five buttons need about 300 wide: a narrower card shrinks them.
+      wide ? controls : FittedBox(fit: BoxFit.scaleDown, child: controls),
+      if (favorites.isNotEmpty && feat & _playMedia != 0)
         SizedBox(
           height: 44,
           child: ListView(

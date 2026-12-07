@@ -631,9 +631,11 @@ void main() {
   });
 
   test('the light and thermostat cards take their sizes', () {
-    final cards = NativeDashboard.fromJson(
-      dialsDoc(),
-    ).view(null).sections.first.cards;
+    final cards = NativeDashboard.fromJson(dialsDoc())
+        .view(null)
+        .sections
+        .first
+        .cards;
     // The Light card spans the section and sizes itself to its rows.
     expect(cards[0].grid.columns, 12);
     expect(cards[0].autoHeight, isTrue);
@@ -2808,6 +2810,38 @@ void main() {
         });
       }
 
+      testWidgets(
+        'a narrow music dial fits all five buttons and greys out what the player cannot do',
+        (tester) async {
+          manager.entities.applyCompressed({
+            'a': {
+              'media_player.radio': {
+                's': 'playing',
+                'a': {
+                  'friendly_name': 'Radio',
+                  // Volume, previous, next, shuffle and repeat; no pause,
+                  // stop or play_media.
+                  'supported_features': 4 | 16 | 32 | 32768 | 262144,
+                  'volume_level': .4,
+                },
+              },
+            },
+          });
+          await pumpCard(tester, height: 900, {
+            'type': 'music-dial',
+            'entity': 'media_player.radio',
+            'favorites': [
+              {'name': 'Jazz', 'media_content_id': 'x'},
+            ],
+          }, width: 260);
+          expect(tester.takeException(), isNull);
+          expect(find.text('Jazz'), findsNothing);
+          await tester.tap(find.bySemanticsLabel('Stop'), warnIfMissed: false);
+          await tester.pump();
+          expect(socket.calls, isEmpty);
+        },
+      );
+
       testWidgets('the music dial plays, skips and starts a favorite', (
         tester,
       ) async {
@@ -2817,7 +2851,7 @@ void main() {
               's': 'paused',
               'a': {
                 'friendly_name': 'Office Speaker',
-                'supported_features': 1 | 4 | 16 | 32 | 32768,
+                'supported_features': 1 | 4 | 16 | 32 | 512 | 32768,
                 'volume_level': .4,
                 'media_title': 'So What',
                 'media_artist': 'Miles Davis',
@@ -3380,9 +3414,14 @@ void main() {
         'climate.set_swing_mode climate.office {swing_mode: on}',
       ]);
       expect(
-        NativeDashboard.fromJson(
-          doc,
-        ).views.single.sections.single.cards[1].grid.rows,
+        NativeDashboard.fromJson(doc)
+            .views
+            .single
+            .sections
+            .single
+            .cards[1]
+            .grid
+            .rows,
         5,
       );
       expect(tester.takeException(), isNull);
@@ -3498,11 +3537,8 @@ void main() {
         'dry',
       ]);
       // All of them again follows the entity's own list.
-      final all = row('modes:climate-hvac-modes').apply!([
-        'off',
-        'cool',
-        'dry',
-      ]);
+      final all = row('modes:climate-hvac-modes')
+          .apply!(['off', 'cool', 'dry']);
       expect(
         ((all['features'] as List).single as Map).containsKey('hvac_modes'),
         isFalse,

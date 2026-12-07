@@ -68,6 +68,10 @@ class _LightStudioCardState extends State<LightStudioCard> {
 
   /// The part a switch is heading to, until it reports on (3 s at most).
   (String, DateTime)? _pend;
+
+  /// Counts sends and power presses: a failed send rolls back only while
+  /// nothing newer has happened.
+  var _op = 0;
   String? _tab;
 
   /// What the person just set, shown until Home Assistant reports back.
@@ -125,14 +129,14 @@ class _LightStudioCardState extends State<LightStudioCard> {
       pending: _pending(),
     );
     if (plan == null) return;
-    final prev = _last;
+    final prev = _last, op = ++_op;
     _last = id;
     if (m.parts.length > 1 && _state(id)?.state != 'on') {
       _pend = (id, DateTime.now().add(const Duration(seconds: 3)));
     }
     final on = _call('turn_on', id, plan.on);
     if (plan.off.isNotEmpty) unawaited(_call('turn_off', plan.off));
-    if (!await on) {
+    if (!await on && op == _op && mounted) {
       _pend = null;
       _last = prev;
       if (plan.lit.isNotEmpty) unawaited(_call('turn_on', plan.lit));
@@ -194,6 +198,7 @@ class _LightStudioCardState extends State<LightStudioCard> {
   }
 
   void _power(_Model m) {
+    _op++;
     // Mid-switch a toggle of the "lit" part would hit the outgoing one:
     // power then means everything off.
     if (_pending() != null) {

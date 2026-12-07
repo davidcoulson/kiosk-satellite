@@ -414,7 +414,9 @@ String themeFor(Map<String, Object?> config, DateTime d, {required bool dark}) {
     if (pending != null && pending != id && !lit.contains(pending)) pending,
   ];
   final on = {...data};
-  if (off.isNotEmpty && on['brightness_pct'] == null) {
+  // Nothing lit yet (a part still on its way reads 0%): no level to keep,
+  // and 0 would turn the new part off.
+  if (off.isNotEmpty && on['brightness_pct'] == null && pct > 0) {
     on['brightness_pct'] = pct;
   }
   // An on/off part takes no level.
@@ -445,10 +447,8 @@ String _short(double v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 /// are left out.
 List<Map<String, Object?>> parsePresets(String text) => [
   for (final line in text.split('\n'))
-    if (line.split('|').map((f) => f.trim()).toList() case [
-      final name,
-      ...final rest,
-    ] when name.isNotEmpty)
+    if (line.split('|').map((f) => f.trim()).toList()
+        case [final name, ...final rest] when name.isNotEmpty)
       {
         'name': name,
         for (final f in rest)
@@ -457,9 +457,8 @@ List<Map<String, Object?>> parsePresets(String text) => [
           else if (RegExp(r'^(\d+)\s*K$', caseSensitive: false).firstMatch(f)
               case final m?)
             'kelvin': int.parse(m[1]!)
-          else if (RegExp(
-                r'^(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)$',
-              ).firstMatch(f)
+          else if (RegExp(r'^(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)$')
+                  .firstMatch(f)
               case final m?)
             'color': [num.parse(m[1]!), num.parse(m[2]!)]
           else if (f.isNotEmpty)
@@ -482,11 +481,9 @@ String favoritesText(Object? favorites) => [
 
 List<Map<String, Object?>> parseFavorites(String text) => [
   for (final line in text.split('\n'))
-    if (line.split('|').map((f) => f.trim()).toList() case [
-      final name,
-      final id,
-      ...final rest,
-    ] when name.isNotEmpty && id.isNotEmpty)
+    if (line.split('|').map((f) => f.trim()).toList()
+        case [final name, final id, ...final rest]
+        when name.isNotEmpty && id.isNotEmpty)
       {
         'name': name,
         'media_content_id': id,
