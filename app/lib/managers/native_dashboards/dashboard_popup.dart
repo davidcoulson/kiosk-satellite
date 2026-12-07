@@ -7,6 +7,10 @@ import 'dashboard_model.dart';
 /// The sizes of a popup, as a share of the screen it takes.
 const popupSizes = {'small', 'medium', 'large'};
 
+/// Where a popup stands: in a right corner (growing down from the top or up
+/// from the bottom, as tall as its cards) or in the middle.
+const popupPositions = {'top_right', 'bottom_right', 'center'};
+
 /// The most cards a popup draws, the most text its card list may be and the
 /// longest it may stay up: it is a small answer, not a dashboard.
 const maxPopupCards = 12;
@@ -22,6 +26,7 @@ class DashboardPopup {
     required this.cards,
     this.title,
     this.size = 'medium',
+    this.position = 'top_right',
     this.timeout,
     this.closeOnVoiceEnd = false,
   });
@@ -31,6 +36,7 @@ class DashboardPopup {
   final List<DashboardCard> cards;
   final String? title;
   final String size;
+  final String position;
 
   /// How long it stays up, null until closed.
   final Duration? timeout;
@@ -127,6 +133,14 @@ String? popupSizeOf(Object? v) {
   final s = '${v ?? ''}'.trim().toLowerCase();
   if (s.isEmpty) return 'medium';
   return popupSizes.contains(s) ? s : null;
+}
+
+/// The position, defaulting to top right; null for one that is not a
+/// position.
+String? popupPositionOf(Object? v) {
+  final s = '${v ?? ''}'.trim().toLowerCase().replaceAll('-', '_');
+  if (s.isEmpty) return 'top_right';
+  return popupPositions.contains(s) ? s : null;
 }
 
 /// The timeout in seconds from [v]: null for none (omitted, 0 or

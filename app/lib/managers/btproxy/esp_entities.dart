@@ -2132,7 +2132,7 @@ class EspEntitySurface {
     // native dashboard card schema) or a stored dashboard and its view.
     // Every argument but `close_on_voice_end` is text or a number an action
     // cannot leave out: empty is "none", a timeout of 0 or less stays up
-    // until closed, and an empty size is medium.
+    // until closed, an empty size is medium and an empty position top right.
     {
       'name': 'popup',
       'args': [
@@ -2142,6 +2142,7 @@ class EspEntitySurface {
         {'name': 'title', 'type': 'string'},
         {'name': 'timeout', 'type': 'int'},
         {'name': 'size', 'type': 'string'},
+        {'name': 'position', 'type': 'string'},
         {'name': 'close_on_voice_end', 'type': 'bool'},
       ],
     },
@@ -2482,6 +2483,11 @@ class EspEntitySurface {
         if (popupSizeOf(args['size']) == null) {
           throw StateError('size must be small, medium or large');
         }
+        if (popupPositionOf(args['position']) == null) {
+          throw StateError(
+            'position must be top_right, bottom_right or center',
+          );
+        }
         final List<Map<String, Object?>>? cards;
         try {
           cards = cardText.isEmpty ? null : parsePopupCards(cardText);
@@ -2499,6 +2505,7 @@ class EspEntitySurface {
           'title': title,
           'timeout': args['timeout'] ?? 0,
           'size': '${args['size'] ?? ''}',
+          'position': '${args['position'] ?? ''}',
           'close_on_voice_end': args['close_on_voice_end'] == true,
         });
         if (!result.ok) throw StateError(result.error ?? 'refused');

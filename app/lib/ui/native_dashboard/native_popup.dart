@@ -37,11 +37,24 @@ class NativePopupLayer extends StatelessWidget {
   );
 }
 
-/// The share of the screen's width a popup takes, by its size.
-double popupWidthFactor(String size) => switch (size) {
-  'small' => .34,
-  'large' => .5,
-  _ => .42,
+/// The share of the screen's width a popup takes, by its size and where it
+/// stands: a corner popup sits beside the dashboard, so it stays narrow.
+double popupWidthFactor(String size, [String position = 'center']) =>
+    position == 'center'
+    ? switch (size) {
+        'small' => .34,
+        'large' => .5,
+        _ => .42,
+      }
+    : size == 'small'
+    ? .3
+    : .35;
+
+/// Where a popup at [position] stands on the screen.
+Alignment popupAlignment(String position) => switch (position) {
+  'top_right' => Alignment.topRight,
+  'bottom_right' => Alignment.bottomRight,
+  _ => Alignment.center,
 };
 
 class _PopupDialog extends StatelessWidget {
@@ -67,7 +80,11 @@ class _PopupDialog extends StatelessWidget {
     return NativeDialogFrame(
       manager: m,
       onClose: m.closePopup,
-      width: (size.width * popupWidthFactor(popup.size)).clamp(360.0, 900.0),
+      width: (size.width * popupWidthFactor(popup.size, popup.position)).clamp(
+        360.0,
+        900.0,
+      ),
+      alignment: popupAlignment(popup.position),
       heightFactor: popup.size == 'large' ? 1 : .85,
       child: LayoutBuilder(
         builder: (context, box) => ListenableBuilder(

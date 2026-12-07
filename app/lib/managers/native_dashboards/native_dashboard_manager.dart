@@ -649,6 +649,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     String? view,
     String? title,
     Object? size,
+    Object? position,
     Object? timeout,
     bool closeOnVoiceEnd = false,
   }) {
@@ -673,6 +674,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     final sized = popupSizeOf(size);
     if (sized == null) return 'size must be small, medium or large';
+    final placed = popupPositionOf(position);
+    if (placed == null) {
+      return 'position must be top_right, bottom_right or center';
+    }
     final Duration? after;
     try {
       after = popupTimeoutOf(timeout);
@@ -688,6 +693,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       cards: shown,
       title: heading.isEmpty ? null : heading,
       size: sized,
+      position: placed,
       timeout: after,
       closeOnVoiceEnd: closeOnVoiceEnd,
     );
@@ -2016,6 +2022,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             'title': 'optional heading',
             'timeout': 'optional seconds until it closes by itself, 0 for none',
             'size': 'small, medium (default) or large',
+            'position': 'top_right (default), bottom_right or center',
             'close_on_voice_end':
                 'optional: close it when the voice session ends',
           },
@@ -2041,6 +2048,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
               view: p['view'] as String?,
               title: p['title'] as String?,
               size: p['size'],
+              position: p['position'],
               timeout: p['timeout'],
               closeOnVoiceEnd:
                   p['close_on_voice_end'] == true ||

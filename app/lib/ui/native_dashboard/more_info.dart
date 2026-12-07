@@ -78,6 +78,7 @@ class NativeDialogFrame extends StatelessWidget {
     required this.child,
     this.width,
     this.heightFactor = 1,
+    this.alignment = Alignment.center,
   });
 
   final NativeDashboardManager manager;
@@ -90,6 +91,10 @@ class NativeDialogFrame extends StatelessWidget {
 
   /// The share of the screen's height the panel may take, less its margin.
   final double heightFactor;
+
+  /// Where the panel stands on a tablet or a wall panel. Off center it
+  /// leaves the screen undimmed, so it reads as a card beside the dashboard.
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +187,9 @@ class NativeDialogFrame extends StatelessWidget {
               onTap: onClose,
               // A lighter scrim on glass, so its colors still show.
               child: ColoredBox(
-                color: t.glass
+                color: alignment != Alignment.center
+                    ? Colors.transparent
+                    : t.glass
                     ? const Color(0x4D000000)
                     : const Color(0x8A000000),
               ),
@@ -192,10 +199,14 @@ class NativeDialogFrame extends StatelessWidget {
         if (phone)
           Align(alignment: Alignment.bottomCenter, child: panel)
         else
-          Center(
-            child: SizedBox(
-              width: math.min(width ?? 460.0, size.width - 32),
-              child: panel,
+          Align(
+            alignment: alignment,
+            child: Padding(
+              padding: EdgeInsets.all(alignment == Alignment.center ? 0 : 16),
+              child: SizedBox(
+                width: math.min(width ?? 460.0, size.width - 32),
+                child: panel,
+              ),
             ),
           ),
       ],

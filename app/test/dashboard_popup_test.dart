@@ -82,6 +82,10 @@ void main() {
       expect(popupSizeOf(null), 'medium');
       expect(popupSizeOf(' Large '), 'large');
       expect(popupSizeOf('huge'), isNull);
+      expect(popupPositionOf(''), 'top_right');
+      expect(popupPositionOf('Bottom-Right'), 'bottom_right');
+      expect(popupPositionOf('center'), 'center');
+      expect(popupPositionOf('left'), isNull);
       expect(popupTimeoutOf(null), isNull);
       expect(popupTimeoutOf(0), isNull);
       expect(popupTimeoutOf(-1), isNull);
@@ -163,8 +167,10 @@ void main() {
         'cards': '[$_markdown]',
         'title': 'Dune',
         'size': 'large',
+        'position': 'bottom_right',
       });
       expect(r.ok, isTrue, reason: r.error);
+      expect(manager.popup.value!.position, 'bottom_right');
       final popup = manager.popup.value!;
       expect(popup.cards.single.type, 'markdown');
       expect(popup.title, 'Dune');
@@ -198,6 +204,7 @@ void main() {
       for (final bad in [
         {'cards': '[{"type":"nope"}]'},
         {'cards': '[$_markdown]', 'size': 'huge'},
+        {'cards': '[$_markdown]', 'position': 'middle'},
         {'cards': '[$_markdown]', 'timeout': 99999},
         {'cards': '[$_markdown]', 'title': 'x' * (maxPopupTitle + 1)},
         <String, Object?>{},
@@ -290,9 +297,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text('Where is Socks'), findsOneWidget);
-        // Beside the screen, not across it: about a third to a half.
-        final panel = tester.getSize(find.byType(Material).last);
-        expect(panel.width, lessThan(1920 * .6));
+        // In the top right corner by default, a third of the width at most.
+        // The dialog's panel: the one Material clipped to its round frame.
+        final frame = find.byWidgetPredicate(
+          (w) =>
+              w is Material &&
+              w.shape is RoundedRectangleBorder &&
+              w.clipBehavior == Clip.antiAlias,
+        );
+        final panel = tester.getRect(frame.first);
+        expect(panel.width, lessThanOrEqualTo(1920 * .35));
+        expect(panel.right, 1920 - 16);
+        expect(panel.top, 16);
         expect(find.byType(FloorPlanCard), findsOneWidget);
         expect(find.byType(StackCard), findsOneWidget);
         expect(find.textContaining('On the couch'), findsOneWidget);
@@ -301,13 +317,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(manager.popup.value, isNull);
         expect(find.text('Where is Socks'), findsNothing);
-        // ...and so does the X.
+        // ...and so does the X. A bottom right popup grows up from the
+        // bottom.
         manager.showPopup(
+          position: 'bottom_right',
           cards: [
             {'type': 'markdown', 'content': 'Hi'},
           ],
         );
         await tester.pumpAndSettle();
+        final low = tester.getRect(frame.first);
+        expect(low.bottom, 1080 - 16);
+        expect(low.right, 1920 - 16);
+        expect(low.height, lessThan(1080 / 2));
         await tester.tap(find.byIcon(Icons.close));
         await tester.pumpAndSettle();
         expect(manager.popup.value, isNull);
@@ -379,6 +401,7 @@ void main() {
       'title': '',
       'timeout': 0,
       'size': '',
+      'position': '',
       'close_on_voice_end': false,
       ...given,
     };
@@ -395,6 +418,7 @@ void main() {
           'title',
           'timeout',
           'size',
+          'position',
           'close_on_voice_end',
         ],
       );
@@ -438,6 +462,7 @@ void main() {
         args({'dashboard': '../etc/passwd'}),
         args({'dashboard': 'movie', 'view': 'A B'}),
         args({'dashboard': 'movie', 'size': 'huge'}),
+        args({'dashboard': 'movie', 'position': 'left'}),
         args({'dashboard': 'movie', 'timeout': 100000}),
         args({'dashboard': 'movie', 'title': 'x' * 300}),
       ]) {

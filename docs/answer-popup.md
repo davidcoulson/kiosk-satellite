@@ -1,6 +1,6 @@
 # Answer popup
 
-A small card dashboard shown over whatever is on the screen, without replacing it. It is meant for a voice answer: a movie, a recipe, or where the cat is. It wears the dashboard's skin like the more info dialog does, and takes about a third to half of the screen's width (a phone gets a sheet from the bottom).
+A small card dashboard shown over whatever is on the screen, without replacing it. It is meant for a voice answer: a movie, a recipe, or where the cat is. It wears the dashboard's skin like the more info dialog does. By default it stands in the top right corner, 30 to 35% of the screen's width and as tall as its cards, and leaves the dashboard beside it undimmed; `bottom_right` grows it up from the bottom right corner instead, and `center` puts it in the middle over a dimmed screen, a third to half of the width (a phone always gets a sheet from the bottom).
 
 It closes when someone taps outside it or taps the **X**, when its `timeout` runs out, with Back, and (if you ask) when the voice session that opened it ends. A new popup replaces the one on screen. Its cards can be anything a [native dashboard](native-dashboards.md) draws, including the [Floor plan](#floor-plan-card) card.
 
@@ -21,12 +21,13 @@ While the screensaver dims the panel, a popup lifts the dimming as a [notificati
 | `view` | The view of that dashboard. Empty is its first. |
 | `title` | A heading over the cards, up to 200 characters. |
 | `timeout` | Seconds until it closes by itself, up to 3600. `0` stays until closed. |
-| `size` | `small`, `medium` (also when empty) or `large`. |
+| `size` | `small`, `medium` (also when empty) or `large`. In a corner, small is 30% of the screen's width and the others 35%; large may also take the full height. |
+| `position` | `top_right` (also when empty), `bottom_right` or `center`. |
 | `close_on_voice_end` | Closes it when the voice session ends. |
 
 `esphome.<node name>_popup_close` closes it. Anything that is not a card, too many cards, a bad path, size or timeout is refused with an error before anything is drawn.
 
-**The remote API.** The commands `showPopup` (`cards`, `dashboard`, `view`, `title`, `timeout`, `size`, `close_on_voice_end`) and `closePopup`, see [remote-api.md](remote-api.md).
+**The remote API.** The commands `showPopup` (`cards`, `dashboard`, `view`, `title`, `timeout`, `size`, `position`, `close_on_voice_end`) and `closePopup`, see [remote-api.md](remote-api.md).
 
 ## Let a voice assistant show things
 
@@ -58,6 +59,7 @@ script:
           view: ""
           timeout: 120
           size: medium
+          position: ""
           close_on_voice_end: false
           cards: >-
             {{ (([{'type': 'picture', 'image': image, 'fit_mode': 'contain',
@@ -81,6 +83,7 @@ A Picture card with the poster, then Markdown with the facts:
     view: ""
     timeout: 120
     size: medium
+    position: ""
     close_on_voice_end: false
     cards: |
       - type: picture
@@ -108,6 +111,7 @@ A Picture card with the poster, then Markdown with the facts:
     view: ""
     timeout: 0
     size: large
+    position: ""
     close_on_voice_end: false
     cards: |
       - type: picture
@@ -169,6 +173,7 @@ script:
           view: ""
           timeout: 45
           size: large
+          position: ""
           close_on_voice_end: false
           cards: >-
             {{ [
