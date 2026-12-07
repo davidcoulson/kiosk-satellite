@@ -2563,16 +2563,6 @@
       }
     }
   },
-  "calendarFree": "Free",
-  "@calendarFree": {
-    "context": "Calendar",
-    "description": "On a person's tile in the Now and next calendar card, when nothing on their calendar is happening now.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    }
-  },
   "calendarMoreToday": "{count} more today",
   "@calendarMoreToday": {
     "context": "Calendar",
@@ -2589,14 +2579,62 @@
       }
     }
   },
-  "calendarComingUp": "Coming up",
-  "@calendarComingUp": {
+  "calendarFreeNow": "Free now",
+  "@calendarFreeNow": {
     "context": "Calendar",
-    "description": "Heading of the next few days' events at the bottom of the Now and next calendar card.",
+    "description": "On a person's tile in the Now and next calendar card, when nothing is on now and nothing more today.",
     "x-locations": {
       "device": [
         "Native dashboard"
       ]
+    }
+  },
+  "calendarFreeUntil": "Free until {time}",
+  "@calendarFreeUntil": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, when nothing is on now: until their next event today. {time} is its start, such as 1:10 PM.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 1:10 PM."
+      }
+    }
+  },
+  "calendarNowUntil": "Now, until {time}",
+  "@calendarNowUntil": {
+    "context": "Calendar",
+    "description": "Above the event happening now on a tile of the Now and next calendar card. {time} is when it ends, such as 3:00 PM.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 3:00 PM."
+      }
+    }
+  },
+  "calendarUpdatedAt": "Updated {time}",
+  "@calendarUpdatedAt": {
+    "context": "Calendar",
+    "description": "Under the date on the Agenda and Now and next calendar cards when the last refresh failed: when the events shown were read. {time} is a time of day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 10:02 AM."
+      }
     }
   },
   "cameraViewerConnecting": "正在连接…",
@@ -48558,6 +48596,80 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoreRows": "+{count} more",
+  "@nativeDashboardsMoreRows": {
+    "context": "Native Dashboards",
+    "description": "Under the rows of a dashboard card, such as a calendar or a shopping list, when more rows do not fit: how many more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many more, such as 3."
+      }
+    }
+  },
+  "nativeDashboardsAddFailed": "Couldn't add it. Try again.",
+  "@nativeDashboardsAddFailed": {
+    "context": "Native Dashboards",
+    "description": "Under the Add item field of a Shopping list card when Home Assistant did not take the new item. The typed words stay in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherHigh": "High {temperature}",
+  "@nativeDashboardsWeatherHigh": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: today's high temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "temperature": {
+        "type": "String",
+        "description": "A temperature with its unit, such as 61°F."
+      }
+    }
+  },
+  "nativeDashboardsWeatherLow": "Low {temperature}",
+  "@nativeDashboardsWeatherLow": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: today's low temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "temperature": {
+        "type": "String",
+        "description": "A temperature with its unit, such as 34°F."
+      }
+    }
+  },
+  "nativeDashboardsWeatherHumidity": "Humidity {percent}",
+  "@nativeDashboardsWeatherHumidity": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: the humidity now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "description": "A percentage, such as 67%."
+      }
     }
   },
   "settingAdaptiveBrightnessTitle": "自适应亮度",

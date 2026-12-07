@@ -4835,5 +4835,79 @@
       ],
       "remoteAdmin": []
     }
+  },
+  "nativeDashboardsMoreRows": "+{count} more",
+  "@nativeDashboardsMoreRows": {
+    "context": "Native Dashboards",
+    "description": "Under the rows of a dashboard card, such as a calendar or a shopping list, when more rows do not fit: how many more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many more, such as 3."
+      }
+    }
+  },
+  "nativeDashboardsAddFailed": "Couldn't add it. Try again.",
+  "@nativeDashboardsAddFailed": {
+    "context": "Native Dashboards",
+    "description": "Under the Add item field of a Shopping list card when Home Assistant did not take the new item. The typed words stay in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherHigh": "High {temperature}",
+  "@nativeDashboardsWeatherHigh": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: today's high temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "temperature": {
+        "type": "String",
+        "description": "A temperature with its unit, such as 61°F."
+      }
+    }
+  },
+  "nativeDashboardsWeatherLow": "Low {temperature}",
+  "@nativeDashboardsWeatherLow": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: today's low temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "temperature": {
+        "type": "String",
+        "description": "A temperature with its unit, such as 34°F."
+      }
+    }
+  },
+  "nativeDashboardsWeatherHumidity": "Humidity {percent}",
+  "@nativeDashboardsWeatherHumidity": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: the humidity now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "description": "A percentage, such as 67%."
+      }
+    }
   }
 }

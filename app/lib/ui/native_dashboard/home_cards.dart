@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/locale_dates.dart';
@@ -243,17 +245,19 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       );
     }
 
-    // The high and low, humidity and wind, each with its icon.
-    Widget detail(String icon, String text) => Row(
+    // The high and low and humidity said in words, the wind with its icon.
+    Widget detail(String? icon, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        MdiIcon(
-          name: icon,
-          size: m.state + 4,
-          color: t.muted,
-          fallback: Icons.circle_outlined,
-        ),
-        const SizedBox(width: 3),
+        if (icon != null) ...[
+          MdiIcon(
+            name: icon,
+            size: m.state + 4,
+            color: t.muted,
+            fallback: Icons.circle_outlined,
+          ),
+          const SizedBox(width: 3),
+        ],
         Text(text, maxLines: 1, style: scope.secondaryText),
       ],
     );
@@ -266,11 +270,17 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       child: Row(
         spacing: m.inset,
         children: [
-          if (high != null) detail('mdi:arrow-up-thin', deg(high)),
+          if (high != null)
+            detail(null, l10n(context).nativeDashboardsWeatherHigh(deg(high))),
           if (low != null && !(hourly && low == high))
-            detail('mdi:arrow-down-thin', deg(low)),
+            detail(null, l10n(context).nativeDashboardsWeatherLow(deg(low))),
           if (humidity is num)
-            detail('mdi:water-percent', '${humidity.round()}%'),
+            detail(
+              null,
+              l10n(
+                context,
+              ).nativeDashboardsWeatherHumidity('${humidity.round()}%'),
+            ),
           if (wind is num)
             detail(
               'mdi:weather-windy',
@@ -367,6 +377,14 @@ class _CalendarCardState extends State<CalendarCard> {
   List<CalendarEvent>? _events;
   Timer? _timer;
 
+  /// When the events were last read, and whether the last try failed.
+  DateTime? _updated;
+  bool _stale = false;
+
+  /// Since when every row shows in a list that scrolls, after "+N more"
+  /// was tapped; a minute later the card folds back.
+  DateTime? _expanded;
+
   /// Redraws on the minute, for the date, the time and what is on now.
   Timer? _minute;
 
@@ -393,7 +411,13 @@ class _CalendarCardState extends State<CalendarCard> {
     final now = DateTime.now();
     _minute = Timer(Duration(seconds: 60 - now.second), () {
       if (!mounted) return;
-      setState(() {});
+      setState(() {
+        final open = _expanded;
+        if (open != null &&
+            DateTime.now().difference(open) >= const Duration(minutes: 1)) {
+          _expanded = null;
+        }
+      });
       _nextMinute();
     });
   }
@@ -408,7 +432,11 @@ class _CalendarCardState extends State<CalendarCard> {
     if (!listEquals([
       for (final r in old.card.entityRows) r['entity'],
     ], _calendars)) {
-      setState(() => _events = null);
+      setState(() {
+        _events = null;
+        _updated = null;
+        _stale = false;
+      });
       _fetch();
     }
   }
@@ -431,9 +459,14 @@ class _CalendarCardState extends State<CalendarCard> {
       addDays(from, 7),
     );
     // Null when Home Assistant could not be asked: the last events stay.
-    if (mounted && events != null && generation == _generation) {
-      setState(() => _events = events);
-    }
+    if (!mounted || generation != _generation) return;
+    setState(() {
+      _stale = events == null;
+      if (events != null) {
+        _events = events;
+        _updated = DateTime.now();
+      }
+    });
   }
 
   @override
@@ -655,30 +688,17 @@ class _CalendarCardState extends State<CalendarCard> {
     );
   }
 
-  /// One event on a line: [label] (its time), the title and a dot for each
-  /// calendar it is on; the family's events as a bar in its color.
-  Widget _line(CalendarEvent e, String label, {double? labelWidth}) {
-    final scope = widget.scope, t = scope.theme, m = scope.metrics;
-    final shared = _shared != null && e.calendars.contains(_shared);
-    final bar = shared ? _color(_shared!) : null;
-    // Words that read on the bar, light or dark.
-    final ink = bar == null
-        ? null
-        : ThemeData.estimateBrightnessForColor(bar) == Brightness.dark
-        ? Colors.white
-        : Colors.black87;
-    // Who it is for: a disc with each person's initial, as tall as the
-    // title so it reads across a room; several overlap a little.
-    final all = [
-      for (final c in e.calendars)
-        if (!shared || c != _shared) (_initial(c), _color(c)),
-    ];
-    // At most three, the last a count of the rest, so the title keeps room.
+  /// A disc with each calendar's initial in its color, as tall as a title
+  /// so it reads across a room; several overlap a little, at most three,
+  /// the last counting the rest.
+  List<Widget> _discs(List<String> calendars) {
+    final t = widget.scope.theme, m = widget.scope.metrics;
+    final all = [for (final c in calendars) (_initial(c), _color(c))];
     final who = all.length <= 3
         ? all
         : [...all.take(2), ('+${all.length - 2}', t.muted)];
     final size = m.name * 1.6;
-    final dots = [
+    return [
       for (var i = 0; i < who.length; i++)
         Align(
           widthFactor: i == who.length - 1 ? 1 : .75,
@@ -689,7 +709,7 @@ class _CalendarCardState extends State<CalendarCard> {
             decoration: BoxDecoration(
               color: who[i].$2,
               shape: BoxShape.circle,
-              border: Border.all(color: bar ?? t.card, width: 2),
+              border: Border.all(color: t.card, width: 2),
             ),
             // A long count shrinks to fit rather than being cut.
             child: FittedBox(
@@ -699,39 +719,59 @@ class _CalendarCardState extends State<CalendarCard> {
                 style: TextStyle(
                   fontSize: m.name * .85,
                   fontWeight: FontWeight.w700,
-                  color:
-                      ThemeData.estimateBrightnessForColor(who[i].$2) ==
-                          Brightness.dark
-                      ? Colors.white
-                      : Colors.black87,
+                  color: _onColor(who[i].$2),
                 ),
               ),
             ),
           ),
         ),
     ];
-    // The family's bar is drawn behind the row, out past its edges, so its
-    // time and title line up with every other row's.
-    final bleed = math.min(m.gap * .75, m.inset);
+  }
+
+  static Color _onColor(Color c) =>
+      ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+      ? Colors.white
+      : Colors.black87;
+
+  /// The time beside an event: the most read words, so full strength.
+  TextStyle get _timeText => widget.scope.secondaryText.copyWith(
+    color: widget.scope.theme.text,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// One event: [label] (its time), the title on up to two lines and a disc
+  /// for each calendar it is on. The family's events are outlined in its
+  /// color, the outline out past the row so the times and titles line up.
+  Widget _line(CalendarEvent e, String label) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final family = _shared != null && e.calendars.contains(_shared)
+        ? _color(_shared!)
+        : null;
+    final dots = _discs(e.calendars);
     final row = Padding(
       padding: EdgeInsets.symmetric(vertical: m.gap * .4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: labelWidth ?? m.state * 5.2,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: scope.secondaryText.copyWith(color: ink),
+            width: m.state * 5.2,
+            child: Padding(
+              // On the title's first line.
+              padding: EdgeInsets.only(top: (m.name - m.state) * .6),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _timeText,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               e.summary,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: scope.bodyText.copyWith(color: ink ?? t.text),
+              style: scope.bodyText,
             ),
           ),
           if (dots.isNotEmpty) SizedBox(width: m.gap * .5),
@@ -739,7 +779,8 @@ class _CalendarCardState extends State<CalendarCard> {
         ],
       ),
     );
-    if (bar == null) return row;
+    if (family == null) return row;
+    final bleed = math.min(m.gap * .75, m.inset);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -750,7 +791,8 @@ class _CalendarCardState extends State<CalendarCard> {
           bottom: 1,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: bar,
+              color: family.withValues(alpha: t.dark ? .16 : .10),
+              border: Border.all(color: family, width: 1.5),
               borderRadius: BorderRadius.circular(m.radius * .5),
             ),
           ),
@@ -796,6 +838,52 @@ class _CalendarCardState extends State<CalendarCard> {
         : DateFormat.MMMEd().format(day);
   }
 
+  /// The date at the top of both layouts, and under it when the last
+  /// refresh failed, when the events were read.
+  List<Widget> _top(DateTime now, {bool clock = false}) => [
+    _date(now, clock: clock),
+    if (_stale && _updated != null)
+      Text(
+        l10n(context).calendarUpdatedAt(_clock(_updated!)),
+        style: widget.scope.secondaryText,
+      ),
+  ];
+
+  /// Rows that fit whole, with the count of the rest under them; the first
+  /// [lead] (the date) are not counted.
+  Widget _rows(List<Widget> children, Set<int> headings, int lead) =>
+      _expanded != null
+      ? ListView(padding: EdgeInsets.zero, children: children)
+      : WholeRows(
+          headings: headings,
+          lead: lead,
+          onMore: () => setState(() => _expanded = DateTime.now()),
+          more: (n) => l10n(context).nativeDashboardsMoreRows('$n'),
+          moreStyle: widget.scope.secondaryText,
+          children: children,
+        );
+
+  /// The days from [from] on with events: a heading for each, then its
+  /// events, into [rows]; the headings' places into [headings].
+  void _days(
+    List<CalendarEvent> events,
+    DateTime today,
+    int from,
+    List<Widget> rows,
+    Set<int> headings,
+  ) {
+    for (var d = from; d < 7; d++) {
+      final day = addDays(today, d);
+      final list = _day(events, day);
+      if (list.isEmpty) continue;
+      headings.add(rows.length);
+      rows.add(_heading(_dayName(day, today)));
+      for (final e in list) {
+        rows.add(_line(e, _time(e, day)));
+      }
+    }
+  }
+
   /// Layout A: the date, then every calendar's events in one list by day.
   Widget _agenda(
     BuildContext context,
@@ -804,30 +892,28 @@ class _CalendarCardState extends State<CalendarCard> {
   ) {
     final scope = widget.scope, m = scope.metrics;
     final today = DateTime(now.year, now.month, now.day);
-    return ListView(
-      padding: EdgeInsets.all(m.inset),
-      children: [
-        _date(now),
-        if (events.isEmpty && _events != null)
-          Padding(
-            padding: EdgeInsets.only(top: m.gap),
-            child: Text(
-              l10n(context).calendarNothingPlanned,
-              style: scope.secondaryText,
-            ),
+    final rows = <Widget>[
+      ..._top(now),
+      if (events.isEmpty && _events != null)
+        Padding(
+          padding: EdgeInsets.only(top: m.gap),
+          child: Text(
+            l10n(context).calendarNothingPlanned,
+            style: scope.secondaryText,
           ),
-        for (var d = 0; d < 7; d++)
-          if (_day(events, addDays(today, d)) case final day
-              when day.isNotEmpty) ...[
-            _heading(_dayName(addDays(today, d), today)),
-            for (final e in day) _line(e, _time(e, addDays(today, d))),
-          ],
-      ],
+        ),
+    ];
+    final lead = rows.length;
+    final headings = <int>{};
+    _days(events, today, 0, rows, headings);
+    return Padding(
+      padding: EdgeInsets.all(m.inset),
+      child: _rows(rows, headings, lead),
     );
   }
 
-  /// Layout B: the date and time, the family's next event today, a tile for
-  /// each person with their event now and next, then the next few days.
+  /// Layout B: the date and time, a tile for the family and for each person
+  /// with what is on now and next today, then the days after.
   Widget _nowNext(
     BuildContext context,
     List<CalendarEvent> events,
@@ -838,18 +924,84 @@ class _CalendarCardState extends State<CalendarCard> {
     final today = DateTime(now.year, now.month, now.day);
     final todays = _day(events, today);
     final shared = _shared;
-    final family = shared == null
-        ? null
-        : todays.where((e) => e.calendars.contains(shared)).firstOrNull;
+    // Nobody is called free before the events are read.
+    final read = _events != null;
 
-    Widget tile(String calendar, List<Widget> lines) {
+    Widget tile(String calendar) {
       final color = _color(calendar);
+      final fill = Color.alphaBlend(
+        color.withValues(alpha: t.dark ? .22 : .14),
+        t.card,
+      );
+      // The person's color on the accent only; words in the theme's text
+      // color where it reads on the tint, else white or black.
+      final ink = _contrast(t.text, fill) >= 4.5 ? t.text : _onColor(fill);
+      final strong = scope.bodyText.copyWith(color: ink);
+      final small = _timeText.copyWith(color: ink);
+
+      // An event on two lines: [label], then the title, with the discs of
+      // the other calendars it is on.
+      Widget slot(String label, CalendarEvent e) => Padding(
+        padding: EdgeInsets.only(top: m.gap * .4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: small),
+                  Text(
+                    e.summary,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: strong,
+                  ),
+                ],
+              ),
+            ),
+            ..._discs([
+              for (final c in e.calendars)
+                if (c != calendar) c,
+            ]),
+          ],
+        ),
+      );
+
+      final family = calendar == shared;
+      final mine = [
+        for (final e in todays)
+          if (e.calendars.contains(calendar)) e,
+      ];
+      final allDay = mine.where((e) => e.allDay).toList();
+      final current = mine
+          .where((e) => !e.allDay && !e.start.isAfter(now))
+          .firstOrNull;
+      final next = mine
+          .where((e) => !e.allDay && e.start.isAfter(now))
+          .firstOrNull;
+      // Nothing more today: the next event after it, with its day.
+      final later = next != null || current != null
+          ? null
+          : [
+              for (var d = 1; d < 7; d++)
+                ..._day(events, addDays(today, d)).where(
+                  (e) =>
+                      e.calendars.contains(calendar) &&
+                      !e.start.isBefore(addDays(today, d)),
+                ),
+            ].firstOrNull;
+      final more =
+          mine.length -
+          allDay.length -
+          (current == null ? 0 : 1) -
+          (next == null ? 0 : 1);
       return Container(
         margin: EdgeInsets.only(top: m.gap * .75),
         padding: EdgeInsets.all(m.gap * .75),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: t.dark ? .22 : .14),
-          border: Border(left: BorderSide(color: color, width: 4)),
+          color: fill,
+          border: Border(left: BorderSide(color: color, width: 5)),
           borderRadius: BorderRadius.circular(m.radius * .5),
         ),
         child: Column(
@@ -859,80 +1011,241 @@ class _CalendarCardState extends State<CalendarCard> {
               _name(calendar),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: scope.captionText.copyWith(color: color),
+              style: scope.captionText.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            ...lines,
+            if (read) ...[
+              for (final e in allDay) slot(l.calendarAllDay, e),
+              if (current != null)
+                slot(l.calendarNowUntil(_clock(current.end)), current)
+              else if (!family)
+                Padding(
+                  padding: EdgeInsets.only(top: m.gap * .4),
+                  child: Text(
+                    next == null
+                        ? l.calendarFreeNow
+                        : l.calendarFreeUntil(_clock(next.start)),
+                    style: strong,
+                  ),
+                )
+              else if (next == null && allDay.isEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: m.gap * .4),
+                  child: Text(l.calendarNothingElseToday, style: small),
+                ),
+              if (next != null) slot(_clock(next.start), next),
+              if (later != null)
+                slot(
+                  '${_dayName(later.start, today)} · '
+                  '${_time(later, DateTime(later.start.year, later.start.month, later.start.day))}',
+                  later,
+                ),
+              if (more > 0)
+                Padding(
+                  padding: EdgeInsets.only(top: m.gap * .4),
+                  child: Text(l.calendarMoreToday('$more'), style: small),
+                ),
+            ],
           ],
         ),
       );
     }
 
-    Text line(String text, {bool strong = false}) => Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: strong ? scope.bodyText : scope.secondaryText,
+    final top = _top(now, clock: true);
+    final rows = <Widget>[
+      ...top,
+      if (shared != null) tile(shared),
+      for (final row in widget.card.entityRows)
+        if (row['entity'] case final String calendar when calendar != shared)
+          tile(calendar),
+    ];
+    final headings = <int>{};
+    _days(events, today, 1, rows, headings);
+    return Padding(
+      padding: EdgeInsets.all(m.inset),
+      child: _rows(rows, headings, top.length),
     );
+  }
 
-    final coming = [
-      for (var d = 1; d < 7; d++)
-        for (final e in _day(events, addDays(today, d)))
-          if (!e.start.isBefore(addDays(today, d))) (e, addDays(today, d)),
-    ].take(5);
+  /// WCAG's contrast ratio of two colors.
+  static double _contrast(Color a, Color b) {
+    final x = a.computeLuminance(), y = b.computeLuminance();
+    return (math.max(x, y) + .05) / (math.min(x, y) + .05);
+  }
+}
 
-    // Nobody is called free before the events are read.
-    final read = _events != null;
-    final people = <Widget>[];
-    for (final row in widget.card.entityRows) {
-      final calendar = row['entity'];
-      if (calendar is! String || calendar == shared) continue;
-      final mine = [
-        for (final e in todays)
-          if (e.calendars.contains(calendar)) e,
-      ];
-      final current = mine
-          .where((e) => !e.allDay && !e.start.isAfter(now))
-          .firstOrNull;
-      final next = mine
-          .where((e) => !e.allDay && e.start.isAfter(now))
-          .firstOrNull;
-      final more =
-          mine.length - (current == null ? 0 : 1) - (next == null ? 0 : 1);
-      people.add(
-        tile(calendar, [
-          if (read) line(current?.summary ?? l.calendarFree, strong: true),
-          if (next != null) line('${_time(next, today)} · ${next.summary}'),
-          if (more > 0) line(l.calendarMoreToday('$more')),
-        ]),
+/// Its children one under another, as many as fit whole, then "+N more"
+/// for the rest, so nothing is cut by the card's edge. A heading (by its
+/// place in [headings]) is not left last without a row under it, and is not
+/// counted in N.
+class WholeRows extends MultiChildRenderObjectWidget {
+  const WholeRows({
+    super.key,
+    required super.children,
+    required this.more,
+    required this.moreStyle,
+    this.headings = const {},
+    this.lead = 0,
+    this.onMore,
+  });
+
+  /// Called when "+N more" is tapped.
+  final VoidCallback? onMore;
+
+  final Set<int> headings;
+
+  /// The first children, such as a date, kept when they fit and not
+  /// counted.
+  final int lead;
+  final String Function(int hidden) more;
+  final TextStyle moreStyle;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderWholeRows(
+    headings,
+    lead,
+    onMore,
+    more,
+    moreStyle,
+    Directionality.of(context),
+    MediaQuery.textScalerOf(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderWholeRows renderObject) =>
+      renderObject
+        ..headings = headings
+        ..lead = lead
+        ..onMore = onMore
+        ..more = more
+        ..moreStyle = moreStyle
+        ..direction = Directionality.of(context)
+        ..scaler = MediaQuery.textScalerOf(context)
+        ..markNeedsLayout();
+}
+
+class _WholeRowsData extends ContainerBoxParentData<RenderBox> {}
+
+class RenderWholeRows extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _WholeRowsData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _WholeRowsData> {
+  RenderWholeRows(
+    this.headings,
+    this.lead,
+    this.onMore,
+    this.more,
+    this.moreStyle,
+    this.direction,
+    this.scaler,
+  );
+
+  Set<int> headings;
+  int lead;
+  VoidCallback? onMore;
+  String Function(int) more;
+  TextStyle moreStyle;
+  ui.TextDirection direction;
+  TextScaler scaler;
+  final _label = TextPainter();
+  int _shown = 0;
+  bool _cut = false;
+  double _labelTop = 0;
+  late final _tap = TapGestureRecognizer()..onTap = () => onMore?.call();
+
+  @override
+  bool hitTestSelf(Offset position) =>
+      _cut && onMore != null && position.dy >= _labelTop;
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is PointerDownEvent && _cut && onMore != null) {
+      _tap.addPointer(event);
+    }
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _WholeRowsData) {
+      child.parentData = _WholeRowsData();
+    }
+  }
+
+  void _text(int hidden) => _label
+    ..text = TextSpan(text: more(hidden), style: moreStyle)
+    ..textDirection = direction
+    ..textScaler = scaler
+    ..layout(maxWidth: constraints.maxWidth);
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final children = getChildrenAsList();
+    for (final c in children) {
+      c.layout(
+        BoxConstraints(minWidth: width, maxWidth: width),
+        parentUsesSize: true,
       );
     }
-
-    return ListView(
-      padding: EdgeInsets.all(m.inset),
-      children: [
-        _date(now, clock: true),
-        if (shared != null)
-          tile(shared, [
-            if (read)
-              line(
-                family == null
-                    ? l.calendarNothingElseToday
-                    : '${_time(family, today)} · ${family.summary}',
-                strong: true,
-              ),
-          ]),
-        ...people,
-        if (coming.isNotEmpty) ...[
-          _heading(l.calendarComingUp),
-          for (final (e, day) in coming)
-            _line(
-              e,
-              '${DateFormat.E().format(day)} ${_time(e, day)}',
-              labelWidth: m.state * 8,
-            ),
-        ],
-      ],
+    final total = children.fold(0.0, (a, c) => a + c.size.height);
+    _shown = children.length;
+    _cut = total > constraints.maxHeight;
+    if (_cut) {
+      _text(children.length);
+      final room = constraints.maxHeight - _label.height;
+      var y = 0.0;
+      _shown = 0;
+      while (_shown < children.length &&
+          y + children[_shown].size.height <= room) {
+        y += children[_shown].size.height;
+        _shown++;
+      }
+      while (_shown > lead && headings.contains(_shown - 1)) {
+        _shown--;
+      }
+      var hidden = 0;
+      for (var i = math.max(_shown, lead); i < children.length; i++) {
+        if (!headings.contains(i)) hidden++;
+      }
+      _text(hidden);
+    }
+    var y = 0.0;
+    for (var i = 0; i < children.length; i++) {
+      final data = children[i].parentData! as _WholeRowsData;
+      // The rows that do not fit are put out of reach of taps.
+      data.offset = i < _shown ? Offset(0, y) : const Offset(0, 1e6);
+      if (i < _shown) y += children[i].size.height;
+    }
+    _labelTop = y;
+    size = constraints.constrain(
+      Size(width, _cut ? constraints.maxHeight : total),
     );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    var child = firstChild;
+    var y = 0.0;
+    for (var i = 0; i < _shown && child != null; i++) {
+      final data = child.parentData! as _WholeRowsData;
+      context.paintChild(child, offset + data.offset);
+      y = data.offset.dy + child.size.height;
+      child = data.nextSibling;
+    }
+    if (_cut) _label.paint(context.canvas, offset + Offset(0, y));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    _label.dispose();
+    super.dispose();
   }
 }
 
@@ -1056,6 +1369,12 @@ class _TodoListCardState extends State<TodoListCard> {
   String? _watched;
   final _adding = TextEditingController();
 
+  /// The last add Home Assistant did not take: its words stay in the field.
+  bool _addFailed = false;
+
+  /// An add on its way to Home Assistant: not sent again meanwhile.
+  bool _addPending = false;
+
   /// Items ticked or unticked here, until Home Assistant sends them back.
   final _ticked = <String, bool>{};
 
@@ -1117,9 +1436,22 @@ class _TodoListCardState extends State<TodoListCard> {
 
   void _add() {
     final text = _adding.text.trim();
-    if (text.isEmpty || _watched == null) return;
-    _adding.clear();
-    unawaited(_run('add_item', {'item': text}));
+    if (text.isEmpty || _watched == null || _addPending) return;
+    setState(() {
+      _addFailed = false;
+      _addPending = true;
+    });
+    unawaited(
+      _run('add_item', {'item': text}).then((ok) {
+        if (!mounted) return;
+        // Cleared once taken, unless something else was typed since.
+        if (ok && _adding.text.trim() == text) _adding.clear();
+        setState(() {
+          _addFailed = !ok;
+          _addPending = false;
+        });
+      }),
+    );
   }
 
   @override
@@ -1211,15 +1543,54 @@ class _TodoListCardState extends State<TodoListCard> {
                           ? Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                l.libraryEmpty,
+                                // Not empty until Home Assistant says so.
+                                _items?.value == null
+                                    ? l.commonLoading
+                                    : l.libraryEmpty,
                                 style: scope.secondaryText,
                               ),
                             )
-                          : ListView(
-                              padding: EdgeInsets.zero,
-                              children: [for (final i in items) row(i)],
+                          : LayoutBuilder(
+                              builder: (context, list) {
+                                // Whole rows only, the count of the rest
+                                // under them; the list still scrolls.
+                                final line = entityLineHeight(m);
+                                var fit = (list.maxHeight / line).floor();
+                                // The count only where a row stays beside it.
+                                final withCue =
+                                    ((list.maxHeight - m.state * 1.6) / line)
+                                        .floor();
+                                final cut = items.length > fit && withCue >= 1;
+                                if (cut) fit = withCue;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      height: math.min(
+                                        fit * line,
+                                        list.maxHeight,
+                                      ),
+                                      child: ListView(
+                                        padding: EdgeInsets.zero,
+                                        children: [
+                                          for (final i in items) row(i),
+                                        ],
+                                      ),
+                                    ),
+                                    if (cut)
+                                      Text(
+                                        l.nativeDashboardsMoreRows(
+                                          '${items.length - fit}',
+                                        ),
+                                        maxLines: 1,
+                                        style: scope.secondaryText,
+                                      ),
+                                  ],
+                                );
+                              },
                             ),
                     ),
+                    if (add && !scope.preview) SizedBox(height: m.gap * .75),
                     if (add && !scope.preview)
                       TextField(
                         controller: _adding,
@@ -1230,6 +1601,9 @@ class _TodoListCardState extends State<TodoListCard> {
                         decoration: InputDecoration(
                           isDense: true,
                           hintText: l.nativeDashboardsAddItem,
+                          errorText: _addFailed
+                              ? l.nativeDashboardsAddFailed
+                              : null,
                           hintStyle: scope.secondaryText,
                           filled: true,
                           fillColor: t.box,

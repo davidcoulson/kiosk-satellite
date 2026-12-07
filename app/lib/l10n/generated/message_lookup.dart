@@ -177,8 +177,7 @@ final _messages = <String, String Function(UiStrings)>{
   'calendarScopeFollowing': (s) => s.calendarScopeFollowing,
   'calendarScopeAll': (s) => s.calendarScopeAll,
   'calendarEditingSection': (s) => s.calendarEditingSection,
-  'calendarFree': (s) => s.calendarFree,
-  'calendarComingUp': (s) => s.calendarComingUp,
+  'calendarFreeNow': (s) => s.calendarFreeNow,
   'cameraViewerConnecting': (s) => s.cameraViewerConnecting,
   'cameraViewerReconnecting': (s) => s.cameraViewerReconnecting,
   'cameraViewerCannotDecodeStream': (s) => s.cameraViewerCannotDecodeStream,
@@ -3924,6 +3923,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
   'nativeDashboardsCalendarNowNext': (s) => s.nativeDashboardsCalendarNowNext,
   'nativeDashboardsCalendarShared': (s) => s.nativeDashboardsCalendarShared,
+  'nativeDashboardsAddFailed': (s) => s.nativeDashboardsAddFailed,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

@@ -183,13 +183,16 @@ class _FakeSocket extends DashboardHaSocket {
     // The Calendar card's events: one today and one tomorrow.
     'call_service' when message['service'] == 'get_events' => {
       'success': true,
-      'result': {'response': calendarEvents},
+      'result': {'response': calendarFails ? null : calendarEvents},
     },
     _ => null,
   };
 
   /// What `calendar.get_events` answers, by calendar.
   Map<String, Object?> calendarEvents = const {};
+
+  /// Whether `calendar.get_events` answers without events, as a failure.
+  bool calendarFails = false;
 
   /// Every subscription by its type, with the message that opened it.
   final subscriptions = <String, (Map, void Function(Map))>{};
@@ -2035,7 +2038,7 @@ void main() {
       expect(find.text('21°C'), findsNWidgets(3));
       expect(find.text('Sunny'), findsNWidgets(3));
       // Humidity and wind on the medium and the large card.
-      expect(find.text('55%'), findsNWidgets(2));
+      expect(find.text('Humidity 55%'), findsNWidgets(2));
       expect(find.text('12 km/h'), findsNWidgets(2));
       // The large card's hours along its bottom, and its high over them.
       expect(find.text(DateFormat.j().format(hour)), findsOneWidget);
@@ -2159,25 +2162,32 @@ void main() {
       // The date on both.
       expect(find.text(DateFormat.EEEE().format(now)), findsNWidgets(2));
       expect(find.text(DateFormat.yMMMM().format(now)), findsNWidgets(2));
-      // Soccer, on two calendars, once on each card: the Agenda's
-      // tomorrow and Now and next's coming up.
-      expect(find.text('Soccer'), findsNWidgets(2));
-      expect(find.text('Tomorrow'), findsOneWidget);
-      expect(find.text('Coming up'), findsOneWidget);
+      // Soccer, on two calendars, once in each card's days, and on Jack's
+      // tile, as nothing else is on for him today.
+      expect(find.text('Soccer'), findsNWidgets(3));
+      expect(find.text('Tomorrow'), findsNWidgets(2));
+      expect(
+        find.text(
+          'Tomorrow · ${DateFormat.jm().format(tomorrow.add(const Duration(hours: 10)))}',
+        ),
+        findsOneWidget,
+      );
       // Each calendar an event is on is a disc with the person's initial:
-      // Soccer's David and Jack on both cards, Swim's David and School's
-      // Jack on the Agenda.
+      // Soccer's David and Jack in both cards' days, Swim's David and
+      // School's Jack on the Agenda, and David beside Soccer on Jack's tile.
       expect(find.text('J'), findsNWidgets(3));
-      expect(find.text('D'), findsNWidgets(3));
+      expect(find.text('D'), findsNWidgets(4));
+      // The family's events carry its disc too.
+      expect(find.text('F'), findsOneWidget);
       // The Agenda puts the all-day event first in its day.
       expect(
-        tester.getTopLeft(find.text('School')).dy,
+        tester.getTopLeft(find.text('School').first).dy,
         lessThan(tester.getTopLeft(find.text('Swim').first).dy),
       );
       // The family's bar lines its time and title up with the other rows:
       // Pizza night and Swim both start at midnight.
       expect(
-        tester.getTopLeft(find.text('Pizza night')).dx,
+        tester.getTopLeft(find.text('Pizza night').first).dx,
         tester.getTopLeft(find.text('Swim').first).dx,
       );
       final midnight = find.descendant(
@@ -2189,13 +2199,83 @@ void main() {
         tester.getTopLeft(midnight.first).dx,
         tester.getTopLeft(midnight.last).dx,
       );
-      // Now and next: the family's banner, what each person is doing.
-      expect(find.textContaining('Pizza night'), findsNWidgets(2));
+      // Now and next: the family's tile, what each person is doing.
+      expect(find.text('Pizza night'), findsNWidgets(2));
       expect(find.text('Michelle'), findsOneWidget);
-      expect(find.text('Free'), findsNWidgets(2));
+      expect(find.text('Free now'), findsNWidgets(2));
       expect(find.text('Swim'), findsNWidgets(2));
-      expect(find.text('1 more today'), findsOneWidget);
+      expect(
+        find.text(
+          'Now, until ${DateFormat.jm().format(now.add(const Duration(minutes: 5)))}',
+        ),
+        findsNWidgets(2),
+      );
+      // Jack's all-day event is said to be.
+      expect(find.text('School'), findsNWidgets(2));
+      expect(find.text('All day'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
+
+      // A short card shows the rows that fit whole and counts the rest.
+      await showCards(tester, [
+        sized(calendar('agenda'), 4),
+      ], size: const Size(1280, 2400));
+      await tester.pump();
+      final box = tester.getRect(find.byType(CalendarCard));
+      var hidden = 0;
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(WholeRows),
+          matching: find.byType(Text),
+        ),
+      )) {
+        final r = tester.getRect(find.byWidget(text));
+        if (r.top >= box.bottom) {
+          hidden++;
+        } else {
+          // Nothing shown is cut by the card's edge.
+          expect(r.bottom, lessThanOrEqualTo(box.bottom), reason: text.data);
+        }
+      }
+      expect(hidden, greaterThan(0));
+      // Tapping the count shows every row in a list that scrolls.
+      final rows = tester.renderObject<RenderWholeRows>(find.byType(WholeRows));
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(WholeRows)) +
+            Offset(20, rows.size.height - 4),
+      );
+      await tester.pump();
+      expect(find.byType(WholeRows), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CalendarCard),
+          matching: find.byType(ListView),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Calendar card says when its events were read once a '
+        'refresh fails', (tester) async {
+      socket.calendarEvents = {
+        'calendar.david': {'events': []},
+      };
+      const card = {
+        'type': 'calendar',
+        'layout': 'now_next',
+        'entities': ['calendar.david'],
+      };
+      await showCards(tester, [sized(card, 8)]);
+      await tester.pump();
+      expect(find.text('Free now'), findsOneWidget);
+      expect(find.textContaining('Updated'), findsNothing);
+      socket.calendarFails = true;
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pump();
+      // The last events stay, said to be from then.
+      expect(find.text('Free now'), findsOneWidget);
+      expect(find.textContaining('Updated'), findsOneWidget);
+      socket.calendarFails = false;
     });
 
     testWidgets('a Shopping list ticks items off and adds them', (
@@ -2228,11 +2308,19 @@ void main() {
         tester.widget<Text>(find.text('Eggs')).style?.decoration,
         TextDecoration.lineThrough,
       );
-      socket.reachable = true;
+      // An add Home Assistant did not take keeps its words, and says so.
       await tester.enterText(find.byType(TextField), 'Bread');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
+      expect(find.text('Bread'), findsOneWidget);
+      expect(find.text("Couldn't add it. Try again."), findsOneWidget);
+      socket.reachable = true;
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
       expect(socket.calls.last, 'todo.add_item todo.shopping {item: Bread}');
+      expect(find.text('Bread'), findsNothing);
+      expect(find.text("Couldn't add it. Try again."), findsNothing);
 
       // Ticked items can stay off, and a one row card has no field.
       await showCards(tester, [

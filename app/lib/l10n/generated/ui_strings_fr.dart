@@ -706,15 +706,27 @@ class UiStringsFr extends UiStrings {
   }
 
   @override
-  String get calendarFree => 'Free';
-
-  @override
   String calendarMoreToday(String count) {
     return '$count more today';
   }
 
   @override
-  String get calendarComingUp => 'Coming up';
+  String get calendarFreeNow => 'Free now';
+
+  @override
+  String calendarFreeUntil(String time) {
+    return 'Free until $time';
+  }
+
+  @override
+  String calendarNowUntil(String time) {
+    return 'Now, until $time';
+  }
+
+  @override
+  String calendarUpdatedAt(String time) {
+    return 'Updated $time';
+  }
 
   @override
   String get cameraViewerConnecting => 'Connexion...';
@@ -13068,6 +13080,29 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsCalendarShared => 'Family calendar';
+
+  @override
+  String nativeDashboardsMoreRows(String count) {
+    return '+$count more';
+  }
+
+  @override
+  String get nativeDashboardsAddFailed => 'Couldn\'t add it. Try again.';
+
+  @override
+  String nativeDashboardsWeatherHigh(String temperature) {
+    return 'High $temperature';
+  }
+
+  @override
+  String nativeDashboardsWeatherLow(String temperature) {
+    return 'Low $temperature';
+  }
+
+  @override
+  String nativeDashboardsWeatherHumidity(String percent) {
+    return 'Humidity $percent';
+  }
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';

@@ -1332,23 +1332,35 @@ abstract class UiStrings {
   /// **'Up next for {name}'**
   String calendarUpNextFor(String name);
 
-  /// On a person's tile in the Now and next calendar card, when nothing on their calendar is happening now.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get calendarFree;
-
   /// On a person's tile in the Now and next calendar card, under their next event: how many more events they have later today.
   ///
   /// In en, this message translates to:
   /// **'{count} more today'**
   String calendarMoreToday(String count);
 
-  /// Heading of the next few days' events at the bottom of the Now and next calendar card.
+  /// On a person's tile in the Now and next calendar card, when nothing is on now and nothing more today.
   ///
   /// In en, this message translates to:
-  /// **'Coming up'**
-  String get calendarComingUp;
+  /// **'Free now'**
+  String get calendarFreeNow;
+
+  /// On a person's tile in the Now and next calendar card, when nothing is on now: until their next event today. {time} is its start, such as 1:10 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {time}'**
+  String calendarFreeUntil(String time);
+
+  /// Above the event happening now on a tile of the Now and next calendar card. {time} is when it ends, such as 3:00 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'Now, until {time}'**
+  String calendarNowUntil(String time);
+
+  /// Under the date on the Agenda and Now and next calendar cards when the last refresh failed: when the events shown were read. {time} is a time of day.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String calendarUpdatedAt(String time);
 
   /// Status shown over a camera tile.
   ///
@@ -22610,6 +22622,36 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Family calendar'**
   String get nativeDashboardsCalendarShared;
+
+  /// Under the rows of a dashboard card, such as a calendar or a shopping list, when more rows do not fit: how many more.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String nativeDashboardsMoreRows(String count);
+
+  /// Under the Add item field of a Shopping list card when Home Assistant did not take the new item. The typed words stay in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add it. Try again.'**
+  String get nativeDashboardsAddFailed;
+
+  /// On a Weather forecast card: today's high temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'High {temperature}'**
+  String nativeDashboardsWeatherHigh(String temperature);
+
+  /// On a Weather forecast card: today's low temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Low {temperature}'**
+  String nativeDashboardsWeatherLow(String temperature);
+
+  /// On a Weather forecast card: the humidity now.
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity {percent}'**
+  String nativeDashboardsWeatherHumidity(String percent);
 
   /// Setting label.
   ///
