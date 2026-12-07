@@ -1,13 +1,17 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../compass/compass_touch_claims.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/entity_store.dart';
+import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import '../resized_image.dart';
@@ -64,7 +68,23 @@ class MiniMediaPlayerCard extends StatefulWidget {
 }
 
 class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
-  DashboardMedia? get _media => widget.scope.manager.media;
+  /// The kiosk's own player, or for a Music player card (`media-control`)
+  /// Home Assistant's media player entity in its shape.
+  DashboardMedia? _media;
+  EntityMedia? _entityMedia;
+
+  bool get _ofEntity => widget.card.type == 'media-control';
+
+  void _pickMedia() {
+    _media?.nowPlaying.removeListener(_follow);
+    _entityMedia?.dispose();
+    final entity = widget.card.entity;
+    _entityMedia = _ofEntity && entity != null
+        ? EntityMedia(widget.scope.manager, entity)
+        : null;
+    _media = _ofEntity ? _entityMedia : widget.scope.manager.media;
+    _media?.nowPlaying.addListener(_follow);
+  }
 
   Uint8List? _art;
   String _artUrl = '';
@@ -85,8 +105,18 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   @override
   void initState() {
     super.initState();
-    _media?.nowPlaying.addListener(_follow);
+    _pickMedia();
     _follow();
+  }
+
+  @override
+  void didUpdateWidget(MiniMediaPlayerCard old) {
+    super.didUpdateWidget(old);
+    if (old.card.type != widget.card.type ||
+        old.card.entity != widget.card.entity) {
+      _pickMedia();
+      _follow();
+    }
   }
 
   @override
@@ -99,6 +129,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
   @override
   void dispose() {
     _media?.nowPlaying.removeListener(_follow);
+    _entityMedia?.dispose();
     _tick?.cancel();
     _volumeSettle?.cancel();
     _backdrop?.dispose();
@@ -185,9 +216,25 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_ofEntity) return _build(context, null);
+    // A Music player card fills the size it is given: the artwork grows
+    // with a taller card, and a card too short for the controls row keeps
+    // the artwork, the track and play or pause in one row.
+    return LayoutBuilder(builder: (context, box) => _build(context, box));
+  }
+
+  Widget _build(BuildContext context, BoxConstraints? box) {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
     final l = l10n(context);
     final z = MiniPlayerSizes(m);
+    final compact = box != null && box.maxHeight < z.height - 1;
+    final artSize = box == null
+        ? z.art
+        : compact
+        ? math.max(16.0, box.maxHeight - 2 * z.pad)
+        : (box.maxHeight - 2 * z.pad - z.controlsGap - z.controls)
+              .clamp(z.art, math.max(z.art, box.maxWidth * .4))
+              .toDouble();
     final media = _media;
     final now = media?.nowPlaying.value;
     final playing = now?['playing'] == true;
@@ -195,8 +242,11 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final supported =
         (now?['supportedCommands'] as List?)?.map((e) => '$e').toSet() ??
         const <String>{};
+    // The kiosk's player lists no commands when it takes them all; a Home
+    // Assistant player takes only those its features name.
     bool has(String command) =>
-        now != null && (supported.isEmpty || supported.contains(command));
+        now != null &&
+        ((supported.isEmpty && !_ofEntity) || supported.contains(command));
     final title = '${now?['title'] ?? ''}';
     final artist = [
       now?['artist'],
@@ -235,7 +285,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final open = now == null
         ? null
         : scope.tapped(() => unawaited(media!.showNowPlaying()));
-    final cache = (z.art * MediaQuery.devicePixelRatioOf(context)).round();
+    final cache = (artSize * MediaQuery.devicePixelRatioOf(context)).round();
 
     // The theme's rim, on a round button.
     final rim = ctl.shape(Size.square(z.controls)).side;
@@ -264,13 +314,21 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       );
     }
 
+    Widget playButton() => button(
+      playing ? Icons.pause : Icons.play_arrow,
+      playing ? l.mediaPause : l.mediaPlay,
+      has(playing ? 'pause' : 'play')
+          ? () => unawaited(media!.control(playing ? 'pause' : 'play'))
+          : null,
+    );
+
     final content = Padding(
       padding: EdgeInsets.all(z.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: z.art,
+            height: artSize,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: open,
@@ -281,7 +339,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       (m.radius * .6).clamp(4, 14),
                     ),
                     child: SizedBox.square(
-                      dimension: z.art,
+                      dimension: artSize,
                       child: art != null
                           ? Image(
                               image: resizedMemoryImage(art, width: cache),
@@ -292,7 +350,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                               color: t.box,
                               child: Icon(
                                 Icons.music_note,
-                                size: z.art * .45,
+                                size: artSize * .45,
                                 color: t.muted,
                               ),
                             ),
@@ -305,14 +363,16 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          now == null ? l.libraryNothingPlaying : title,
+                          now == null || title.isEmpty
+                              ? l.libraryNothingPlaying
+                              : title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: now == null
                               ? scope.bodyText.copyWith(color: muted)
                               : scope.titleText.copyWith(color: text),
                         ),
-                        if (artist.isNotEmpty) ...[
+                        if (artist.isNotEmpty && !compact) ...[
                           const SizedBox(height: 3),
                           Text(
                             artist,
@@ -321,7 +381,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                             style: scope.secondaryText.copyWith(color: muted),
                           ),
                         ],
-                        if (player.isNotEmpty) ...[
+                        if (player.isNotEmpty && !compact) ...[
                           const SizedBox(height: 3),
                           Row(
                             children: [
@@ -347,100 +407,97 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                       ],
                     ),
                   ),
+                  if (compact) ...[SizedBox(width: m.gap), playButton()],
                 ],
               ),
             ),
           ),
-          SizedBox(height: z.controlsGap),
-          SizedBox(
-            height: z.controls,
-            child: Row(
-              children: [
-                button(
-                  Icons.skip_previous,
-                  l.mediaPreviousTrack,
-                  has('previous')
-                      ? () => unawaited(media!.control('previous'))
-                      : null,
-                ),
-                SizedBox(width: m.gap),
-                button(
-                  playing ? Icons.pause : Icons.play_arrow,
-                  playing ? l.mediaPause : l.mediaPlay,
-                  has(playing ? 'pause' : 'play')
-                      ? () => unawaited(
-                          media!.control(playing ? 'pause' : 'play'),
-                        )
-                      : null,
-                ),
-                SizedBox(width: m.gap),
-                button(
-                  Icons.skip_next,
-                  l.mediaNextTrack,
-                  has('next') ? () => unawaited(media!.control('next')) : null,
-                ),
-                SizedBox(width: volume ? m.gap : m.inset),
-                // The speaker mutes and unmutes, as the one beside the
-                // Now Playing view's volume.
-                if (volume)
-                  Semantics(
-                    button: true,
-                    label: media!.muted ? l.mediaUnmute : l.mediaMute,
-                    child: InkResponse(
-                      onTap: scope.tapped(
-                        () => unawaited(
-                          media.toggleMute().then((_) {
-                            if (mounted) setState(() {});
-                          }),
-                        ),
-                      ),
-                      radius: z.controls * .55,
-                      child: SizedBox.square(
-                        dimension: z.controls,
-                        child: Icon(
-                          media.muted
-                              ? Icons.volume_off_rounded
-                              : Icons.volume_up_rounded,
-                          size: z.controls * .6,
-                          color: muted,
-                        ),
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: volume
-                      ? _VolumeSlider(
-                          value:
-                              _volume ??
-                              (media!.volumeLevel ?? 0).toDouble().clamp(
-                                0,
-                                100,
-                              ),
-                          track: track,
-                          fill: fill,
-                          knob: knob,
-                          label: l.mediaVolume,
-                          onChanged: _setVolume,
-                          onEnd: (v) => _setVolume(v, last: true),
-                        )
-                      : const SizedBox(),
-                ),
-                if (library) ...[
-                  SizedBox(width: m.inset),
+          if (!compact) ...[
+            SizedBox(height: z.controlsGap),
+            SizedBox(
+              height: z.controls,
+              child: Row(
+                children: [
                   button(
-                    Icons.library_music_outlined,
-                    l.libraryTitle,
-                    () => unawaited(
-                      scope.manager.runAction(const {
-                        'action': 'navigate',
-                        'navigation_path': 'ks://music-library',
-                      }),
-                    ),
+                    Icons.skip_previous,
+                    l.mediaPreviousTrack,
+                    has('previous')
+                        ? () => unawaited(media!.control('previous'))
+                        : null,
                   ),
+                  SizedBox(width: m.gap),
+                  playButton(),
+                  SizedBox(width: m.gap),
+                  button(
+                    Icons.skip_next,
+                    l.mediaNextTrack,
+                    has('next')
+                        ? () => unawaited(media!.control('next'))
+                        : null,
+                  ),
+                  SizedBox(width: volume ? m.gap : m.inset),
+                  // The speaker mutes and unmutes, as the one beside the
+                  // Now Playing view's volume.
+                  if (volume && (_entityMedia?.muteAvailable ?? true))
+                    Semantics(
+                      button: true,
+                      label: media!.muted ? l.mediaUnmute : l.mediaMute,
+                      child: InkResponse(
+                        onTap: scope.tapped(
+                          () => unawaited(
+                            media.toggleMute().then((_) {
+                              if (mounted) setState(() {});
+                            }),
+                          ),
+                        ),
+                        radius: z.controls * .55,
+                        child: SizedBox.square(
+                          dimension: z.controls,
+                          child: Icon(
+                            media.muted
+                                ? Icons.volume_off_rounded
+                                : Icons.volume_up_rounded,
+                            size: z.controls * .6,
+                            color: muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: volume
+                        ? _VolumeSlider(
+                            value:
+                                _volume ??
+                                (media!.volumeLevel ?? 0).toDouble().clamp(
+                                  0,
+                                  100,
+                                ),
+                            track: track,
+                            fill: fill,
+                            knob: knob,
+                            label: l.mediaVolume,
+                            onChanged: _setVolume,
+                            onEnd: (v) => _setVolume(v, last: true),
+                          )
+                        : const SizedBox(),
+                  ),
+                  if (library) ...[
+                    SizedBox(width: m.inset),
+                    button(
+                      Icons.library_music_outlined,
+                      l.libraryTitle,
+                      () => unawaited(
+                        scope.manager.runAction(const {
+                          'action': 'navigate',
+                          'navigation_path': 'ks://music-library',
+                        }),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -650,4 +707,127 @@ class _VolumePainter extends CustomPainter {
       old.track != track ||
       old.fill != fill ||
       old.knob != knob;
+}
+
+/// Home Assistant's media player [entity] in the shape of the kiosk's own
+/// player, so a Music player card (`media-control`) draws it as the Mini
+/// media player draws the kiosk's: what plays from its attributes, and
+/// the controls as `media_player` actions.
+class EntityMedia implements DashboardMedia {
+  EntityMedia(this.manager, this.entity)
+    : _state = manager.entities.watch(entity) {
+    _state.addListener(_read);
+    _read();
+  }
+
+  final NativeDashboardManager manager;
+  final String entity;
+  final ValueListenable<EntityState?> _state;
+  final _now = ValueNotifier<Map<String, Object?>?>(null);
+
+  Map<String, Object?> get _a => _state.value?.attributes ?? const {};
+  int get _features => (_a['supported_features'] as num?)?.toInt() ?? 0;
+
+  void _read() {
+    final s = _state.value;
+    final title = _a['media_title'];
+    // Off, asleep or unreachable. Idle with nothing loaded still takes
+    // play and the volume, and says nothing plays.
+    if (s == null ||
+        s.unavailable ||
+        const {'off', 'standby'}.contains(s.state)) {
+      _now.value = null;
+      return;
+    }
+    num? n(String k) => _a[k] as num?;
+    final updated = DateTime.tryParse('${_a['media_position_updated_at']}');
+    // Home Assistant's MediaPlayerEntityFeature bits.
+    final f = _features;
+    _now.value = {
+      'title': title ?? '',
+      'artist': _a['media_artist'],
+      'album': _a['media_album_name'],
+      'artworkUrl': _a['entity_picture'] ?? '',
+      'playing': s.state == 'playing',
+      'durationMs': ((n('media_duration') ?? 0) * 1000).round(),
+      'positionMs': ((n('media_position') ?? 0) * 1000).round(),
+      'receivedAt': updated?.millisecondsSinceEpoch,
+      'supportedCommands': [
+        if (f & 16 != 0) 'previous',
+        if (f & 32 != 0) 'next',
+        if (f & 16384 != 0) 'play',
+        if (f & 1 != 0) 'pause',
+      ],
+    };
+  }
+
+  void dispose() {
+    _state.removeListener(_read);
+    _now.dispose();
+  }
+
+  Future<void> _run(String service, [Map<String, Object?>? data]) =>
+      manager.runAction({
+        'action': 'perform-action',
+        'perform_action': 'media_player.$service',
+        'target': {'entity_id': entity},
+        'data': ?data,
+      });
+
+  @override
+  ValueListenable<Map<String, Object?>?> get nowPlaying => _now;
+
+  @override
+  String get playerName => _state.value?.friendlyName ?? '';
+
+  @override
+  bool get volumeAvailable => _features & 4 != 0 && _a['volume_level'] is num;
+
+  @override
+  int? get volumeLevel => switch (_a['volume_level']) {
+    final num v => (v * 100).round(),
+    _ => null,
+  };
+
+  /// Whether the player takes a mute, its VOLUME_MUTE feature.
+  bool get muteAvailable => _features & 8 != 0;
+
+  @override
+  bool get muted => _a['is_volume_muted'] == true;
+
+  @override
+  Future<void> toggleMute() => _run('volume_mute', {'is_volume_muted': !muted});
+
+  @override
+  Future<void> control(String command) => _run(switch (command) {
+    'previous' => 'media_previous_track',
+    'next' => 'media_next_track',
+    'play' => 'media_play',
+    _ => 'media_pause',
+  });
+
+  @override
+  Future<void> setVolume(int percent) =>
+      _run('volume_set', {'volume_level': percent / 100});
+
+  @override
+  Future<Uint8List?> artwork(String url) async {
+    final at = manager.haImage(url);
+    if (at == null) return null;
+    try {
+      final r = await http
+          .get(at.uri, headers: at.headers)
+          .timeout(const Duration(seconds: 15));
+      return r.statusCode == 200 ? r.bodyBytes : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  bool get libraryAvailable => false;
+
+  /// The artwork and the track open the entity's more info.
+  @override
+  Future<void> showNowPlaying() async => manager.showMoreInfo(entity);
 }

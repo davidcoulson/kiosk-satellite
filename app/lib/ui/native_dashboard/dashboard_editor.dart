@@ -54,6 +54,10 @@ String cardTypeName(BuildContext context, String type) {
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayer,
     'markdown' => l.nativeDashboardsMarkdown,
     'template' => l.nativeDashboardsTemplateCard,
+    'media-control' => l.nativeDashboardsMusicPlayer,
+    'calendar' => l.calendarTitle,
+    'todo-list' => l.nativeDashboardsShoppingList,
+    'weather-forecast' => l.screensaverOverlayWeather,
     // A plugin's card by the name it gives.
     _ => dashboardPluginCards[type]?.name ?? type,
   };
@@ -81,6 +85,10 @@ String _cardTypeHint(BuildContext context, String type) {
     'mini-media-player' => l.nativeDashboardsMiniMediaPlayerHint,
     'markdown' => l.nativeDashboardsMarkdownHint,
     'template' => l.nativeDashboardsTemplateCardHint,
+    'media-control' => l.nativeDashboardsMusicPlayerHint,
+    'calendar' => l.nativeDashboardsCalendarHint,
+    'todo-list' => l.nativeDashboardsShoppingListHint,
+    'weather-forecast' => l.nativeDashboardsWeatherHint,
     _ => dashboardPluginCards[type]?.description ?? '',
   };
 }
@@ -111,6 +119,10 @@ const _cardTypeIcons = {
   'mini-media-player': 'mdi:music-box-outline',
   'markdown': 'mdi:language-markdown-outline',
   'template': 'mdi:code-braces',
+  'media-control': 'mdi:music',
+  'calendar': 'mdi:calendar-month',
+  'todo-list': 'mdi:cart-outline',
+  'weather-forecast': 'mdi:weather-partly-cloudy',
 };
 
 /// The card types by kind, as the Add card picker groups them.
@@ -121,13 +133,17 @@ const cardTypeGroups = {
     'thermostat',
     'cover',
     'button',
+    'media-control',
     'mini-media-player',
+    'todo-list',
   ],
   'information': [
     'sensor',
     'entities',
     'mini-graph',
+    'weather-forecast',
     'clock-weather',
+    'calendar',
     'clock',
     'picture-entity',
     'glance',

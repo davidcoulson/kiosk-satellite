@@ -13,6 +13,7 @@ import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../fleet/fleet_dashboards.dart';
 import '../kiosk/kiosk_link.dart';
+import '../calendar/calendar_model.dart';
 import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_conditions.dart';
@@ -1424,14 +1425,44 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
-  /// The daily forecast of weather entity [entity], as Home Assistant's
+  /// The forecast of weather entity [entity], `daily`, `hourly` or
+  /// `twice_daily` by [type], as Home Assistant's
   /// `weather/subscribe_forecast` sends it, kept current while watched.
-  /// Each watch is ended with [releaseForecast].
-  ValueListenable<List<Map>?> watchForecast(String entity) {
-    _forecastLetGo.remove(entity);
-    final kept = _forecasts[entity];
+  /// Each watch is ended with [releaseForecast] with the same [type].
+  ValueListenable<List<Map>?> watchForecast(
+    String entity, {
+    String type = 'daily',
+  }) => _watchList('$entity|$type', {
+    'type': 'weather/subscribe_forecast',
+    'entity_id': entity,
+    'forecast_type': type,
+  }, (event) => event['forecast']);
+
+  void releaseForecast(String entity, {String type = 'daily'}) =>
+      _releaseList('$entity|$type');
+
+  /// The items of to-do list [entity], as Home Assistant's
+  /// `todo/item/subscribe` sends them, kept current while watched. Each
+  /// watch is ended with [releaseTodo].
+  ValueListenable<List<Map>?> watchTodo(String entity) => _watchList(
+    'todo|$entity',
+    {'type': 'todo/item/subscribe', 'entity_id': entity},
+    (event) => event['items'],
+  );
+
+  void releaseTodo(String entity) => _releaseList('todo|$entity');
+
+  /// A list Home Assistant keeps current over a subscription, shared by
+  /// every card watching [key] and let go two minutes after the last.
+  ValueListenable<List<Map>?> _watchList(
+    String key,
+    Map<String, Object?> message,
+    Object? Function(Map event) pick,
+  ) {
+    _forecastLetGo.remove(key);
+    final kept = _forecasts[key];
     if (kept != null) {
-      _forecasts[entity] = (
+      _forecasts[key] = (
         value: kept.value,
         handle: kept.handle,
         refs: kept.refs + 1,
@@ -1439,31 +1470,24 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       return kept.value;
     }
     final value = ValueNotifier<List<Map>?>(null);
-    final handle = socket.subscribe(
-      {
-        'type': 'weather/subscribe_forecast',
-        'entity_id': entity,
-        'forecast_type': 'daily',
-      },
-      (event) {
-        final list = event['forecast'];
-        if (list is List) {
-          value.value = [
-            for (final f in list)
-              if (f is Map) f,
-          ];
-        }
-      },
-    );
-    _forecasts[entity] = (value: value, handle: handle, refs: 1);
+    final handle = socket.subscribe(message, (event) {
+      final list = pick(event);
+      if (list is List) {
+        value.value = [
+          for (final f in list)
+            if (f is Map) f,
+        ];
+      }
+    });
+    _forecasts[key] = (value: value, handle: handle, refs: 1);
     return value;
   }
 
-  void releaseForecast(String entity) {
-    final kept = _forecasts[entity];
+  void _releaseList(String key) {
+    final kept = _forecasts[key];
     if (kept == null) return;
     if (kept.refs > 1) {
-      _forecasts[entity] = (
+      _forecasts[key] = (
         value: kept.value,
         handle: kept.handle,
         refs: kept.refs - 1,
@@ -1471,8 +1495,43 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       return;
     }
     // The last watch: kept two minutes before it is dropped.
-    _forecasts[entity] = (value: kept.value, handle: kept.handle, refs: 0);
-    _forecastLetGo[entity] = DateTime.now();
+    _forecasts[key] = (value: kept.value, handle: kept.handle, refs: 0);
+    _forecastLetGo[key] = DateTime.now();
+  }
+
+  /// The events of [calendars] from [from] to [to], merged across
+  /// calendars and in order, from `calendar.get_events`. Null when Home
+  /// Assistant could not be asked.
+  Future<List<CalendarEvent>?> calendarEvents(
+    List<String> calendars,
+    DateTime from,
+    DateTime to,
+  ) async {
+    if (calendars.isEmpty) return const [];
+    final result = await socket.call({
+      'type': 'call_service',
+      'domain': 'calendar',
+      'service': 'get_events',
+      'target': {'entity_id': calendars},
+      'service_data': {
+        'start_date_time': from.toUtc().toIso8601String(),
+        'end_date_time': to.toUtc().toIso8601String(),
+      },
+      'return_response': true,
+    });
+    final inner = result?['result'];
+    final response = inner is Map ? inner['response'] : null;
+    if (result?['success'] != true || response is! Map) return null;
+    final byCalendar = <String, List<CalendarEvent>>{
+      for (final c in calendars)
+        if (response[c] case {'events': final List list})
+          c: [for (final item in list) ?parseHaEvent(item, c)],
+    };
+    // Day by day, and in each day as the calendar draws it: all-day first.
+    return mergeEvents(byCalendar, calendars)..sort((a, b) {
+      final byDay = dateOnly(a.start).compareTo(dateOnly(b.start));
+      return byDay != 0 ? byDay : compareEvents(a, b);
+    });
   }
 
   /// Home Assistant's name for an entity attribute in the app's language,

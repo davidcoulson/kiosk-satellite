@@ -33,6 +33,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/home_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
@@ -179,8 +180,20 @@ class _FakeSocket extends DashboardHaSocket {
           ],
       },
     },
+    // The Calendar card's events: one today and one tomorrow.
+    'call_service' when message['service'] == 'get_events' => {
+      'success': true,
+      'result': {'response': calendarEvents},
+    },
     _ => null,
   };
+
+  /// What `calendar.get_events` answers, by calendar.
+  Map<String, Object?> calendarEvents = const {};
+
+  /// Every subscription by its type, with the message that opened it.
+  final subscriptions = <String, (Map, void Function(Map))>{};
+  final subscribedMessages = <Map>[];
 
   /// The forecast subscription's events go here.
   void Function(Map event)? forecastEvents;
@@ -202,6 +215,8 @@ class _FakeSocket extends DashboardHaSocket {
     if (message['type'] == 'weather/subscribe_forecast') {
       forecastEvents = onEvent;
     }
+    subscriptions['${message['type']}'] = (message, onEvent);
+    subscribedMessages.add(message);
     final handle = ++_handles;
     if (message['type'] == 'render_template') {
       final template = '${message['template']}';
@@ -1829,6 +1844,303 @@ void main() {
       expect(media.muted, isFalse);
       media.nowPlaying.value = null;
       await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    /// The office view with only [cards] in its first section.
+    Future<void> showCards(
+      WidgetTester tester,
+      List<Map<String, Object?>> cards, {
+      Size size = const Size(1280, 800),
+    }) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      view['max_columns'] = 1;
+      view['sections'] = [
+        {'cards': cards},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, size);
+    }
+
+    Map<String, Object?> sized(Map<String, Object?> card, int rows) => {
+      ...card,
+      'grid_options': {'columns': 12, 'rows': rows},
+    };
+
+    testWidgets('the Music player, Calendar, Shopping list and Weather '
+        'cards draw in every theme at every size', (tester) async {
+      const cards = [
+        {'type': 'media-control', 'entity': 'media_player.den'},
+        {
+          'type': 'calendar',
+          'entities': ['calendar.family'],
+        },
+        {'type': 'todo-list', 'entity': 'todo.shopping'},
+        {'type': 'weather-forecast', 'entity': 'weather.home'},
+      ];
+      for (final theme in const ['default', 'glass', 'notebook']) {
+        manager.themeId.value = theme;
+        await showCards(tester, [
+          for (final c in cards)
+            for (final rows in const [1, 2, 4]) sized(c, rows),
+        ], size: const Size(1280, 3000));
+        expect(find.byType(CalendarCard), findsNWidgets(3), reason: theme);
+        expect(tester.takeException(), isNull, reason: theme);
+      }
+    });
+
+    testWidgets('a Music player shows and runs a Home Assistant player', (
+      tester,
+    ) async {
+      const player = {'type': 'media-control', 'entity': 'media_player.den'};
+      await showCards(tester, [player]);
+      expect(find.text('Nothing playing'), findsOneWidget);
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'playing',
+            'a': {
+              'friendly_name': 'Den speaker',
+              'media_title': 'Teardrop',
+              'media_artist': 'Massive Attack',
+              'media_album_name': 'Mezzanine',
+              'media_duration': 330,
+              'media_position': 60,
+              'media_position_updated_at': DateTime.now()
+                  .toUtc()
+                  .toIso8601String(),
+              'volume_level': .4,
+              'is_volume_muted': false,
+              // Pause, volume set and mute, previous, next and play.
+              'supported_features': 1 | 4 | 8 | 16 | 32 | 16384,
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('Massive Attack · Mezzanine'), findsOneWidget);
+      expect(find.text('Den speaker'), findsOneWidget);
+      // No Music Library button: the kiosk's library is not this player's.
+      expect(find.bySemanticsLabel('Music Library'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.pump();
+      expect(socket.calls, [
+        'media_player.media_pause media_player.den',
+        'media_player.media_next_track media_player.den',
+        'media_player.volume_mute media_player.den {is_volume_muted: true}',
+      ]);
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+
+      // An idle player with nothing loaded still plays and takes a
+      // volume, and offers only what its features name: no next, no mute.
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'idle',
+            'a': {
+              'friendly_name': 'Den speaker',
+              'volume_level': .4,
+              'supported_features': 4 | 16384,
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mute'), findsNothing);
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Play'));
+      await tester.pump();
+      expect(socket.calls, ['media_player.media_play media_player.den']);
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'playing',
+            'a': {'media_title': 'Teardrop', 'supported_features': 1 | 16384},
+          },
+        },
+      });
+
+      // A one row card keeps the track and play or pause.
+      await showCards(tester, [sized(player, 1)]);
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+      expect(find.bySemanticsLabel('Next track'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Weather card shows more as it grows', (tester) async {
+      const weather = {'type': 'weather-forecast', 'entity': 'weather.home'};
+      await showCards(tester, [
+        sized(weather, 1),
+        sized(weather, 2),
+        sized({...weather, 'forecast_type': 'hourly'}, 4),
+      ]);
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'sunny',
+            'a': {
+              'friendly_name': 'Home',
+              'temperature': 21.4,
+              'temperature_unit': '°C',
+              'humidity': 55,
+              'wind_speed': 12,
+              'wind_speed_unit': 'km/h',
+            },
+          },
+        },
+      });
+      // Only the cards with room for more ask for a forecast: the hourly
+      // one for the large card, the daily one for the medium card.
+      expect(
+        [
+          for (final m in socket.subscribedMessages)
+            if (m['type'] == 'weather/subscribe_forecast') m['forecast_type'],
+        ]..sort(),
+        ['daily', 'hourly'],
+      );
+      final hour = DateTime.now().add(const Duration(hours: 1));
+      socket.forecastEvents!({
+        'forecast': [
+          for (var i = 0; i < 12; i++)
+            {
+              'datetime': hour
+                  .add(Duration(hours: i))
+                  .toUtc()
+                  .toIso8601String(),
+              'condition': 'cloudy',
+              'temperature': 30 + i,
+            },
+        ],
+      });
+      await tester.pump();
+      expect(find.text('21°C'), findsNWidgets(3));
+      expect(find.text('Sunny'), findsNWidgets(3));
+      // Humidity and wind on the medium and the large card.
+      expect(find.text('55%'), findsNWidgets(2));
+      expect(find.text('12 km/h'), findsNWidgets(2));
+      // The large card's hours along its bottom, and its high over them.
+      expect(find.text(DateFormat.j().format(hour)), findsOneWidget);
+      expect(find.text('41°C'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Calendar card shows the next event, today or the week', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      String day(DateTime d) =>
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      socket.calendarEvents = {
+        'calendar.family': {
+          'events': [
+            {
+              'summary': 'Dentist',
+              // Under way since midnight, so today at any time of day.
+              'start': today.toIso8601String(),
+              'end': now.add(const Duration(hours: 2)).toIso8601String(),
+            },
+          ],
+        },
+        'calendar.bins': {
+          'events': [
+            {
+              'summary': 'Recycling',
+              'start': day(today.add(const Duration(days: 2))),
+              'end': day(today.add(const Duration(days: 3))),
+            },
+          ],
+        },
+      };
+      const calendar = {
+        'type': 'calendar',
+        'entities': [
+          'calendar.family',
+          {'entity': 'calendar.bins', 'color': 'green'},
+        ],
+      };
+      await showCards(tester, [
+        sized(calendar, 1),
+        sized(calendar, 3),
+        sized(calendar, 6),
+      ], size: const Size(1280, 1400));
+      await tester.pump();
+      // Every card shows the next event; a small one nothing more.
+      expect(find.text('Dentist'), findsNWidgets(3));
+      expect(find.text('Recycling'), findsNWidgets(2));
+      // The medium card: today, then up next.
+      expect(find.text('Up next'), findsOneWidget);
+      // The large card: a heading for each day with events.
+      expect(
+        find.text(
+          DateFormat.MMMEd().format(today.add(const Duration(days: 2))),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Today'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Shopping list ticks items off and adds them', (
+      tester,
+    ) async {
+      const list = {'type': 'todo-list', 'entity': 'todo.shopping'};
+      await showCards(tester, [sized(list, 4)]);
+      final (message, onEvent) = socket.subscriptions['todo/item/subscribe']!;
+      expect(message['entity_id'], 'todo.shopping');
+      onEvent({
+        'items': [
+          {'uid': 'a', 'summary': 'Milk', 'status': 'needs_action'},
+          {'uid': 'b', 'summary': 'Eggs', 'status': 'completed'},
+        ],
+      });
+      await tester.pump();
+      expect(find.text('Milk'), findsOneWidget);
+      expect(find.text('Eggs'), findsOneWidget);
+      await tester.tap(find.text('Milk'));
+      await tester.pump();
+      expect(
+        socket.calls.last,
+        'todo.update_item todo.shopping {item: a, status: completed}',
+      );
+      // A tick Home Assistant did not take goes back.
+      socket.reachable = false;
+      await tester.tap(find.text('Eggs'));
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.text('Eggs')).style?.decoration,
+        TextDecoration.lineThrough,
+      );
+      socket.reachable = true;
+      await tester.enterText(find.byType(TextField), 'Bread');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(socket.calls.last, 'todo.add_item todo.shopping {item: Bread}');
+
+      // Ticked items can stay off, and a one row card has no field.
+      await showCards(tester, [
+        sized({...list, 'hide_completed': true}, 1),
+      ]);
+      socket.subscriptions['todo/item/subscribe']!.$2({
+        'items': [
+          {'uid': 'a', 'summary': 'Milk', 'status': 'needs_action'},
+          {'uid': 'b', 'summary': 'Eggs', 'status': 'completed'},
+        ],
+      });
+      await tester.pump();
+      expect(find.text('Milk'), findsOneWidget);
+      expect(find.text('Eggs'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

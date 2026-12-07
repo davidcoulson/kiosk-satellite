@@ -22341,6 +22341,66 @@ abstract class UiStrings {
   /// **'Upload a previously exported dashboard.'**
   String get nativeDashboardsImportFileHint;
 
+  /// The name of the Music player card, which shows and controls a Home Assistant media player, in the Add card picker and its settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Music player'**
+  String get nativeDashboardsMusicPlayer;
+
+  /// What the Music player card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A Home Assistant media player, with its controls'**
+  String get nativeDashboardsMusicPlayerHint;
+
+  /// What the Calendar card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The next events of one or more calendars'**
+  String get nativeDashboardsCalendarHint;
+
+  /// The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list'**
+  String get nativeDashboardsShoppingList;
+
+  /// What the Shopping list card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A to-do list to tick off and add to'**
+  String get nativeDashboardsShoppingListHint;
+
+  /// What the Weather card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The weather now and the forecast'**
+  String get nativeDashboardsWeatherHint;
+
+  /// Placeholder of the field at the bottom of a Shopping list card where a new item is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get nativeDashboardsAddItem;
+
+  /// Shopping list card setting: leave ticked items off the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide completed items'**
+  String get nativeDashboardsHideCompleted;
+
+  /// Weather card setting: show the forecast day by day.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get nativeDashboardsForecastDaily;
+
+  /// Weather card setting: show the forecast hour by hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get nativeDashboardsForecastHourly;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

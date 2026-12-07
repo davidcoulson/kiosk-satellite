@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_share.dart';
 
 /// Two sections: a heading and two tiles, then one tile.
 Map<String, Object?> doc() => {
@@ -239,5 +242,147 @@ void main() {
       editor.dashboard.views.single.sections.first.cards[1].entity,
       'light.b',
     );
+  });
+
+  group('the Music player, Calendar, Shopping list and Weather cards', () {
+    const types = [
+      'media-control',
+      'calendar',
+      'todo-list',
+      'weather-forecast',
+    ];
+
+    test('the editor offers them with the entities they take', () {
+      for (final type in types) {
+        expect(editableCardTypes, contains(type));
+        expect(nativeCardTypes, contains(type));
+      }
+      expect(cardEntityDomains('media-control'), ['media_player']);
+      expect(cardEntityDomains('calendar'), ['calendar']);
+      expect(cardEntityDomains('todo-list'), ['todo']);
+      expect(cardEntityDomains('weather-forecast'), ['weather']);
+      // A Calendar takes a list of calendars, the others one entity.
+      expect(cardNeedsEntity('calendar'), isFalse);
+      expect(newCard('calendar'), {'type': 'calendar', 'entities': []});
+      for (final type in ['media-control', 'todo-list', 'weather-forecast']) {
+        expect(cardNeedsEntity(type), isTrue);
+        expect(newCard(type), {'type': type});
+      }
+    });
+
+    test('they get their sizes on the grid and name their entities', () {
+      DashboardCard card(Map<String, Object?> c) =>
+          DashboardCard.fromJson(c, 'x');
+      expect(card({'type': 'media-control'}).grid, (columns: 12, rows: 3));
+      expect(card({'type': 'calendar'}).grid, (columns: 6, rows: 4));
+      expect(card({'type': 'todo-list'}).grid, (columns: 6, rows: 4));
+      expect(card({'type': 'weather-forecast'}).grid, (columns: 6, rows: 2));
+      expect(card({'type': 'weather-forecast'}).autoHeight, isFalse);
+      // The sun tells a Weather card's day glyph from its night one.
+      expect(
+        card({'type': 'weather-forecast', 'entity': 'weather.home'}).entityIds,
+        {'weather.home', 'sun.sun'},
+      );
+      expect(
+        card({
+          'type': 'calendar',
+          'entities': [
+            'calendar.family',
+            {'entity': 'calendar.work', 'color': 'red'},
+          ],
+        }).entityIds,
+        {'calendar.family', 'calendar.work'},
+      );
+      // A Calendar and a Shopping list are touched row by row.
+      expect(defaultTapKind('calendar', null), isNull);
+      expect(defaultTapKind('todo-list', 'todo.shopping'), isNull);
+      expect(defaultTapKind('weather-forecast', 'weather.home'), 'more-info');
+    });
+
+    Map<String, Object?> home() => {
+      'schema': 1,
+      'id': 'kitchen',
+      'path': 'kitchen',
+      'title': 'Kitchen',
+      'views': [
+        {
+          'path': 'main',
+          'title': 'Kitchen',
+          'sections': [
+            {
+              'cards': [
+                {'type': 'media-control', 'entity': 'media_player.kitchen'},
+                {
+                  'type': 'calendar',
+                  'entities': [
+                    'calendar.family',
+                    {'entity': 'calendar.bins', 'color': 'green'},
+                  ],
+                },
+                {
+                  'type': 'todo-list',
+                  'entity': 'todo.shopping',
+                  'hide_completed': true,
+                },
+                {
+                  'type': 'weather-forecast',
+                  'entity': 'weather.home',
+                  'forecast_type': 'hourly',
+                  'grid_options': {'columns': 12, 'rows': 4},
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    test('they come back from a file with entity IDs as they went', () {
+      final file = readDashboardFile(
+        jsonDecode(
+          jsonEncode(
+            exportDashboard(home(), entityIds: true, appVersion: 'test'),
+          ),
+        ),
+      );
+      expect(file.entityIds, isTrue);
+      final views = file.dashboard['views'] as List;
+      expect(views, (home()['views'] as List));
+      expect(
+        NativeDashboard.fromJson({
+          ...file.dashboard,
+          'id': 'kitchen',
+          'path': 'kitchen',
+        }).views.single.sections.single.cards.map((c) => c.type),
+        types,
+      );
+    });
+
+    test('without entity IDs each of their entities is a slot', () {
+      final file = exportDashboard(
+        home(),
+        entityIds: false,
+        appVersion: 'test',
+      );
+      final d = file['dashboard'] as Map;
+      final text = jsonEncode(d['views']);
+      for (final id in [
+        'media_player.kitchen',
+        'calendar.family',
+        'calendar.bins',
+        'todo.shopping',
+        'weather.home',
+      ]) {
+        expect(text, isNot(contains(id)), reason: id);
+      }
+      expect(
+        {for (final s in (d['slots'] as Map).values) (s as Map)['domain']},
+        {'media_player', 'calendar', 'todo', 'weather'},
+      );
+      // The settings stay.
+      expect(text, contains('hourly'));
+      expect(text, contains('hide_completed'));
+      expect(text, contains('green'));
+    });
   });
 }

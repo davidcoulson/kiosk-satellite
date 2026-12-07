@@ -1,0 +1,767 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/locale_dates.dart';
+import '../../l10n/messages.dart';
+import '../../managers/calendar/calendar_model.dart';
+import '../../managers/native_dashboards/dashboard_model.dart';
+import '../mdi_icon.dart';
+import 'dashboard_cards.dart';
+import 'dashboard_theme.dart';
+import 'graph_cards.dart';
+import 'weather_glyphs.dart';
+
+/// How much room a card has, by the rows of the section grid it spans:
+/// the Weather, Calendar and Shopping list cards show more as they grow.
+enum CardRoom { small, medium, large }
+
+CardRoom cardRoom(double height, DashboardMetrics m) {
+  final rows = (height + m.gap) / (m.rowHeight + m.gap);
+  return rows < 1.9
+      ? CardRoom.small
+      : rows < 3.9
+      ? CardRoom.medium
+      : CardRoom.large;
+}
+
+/// A weather glyph as the Clock and weather card draws it: Notebook keeps
+/// its ink icons.
+Widget _weatherGlyph(
+  DashboardTheme t,
+  String? condition,
+  double size, {
+  bool night = false,
+}) => t.sketch
+    ? MdiIcon(
+        name: weatherConditionIcon(condition),
+        size: size,
+        color: weatherConditionColor(condition),
+        fallback: Icons.cloud_outlined,
+      )
+    : WeatherGlyph(
+        condition: condition,
+        size: size,
+        night: night,
+        dark: t.dark,
+      );
+
+/// Home Assistant's Weather forecast card (`weather-forecast`): the
+/// condition and temperature on a small card, the day's high and low,
+/// humidity and wind under them on a medium one, and the hourly or daily
+/// forecast (`forecast_type`) along the bottom of a large one.
+class WeatherForecastCard extends StatefulWidget {
+  const WeatherForecastCard({
+    super.key,
+    required this.card,
+    required this.scope,
+  });
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  State<WeatherForecastCard> createState() => _WeatherForecastCardState();
+}
+
+class _WeatherForecastCardState extends State<WeatherForecastCard> {
+  ValueListenable<List<Map>?>? _forecast;
+  (String, String)? _watched;
+
+  String get _type => switch (widget.card.config['forecast_type']) {
+    'hourly' => 'hourly',
+    'twice_daily' => 'twice_daily',
+    _ => 'daily',
+  };
+
+  /// The forecast is only asked for when the card has room for more than
+  /// the weather now.
+  (String, String)? get _wanted {
+    final entity = widget.card.entity;
+    return entity == null ||
+            widget.card.grid.rows < 2 ||
+            widget.card.config['show_forecast'] == false
+        ? null
+        : (entity, _type);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(WeatherForecastCard old) {
+    super.didUpdateWidget(old);
+    if (_wanted != _watched) _watch();
+  }
+
+  @override
+  void dispose() {
+    _release();
+    super.dispose();
+  }
+
+  void _release() {
+    final was = _watched;
+    if (was != null) {
+      widget.scope.manager.releaseForecast(was.$1, type: was.$2);
+    }
+  }
+
+  void _watch() {
+    _release();
+    _watched = _wanted;
+    _forecast = _watched == null
+        ? null
+        : widget.scope.manager.watchForecast(_watched!.$1, type: _watched!.$2);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = widget.scope, card = widget.card;
+    final store = scope.manager.entities;
+    final entity = card.entity;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        if (entity != null) store.watch(entity),
+        store.watch('sun.sun'),
+        ?_forecast,
+      ]),
+      builder: (context, _) {
+        final s = entity == null ? null : store[entity];
+        final night = store['sun.sun']?.state == 'below_horizon';
+        return CardShell(
+          scope: scope,
+          unavailable: s?.unavailable ?? true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: runCardAction(scope, tapAction(card, entity), entity),
+              onLongPress: runCardAction(
+                scope,
+                holdAction(card, entity),
+                entity,
+              ),
+              child: LayoutBuilder(
+                builder: (context, box) => _content(
+                  context,
+                  box,
+                  s?.state,
+                  s?.attributes ?? const {},
+                  s?.friendlyName,
+                  night,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    BoxConstraints box,
+    String? condition,
+    Map<String, Object?> a,
+    String? friendlyName,
+    bool night,
+  ) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final room = cardRoom(box.maxHeight, m);
+    final unit = a['temperature_unit'] as String? ?? '°';
+    String deg(Object? v) => v is num ? '${v.round()}$unit' : '';
+    final hourly = _type == 'hourly';
+    final forecast = [
+      for (final f in _forecast?.value ?? const <Map>[])
+        if (DateTime.tryParse('${f['datetime']}') case final DateTime at)
+          (
+            at: at.toLocal(),
+            condition: f['condition'] as String?,
+            high: f['temperature'] as num?,
+            low: f['templow'] as num?,
+            day: f['is_daytime'] as bool?,
+          ),
+    ];
+    // Today's high and low: the first day's, or across the next hours.
+    final day = hourly ? forecast.take(24).toList() : forecast.take(1).toList();
+    final highs = [for (final f in day) ?f.high];
+    final lows = [for (final f in day) ?(hourly ? f.high : f.low)];
+    final high = highs.isEmpty ? null : highs.reduce(math.max);
+    final low = lows.isEmpty ? null : lows.reduce(math.min);
+    final name = widget.card.name ?? friendlyName ?? '';
+    final word = condition == null
+        ? ''
+        : scope.manager.stateWord('weather', condition);
+
+    final glyphSize = room == CardRoom.small
+        ? math.min(box.maxHeight - 2 * m.gap, m.rowHeight * .8)
+        : m.rowHeight;
+    final now = Row(
+      children: [
+        _weatherGlyph(t, condition, glyphSize, night: night),
+        SizedBox(width: m.gap),
+        Text(
+          deg(a['temperature']),
+          maxLines: 1,
+          style: scope.valueText.copyWith(height: 1),
+        ),
+        SizedBox(width: m.gap),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                word,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: scope.bodyText,
+              ),
+              if (room != CardRoom.small && name.isNotEmpty)
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: scope.secondaryText,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (room == CardRoom.small) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: m.inset),
+        child: now,
+      );
+    }
+
+    // The high and low, humidity and wind, each with its icon.
+    Widget detail(String icon, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MdiIcon(
+          name: icon,
+          size: m.state + 4,
+          color: t.muted,
+          fallback: Icons.circle_outlined,
+        ),
+        const SizedBox(width: 3),
+        Text(text, maxLines: 1, style: scope.secondaryText),
+      ],
+    );
+    final humidity = a['humidity'];
+    final wind = a['wind_speed'];
+    // One line, smaller rather than clipped on a narrow card.
+    final details = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        spacing: m.inset,
+        children: [
+          if (high != null) detail('mdi:arrow-up-thin', deg(high)),
+          if (low != null && !(hourly && low == high))
+            detail('mdi:arrow-down-thin', deg(low)),
+          if (humidity is num)
+            detail('mdi:water-percent', '${humidity.round()}%'),
+          if (wind is num)
+            detail(
+              'mdi:weather-windy',
+              '${wind.round()} ${a['wind_speed_unit'] ?? ''}'.trim(),
+            ),
+        ],
+      ),
+    );
+
+    // As many hours or days as fit across the card.
+    final column = m.name * 3.4;
+    final strip = room == CardRoom.large && forecast.isNotEmpty
+        ? forecast
+              .take(
+                math.max(1, ((box.maxWidth - 2 * m.inset) / column).floor()),
+              )
+              .toList()
+        : const <Never>[];
+    final label = hourly ? DateFormat.j() : null;
+    return Padding(
+      padding: EdgeInsets.all(m.inset),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          now,
+          SizedBox(height: m.gap),
+          details,
+          if (strip.isNotEmpty) ...[
+            SizedBox(height: m.gap),
+            Container(height: 1, color: t.cardBorder),
+            SizedBox(height: m.gap),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final f in strip)
+                  SizedBox(
+                    width: column,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label?.format(f.at) ?? shortWeekdayName(f.at),
+                          maxLines: 1,
+                          style: scope.secondaryText,
+                        ),
+                        const SizedBox(height: 4),
+                        _weatherGlyph(
+                          t,
+                          f.condition,
+                          m.name * 1.8,
+                          night: f.day == false,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(deg(f.high), maxLines: 1, style: scope.bodyText),
+                        if (f.low != null)
+                          Text(
+                            deg(f.low),
+                            maxLines: 1,
+                            style: scope.secondaryText,
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Home Assistant's Calendar card (`calendar`) over the calendars in
+/// `entities`: the next event on a small card, today's events and the ones
+/// after on a medium one, and the week ahead day by day on a large one.
+/// The events are read again every five minutes while it shows.
+class CalendarCard extends StatefulWidget {
+  const CalendarCard({super.key, required this.card, required this.scope});
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  State<CalendarCard> createState() => _CalendarCardState();
+}
+
+class _CalendarCardState extends State<CalendarCard> {
+  List<CalendarEvent>? _events;
+  Timer? _timer;
+
+  /// Counts the requests, so an answer for calendars no longer picked is
+  /// dropped.
+  int _generation = 0;
+
+  List<String> get _calendars => [
+    for (final row in widget.card.entityRows) row['entity'] as String,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetch();
+    _timer = Timer.periodic(const Duration(minutes: 5), (_) => _fetch());
+    // Read again as Home Assistant connects, as after a dashboard opened
+    // before the connection or a dropped one.
+    widget.scope.manager.socket.connected.addListener(_onConnected);
+  }
+
+  void _onConnected() {
+    if (widget.scope.manager.socket.connected.value) _fetch();
+  }
+
+  @override
+  void didUpdateWidget(CalendarCard old) {
+    super.didUpdateWidget(old);
+    if (!listEquals([
+      for (final r in old.card.entityRows) r['entity'],
+    ], _calendars)) {
+      setState(() => _events = null);
+      _fetch();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.scope.manager.socket.connected.removeListener(_onConnected);
+    super.dispose();
+  }
+
+  Future<void> _fetch() async {
+    final generation = ++_generation;
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month, now.day);
+    final events = await widget.scope.manager.calendarEvents(
+      _calendars,
+      from,
+      addDays(from, 7),
+    );
+    // Null when Home Assistant could not be asked: the last events stay.
+    if (mounted && events != null && generation == _generation) {
+      setState(() => _events = events);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final l = l10n(context);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final events = [
+      for (final e in _events ?? const <CalendarEvent>[])
+        if (e.end.isAfter(now)) e,
+    ];
+    // Each calendar's color, as picked in its row, else the theme's.
+    final colors = {
+      for (final row in widget.card.entityRows)
+        row['entity'] as String: t.namedColor(row['color']) ?? t.primary,
+    };
+    final time = DateFormat.jm();
+    String dayName(DateTime d) {
+      final days = daysBetween(today, d);
+      return days <= 0
+          ? l.calendarToday
+          : days == 1
+          ? l.calendarTomorrow
+          : DateFormat.MMMEd().format(d);
+    }
+
+    Widget event(CalendarEvent e, {bool withDay = false}) => Padding(
+      padding: EdgeInsets.symmetric(vertical: m.gap * .5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 4,
+            height: m.name * 2.4,
+            decoration: BoxDecoration(
+              color: colors[e.calendars.first] ?? t.primary,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          SizedBox(width: m.gap),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  e.summary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: scope.bodyText,
+                ),
+                Text(
+                  [
+                    if (withDay) dayName(e.start.isBefore(now) ? now : e.start),
+                    e.allDay
+                        ? l.calendarAllDay
+                        : '${time.format(e.start)} – ${time.format(e.end)}',
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: scope.secondaryText,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget heading(String text) => Padding(
+      padding: EdgeInsets.only(top: m.gap, bottom: 2),
+      child: Text(text, style: scope.captionText.copyWith(color: t.muted)),
+    );
+    // Nothing said until the events are read, so a card still waiting for
+    // Home Assistant never claims an empty week.
+    final empty = _events == null
+        ? const SizedBox.shrink()
+        : Text(l.calendarNothingPlanned, style: scope.secondaryText);
+
+    return CardShell(
+      scope: scope,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final room = cardRoom(box.maxHeight, m);
+          if (room == CardRoom.small) {
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: m.inset),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: events.isEmpty
+                    ? empty
+                    : event(events.first, withDay: true),
+              ),
+            );
+          }
+          final title = widget.card.config['title'] ?? widget.card.name;
+          bool isToday(CalendarEvent e) => e.start.isBefore(addDays(today, 1));
+          final children = <Widget>[
+            if (title is String && title.isNotEmpty)
+              Text(title, style: scope.titleText),
+            if (events.isEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: m.gap),
+                child: empty,
+              )
+            else if (room == CardRoom.medium) ...[
+              heading(l.calendarToday),
+              if (!events.any(isToday))
+                Text(l.calendarNothingElseToday, style: scope.secondaryText),
+              for (final e in events.where(isToday)) event(e),
+              if (events.any((e) => !isToday(e))) ...[
+                heading(l.calendarUpNext),
+                for (final e in events.where((e) => !isToday(e)))
+                  event(e, withDay: true),
+              ],
+            ] else
+              // The week ahead, a heading for each day with events.
+              for (var d = 0; d < 7; d++)
+                if (events.where((e) => _onDay(e, addDays(today, d))).toList()
+                    case final day when day.isNotEmpty) ...[
+                  heading(dayName(addDays(today, d))),
+                  for (final e in day) event(e),
+                ],
+          ];
+          return ListView(padding: EdgeInsets.all(m.inset), children: children);
+        },
+      ),
+    );
+  }
+
+  static bool _onDay(CalendarEvent e, DateTime day) =>
+      e.start.isBefore(addDays(day, 1)) && e.end.isAfter(day);
+}
+
+/// Home Assistant's To-do list card (`todo-list`), such as a shopping
+/// list: its items to tick off, the ticked ones after them unless
+/// `hide_completed`, and a field to add one when the card has room.
+class TodoListCard extends StatefulWidget {
+  const TodoListCard({super.key, required this.card, required this.scope});
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  State<TodoListCard> createState() => _TodoListCardState();
+}
+
+class _TodoListCardState extends State<TodoListCard> {
+  ValueListenable<List<Map>?>? _items;
+  String? _watched;
+  final _adding = TextEditingController();
+
+  /// Items ticked or unticked here, until Home Assistant sends them back.
+  final _ticked = <String, bool>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(TodoListCard old) {
+    super.didUpdateWidget(old);
+    if (widget.card.entity != _watched) _watch();
+  }
+
+  @override
+  void dispose() {
+    if (_watched != null) widget.scope.manager.releaseTodo(_watched!);
+    _items?.removeListener(_settle);
+    _adding.dispose();
+    super.dispose();
+  }
+
+  void _watch() {
+    if (_watched != null) widget.scope.manager.releaseTodo(_watched!);
+    _items?.removeListener(_settle);
+    _watched = widget.card.entity;
+    _items = _watched == null
+        ? null
+        : widget.scope.manager.watchTodo(_watched!);
+    _items?.addListener(_settle);
+  }
+
+  void _settle() => _ticked.clear();
+
+  Future<bool> _run(String service, Map<String, Object?> data) =>
+      widget.scope.manager.runAction({
+        'action': 'perform-action',
+        'perform_action': 'todo.$service',
+        'target': {'entity_id': _watched},
+        'data': data,
+      });
+
+  void _tick(Map item, bool done) {
+    final key = '${item['uid'] ?? item['summary']}';
+    setState(() => _ticked[key] = done);
+    unawaited(
+      _run('update_item', {
+        'item': key,
+        'status': done ? 'completed' : 'needs_action',
+      }).then((ok) {
+        // Not taken: show it as it was, unless tapped again since.
+        if (!ok && mounted && _ticked[key] == done) {
+          setState(() => _ticked.remove(key));
+        }
+      }),
+    );
+  }
+
+  void _add() {
+    final text = _adding.text.trim();
+    if (text.isEmpty || _watched == null) return;
+    _adding.clear();
+    unawaited(_run('add_item', {'item': text}));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final l = l10n(context);
+    final entity = _watched;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        ?_items,
+        if (entity != null) scope.manager.entities.watch(entity),
+      ]),
+      builder: (context, _) {
+        bool done(Map item) =>
+            _ticked['${item['uid'] ?? item['summary']}'] ??
+            item['status'] == 'completed';
+        final all = _items?.value ?? const <Map>[];
+        final items = [
+          ...all.where((i) => !done(i)),
+          if (widget.card.config['hide_completed'] != true) ...all.where(done),
+        ];
+        final title =
+            widget.card.name ??
+            (entity == null ? null : scope.manager.entities[entity])
+                ?.friendlyName ??
+            '';
+
+        Widget row(Map item) {
+          final on = done(item);
+          return InkWell(
+            onTap: scope.tapped(() => _tick(item, !on)),
+            child: SizedBox(
+              height: entityLineHeight(m),
+              child: Row(
+                children: [
+                  Icon(
+                    on ? Icons.check_circle : Icons.radio_button_unchecked,
+                    size: m.name * 1.5,
+                    color: on ? t.muted : t.primary,
+                  ),
+                  SizedBox(width: m.gap),
+                  Expanded(
+                    child: Text(
+                      '${item['summary'] ?? ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: on
+                          ? scope.bodyText.copyWith(
+                              color: t.muted,
+                              decoration: TextDecoration.lineThrough,
+                            )
+                          : scope.bodyText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return CardShell(
+          scope: scope,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final room = cardRoom(box.maxHeight, m);
+              final add =
+                  room == CardRoom.large ||
+                  (room == CardRoom.medium && box.maxHeight >= 3 * m.rowHeight);
+              return Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: m.inset,
+                  vertical: room == CardRoom.small ? 0 : m.inset * .6,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (room != CardRoom.small && title.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: m.gap * .5),
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: scope.titleText,
+                        ),
+                      ),
+                    Expanded(
+                      child: items.isEmpty
+                          ? Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                l.libraryEmpty,
+                                style: scope.secondaryText,
+                              ),
+                            )
+                          : ListView(
+                              padding: EdgeInsets.zero,
+                              children: [for (final i in items) row(i)],
+                            ),
+                    ),
+                    if (add && !scope.preview)
+                      TextField(
+                        controller: _adding,
+                        onSubmitted: (_) => _add(),
+                        style: scope.bodyText,
+                        cursorColor: t.primary,
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: l.nativeDashboardsAddItem,
+                          hintStyle: scope.secondaryText,
+                          filled: true,
+                          fillColor: t.box,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              (m.radius * .6).clamp(4, 14),
+                            ),
+                            borderSide: BorderSide.none,
+                          ),
+                          suffixIcon: IconButton(
+                            tooltip: l.commonAdd,
+                            icon: Icon(Icons.add, color: t.primary),
+                            onPressed: scope.tapped(_add),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}

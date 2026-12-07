@@ -37,6 +37,10 @@ const nativeCardTypes = {
   'mini-media-player',
   'markdown',
   'template',
+  'media-control',
+  'calendar',
+  'todo-list',
+  'weather-forecast',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
@@ -440,6 +444,11 @@ class DashboardCard {
     // Mushroom's template card is a tile's size, its icon over its lines
     // when vertical.
     'template' => (6, config['layout'] == 'vertical' ? 2 : 1),
+    // A Music player across the section; a Calendar, a Shopping list and
+    // a Weather card show more the more room they get.
+    'media-control' => (12, 3),
+    'calendar' || 'todo-list' => (6, 4),
+    'weather-forecast' => (6, 2),
     // A tile is one row, plus one for each feature row it shows.
     // A vertical tile takes a second row for its icon over its name.
     _ => (
@@ -467,6 +476,8 @@ class DashboardCard {
     ?_string(config['toggle_entity']),
     // A Clock and weather card's temperature now, and the sun, which
     // tells day from night for its weather now.
+    // A Weather card's glyph tells day from night by the sun too.
+    if (type == 'weather-forecast') 'sun.sun',
     if (type == 'clock-weather') ...[
       ?_string(config['temperature_sensor']),
       'sun.sun',
@@ -490,7 +501,10 @@ String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
 /// never part.
 String? defaultTapKind(String type, String? entity) {
   if (type == 'picture' || entity == null || entity.isEmpty) return null;
-  if (type == 'markdown') return null;
+  // A Calendar and a Shopping list are touched row by row, and a Music
+  // player by its own buttons.
+  if (const {'markdown', 'calendar', 'todo-list'}.contains(type)) return null;
+  if (type == 'media-control') return 'more-info';
   if (type == 'template') return 'more-info';
   // A Cover card's own buttons move it: a tap opens its more info.
   if (type == 'light' || type == 'thermostat' || type == 'cover') {

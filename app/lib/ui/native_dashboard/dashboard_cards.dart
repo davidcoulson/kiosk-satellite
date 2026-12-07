@@ -16,6 +16,7 @@ import 'clock_card.dart';
 import 'cover_card.dart';
 import 'dashboard_theme.dart';
 import 'graph_cards.dart';
+import 'home_cards.dart';
 import 'more_info.dart';
 import 'navigation_card.dart';
 import 'dial_cards.dart';
@@ -226,6 +227,10 @@ class DashboardCardView extends StatelessWidget {
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
+    'media-control' => MiniMediaPlayerCard(card: card, scope: scope),
+    'calendar' => CalendarCard(card: card, scope: scope),
+    'todo-list' => TodoListCard(card: card, scope: scope),
+    'weather-forecast' => WeatherForecastCard(card: card, scope: scope),
     _ => CardShell(
       scope: scope,
       child: Center(
