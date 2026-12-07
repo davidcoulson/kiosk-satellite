@@ -3972,6 +3972,16 @@ final _messages = <String, String Function(UiStrings)>{
       s.nativeDashboardsFloorPlanDrawHelp,
   'nativeDashboardsFloorPlanNoPicture': (s) =>
       s.nativeDashboardsFloorPlanNoPicture,
+  'nativeDashboardsFloorPlanImageBlue': (s) =>
+      s.nativeDashboardsFloorPlanImageBlue,
+  'nativeDashboardsFloorPlanLook': (s) => s.nativeDashboardsFloorPlanLook,
+  'nativeDashboardsFloorPlanLookAuto': (s) =>
+      s.nativeDashboardsFloorPlanLookAuto,
+  'nativeDashboardsFloorPlanLookWhite': (s) =>
+      s.nativeDashboardsFloorPlanLookWhite,
+  'nativeDashboardsFloorPlanLookBlue': (s) =>
+      s.nativeDashboardsFloorPlanLookBlue,
+  'nativeDashboardsFloorPlanFloors': (s) => s.nativeDashboardsFloorPlanFloors,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

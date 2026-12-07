@@ -113,29 +113,62 @@ Offset? floorPosition(
   return _point([dx, dy]);
 }
 
-/// A floor of the plan: its picture and its rooms.
+/// How a plan is drawn: `white` is the blueprint on white, `blue` the same
+/// plan white on blue, and `auto` picks blue on a dark skin and white on a
+/// light one.
+String floorLookOf(Object? v) => switch (v) {
+  'white' || 'blue' => v as String,
+  _ => 'auto',
+};
+
+/// A floor of the plan: its picture (white and, if it has one, blue) and its
+/// rooms.
 class FloorPlanFloor {
-  const FloorPlanFloor(this.name, this.image, this.rooms);
+  const FloorPlanFloor(
+    this.name,
+    this.image,
+    this.rooms, [
+    this.imageBlue = '',
+  ]);
   final String name;
   final String image;
+  final String imageBlue;
   final List<FloorRoom> rooms;
+
+  /// The picture for [look] (`white` or `blue`), the other one when this
+  /// floor has only one.
+  String imageFor(String look) {
+    final blue = imageBlue.trim().isNotEmpty;
+    final white = image.trim().isNotEmpty;
+    if (look == 'blue') return blue || !white ? imageBlue : image;
+    return white || !blue ? image : imageBlue;
+  }
 }
 
-/// The floors of a card: its `floors` list, or its own `image` and `rooms`
-/// as the one floor.
+/// The floors of a card: its `floors`, a list of `{name, image, image_blue,
+/// rooms}` or a map from the name to `{image, image_blue, rooms}`, or its
+/// own `image` and `rooms` as the one floor.
 List<FloorPlanFloor> parseFloors(Map<String, Object?> config) {
   final floors = <FloorPlanFloor>[];
-  if (config['floors'] case final List list) {
-    for (final f in list.take(10)) {
-      if (f is! Map) continue;
-      floors.add(
-        FloorPlanFloor(
-          '${f['name'] ?? ''}',
-          '${f['image'] ?? ''}',
-          parseFloorRooms(f['rooms']),
-        ),
-      );
-    }
+  FloorPlanFloor floor(String name, Object? f) {
+    final m = f is Map ? f : const {};
+    return FloorPlanFloor(
+      name,
+      '${m['image'] ?? ''}',
+      parseFloorRooms(m['rooms']),
+      '${m['image_blue'] ?? ''}',
+    );
+  }
+
+  switch (config['floors']) {
+    case final List list:
+      for (final f in list.take(10)) {
+        if (f is Map) floors.add(floor('${f['name'] ?? ''}', f));
+      }
+    case final Map map:
+      for (final e in map.entries.take(10)) {
+        floors.add(floor('${e.key}', e.value));
+      }
   }
   if (floors.isEmpty) {
     floors.add(
@@ -143,6 +176,7 @@ List<FloorPlanFloor> parseFloors(Map<String, Object?> config) {
         '',
         '${config['image'] ?? ''}',
         parseFloorRooms(config['rooms']),
+        '${config['image_blue'] ?? ''}',
       ),
     );
   }

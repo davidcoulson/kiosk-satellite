@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/floor_plan.dart';
+import '../mdi_icon.dart';
 import 'card_picture.dart';
 import 'dashboard_cards.dart';
 
@@ -47,15 +48,20 @@ class FloorPlanCard extends StatelessWidget {
           ];
           final marks = [for (final f in floors) marksOn(f)];
           final at = floorToShow(marks);
+          final look = switch (floorLookOf(card.config['look'])) {
+            'auto' => scope.theme.dark ? 'blue' : 'white',
+            final l => l,
+          };
           return _FloorPlanView(
-            floor: floors[at],
-            marks: marks[at],
+            floors: floors,
+            marks: marks,
+            auto: at,
+            look: look,
             scope: scope,
             title: switch (card.config['title']) {
               final String t => t,
               _ => null,
             },
-            floorLabel: floors.length > 1 ? floors[at].name : '',
           );
         },
       ),
@@ -85,24 +91,41 @@ class FloorPlanCard extends StatelessWidget {
 
 class _FloorPlanView extends StatefulWidget {
   const _FloorPlanView({
-    required this.floor,
+    required this.floors,
     required this.marks,
+    required this.auto,
+    required this.look,
     required this.scope,
     required this.title,
-    required this.floorLabel,
   });
 
-  final FloorPlanFloor floor;
-  final List<FloorMark> marks;
+  final List<FloorPlanFloor> floors;
+
+  /// The marks on each floor, by floor.
+  final List<List<FloorMark>> marks;
+
+  /// The floor the entities are on.
+  final int auto;
+
+  /// `white` or `blue`.
+  final String look;
   final CardScope scope;
   final String? title;
-  final String floorLabel;
 
   @override
   State<_FloorPlanView> createState() => _FloorPlanViewState();
 }
 
 class _FloorPlanViewState extends State<_FloorPlanView> {
+  /// A floor picked by a tap on the floor name, kept until the entities
+  /// move to another floor.
+  int? _picked;
+
+  FloorPlanFloor get floor => widget.floors[at];
+  int get at => (_picked ?? widget.auto).clamp(0, widget.floors.length - 1);
+  List<FloorMark> get marks => widget.marks[at];
+  String get _src => floor.imageFor(widget.look);
+
   ImageProvider? _provider;
   ImageStream? _stream;
   ImageStreamListener? _listener;
@@ -118,11 +141,12 @@ class _FloorPlanViewState extends State<_FloorPlanView> {
   @override
   void didUpdateWidget(_FloorPlanView old) {
     super.didUpdateWidget(old);
+    if (old.auto != widget.auto) _picked = null;
     _resolve();
   }
 
   Future<void> _resolve() async {
-    final src = widget.floor.image.trim();
+    final src = _src.trim();
     if (src == _for) return;
     _for = src;
     _unlisten();
@@ -179,17 +203,52 @@ class _FloorPlanViewState extends State<_FloorPlanView> {
       child: Column(
         children: [
           if (widget.title != null && widget.title!.trim().isNotEmpty ||
-              widget.floorLabel.isNotEmpty)
+              widget.floors.length > 1)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                [
-                  widget.title ?? '',
-                  widget.floorLabel,
-                ].where((s) => s.trim().isNotEmpty).join(' · '),
-                style: TextStyle(color: t.muted, fontSize: 13),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (widget.title != null && widget.title!.trim().isNotEmpty)
+                    Flexible(
+                      child: Text(
+                        widget.title!,
+                        style: TextStyle(color: t.muted, fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  // More than one floor: the floor shown, and a tap on it
+                  // shows the next.
+                  if (widget.floors.length > 1)
+                    InkWell(
+                      onTap: () => setState(
+                        () => _picked = (at + 1) % widget.floors.length,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MdiIcon(
+                              name: 'mdi:layers-outline',
+                              size: 16,
+                              color: t.muted,
+                              fallback: Icons.layers_outlined,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              floor.name.isEmpty ? '${at + 1}' : floor.name,
+                              style: TextStyle(color: t.muted, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           Expanded(
@@ -215,9 +274,9 @@ class _FloorPlanViewState extends State<_FloorPlanView> {
                       Positioned.fill(
                         child: CustomPaint(
                           painter: FloorRoomsPainter(
-                            rooms: widget.floor.rooms,
+                            rooms: floor.rooms,
                             lit: {
-                              for (final m in widget.marks)
+                              for (final m in marks)
                                 if (m.room != null) m.room!.key,
                             },
                             color: t.primary,
@@ -225,7 +284,7 @@ class _FloorPlanViewState extends State<_FloorPlanView> {
                           ),
                         ),
                       ),
-                      for (final m in widget.marks)
+                      for (final m in marks)
                         if (m.at ?? m.room?.center case final p?)
                           _Dot(
                             mark: m,

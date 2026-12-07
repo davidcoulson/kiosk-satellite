@@ -49177,6 +49177,84 @@
       ]
     }
   },
+  "nativeDashboardsFloorPlanImageBlue": "Blue picture",
+  "@nativeDashboardsFloorPlanImageBlue": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the address of the same plan drawn white on blue, shown on a dark skin or when the look is Blue.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLook": "Look",
+  "@nativeDashboardsFloorPlanLook": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: whether the plan is drawn black on white or white on blue.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLookAuto": "Follow the skin",
+  "@nativeDashboardsFloorPlanLookAuto": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: blue on a dark skin and white on a light one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLookWhite": "White",
+  "@nativeDashboardsFloorPlanLookWhite": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the plan on a white background.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLookBlue": "Blue",
+  "@nativeDashboardsFloorPlanLookBlue": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the plan white on a blue background.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanFloors": "Floors",
+  "@nativeDashboardsFloorPlanFloors": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the floors as JSON, each name with its picture and rooms.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Adaptive Helligkeit",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",

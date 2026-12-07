@@ -14,6 +14,8 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/floor_plan.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart'
+    show StackCard;
 import 'package:kiosk_satellite/ui/native_dashboard/floor_plan_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_popup.dart';
@@ -265,7 +267,13 @@ void main() {
         manager.showPopup(
           title: 'Where is Socks',
           cards: [
-            {'type': 'markdown', 'content': 'Socks is in the Great Room'},
+            {
+              'type': 'vertical-stack',
+              'cards': [
+                {'type': 'markdown', 'content': 'Socks is in the Great Room'},
+                {'type': 'heading', 'heading': 'On the couch'},
+              ],
+            },
             {
               'type': 'floor-plan',
               'entities': ['sensor.socks_area_stable'],
@@ -286,6 +294,8 @@ void main() {
         final panel = tester.getSize(find.byType(Material).last);
         expect(panel.width, lessThan(1920 * .6));
         expect(find.byType(FloorPlanCard), findsOneWidget);
+        expect(find.byType(StackCard), findsOneWidget);
+        expect(find.textContaining('On the couch'), findsOneWidget);
         // The scrim closes it...
         await tester.tapAt(const Offset(20, 20));
         await tester.pumpAndSettle();

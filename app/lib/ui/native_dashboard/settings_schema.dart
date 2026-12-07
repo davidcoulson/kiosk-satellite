@@ -7,6 +7,7 @@ import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/floor_plan.dart' show floorLookOf;
 import '../../managers/native_dashboards/light_studio.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
@@ -389,6 +390,27 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('image', '${v ?? ''}'.trim()),
       ),
       SettingRow(
+        id: 'image_blue',
+        kind: 'text',
+        title: l.nativeDashboardsFloorPlanImageBlue,
+        value: '${card['image_blue'] ?? ''}',
+        placeholder: '/local/floor-plan-blue.png',
+        merge: true,
+        apply: (v) => set('image_blue', '${v ?? ''}'.trim()),
+      ),
+      SettingRow(
+        id: 'look',
+        kind: 'choice',
+        title: l.nativeDashboardsFloorPlanLook,
+        value: floorLookOf(card['look']),
+        options: [
+          ('auto', l.nativeDashboardsFloorPlanLookAuto),
+          ('white', l.nativeDashboardsFloorPlanLookWhite),
+          ('blue', l.nativeDashboardsFloorPlanLookBlue),
+        ],
+        apply: (v) => set('look', v == 'auto' ? null : v),
+      ),
+      SettingRow(
         id: 'attribute',
         kind: 'text',
         title: l.nativeDashboardsFloorPlanAttribute,
@@ -407,6 +429,20 @@ List<SettingGroup> cardSettings(
         placeholder: '{"great_room": [[0.1, 0.1], [0.5, 0.1], [0.5, 0.6]]}',
         merge: true,
         apply: (v) => v == null || v is Map ? set('rooms', v) : card,
+      ),
+      // Several floors: a map from each floor's name to its image,
+      // image_blue and rooms. The floor an entity is on is shown.
+      SettingRow(
+        id: 'floors',
+        kind: 'json',
+        title: l.nativeDashboardsFloorPlanFloors,
+        value: card['floors'] is Map && (card['floors'] as Map).isNotEmpty
+            ? card['floors']
+            : null,
+        placeholder:
+            '{"Ground Floor": {"image": "ks-image:ground.png", "rooms": {}}}',
+        merge: true,
+        apply: (v) => v == null || v is Map ? set('floors', v) : card,
       ),
     ],
     if (type == 'picture') ...[

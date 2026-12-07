@@ -12474,6 +12474,24 @@ class UiStringsZh extends UiStrings {
       'Set the picture first: upload one, or give a full http or https address.';
 
   @override
+  String get nativeDashboardsFloorPlanImageBlue => 'Blue picture';
+
+  @override
+  String get nativeDashboardsFloorPlanLook => 'Look';
+
+  @override
+  String get nativeDashboardsFloorPlanLookAuto => 'Follow the skin';
+
+  @override
+  String get nativeDashboardsFloorPlanLookWhite => 'White';
+
+  @override
+  String get nativeDashboardsFloorPlanLookBlue => 'Blue';
+
+  @override
+  String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
 
   @override
@@ -31055,6 +31073,24 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsFloorPlanNoPicture =>
       'Set the picture first: upload one, or give a full http or https address.';
+
+  @override
+  String get nativeDashboardsFloorPlanImageBlue => 'Blue picture';
+
+  @override
+  String get nativeDashboardsFloorPlanLook => 'Look';
+
+  @override
+  String get nativeDashboardsFloorPlanLookAuto => 'Follow the skin';
+
+  @override
+  String get nativeDashboardsFloorPlanLookWhite => 'White';
+
+  @override
+  String get nativeDashboardsFloorPlanLookBlue => 'Blue';
+
+  @override
+  String get nativeDashboardsFloorPlanFloors => 'Floors';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';

@@ -67,6 +67,8 @@ script:
 
 Expose it in **Settings > Voice assistants > Expose**, and say in the agent's prompt which kiosk the user is on. A [Voice Satellite](voice-satellite.md) kiosk's node name is its ESPHome name.
 
+Icons in Markdown are `<ha-icon icon="mdi:..."></ha-icon>` tags, drawn in the text color. A popup can also hold a vertical or horizontal Stack card, which is a handy way to put a picture beside its text.
+
 ### A movie
 
 A Picture card with the poster, then Markdown with the facts:
@@ -88,7 +90,8 @@ A Picture card with the poster, then Markdown with the facts:
       - type: markdown
         content: |
           ## Dune (2021)
-          **Rating** 8.0 / 10 · 2 h 35 min
+          <ha-icon icon="mdi:star"></ha-icon> 8.0 / 10
+          &nbsp; <ha-icon icon="mdi:timer-outline"></ha-icon> 2 h 35 min
 
           A noble family becomes embroiled in a war for control over the galaxy's
           most valuable asset while its heir becomes troubled by visions of a
@@ -112,7 +115,10 @@ A Picture card with the poster, then Markdown with the facts:
         grid_options: {columns: 12, rows: 3}
       - type: markdown
         content: |
-          **Ingredients**
+          <ha-icon icon="mdi:timer-outline"></ha-icon> 20 minutes
+          &nbsp; <ha-icon icon="mdi:account-multiple-outline"></ha-icon> serves 4
+
+          <ha-icon icon="mdi:cart-plus"></ha-icon> **Ingredients**
           - 1 1/2 cups flour
           - 1 cup milk
           - 1 egg
@@ -132,17 +138,20 @@ The `floor-plan` card draws a picture of your house with the room of each tracke
 | Setting | What it does |
 | --- | --- |
 | Picture | A web address, a path on Home Assistant such as `/local/floor-plan.png`, or `ks-image:<file>` for a picture uploaded to the kiosk. In the remote admin, **Upload picture** next to the field uploads one, up to 25 MB. |
+| Blue picture | The same plan drawn white on blue, by the same kinds of address. |
+| Look | **Follow the skin** (the default) shows the blue picture on a dark skin and the white one on a light skin, **White** and **Blue** pick one. A plan with only one picture shows it in every look. |
+| Floors | Several floors: a JSON map from each floor's name to `image`, `image_blue` and `rooms`. The floor the tracked entities are on is shown, and a tap on the floor name (with the layers icon) shows the next. |
 | Entities | The entities to track. Each can name its own `attribute` and `name`, and `x_attribute` and `y_attribute` (default `x` and `y`). |
 | Room attribute | The attribute that holds the room, such as `area_id`. Empty reads the entity's state. |
 | Rooms | A JSON map from area id or name to its corner points, `[x, y]` from 0 to 1 across the picture, `x` from the left and `y` from the top: `{"great_room": [[0.1, 0.1], [0.5, 0.1], [0.5, 0.6], [0.1, 0.6]]}`. `Great Room`, `great_room` and `great-room` are the same room. |
 
 The room whose name matches the entity's state (or the attribute) is lit, and a marker with the entity's picture, or its initial, stands in it. When the entity also reports a position, as numbers from 0 to 1 in its `x` and `y` attributes, the dot stands at that position, and the room it is in is lit even if the state does not name one. A room with fewer than three points or a point outside 0 to 1 is left out.
 
-In the remote admin, **Draw rooms** under Rooms opens the picture: click the corners of a room, type its area id or name, and choose **Finish room**. Click a room's name to edit it, and **Save** puts the rooms in the card. For a house with several floors, put a `floors` list in the card's JSON instead of `image` and `rooms`: `floors: [{name: Ground floor, image: ..., rooms: {...}}, ...]`. The card shows the floor where an entity's room is.
+In the remote admin, **Draw rooms** under Rooms opens the picture: click the corners of a room, type its area id or name, and choose **Finish room**. Click a room's name to edit it, and **Save** puts the rooms in the card. For a house with several floors use **Floors**; the drawing tool works on one floor's **Rooms**.
 
 ### Where is Socks
 
-Sextant gives a cat's room and spot but no coordinates, so the card lights her room. These are `sensor.socks_area_stable` (the stable room name) and `sensor.socks_sextant_location`, whose `area_id` attribute is the room too. This script is an example to copy; it changes nothing until you add it:
+Sextant gives a cat's room and spot but no coordinates, so the card lights her room. Its layout (the floor pictures and the zones, in pixels of a 2000 pixel wide picture) maps onto the card by dividing each zone corner by the picture's width and height. These are `sensor.socks_area_stable` (the stable room name) and `sensor.socks_sextant_location`, whose `area_id` attribute is the room too. This script is an example to copy; it changes nothing until you add it:
 
 ```yaml
 script:

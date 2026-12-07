@@ -22905,6 +22905,42 @@ abstract class UiStrings {
   /// **'Set the picture first: upload one, or give a full http or https address.'**
   String get nativeDashboardsFloorPlanNoPicture;
 
+  /// On a Floor plan card: the address of the same plan drawn white on blue, shown on a dark skin or when the look is Blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue picture'**
+  String get nativeDashboardsFloorPlanImageBlue;
+
+  /// On a Floor plan card: whether the plan is drawn black on white or white on blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get nativeDashboardsFloorPlanLook;
+
+  /// On a Floor plan card: blue on a dark skin and white on a light one.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the skin'**
+  String get nativeDashboardsFloorPlanLookAuto;
+
+  /// On a Floor plan card: the plan on a white background.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get nativeDashboardsFloorPlanLookWhite;
+
+  /// On a Floor plan card: the plan white on a blue background.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get nativeDashboardsFloorPlanLookBlue;
+
+  /// On a Floor plan card: the floors as JSON, each name with its picture and rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Floors'**
+  String get nativeDashboardsFloorPlanFloors;
+
   /// Setting label.
   ///
   /// In en, this message translates to:

@@ -155,6 +155,22 @@ void main() {
       expect(floors.single.rooms, hasLength(1));
     });
 
+    test('a floor map, and the white and blue pictures', () {
+      final floors = parseFloors({
+        'floors': {
+          'Ground Floor': {'image': 'g.png', 'image_blue': 'g-blue.png'},
+          'Basement': {'image': 'b.png'},
+        },
+      });
+      expect(floors.map((f) => f.name), ['Ground Floor', 'Basement']);
+      expect(floors[0].imageFor('blue'), 'g-blue.png');
+      expect(floors[0].imageFor('white'), 'g.png');
+      // Only one picture: it serves both looks.
+      expect(floors[1].imageFor('blue'), 'b.png');
+      expect(floorLookOf('blue'), 'blue');
+      expect(floorLookOf('pink'), 'auto');
+    });
+
     test('the floor with a lit room is shown', () {
       final floors = parseFloors({
         'floors': [

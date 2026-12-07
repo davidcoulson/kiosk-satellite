@@ -138,7 +138,12 @@ class NativeDialogFrame extends StatelessWidget {
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               color: t.muted,
               onPressed: onClose,
-              icon: const Icon(Icons.close),
+              icon: MdiIcon(
+                name: 'mdi:close',
+                size: 24,
+                color: t.muted,
+                fallback: Icons.close,
+              ),
             ),
           ),
         ],
