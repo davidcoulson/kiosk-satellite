@@ -275,7 +275,7 @@ const Map<String, String> subpageHints = {
   'User Interface': 'Kiosk mode, dashboard carousel, haptics, tap sounds',
   'Theme': 'Match the app, or switch dark and light on a schedule',
   // A subpage name two categories share takes its category first.
-  'Native Dashboards/Theme': 'Look, haptics and tap sounds',
+  'Native Dashboards/User Interface': 'Skin, sizing, haptics and tap sounds',
   'Custom Pages': 'Your custom HTML pages served as a dashboard',
   // Web Browsing.
   'URL Filter': 'Block or allow pages by address pattern or regular expression',
@@ -11088,33 +11088,21 @@ const cameraAllowH265 = SettingDef<bool>(
   category: 'Cameras',
 );
 
-// Off by default: WebRTC is near-realtime and stays the first choice, with
-// MSE as the automatic fallback when a stream connects and decodes nothing
-// (issue #160). On, the order flips — for devices whose browser cannot do
-// WebRTC at all (Fire tablets), and for forcing MSE to test it.
-const cameraPreferMse = SettingDef<bool>(
-  key: 'camera.prefer_mse',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Prefer MSE over WebRTC',
-  description:
-      'Stream Go2RTC cameras over MSE first. For devices that cannot play '
-      'WebRTC; adds a second or two of delay.',
-  category: 'Cameras',
-);
-
-// The HLS twin of the toggle above, for Home Assistant cameras that offer
-// both transports: WebRTC leads for latency, HLS is the automatic fallback.
-// On, the order flips — for devices whose WebRTC cannot play these streams,
-// and for forcing HLS to test it.
+// Off by default: WebRTC is near realtime and stays the first choice, with
+// HLS as the automatic fallback when a stream connects and decodes nothing
+// (issue #160). On, the order flips for Go2RTC cameras (Go2RTC's own HLS
+// stream) and Home Assistant cameras that offer both, for devices whose
+// WebRTC cannot play these streams and for forcing HLS to test it. It took
+// over Prefer MSE over WebRTC (camera.prefer_mse), which the settings
+// migration carries into it.
 const cameraPreferHls = SettingDef<bool>(
   key: 'camera.prefer_hls',
   type: SettingType.boolean,
   defaultValue: false,
   title: 'Prefer HLS over WebRTC',
   description:
-      'Stream Home Assistant cameras over HLS first. For devices that '
-      'cannot play WebRTC; adds a few seconds of delay.',
+      'Stream Go2RTC and Home Assistant cameras over HLS first, for devices '
+      'that cannot play WebRTC. Adds a few seconds of delay.',
   category: 'Cameras',
 );
 
@@ -12564,6 +12552,24 @@ const libraryGridDensity = SettingDef<String>(
     'standard': 'Standard',
     'compact': 'Compact',
   },
+);
+
+/// How a tablet lists the library's places (issue #1710): the sidebar,
+/// or the rail a short screen uses, which leaves the tiles more room.
+/// Automatic takes the rail in portrait. A short screen always has the
+/// rail and a phone the tabs along the bottom.
+const libraryNavigation = SettingDef<String>(
+  key: 'library.navigation',
+  type: SettingType.select,
+  defaultValue: 'auto',
+  title: 'Navigation',
+  description:
+      'Sidebar or rail on a tablet. Automatic uses the rail in portrait.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+  options: ['auto', 'sidebar', 'rail'],
+  optionLabels: {'auto': 'Automatic', 'sidebar': 'Sidebar', 'rail': 'Rail'},
 );
 
 /// The source picker in the library (issue #1201). Off keeps the library
@@ -14625,6 +14631,9 @@ String? validateCalendarList(Object? value) {
 /// The Web Content grants ride with Web Browsing, the one category without
 /// a page of its own.
 const fleetSyncCategories = <(String, String, String)>[
+  // The theme, background and touch feedback. The dashboards themselves
+  // travel with the profile's Include native dashboards switch.
+  ('Native Dashboards', 'Native Dashboards', ''),
   ('Navigation', 'Navigation', ''),
   // Enable Ground Control, its address and its feature pages, Voice Match
   // and Vision Match.
@@ -14806,6 +14815,9 @@ const fleetDefaultExcluded = {
   // on its own speaker.
   'voice.mute',
   'voice.tts_output',
+  // The native dashboards' sizing is this screen's, as Scale UI is.
+  'dashboards.ui_scale',
+  'dashboards.text_scale',
 };
 
 /// What [fleetDefaultExcluded] used to be, oldest first: a profile still on
@@ -15187,6 +15199,57 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'voice.mute',
     'voice.tts_output',
   },
+  // Before the native dashboards' sizing joined.
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+  },
 ];
 
 /// Hidden settings that travel in a fleet exactly when another one does:
@@ -15207,6 +15270,7 @@ const fleetFollowsKey = {
 
 /// What a new follower gets unless the leader says otherwise.
 const fleetDefaultCategories = {
+  'Native Dashboards',
   'Ground Control',
   'Home Assistant',
   'Voice Satellite',
@@ -16690,19 +16754,21 @@ const ledSettings = <SettingDef<Object>>[
   ledMediaStyle,
 ];
 
-/// Settings > Native Dashboards > Theme: how native dashboards look and
-/// sound. Default is the Kiosk Satellite look. Glass gives the cards the
-/// look of the Weather Mood screensaver's glass chips over a gradient of
-/// its own. Notebook draws them by hand in ink on a ruled page, in a
-/// handwriting face. Themes plugins bring join the list later.
+/// Settings > Native Dashboards > User Interface > Skin: how native
+/// dashboards look and sound. Default is the Kiosk Satellite look. Glass
+/// gives the cards the look of the Weather Mood screensaver's glass chips
+/// over a gradient of its own. Notebook draws them by hand in ink on a
+/// ruled page, in a handwriting face. Skins plugins bring join the list
+/// later. The key keeps its first name, theme.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
   type: SettingType.select,
   defaultValue: 'default',
-  title: 'Theme',
+  title: 'Skin',
   description: 'How native dashboards look and sound.',
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Skin',
+  subpage: 'User Interface',
   options: ['default', 'glass', 'notebook'],
   optionLabels: {
     'default': 'Default',
@@ -16711,7 +16777,7 @@ const nativeDashboardsTheme = SettingDef<String>(
   },
 );
 
-/// What lies behind the cards: the theme's own background, or one the
+/// What lies behind the cards: the skin's own background, or one the
 /// person picks that overrides it, a solid color, a photo from the gallery
 /// or an image from the web.
 const nativeDashboardsBackground = SettingDef<String>(
@@ -16720,17 +16786,27 @@ const nativeDashboardsBackground = SettingDef<String>(
   defaultValue: 'theme',
   title: 'Background',
   description:
-      "What lies behind the cards: the theme's own, a color or an image.",
+      "What lies behind the cards: the skin's own, a color or an image.",
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Skin',
+  subpage: 'User Interface',
   options: ['theme', 'color', 'image', 'image_url'],
   optionLabels: {
-    'theme': 'Theme',
+    'theme': 'Skin',
     'color': 'Color',
     'image': 'Image',
     'image_url': 'Image URL',
   },
 );
+
+/// A plugin's native dashboard skin as the Skin setting stores it:
+/// `plugin:`, the plugin's id, `/` and the skin's key. While that plugin is
+/// on, the dashboards wear it, and without it the Default skin.
+bool isPluginDashboardSkin(Object? value) =>
+    value is String &&
+    RegExp(
+      r'^plugin:[a-z][a-z0-9_-]{0,63}/[a-z][a-z0-9-]{0,39}$',
+    ).hasMatch(value);
 
 /// Stored as "r,g,b" like every color setting, so both UIs draw their
 /// color picker for it.
@@ -16741,7 +16817,8 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
   title: 'Background color',
   description: 'The color behind the cards.',
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Skin',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'color',
 );
@@ -16750,7 +16827,7 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
 /// copy of it in app documents (dashboard_bg), since the picker's own copy
 /// may be purged. The remote admin uploads one from the computer instead
 /// (dashboardBackgroundUpload). An image that cannot be read shows the
-/// theme's own background.
+/// skin's own background.
 const nativeDashboardsBackgroundImage = SettingDef<String>(
   key: 'dashboards.background_image',
   type: SettingType.string,
@@ -16758,7 +16835,8 @@ const nativeDashboardsBackgroundImage = SettingDef<String>(
   title: 'Background image',
   description: "A photo from the device's gallery.",
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Skin',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image',
   validator: validateClockBackground,
@@ -16772,7 +16850,8 @@ const nativeDashboardsBackgroundUrl = SettingDef<String>(
   title: 'Image URL',
   description: 'The address of an image the device fetches.',
   category: 'Native Dashboards',
-  subpage: 'Theme',
+  section: 'Skin',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.background',
   dependsOnValue: 'image_url',
   validator: validateImageUrl,
@@ -16789,9 +16868,44 @@ String? validateImageUrl(Object? value) {
   return null;
 }
 
-/// Settings > Native Dashboards > Theme: the feedback a press, a hold or a drag
-/// on a native dashboard gives. A buzz from the vibration motor and the
-/// theme's tap sound, both on by default, as on the Home Assistant
+/// Native dashboards at a size of their own: [nativeDashboardsUiScale]
+/// lays them out as on a screen that much smaller and draws them that much
+/// larger, cards, icons and room alike, and [nativeDashboardsTextScale]
+/// sizes only their text, the cards sized to their content growing with
+/// it. Both are this screen's, so the fleet leaves them out by default.
+const nativeDashboardsUiScale = SettingDef<num>(
+  key: 'dashboards.ui_scale',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'UI scale',
+  description: 'Size of everything on native dashboards.',
+  category: 'Native Dashboards',
+  section: 'Sizing',
+  subpage: 'User Interface',
+  min: 50,
+  max: 200,
+  step: 5,
+  unit: '%',
+);
+
+const nativeDashboardsTextScale = SettingDef<num>(
+  key: 'dashboards.text_scale',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'Text scale',
+  description: 'Size of the text on native dashboards.',
+  category: 'Native Dashboards',
+  section: 'Sizing',
+  subpage: 'User Interface',
+  min: 50,
+  max: 200,
+  step: 5,
+  unit: '%',
+);
+
+/// Settings > Native Dashboards > User Interface > Haptics: the feedback
+/// a press, a hold or a drag on a native dashboard gives. A buzz from the vibration motor and the
+/// skin's tap sound, both on by default, as on the Home Assistant
 /// dashboard. The sound itself comes from the dashboard's theme: the
 /// Default theme plays the At a Glance row's tock, and a theme from a
 /// plugin can bring its own.
@@ -16805,7 +16919,7 @@ const nativeDashboardsHaptics = SettingDef<bool>(
       'used. Requires a vibration motor.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
 );
 
 /// The buzz's strength. A drag's steps sit one level softer, as on the
@@ -16818,7 +16932,7 @@ const nativeDashboardsHapticsStrength = SettingDef<String>(
   description: 'How strong the vibration feels.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
   options: ['light', 'medium', 'strong'],
   optionLabels: {'light': 'Light', 'medium': 'Medium', 'strong': 'Strong'},
   dependsOn: 'dashboards.haptics',
@@ -16830,11 +16944,11 @@ const nativeDashboardsTapSound = SettingDef<bool>(
   defaultValue: true,
   title: 'Play tap sounds',
   description:
-      "Play the theme's tap sound when buttons, sliders and dials on "
+      "Play the skin's tap sound when buttons, sliders and dials on "
       'native dashboards are used.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
 );
 
 /// The tock plays on the media stream, as on the At a Glance row, so the
@@ -16851,7 +16965,7 @@ const nativeDashboardsTapSoundVolume = SettingDef<num>(
   description: 'How loud the tap sound plays, as a share of the media volume.',
   category: 'Native Dashboards',
   section: 'Haptics',
-  subpage: 'Theme',
+  subpage: 'User Interface',
   dependsOn: 'dashboards.tap_sound',
 );
 
@@ -16861,6 +16975,8 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsBackgroundColor,
   nativeDashboardsBackgroundImage,
   nativeDashboardsBackgroundUrl,
+  nativeDashboardsUiScale,
+  nativeDashboardsTextScale,
   nativeDashboardsHaptics,
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,
@@ -17500,7 +17616,6 @@ const List<SettingDef<Object>> allSettings = [
   pauseDashboardCameras,
   wsFilter,
   cameraAllowH265,
-  cameraPreferMse,
   cameraPreferHls,
   cameraSnapshotWhileConnecting,
   cameraSingleAudio,
@@ -17547,6 +17662,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryTextScale,
   librarySquareArtwork,
   libraryGridDensity,
+  libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
   librarySort,

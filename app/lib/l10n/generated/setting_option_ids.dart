@@ -618,6 +618,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "standard": "libraryDensityStandard",
     "compact": "libraryDensityCompact"
   },
+  "library.navigation": {
+    "auto": "screenAudioAutomatic",
+    "sidebar": "libraryNavigationSidebar",
+    "rail": "libraryNavigationRail"
+  },
   "intercom.video_quality": {
     "low": "intercomOptionVideoLow",
     "medium": "intercomOptionVideoMedium",
@@ -680,7 +685,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "notebook": "nativeDashboardsThemeNotebook"
   },
   "dashboards.background": {
-    "theme": "settingHaThemeTitle",
+    "theme": "nativeDashboardsSkin",
     "color": "calendarEditColor",
     "image": "nativeDashboardsBackgroundImage",
     "image_url": "screensaverModeUrl"

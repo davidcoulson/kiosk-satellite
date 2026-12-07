@@ -1,17 +1,19 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../build_failure.dart';
 import '../mdi_icon.dart';
 import '../theme.dart';
+import 'cover_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'dial_cards.dart';
+import 'glass_material.dart';
 
 /// The more info dialog of the entity in
 /// [NativeDashboardManager.moreInfo], over the native dashboards. A hold on
@@ -27,11 +29,20 @@ class NativeMoreInfoLayer extends StatelessWidget {
     valueListenable: manager.moreInfo,
     builder: (context, id, _) => id == null
         ? const SizedBox.shrink()
-        : Positioned.fill(
-            child: MoreInfoDialog(
-              key: ValueKey(id),
-              manager: manager,
-              entityId: id,
+        // It fills the room it is given rather than position itself: a
+        // dashboard UI scale other than 100% sets it in a scaled box, not
+        // directly in a Stack.
+        : SizedBox.expand(
+            // A dialog that could not be drawn says so and closes on a
+            // tap, rather than leave a gray screen only Back clears.
+            child: BuildFailureScope(
+              note: l10n(context).nativeDashboardMoreInfoFailed,
+              onTap: manager.closeMoreInfo,
+              child: MoreInfoDialog(
+                key: ValueKey(id),
+                manager: manager,
+                entityId: id,
+              ),
             ),
           ),
   );
@@ -67,11 +78,13 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
-    final metrics = DashboardMetrics.of(screen);
+    final metrics = DashboardMetrics.of(
+      screen,
+    ).withTextScale(m.textScale.value);
     final t = DashboardTheme.of(context, id: m.themeId.value);
     final scope = CardScope(m, t, metrics);
-    final panelColor =
-        t.dialog ?? Theme.of(context).colorScheme.surfaceContainerHigh;
+    // The dialog is a card of the theme: its surface and its colors.
+    final panelColor = t.dialog ?? t.card;
     final dialog = Stack(
       children: [
         Positioned.fill(
@@ -94,6 +107,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           listenable: Listenable.merge([
             m.entities.watch(widget.entityId),
             m.words,
+            m.precisions,
           ]),
           builder: (context, _) {
             final s = m.entities.watch(widget.entityId).value;
@@ -105,13 +119,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ? BorderRadius.vertical(top: Radius.circular(round))
                 : BorderRadius.circular(round);
             Widget panel = Material(
-              color: panelColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: radius,
-                side: t.glass
-                    ? BorderSide(color: Colors.white.withValues(alpha: .22))
-                    : BorderSide.none,
-              ),
+              // On glass the pane under it carries the color and the rim.
+              color: t.glass ? Colors.transparent : panelColor,
+              shape: RoundedRectangleBorder(borderRadius: radius),
               textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: t.text,
                 shadows: t.textShadows,
@@ -154,15 +164,21 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ],
               ),
             );
-            // Glass frosts what lies under the dialog: the dashboard, held
-            // still while the dialog is up.
+            // Glass bends and frosts what lies under the dialog, as the
+            // cards do with what lies under them: the dashboard, held still
+            // while the dialog is up, so one picture of it is enough.
             if (t.glass) {
-              panel = ClipRRect(
-                borderRadius: radius,
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: panel,
+              panel = GlassBody(
+                radius: radius,
+                tint: panelColor,
+                fallback: BoxDecoration(
+                  color: panelColor,
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .22),
+                  ),
                 ),
+                child: panel,
               );
             }
             // Notebook draws its frame by hand, like its cards.
@@ -189,12 +205,28 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       ],
     );
     // Glass is dark whatever the app's theme: its chips and buttons too.
+    final base = t.glass ? buildTheme(Brightness.dark) : Theme.of(context);
     return Theme(
       data: dashboardMaterialTheme(
-        t.glass ? buildTheme(Brightness.dark) : Theme.of(context),
+        t.glass
+            ? base
+            : base.copyWith(
+                // Switches, menus and fields in the theme's colors.
+                colorScheme: base.colorScheme.copyWith(
+                  primary: t.primary,
+                  surface: t.card,
+                  onSurface: t.text,
+                  onSurfaceVariant: t.muted,
+                  surfaceContainerHigh: t.card,
+                  surfaceContainerHighest: t.box,
+                  outlineVariant: t.cardBorder,
+                ),
+              ),
         t,
       ),
-      child: dialog,
+      // The picture the dialog's glass looks through is taken once, when
+      // the dialog comes up.
+      child: t.glass ? GlassStill(child: dialog) : dialog,
     );
   }
 
@@ -372,26 +404,50 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               : m.stateWord('light', 'off'),
         );
       case 'cover':
-        if (!coverHasPosition(s)) return null;
+        // The cover itself, as Home Assistant draws it: open as far as it
+        // is, its edge dragged to where it should go.
+        final positioned = coverHasPosition(s);
         final p = s?.attributes['current_position'];
-        return _BigSlider(
+        return _CoverWindow(
           feel: scope.feedback,
           theme: t,
           color: color,
           height: height,
           across: across,
-          value: p is num ? (p / 100).clamp(0, 1).toDouble() : 0,
+          opens: coverOpens(m.moreInfoOpens),
+          positioned: positioned,
+          value: positioned && p is num
+              ? (p / 100).clamp(0, 1).toDouble()
+              : s?.state == 'closed'
+              ? 0
+              : 1,
+          word: s == null
+              ? ''
+              : m.stateWord(
+                  'cover',
+                  s.state,
+                  deviceClass: s.attributes['device_class'] as String?,
+                ),
           label: m.attributeName('cover', 'current_position', 'Position'),
           enabled: !off,
           onDone: (v) => unawaited(
-            m.runAction({
-              'action': 'perform-action',
-              'perform_action': 'cover.set_cover_position',
-              'target': {'entity_id': id},
-              'data': {'position': (v * 100).round()},
-            }),
+            m.runAction(
+              positioned
+                  ? {
+                      'action': 'perform-action',
+                      'perform_action': 'cover.set_cover_position',
+                      'target': {'entity_id': id},
+                      'data': {'position': (v * 100).round()},
+                    }
+                  : {
+                      'action': 'perform-action',
+                      'perform_action': v >= .5
+                          ? 'cover.open_cover'
+                          : 'cover.close_cover',
+                      'target': {'entity_id': id},
+                    },
+            ),
           ),
-          shown: (v) => '${(v * 100).round()}%',
         );
       case 'climate':
         return _Thermostat(manager: m, theme: t, state: s, color: color);
@@ -407,10 +463,18 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         across: across,
         on: entityIsActive(s),
         enabled: !off,
-        onIcon: domain == 'lock'
-            ? 'mdi:lock-open-variant'
-            : s?.icon ?? domainIcon(s, fallbackDomain: domain),
-        offIcon: domain == 'lock' ? 'mdi:lock' : 'mdi:power',
+        // Home Assistant's two buttons when it cannot tell the state.
+        split: s?.state == 'unknown' || s?.attributes['assumed_state'] == true,
+        onIcon: switch (domain) {
+          'lock' => 'mdi:lock-open-variant',
+          'light' => 'mdi:lightbulb-on',
+          _ => s?.icon ?? domainIcon(s, fallbackDomain: domain),
+        },
+        offIcon: switch (domain) {
+          'lock' => 'mdi:lock',
+          'light' => 'mdi:lightbulb-off',
+          _ => 'mdi:power',
+        },
         onLabel: domain == 'lock'
             ? m.serviceName('lock', 'unlock', 'Unlock')
             : m.serviceName(_serviceDomain(domain), 'turn_on', 'Turn on'),
@@ -473,30 +537,35 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         final colors = modes.any(_colorModes.contains);
         final on = s?.state == 'on';
         final tab = !temps ? 'color' : (!colors ? 'temp' : _lightTab);
+        // An on and off light has only the big toggle, as in Home
+        // Assistant. The power button stands in for it under a slider.
+        final dims = lightHasBrightness(s);
+        if (!dims && !temps && !colors) return const [];
         return [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _CtrlButton(
-                feel: scope.feedback,
-                theme: t,
-                icon: 'mdi:power',
-                label: m.serviceName(
-                  'light',
-                  on ? 'turn_off' : 'turn_on',
-                  on ? 'Turn off' : 'Turn on',
-                ),
-                fill: on ? t.controls.onFill(color) : null,
-                onTap: off
-                    ? null
-                    : () => unawaited(
-                        m.runAction(
-                          call(on ? 'light.turn_off' : 'light.turn_on'),
+              if (dims)
+                _CtrlButton(
+                  feel: scope.feedback,
+                  theme: t,
+                  icon: 'mdi:power',
+                  label: m.serviceName(
+                    'light',
+                    on ? 'turn_off' : 'turn_on',
+                    on ? 'Turn off' : 'Turn on',
+                  ),
+                  fill: on ? t.controls.onFill(color) : null,
+                  onTap: off
+                      ? null
+                      : () => unawaited(
+                          m.runAction(
+                            call(on ? 'light.turn_off' : 'light.turn_on'),
+                          ),
                         ),
-                      ),
-              ),
+                ),
               if (temps) ...[
-                const SizedBox(width: 12),
+                if (dims) const SizedBox(width: 12),
                 _CtrlButton(
                   feel: scope.feedback,
                   theme: t,
@@ -507,7 +576,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 ),
               ],
               if (colors) ...[
-                const SizedBox(width: 12),
+                if (dims || temps) const SizedBox(width: 12),
                 _CtrlButton(
                   feel: scope.feedback,
                   theme: t,
@@ -583,15 +652,20 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                   ? null
                   : () => unawaited(m.runAction(call('cover.$service'))),
             );
+        // The icons the Cover card gives them, by the cover's kind.
         return [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              button('mdi:arrow-up', 'open_cover', 'Open'),
+              button(coverOpenIcon(s, m.moreInfoOpens), 'open_cover', 'Open'),
               const SizedBox(width: 12),
               button('mdi:stop', 'stop_cover', 'Stop'),
               const SizedBox(width: 12),
-              button('mdi:arrow-down', 'close_cover', 'Close'),
+              button(
+                coverCloseIcon(s, m.moreInfoOpens),
+                'close_cover',
+                'Close',
+              ),
             ],
           ),
         ];
@@ -968,10 +1042,379 @@ class _BigSliderState extends State<_BigSlider> {
   );
 }
 
-/// A two-part toggle: the upper half turns it on and the lower half off,
-/// or across on a short screen, off left and on right. The lit half shows
-/// which it is.
-class _BigToggle extends StatelessWidget {
+/// A cover as Home Assistant's more info draws it: a window, the cover
+/// over it as far as it is closed, and the cover's edge as a line to drag
+/// where it should go. A blind comes down from the top, a curtain closes
+/// from both sides. Without a position the drag still runs, and the cover
+/// snaps fully open or closed when let go. The percentage, or the state
+/// without a position, sits above it.
+class _CoverWindow extends StatefulWidget {
+  const _CoverWindow({
+    required this.feel,
+    required this.theme,
+    required this.color,
+    required this.height,
+    required this.across,
+    required this.opens,
+    required this.positioned,
+    required this.value,
+    required this.word,
+    required this.label,
+    required this.enabled,
+    required this.onDone,
+  });
+
+  final ValueChanged<TouchFeedback> feel;
+  final DashboardTheme theme;
+  final Color color;
+  final double height;
+  final bool across;
+
+  /// How it opens: `left`, `right`, `both`, `up` or `down`.
+  final String opens;
+
+  /// Whether the cover takes a position: without one it snaps to the ends.
+  final bool positioned;
+
+  /// How far open it is, 0 closed to 1 open.
+  final double value;
+  final String word;
+  final String label;
+  final bool enabled;
+  final ValueChanged<double> onDone;
+
+  @override
+  State<_CoverWindow> createState() => _CoverWindowState();
+}
+
+class _CoverWindowState extends State<_CoverWindow> {
+  double? _drag;
+  late final _ticks = StepTicks(() => widget.feel(TouchFeedback.tick));
+
+  /// Where the last drag left it, until Home Assistant's state gets there.
+  double? _sent;
+
+  @override
+  void didUpdateWidget(_CoverWindow old) {
+    super.didUpdateWidget(old);
+    if (_sent != null && (widget.value - _sent!).abs() < .02) _sent = null;
+    if (old.value != widget.value && _drag == null) _sent = null;
+  }
+
+  void _done(double v) {
+    // Without a position it goes all the way, one end or the other.
+    final to = widget.positioned ? v : (v >= .5 ? 1.0 : 0.0);
+    setState(() {
+      _drag = null;
+      _sent = to;
+    });
+    widget.onDone(to);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.theme;
+    final value = _drag ?? _sent ?? widget.value;
+    final percent = (value * 100).round();
+    // A cover with a position says how far open it is, one without its
+    // state. The line keeps its height either way, so nothing under it
+    // moves while the cover is dragged.
+    final showPercent = widget.positioned;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 46,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  children: showPercent
+                      ? [
+                          TextSpan(text: '$percent'),
+                          TextSpan(
+                            text: '%',
+                            style: TextStyle(fontSize: 20, color: t.muted),
+                          ),
+                        ]
+                      : [TextSpan(text: widget.word)],
+                ),
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: showPercent ? 40 : 28,
+                  height: 1.15,
+                  color: t.text,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) {
+            final across = widget.across;
+            final w = across ? math.min(box.maxWidth, 260.0) : 150.0;
+            final h = across ? 112.0 : widget.height;
+            // How far open a touch at [p] means, where the cover's edge
+            // would be: from the side or the top it gathers on, or apart
+            // from the middle for a pair.
+            final x = ((p0) =>
+                ((p0.dx - 10) / (w - 20)).clamp(0, 1).toDouble());
+            final y = ((p0) =>
+                ((p0.dy - 10) / (h - 20)).clamp(0, 1).toDouble());
+            double at(Offset p) => switch (widget.opens) {
+              'both' =>
+                ((p.dx - w / 2).abs() / (w / 2 - 10)).clamp(0, 1).toDouble(),
+              'right' => x(p),
+              'up' => 1 - y(p),
+              'down' => y(p),
+              _ => 1 - x(p),
+            };
+            // Without a position the cover's edge sticks to the ends as it
+            // is dragged, fully open or fully closed.
+            void move(Offset p) {
+              final at0 = at(p);
+              final v = widget.positioned ? at0 : (at0 >= .5 ? 1.0 : 0.0);
+              _ticks.move(v);
+              setState(() => _drag = v);
+            }
+
+            void lifted() {
+              if (!_ticks.end()) widget.feel(TouchFeedback.tap);
+              _done(_drag ?? value);
+            }
+
+            final on = widget.enabled;
+            // Dragged across or up and down, as the cover moves.
+            final curtain = const {
+              'left',
+              'right',
+              'both',
+            }.contains(widget.opens);
+            return Semantics(
+              slider: true,
+              label: widget.label,
+              value: showPercent ? '$percent%' : widget.word,
+              increasedValue: widget.positioned
+                  ? '${math.min(100, percent + 10)}%'
+                  : '100%',
+              decreasedValue: widget.positioned
+                  ? '${math.max(0, percent - 10)}%'
+                  : '0%',
+              onIncrease: on
+                  ? () => _done(
+                      (value + (widget.positioned ? .1 : 1)).clamp(0, 1),
+                    )
+                  : null,
+              onDecrease: on
+                  ? () => _done(
+                      (value - (widget.positioned ? .1 : 1)).clamp(0, 1),
+                    )
+                  : null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragStart: on && !curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onVerticalDragUpdate: on && !curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onVerticalDragEnd: on && !curtain ? (_) => lifted() : null,
+                onHorizontalDragStart: on && curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onHorizontalDragUpdate: on && curtain
+                    ? (d) => move(d.localPosition)
+                    : null,
+                onHorizontalDragEnd: on && curtain ? (_) => lifted() : null,
+                onTapUp: on
+                    ? (d) {
+                        widget.feel(TouchFeedback.tap);
+                        _done(at(d.localPosition));
+                      }
+                    : null,
+                child: CustomPaint(
+                  size: Size(w, h),
+                  painter: _CoverPainter(
+                    open: value,
+                    opens: widget.opens,
+                    frame: t.controls.track,
+                    glass: Color.alphaBlend(
+                      t.text.withValues(alpha: .05),
+                      t.controls.track,
+                    ),
+                    mullion: t.muted.withValues(alpha: .35),
+                    cover: t.controls.sliderFill(widget.color),
+                    line: t.controls.knob(widget.color),
+                    rim: t.controls.rim,
+                    corners: t.controls.corners(Size(w, h)),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// The window and the cover over it, [open] 0 closed to 1 open, gathering
+/// the way [opens] says.
+class _CoverPainter extends CustomPainter {
+  const _CoverPainter({
+    required this.open,
+    required this.opens,
+    required this.frame,
+    required this.glass,
+    required this.mullion,
+    required this.cover,
+    required this.line,
+    required this.rim,
+    required this.corners,
+  });
+
+  final double open;
+  final String opens;
+  final Color frame;
+  final Color glass;
+  final Color mullion;
+  final Color cover;
+  final Color line;
+  final Color? rim;
+  final BorderRadius corners;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = corners.toRRect(Offset.zero & size);
+    canvas.drawRRect(outer, Paint()..color = frame);
+    // The glass, in four panes.
+    const inset = 10.0;
+    final pane = Rect.fromLTRB(
+      inset,
+      inset,
+      size.width - inset,
+      size.height - inset,
+    );
+    final glassBox = RRect.fromRectAndRadius(pane, const Radius.circular(6));
+    canvas.drawRRect(glassBox, Paint()..color = glass);
+    final bar = Paint()
+      ..color = mullion
+      ..strokeWidth = 3;
+    canvas.drawLine(pane.topCenter, pane.bottomCenter, bar);
+    canvas.drawLine(pane.centerLeft, pane.centerRight, bar);
+    canvas.save();
+    canvas.clipRRect(glassBox);
+    final fill = Paint()..color = cover;
+    final fold = Paint()
+      ..color = Color.alphaBlend(const Color(0x22000000), cover)
+      ..strokeWidth = 1.5;
+    final edge = Paint()
+      ..color = line
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    final shut = 1 - open;
+    if (opens == 'left' || opens == 'right') {
+      // One panel, gathering to its side, its folds upright.
+      final width = pane.width * shut;
+      final r = opens == 'left'
+          ? Rect.fromLTWH(pane.left, pane.top, width, pane.height)
+          : Rect.fromLTWH(pane.right - width, pane.top, width, pane.height);
+      canvas.drawRect(r, fill);
+      for (var x = r.left + 7; x < r.right - 2; x += 9) {
+        canvas.drawLine(Offset(x, r.top), Offset(x, r.bottom), fold);
+      }
+      canvas.restore();
+      final x = opens == 'left' ? r.right : r.left;
+      canvas.drawLine(
+        Offset(x, pane.top + 6),
+        Offset(x, pane.bottom - 6),
+        edge,
+      );
+    } else if (opens == 'down') {
+      // A blind up from the bottom, opening down.
+      final up = pane.height * shut;
+      final r = Rect.fromLTWH(pane.left, pane.bottom - up, pane.width, up);
+      canvas.drawRect(r, fill);
+      for (var y = r.bottom - 8; y > r.top + 2; y -= 9) {
+        canvas.drawLine(Offset(r.left, y), Offset(r.right, y), fold);
+      }
+      canvas.restore();
+      canvas.drawLine(
+        Offset(pane.left + 6, r.top),
+        Offset(pane.right - 6, r.top),
+        edge,
+      );
+    } else if (opens == 'both') {
+      // Two panels, each over half the window as far as it is shut.
+      final each = pane.width / 2 * shut;
+      final left = Rect.fromLTWH(pane.left, pane.top, each, pane.height);
+      final right = Rect.fromLTWH(
+        pane.right - each,
+        pane.top,
+        each,
+        pane.height,
+      );
+      for (final r in [left, right]) {
+        canvas.drawRect(r, fill);
+        for (var x = r.left + 7; x < r.right - 2; x += 9) {
+          canvas.drawLine(Offset(x, r.top), Offset(x, r.bottom), fold);
+        }
+      }
+      canvas.restore();
+      // The edges to drag, a little over the window.
+      for (final x in [pane.left + each, pane.right - each]) {
+        canvas.drawLine(
+          Offset(x, pane.top + 6),
+          Offset(x, pane.bottom - 6),
+          edge,
+        );
+      }
+    } else {
+      // A blind down from the top, its slats as lines.
+      final down = pane.height * shut;
+      final r = Rect.fromLTWH(pane.left, pane.top, pane.width, down);
+      canvas.drawRect(r, fill);
+      for (var y = r.top + 8; y < r.bottom - 2; y += 9) {
+        canvas.drawLine(Offset(r.left, y), Offset(r.right, y), fold);
+      }
+      canvas.restore();
+      // Its bottom edge, the line to drag.
+      final y = pane.top + down;
+      canvas.drawLine(
+        Offset(pane.left + 6, y),
+        Offset(pane.right - 6, y),
+        edge,
+      );
+    }
+    if (rim != null) {
+      canvas.drawRRect(
+        outer.deflate(.75),
+        Paint()
+          ..color = rim!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CoverPainter old) =>
+      old.open != open ||
+      old.opens != opens ||
+      old.cover != cover ||
+      old.frame != frame ||
+      old.line != line;
+}
+
+/// Home Assistant's toggle: a tall switch whose lit half shows the state
+/// and its icon, upper for on and lower for off, or across on a short
+/// screen with on to the right. A tap anywhere turns it the other way and
+/// a swipe turns it on or off. When [split], each half is its own button
+/// that shows its icon, as Home Assistant draws it when it cannot tell the
+/// state.
+class _BigToggle extends StatefulWidget {
   const _BigToggle({
     required this.feel,
     required this.across,
@@ -980,6 +1423,7 @@ class _BigToggle extends StatelessWidget {
     required this.height,
     required this.on,
     required this.enabled,
+    required this.split,
     required this.onIcon,
     required this.offIcon,
     required this.onLabel,
@@ -995,6 +1439,7 @@ class _BigToggle extends StatelessWidget {
   final double height;
   final bool on;
   final bool enabled;
+  final bool split;
   final String onIcon;
   final String offIcon;
   final String onLabel;
@@ -1003,54 +1448,111 @@ class _BigToggle extends StatelessWidget {
   final bool across;
 
   @override
+  State<_BigToggle> createState() => _BigToggleState();
+}
+
+class _BigToggleState extends State<_BigToggle> {
+  /// How far the current swipe has gone, toward on when positive.
+  double _drag = 0;
+
+  void _set(bool on) {
+    widget.feel(TouchFeedback.tap);
+    widget.onSet(on);
+  }
+
+  void _dragged(double delta) => _drag += widget.across ? delta : -delta;
+
+  void _dragEnd(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    final toward = v.abs() > 200 ? (widget.across ? v : -v) : _drag;
+    _drag = 0;
+    if (toward.abs() < 16) return;
+    final on = toward > 0;
+    if (on != widget.on) _set(on);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ctl = theme.controls;
+    final w = widget;
+    final ctl = w.theme.controls;
     Widget half(bool forOn) {
-      final lit = on == forOn;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: lit,
-          label: forOn ? onLabel : offLabel,
-          child: Material(
-            color: lit
-                ? (forOn ? ctl.onFill(color) : ctl.fill)
-                : Colors.transparent,
-            child: InkWell(
-              onTap: enabled
-                  ? () {
-                      feel(TouchFeedback.tap);
-                      onSet(forOn);
-                    }
-                  : null,
-              child: Center(
-                child: MdiIcon(
-                  name: forOn ? onIcon : offIcon,
+      final lit = w.on == forOn;
+      final face = ColoredBox(
+        color: lit
+            ? (forOn ? ctl.onFill(w.color) : ctl.fill)
+            : Colors.transparent,
+        child: Center(
+          child: lit || w.split
+              ? MdiIcon(
+                  name: forOn ? w.onIcon : w.offIcon,
                   size: 30,
                   color: lit ? ctl.icon : ctl.mutedIcon,
                   fallback: Icons.power_settings_new,
-                ),
-              ),
-            ),
-          ),
+                )
+              : null,
         ),
+      );
+      return Expanded(
+        child: w.split
+            ? Semantics(
+                button: true,
+                selected: lit,
+                label: forOn ? w.onLabel : w.offLabel,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: w.enabled ? () => _set(forOn) : null,
+                    child: face,
+                  ),
+                ),
+              )
+            : face,
       );
     }
 
-    final size = across
+    final size = w.across
         ? const Size(400, 72)
-        : Size(120, math.min(height, 260));
+        : Size(120, math.min(w.height, 260));
+    final halves = w.across
+        ? Row(children: [half(false), half(true)])
+        : Column(children: [half(true), half(false)]);
     return Container(
-      width: across ? double.infinity : 120,
+      width: w.across ? double.infinity : 120,
       height: size.height,
       foregroundDecoration: ShapeDecoration(shape: ctl.shape(size)),
       child: ClipRRect(
         borderRadius: ctl.corners(size),
         child: ColoredBox(
           color: ctl.track,
-          child: across
-              ? Row(children: [half(false), half(true)])
-              : Column(children: [half(true), half(false)]),
+          child: w.split
+              ? halves
+              : Semantics(
+                  button: true,
+                  toggled: w.on,
+                  label: w.on ? w.offLabel : w.onLabel,
+                  excludeSemantics: true,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: w.enabled ? () => _set(!w.on) : null,
+                      child: GestureDetector(
+                        onVerticalDragUpdate: !w.enabled || w.across
+                            ? null
+                            : (d) => _dragged(d.delta.dy),
+                        onVerticalDragEnd: !w.enabled || w.across
+                            ? null
+                            : _dragEnd,
+                        onHorizontalDragUpdate: !w.enabled || !w.across
+                            ? null
+                            : (d) => _dragged(d.delta.dx),
+                        onHorizontalDragEnd: !w.enabled || !w.across
+                            ? null
+                            : _dragEnd,
+                        child: halves,
+                      ),
+                    ),
+                  ),
+                ),
         ),
       ),
     );

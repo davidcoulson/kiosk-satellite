@@ -1,0 +1,168 @@
+# Native Dashboards
+
+Native dashboards are drawn directly by Kiosk Satellite, with no WebView in between. They open fast and scroll smoothly, even on slower devices such as the Echo Show 5. They also use less memory than a Home Assistant dashboard. They read your Home Assistant entities over the same connection as the rest of the app and follow Home Assistant's sections layout: views made of sections, with cards inside each section.
+
+Manage them under **Settings > Native Dashboards** on the kiosk or on the **Native Dashboards** page of the remote admin.
+
+## Creating a dashboard
+
+**New dashboard** asks for a name and makes an empty dashboard with one view.
+
+**Start from template** builds a whole dashboard from your Home Assistant entities in three steps:
+
+1. **Choose a template.** Built-in templates are listed first, then those that [plugins](#plugins) bring, each with the name of its plugin.
+2. **Name the dashboard.**
+3. **After creating the dashboard:** check **Set as default dashboard** to make it the one the kiosk shows (see [Set as default](#set-as-default)). In the remote admin, **Edit dashboard** also opens it in the editor.
+
+| Template | Made for |
+| --- | --- |
+| Tablet (1920x1080) | An overview with a camera, lights by room and climate. |
+| Small screen (1280x800) | Fewer, larger cards for an 8 inch screen such as the Echo Show 8. |
+| Extra small screen (960x480) | The essentials in a few large cards for a 5 inch screen such as the Echo Show 5. |
+
+Each template has an Overview, a Lights view and a Climate view, filled with entities from your home: a weather entity, your thermostats, the scenes you used last, lights room by room and a camera at a door. Entities Home Assistant hides and those out of reach for more than a few minutes are left out. A card or section with nothing to show goes with them. The dashboard is laid out for the template's screen, whichever kiosk makes it. Change anything afterwards in the editor.
+
+A template made for a plugin's skin offers to switch **Skin** to it once the dashboard is made. The skin applies to every native dashboard.
+
+**Import from file** makes a dashboard from a file exported with **Export as file**. See [Sharing a dashboard](#sharing-a-dashboard).
+
+## Opening a dashboard
+
+- Tap a dashboard in the list on the kiosk to open it. In the remote admin, a click opens it on the kiosk and a message confirms it, in case you are away from the screen.
+- **Copy link** in a dashboard's menu copies its link, such as `ks://dashboard/home`. Point any dashboard button or Home Assistant link at it to open the dashboard. `ks://dashboard/home/lights` opens its `lights` view. See [Dashboard Links](dashboard-links.md).
+- Native dashboards are listed under **Native dashboards** in the dashboard picker, so one can be the **Default dashboard** or a view in the Compass layout. See [Navigation](navigation.md).
+
+Back closes a dashboard opened over a Home Assistant page.
+
+### Set as default
+
+**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows:
+
+- With **Classic** navigation, it becomes the **Default dashboard** and opens right away.
+- With **Compass** navigation, it replaces the native dashboard in the layout. If there is none, it replaces the Home Assistant dashboard. If there is neither, it takes a free spot. Compass then shows it. If the layout has no free spot, remove a view from it first.
+
+## The dashboard menu
+
+The pencil beside a dashboard opens the editor where you are: on the kiosk's screen or over the page in the remote admin. The menu beside it has the rest.
+
+| Item | What it does |
+| --- | --- |
+| Set as default | See [Set as default](#set-as-default). |
+| Edit on the kiosk | Remote admin only. Opens the editor on the kiosk's own screen. |
+| Copy link | Copies the dashboard's `ks://dashboard/` link. |
+| Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |
+| Duplicate | Makes a copy with its own name. |
+| Rename | Changes its name. |
+| Delete | Asks first. Links that open it stop working. |
+
+## Editing
+
+The editor shows the dashboard as it looks on the kiosk, with a slot to add a card to each section and a slot to add a section to each view. Every change is saved on the kiosk as you make it.
+
+The bar at the top has the view you are editing, its **View settings**, then:
+
+| Control | What it does |
+| --- | --- |
+| Viewport | Remote admin only. Draws the dashboard at the size of this kiosk, of a common device such as the Echo Show 5 or the Galaxy Tab A8, of a tablet, of a phone or a custom size. |
+| Theme | Previews it in light or dark. |
+| Undo and Redo | Step back and forward through this edit session. |
+| Add | Adds a card, a section or a dock. A new view is added from the list of views. |
+| Discard | Puts back the dashboard as it was when the editor opened. |
+| Done | Closes the editor. |
+
+Undo and Discard are not available after the dashboard also changes elsewhere during the session, such as on another kiosk of the fleet.
+
+Tap a card to select it and open its settings beside the picture. Drag a selected card to another place or move it with its arrows. Its size is under **Sizing** in its settings. **Remove** takes it away. Undo brings it back until you tap **Done**.
+
+### Cards
+
+| Group | Cards |
+| --- | --- |
+| Controls | Tile, Light, Thermostat, Cover, Button and Mini media player |
+| Information | Sensor, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges and Template |
+| Layout | Heading, Navigation, Picture and Markdown |
+
+Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout.
+
+### Tap and hold
+
+Each card's **Tap** and **Hold** pick what it does:
+
+| Action | What it does |
+| --- | --- |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. |
+| Toggle | Turns the entity on or off. |
+| More info | Opens the entity's details, with its controls. |
+| Perform action | Runs a Home Assistant action, with its target and data. |
+| Navigate | Goes to another view of the dashboard. |
+| Kiosk Satellite action | Runs one of the kiosk's own actions, such as opening the calendar or starting the screensaver. |
+| Nothing | Does nothing. |
+
+### Visibility
+
+A card or section can show only when every condition is met:
+
+| Condition | Met when |
+| --- | --- |
+| Entity state | An entity is or is not in a state. |
+| Numeric state | An entity's value is above or below a number. |
+| Screen size | The screen matches a size, such as a phone. |
+| Person at the kiosk | A person is recognized at the kiosk by [Vision Match](vision-match.md). |
+| Kiosk | The dashboard shows on one of the kiosks picked. |
+| Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
+| All of, Any of | A group of conditions, all or any of them met. |
+
+### Views
+
+**View settings** has the view's name and icon, **Max number of sections wide**, the column widths and the margins around the view. Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
+
+### Docks
+
+A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge.
+
+## Sharing a dashboard
+
+**Export as file** asks whether to include entity IDs:
+
+- **Include** keeps every entity as it is. The file brings the dashboard back unchanged, on your other kiosks or from a backup.
+- **Leave out** is for sharing. Each card then only says what kind of entity it needs, such as a light, a temperature sensor or a camera. An entity used on two cards stays one. Cards on one of this kiosk's camera views and the **Kiosk** visibility condition are left out, as they name things only this home has. Names and headings you typed stay in the file either way.
+
+The file also names the skin the dashboard was made with and the plugins its cards and skin need.
+
+**Import from file** reads such a file. When it has entity IDs, it asks whether to use them:
+
+- **Use them** brings the dashboard back as it was, for a dashboard from this home.
+- **Pick from this home** fills its cards with your own entities, as [Start from template](#creating-a-dashboard) does: a light card gets one of your lights, a temperature card one of your temperature sensors. Two cards that showed the same entity show the same one again. Two light cards get two different lights. Cards whose kind of entity this home does not have are left out. The result is a starting point to adjust in the editor.
+
+A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch.
+
+## When Home Assistant cannot be reached
+
+- Cards keep the last states Home Assistant sent, also after the kiosk restarts. Forecasts, graph history and cameras need Home Assistant and stay empty until it is back.
+- A pill at the bottom of the dashboard says **Home Assistant unreachable** after 5 seconds without it. It shows at once when a tap cannot reach it. On a dashboard opened over the kiosk it says **Network connection lost** while the device has no network. Turn both off with **Network status** under **Show system toast notifications** in the Device settings.
+- Taps, sliders and steps that cannot reach Home Assistant are not saved for later. A thermostat shows Home Assistant's own target again.
+- To show a card of your own instead, give it the **Kiosk state** condition with **Home Assistant unreachable** (see [Visibility](#visibility)).
+- Dashboards reconnect at once when the network comes back. They reconnect within 10 seconds of Home Assistant answering again. A network that goes quiet, as when the access point stops, counts as gone after about 20 seconds.
+
+## User Interface
+
+**Settings > Native Dashboards > User Interface** applies to every native dashboard on the kiosk:
+
+| Setting | What it does |
+| --- | --- |
+| Skin | The look of the cards: **Default**, **Glass**, **Notebook** or a skin from a plugin. |
+| Background | The skin's own background, a color, an image on the kiosk or an image URL. |
+| UI scale | The size of the cards and everything in them. |
+| Text scale | The size of the text. |
+| Enable haptics | A short vibration on a tap, with its strength. |
+| Play tap sounds | A sound on a tap, with its volume. |
+
+The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
+
+## Plugins
+
+[Plugins](plugins.md) can bring skins, cards and dashboards to start from. A skin can also give built-in cards a look of its own, such as a Tile card that fills with a light's brightness. Install the plugin, then pick its skin under **Skin**, its cards under **Add card** and its dashboards under **Start from template**. Turning a plugin off brings back the Default skin and shows its cards as their type name until it is on again.
+
+## Fleet
+
+With [fleet management](fleet.md#native-dashboards), the kiosks of a profile share every native dashboard. The fleet leader keeps them. A change made on any kiosk or in its remote admin reaches every member. The Native Dashboards page then shows a note that changes are saved on the leader first.

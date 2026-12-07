@@ -8,6 +8,8 @@
 /// included, so an older app never drops what a newer one wrote.
 library;
 
+import 'dashboard_conditions.dart';
+
 /// The schema this app writes and reads. A newer schema is refused rather
 /// than half drawn.
 const nativeDashboardSchema = 1;
@@ -23,12 +25,24 @@ const nativeCardTypes = {
   'tile',
   'light',
   'thermostat',
+  'mini-graph',
+  'clock-weather',
+  'picture-entity',
+  'cover',
+  'navigation',
+  'glance',
+  'picture',
+  'badges',
+  'clock',
+  'mini-media-player',
+  'markdown',
+  'template',
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
 class NativeDashboard {
-  NativeDashboard._(this.raw, this.views);
+  NativeDashboard._(this.raw, this.views, this.docks);
 
   /// Parses a stored or submitted dashboard. Throws [FormatException] with
   /// a short reason when the document cannot be drawn.
@@ -63,11 +77,47 @@ class NativeDashboard {
     if (paths.length != views.length) {
       throw const FormatException('view paths repeat');
     }
-    return NativeDashboard._(Map.unmodifiable(json), List.unmodifiable(views));
+    final docks = <DashboardDock>[];
+    if (json['docks'] case final List list) {
+      for (final (i, d) in list.indexed) {
+        if (d is Map) {
+          docks.add(DashboardDock.fromJson(d.cast<String, Object?>(), i));
+        }
+      }
+    }
+    return NativeDashboard._(
+      Map.unmodifiable(json),
+      List.unmodifiable(views),
+      List.unmodifiable(docks),
+    );
   }
 
   final Map<String, Object?> raw;
   final List<DashboardView> views;
+
+  /// The bands of cards along the screen's edges that stay in place on
+  /// every view, in the order they are laid out.
+  final List<DashboardDock> docks;
+
+  /// Every entity the docks' cards and conditions read.
+  Set<String> get dockEntityIds => {
+    for (final dock in docks) ...[
+      for (final card in dock.cards) ...card.entityIds,
+      ...conditionEntities(dock.raw['visibility']),
+      for (final card in dock.cards)
+        ...conditionEntities(card.config['visibility']),
+    ],
+  };
+
+  /// The `visibility` lists of the docks and their cards.
+  Iterable<Object?> get dockVisibilityLists sync* {
+    for (final dock in docks) {
+      yield dock.raw['visibility'];
+      for (final card in dock.cards) {
+        yield card.config['visibility'];
+      }
+    }
+  }
 
   String get id => raw['id'] as String;
   String get path => raw['path'] as String;
@@ -89,7 +139,7 @@ class NativeDashboard {
 }
 
 class DashboardView {
-  DashboardView._(this.raw, this.path, this.sections);
+  DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
 
   factory DashboardView.fromJson(Map<String, Object?> json, int index) {
     final path = _string(json['path']) ?? '$index';
@@ -110,15 +160,44 @@ class DashboardView {
         );
       }
     }
-    return DashboardView._(json, path, List.unmodifiable(sections));
+    DashboardSection? band(String key) => json[key] is Map
+        ? DashboardSection.fromJson(
+            (json[key] as Map).cast<String, Object?>(),
+            '$path/$key',
+          )
+        : null;
+    return DashboardView._(
+      json,
+      path,
+      List.unmodifiable(sections),
+      band('header'),
+      band('footer'),
+    );
   }
 
   final Map<String, Object?> raw;
   final String path;
   final List<DashboardSection> sections;
 
+  /// The cards across the whole width above the columns and below them,
+  /// the view's `header` and `footer`, each holding `cards` as a section
+  /// does. Null when the view has none.
+  final DashboardSection? header;
+  final DashboardSection? footer;
+
   String get title => _string(raw['title']) ?? path;
   String? get icon => _string(raw['icon']);
+
+  /// The room the view keeps from the screen's edge on [side] (`top`,
+  /// `left`, `bottom` or `right`) in logical pixels, from its `margins`.
+  /// Null keeps the dashboard's usual room.
+  double? margin(String side) => switch (raw['margins']) {
+    final Map m => switch (m[side]) {
+      final num v when v >= 0 => v.toDouble(),
+      _ => null,
+    },
+    _ => null,
+  };
 
   /// Sections side by side at most. Home Assistant's default is 4.
   int get maxColumns => switch (raw['max_columns']) {
@@ -126,10 +205,86 @@ class DashboardView {
     _ => 4,
   };
 
-  /// Every entity the view's cards read, for the state subscription.
+  /// Each column's share of the view's width, [maxColumns] of them adding
+  /// up to 1: the view's `column_widths` (any positive numbers, as weights),
+  /// equal shares when it has none. A list of another length is padded with
+  /// its average or cut.
+  List<double> get columnWidths {
+    final n = maxColumns;
+    final raw = this.raw['column_widths'];
+    final given = [
+      if (raw is List)
+        for (final w in raw)
+          if (w is num && w > 0) w.toDouble(),
+    ];
+    if (given.isEmpty) return List.filled(n, 1 / n);
+    final mean = given.reduce((a, b) => a + b) / given.length;
+    final weights = [
+      for (var i = 0; i < n; i++) i < given.length ? given[i] : mean,
+    ];
+    final sum = weights.reduce((a, b) => a + b);
+    return [for (final w in weights) w / sum];
+  }
+
+  /// Every entity the view's cards read, and those their visibility
+  /// conditions read, for the state subscription.
   Set<String> get entityIds => {
-    for (final section in sections)
+    for (final section in [?header, ...sections, ?footer])
       for (final card in section.cards) ...card.entityIds,
+    for (final list in visibilityLists) ...conditionEntities(list),
+  };
+
+  /// The `visibility` lists of the view's sections and cards.
+  Iterable<Object?> get visibilityLists sync* {
+    for (final section in [?header, ...sections, ?footer]) {
+      yield section.raw['visibility'];
+      for (final card in section.cards) {
+        yield card.config['visibility'];
+      }
+    }
+  }
+}
+
+/// The edges a dock can stand on.
+const dockEdges = ['left', 'right', 'top', 'bottom'];
+
+/// A band of cards along one edge of the screen that stays in place on
+/// every view of its dashboard: its `edge`, its `size` across the edge in
+/// logical pixels and its `cards`, side by side along the edge.
+class DashboardDock {
+  DashboardDock._(this.raw, this.id, this.cards);
+
+  factory DashboardDock.fromJson(Map<String, Object?> json, int index) {
+    final id = _string(json['id']) ?? 'dock$index';
+    final cards = <DashboardCard>[
+      if (json['cards'] case final List list)
+        for (final (i, c) in list.indexed)
+          if (c is Map)
+            DashboardCard.fromJson(c.cast<String, Object?>(), '$id/$i'),
+    ];
+    return DashboardDock._(json, id, List.unmodifiable(cards));
+  }
+
+  final Map<String, Object?> raw;
+  final String id;
+  final List<DashboardCard> cards;
+
+  /// `left`, `right`, `top` or `bottom`. Left unless it says otherwise.
+  String get edge => switch (raw['edge']) {
+    final String e when dockEdges.contains(e) => e,
+    _ => 'left',
+  };
+
+  bool get vertical => edge == 'left' || edge == 'right';
+
+  /// A flat bar: its cards fill it edge to edge, with no room around them
+  /// and no rounded corners.
+  bool get flat => raw['style'] == 'flat';
+
+  /// Its own size across its edge, or null for the usual one.
+  double? get size => switch (raw['size']) {
+    final num v when v > 0 => v.toDouble(),
+    _ => null,
   };
 }
 
@@ -164,6 +319,13 @@ class DashboardSection {
 
   /// Columns of the view this section takes, 1 to 4 as in Home
   /// Assistant. The layout caps it at the columns that fit.
+  /// The column the section stands in, from 0, or null to flow into the
+  /// shortest one.
+  int? get column => switch (raw['column']) {
+    final int n when n >= 0 => n,
+    _ => null,
+  };
+
   int get columnSpan => switch (raw['column_span']) {
     final int n when n >= 1 && n <= 4 => n,
     _ => 1,
@@ -200,6 +362,34 @@ class DashboardCard {
 
   /// The card's size on its section's 12 column grid: `grid_options` when
   /// set, else the size Home Assistant gives the type.
+  /// Whether the card's height comes from its content, as Home Assistant's
+  /// `grid_options` `rows: auto`: the default for a Button, a Mini graph
+  /// and a Clock and weather card, unless the card sets its rows.
+  bool get autoHeight {
+    final options = config['grid_options'];
+    final rows = options is Map ? options['rows'] : null;
+    if (rows == 'auto') return true;
+    if (rows is int) return false;
+    return contentHeightTypes.contains(type);
+  }
+
+  /// The card types sized to their content unless they set their rows.
+  static const contentHeightTypes = {
+    'button',
+    'mini-graph',
+    'clock-weather',
+    'picture-entity',
+    'cover',
+    'glance',
+    'picture',
+    'badges',
+    'light',
+    'entities',
+    'clock',
+    'mini-media-player',
+    'markdown',
+  };
+
   ({int columns, int rows}) get grid {
     final (columns, rows) = _defaultGrid;
     final options = config['grid_options'];
@@ -219,12 +409,43 @@ class DashboardCard {
     'button' => (3, 2),
     'sensor' => (6, 2),
     'entities' => (12, 1 + _entityRows.length),
-    // The dial cards: a light's ring, and a thermostat's ring with a row
-    // under it for each feature, such as its HVAC modes.
-    'light' => (6, 4),
-    'thermostat' => (12, 4 + features.length.clamp(0, 2)),
+    // A light's card across the section, sized to its rows, and a
+    // thermostat's ring with a row under it for each feature, such as its
+    // HVAC modes.
+    'light' => (12, 4),
+    // A compact one is a row with its features under it.
+    'thermostat' => (
+      12,
+      (config['layout'] == 'compact' ? 1 : 4) + features.length.clamp(0, 5),
+    ),
+    // A graph under the states, and the time over the days ahead.
+    'mini-graph' => (12, 3),
+    'clock-weather' => (12, 4),
+    // Home Assistant's Clock card takes half a section.
+    'clock' => (6, 2),
+    // The kiosk's player across the section.
+    'mini-media-player' => (12, 3),
+    // A picture across the section, as Home Assistant's.
+    'picture-entity' => (12, 4),
+    'cover' => (6, 2),
+    // A bar of buttons across a section.
+    'navigation' => (12, 2),
+    // Entities side by side, a picture across the section, and a row of
+    // badges as tall as its chips.
+    'glance' => (12, 2),
+    'picture' => (12, 4),
+    'badges' => (12, 1),
+    // Text across the section, as tall as it is.
+    'markdown' => (12, 2),
+    // Mushroom's template card is a tile's size, its icon over its lines
+    // when vertical.
+    'template' => (6, config['layout'] == 'vertical' ? 2 : 1),
     // A tile is one row, plus one for each feature row it shows.
-    _ => (6, 1 + features.length.clamp(0, 2)),
+    // A vertical tile takes a second row for its icon over its name.
+    _ => (
+      6,
+      (config['vertical'] == true ? 2 : 1) + features.length.clamp(0, 2),
+    ),
   };
 
   /// The rows of an Entities card: plain ids or `{entity: …}` objects.
@@ -242,8 +463,59 @@ class DashboardCard {
   /// Every entity the card reads.
   Set<String> get entityIds => {
     ?entity,
+    ?_string(config['image_entity']),
+    ?_string(config['toggle_entity']),
+    // A Clock and weather card's temperature now, and the sun, which
+    // tells day from night for its weather now.
+    if (type == 'clock-weather') ...[
+      ?_string(config['temperature_sensor']),
+      'sun.sun',
+    ],
+    if (config['scenes'] case final List list)
+      for (final row in list)
+        if (row is String)
+          row
+        else if (row is Map && row['entity'] is String)
+          row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
   };
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
+/// (a script or scene), `press` (a button), `more-info`, or null for
+/// nothing. Light and Thermostat cards open more info, as their controls
+/// are on the card. The cards run it and the editor names it, so the two
+/// never part.
+String? defaultTapKind(String type, String? entity) {
+  if (type == 'picture' || entity == null || entity.isEmpty) return null;
+  if (type == 'markdown') return null;
+  if (type == 'template') return 'more-info';
+  // A Cover card's own buttons move it: a tap opens its more info.
+  if (type == 'light' || type == 'thermostat' || type == 'cover') {
+    return 'more-info';
+  }
+  switch (entity.split('.').first) {
+    case 'script' || 'scene':
+      return 'run';
+    case 'button' || 'input_button':
+      return 'press';
+    case 'light' ||
+        'switch' ||
+        'input_boolean' ||
+        'fan' ||
+        'cover' ||
+        'lock' ||
+        'automation':
+      return 'toggle';
+  }
+  // A camera picture has no more info of its own yet.
+  if (type == 'picture-entity') return null;
+  return 'more-info';
+}
+
+/// What a hold on a card runs when it sets no `hold_action`: more info, as
+/// in Home Assistant, or null for nothing.
+String? defaultHoldKind(String type, String? entity) =>
+    type == 'picture' || entity == null || entity.isEmpty ? null : 'more-info';

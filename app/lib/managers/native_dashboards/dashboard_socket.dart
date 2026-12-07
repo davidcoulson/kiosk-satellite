@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
@@ -20,13 +21,16 @@ class DashboardHaSocket {
     required this.log,
     required this.onEntities,
     this.onTranslations,
+    this.onPrecisions,
     this.language,
     WebSocketChannel Function(Uri uri)? channelFactory,
   }) : _channelFactory =
            channelFactory ??
            ((uri) => IOWebSocketChannel.connect(
              uri,
-             pingInterval: const Duration(seconds: 20),
+             // A network that goes quiet, as when the access point dies,
+             // closes the connection within two pings: about 20 seconds.
+             pingInterval: const Duration(seconds: 10),
              connectTimeout: const Duration(seconds: 10),
            ));
 
@@ -69,6 +73,11 @@ class DashboardHaSocket {
   /// (`component.light.entity_component._.state.on`).
   final void Function(Map<String, String> words)? onTranslations;
 
+  /// Each entity's display precision from Home Assistant's entity
+  /// registry: the one set on the entity, else the integration's
+  /// suggestion. Entities with neither are absent.
+  final void Function(Map<String, int> precisions)? onPrecisions;
+
   /// The app's language, for the state words.
   final String Function()? language;
 
@@ -77,6 +86,18 @@ class DashboardHaSocket {
   /// True while authenticated.
   final connected = ValueNotifier<bool>(false);
 
+  /// From this many characters on, a frame is decoded off the UI thread.
+  @visibleForTesting
+  static int offThreadFrom = 64 * 1024;
+
+  /// The large frame being decoded and the frames waiting behind it.
+  Future<void>? _decoding;
+
+  // Apart from the listener, so the isolate is sent the text and nothing
+  // else of the socket.
+  static Future<Object?> _decodeOffThread(String raw) =>
+      Isolate.run(() => jsonDecode(raw));
+
   WebSocketChannel? _channel;
   StreamSubscription<Object?>? _listener;
   int _nextId = 1;
@@ -84,17 +105,37 @@ class DashboardHaSocket {
   final _pending = <int, Completer<Map>>{};
   Set<String> _wanted = const {};
   int? _entitySub;
+
+  /// The subscription to entity registry changes, which can change a
+  /// display precision.
+  int? _registrySub;
+  Timer? _precisionsSoon;
   Set<String> _subscribed = const {};
   bool _running = false;
   Timer? _retry;
   int _retrySeconds = 1;
   String? _wordsLanguage;
 
+  /// Subscriptions besides the entities', by handle: the message that
+  /// opens each and what its events go to. Sent again on every connect.
+  final _subs = <int, (Map<String, Object?>, void Function(Map event))>{};
+
+  /// What a subscription does when Home Assistant refuses it, as for a
+  /// template with a syntax error, by handle.
+  final _subErrors = <int, void Function(String error)>{};
+
+  /// The id each open subscription has on this connection, by handle.
+  final _subIds = <int, int>{};
+  int _nextHandle = 1;
+
   /// Keeps the connection open and subscribed to [ids]. An empty set
-  /// closes it.
+  /// closes it, unless a subscription such as a card's template is open.
   void watch(Set<String> ids) {
+    // The same entities as now: the subscription stands, and Home
+    // Assistant is not asked to send every state again.
+    if (_running && setEquals(_wanted, ids)) return;
     _wanted = Set.unmodifiable(ids);
-    if (_wanted.isEmpty) {
+    if (_wanted.isEmpty && _subs.isEmpty) {
       stop();
       return;
     }
@@ -106,10 +147,66 @@ class DashboardHaSocket {
     }
   }
 
+  /// Opens the connection for a one-off ask, waiting at most [timeout]
+  /// for it. True once it is open.
+  Future<bool> open({Duration timeout = const Duration(seconds: 10)}) async {
+    if (connected.value) return true;
+    if (!_running) {
+      _running = true;
+      unawaited(_connect());
+    }
+    final done = Completer<bool>();
+    void follow() {
+      if (connected.value && !done.isCompleted) done.complete(true);
+    }
+
+    connected.addListener(follow);
+    final timer = Timer(timeout, () {
+      if (!done.isCompleted) done.complete(false);
+    });
+    try {
+      return await done.future;
+    } finally {
+      timer.cancel();
+      connected.removeListener(follow);
+    }
+  }
+
+  /// Closes a connection [open] made when no entities are watched.
+  void close() {
+    if (_wanted.isEmpty) stop();
+  }
+
   void stop() {
     _running = false;
     _retry?.cancel();
     _drop();
+  }
+
+  /// Whether a connection is wanted, open or not.
+  bool get running => _running;
+
+  /// Tries again now rather than after the wait between attempts, as when
+  /// the network comes back.
+  void retryNow() {
+    if (!_running || connected.value) return;
+    _retry?.cancel();
+    _retrySeconds = 1;
+    _drop();
+    unawaited(_connect());
+  }
+
+  /// Connects again from scratch, as after the Home Assistant address or
+  /// token changed, when something is wanted. The connection open with the
+  /// old ones goes, and a connection that could not start for want of
+  /// them starts now.
+  void reconnect() {
+    if (_wanted.isEmpty && _subs.isEmpty) return;
+    _retry?.cancel();
+    _drop();
+    _retrySeconds = 1;
+    _running = true;
+    unawaited(_connect());
   }
 
   /// Sends [message] and answers with its `result` frame, or null when the
@@ -150,7 +247,9 @@ class DashboardHaSocket {
     if (!ok) {
       log.warn(
         'dashboards',
-        'Home Assistant refused $domain.$service: ${result?['error'] ?? 'no answer'}',
+        result == null || result['error'] == 'disconnected'
+            ? 'Home Assistant could not be reached for $domain.$service'
+            : 'Home Assistant refused $domain.$service: ${result['error']}',
       );
     }
     return ok;
@@ -181,22 +280,56 @@ class DashboardHaSocket {
     _channel = channel;
     void lost() {
       if (generation != _generation) return;
+      if (connected.value) {
+        log.warn(
+          'dashboards',
+          'Home Assistant connection for native dashboards lost, reconnecting',
+        );
+      }
       _drop();
       _reconnectSoon();
+    }
+
+    void handle(Object? decoded) {
+      for (final frame in decoded is List ? decoded : [decoded]) {
+        if (frame is Map) _onFrame(channel, frame, key);
+      }
     }
 
     _listener = channel.stream.listen(
       (raw) {
         if (generation != _generation || raw is! String) return;
-        Object? decoded;
-        try {
-          decoded = jsonDecode(raw);
-        } catch (_) {
+        if (raw.length < offThreadFrom && _decoding == null) {
+          Object? decoded;
+          try {
+            decoded = jsonDecode(raw);
+          } catch (_) {
+            return;
+          }
+          handle(decoded);
           return;
         }
-        for (final frame in decoded is List ? decoded : [decoded]) {
-          if (frame is Map) _onFrame(channel, frame, key);
-        }
+        // A large answer, as the entity registry of a big Home Assistant
+        // or a day of a busy sensor's history, is decoded on a background
+        // isolate: here it would hold up the frame on screen. The frames
+        // that come after it wait their turn, so all of them are still
+        // handled in the order they came.
+        late final Future<void> mine;
+        mine = _decoding = (_decoding ?? Future<void>.value())
+            .then((_) async {
+              Object? decoded;
+              try {
+                decoded = raw.length < offThreadFrom
+                    ? jsonDecode(raw)
+                    : await _decodeOffThread(raw);
+              } catch (_) {
+                return;
+              }
+              if (generation == _generation) handle(decoded);
+            })
+            .whenComplete(() {
+              if (identical(_decoding, mine)) _decoding = null;
+            });
       },
       onError: (Object _) => lost(),
       onDone: lost,
@@ -218,6 +351,10 @@ class DashboardHaSocket {
         );
         _subscribe();
         unawaited(_fetchWords());
+        _watchPrecisions();
+        for (final handle in _subs.keys) {
+          _open(handle);
+        }
       case 'auth_invalid':
         log.warn(
           'dashboards',
@@ -228,14 +365,44 @@ class DashboardHaSocket {
       case 'result':
         final id = frame['id'];
         if (id is int) _pending.remove(id)?.complete(frame);
+        // A subscription Home Assistant refused, as a template that does
+        // not parse.
+        if (id is int && frame['success'] == false) {
+          for (final e in _subIds.entries) {
+            if (e.value != id) continue;
+            final error = frame['error'];
+            _subErrors[e.key]?.call(
+              error is Map ? '${error['message'] ?? error['code']}' : '$error',
+            );
+            break;
+          }
+        }
       case 'event':
         if (frame['id'] == _entitySub && frame['event'] is Map) {
           onEntities(frame['event'] as Map);
+        } else if (frame['id'] == _registrySub) {
+          // A run of registry changes, as while an integration loads,
+          // asks once.
+          _precisionsSoon?.cancel();
+          _precisionsSoon = Timer(
+            const Duration(seconds: 2),
+            () => unawaited(_fetchPrecisions()),
+          );
+        } else if (frame['event'] is Map) {
+          for (final e in _subIds.entries) {
+            if (e.value == frame['id']) {
+              _subs[e.key]?.$2(frame['event'] as Map);
+              break;
+            }
+          }
         }
     }
   }
 
   void _subscribe() {
+    // No entities wanted, as while a template is read: no subscription,
+    // since an empty list would ask Home Assistant for every entity.
+    if (_wanted.isEmpty) return;
     if (setEquals(_subscribed, _wanted) && _entitySub != null) return;
     final old = _entitySub;
     final channel = _channel;
@@ -259,6 +426,56 @@ class DashboardHaSocket {
         }),
       );
     }
+  }
+
+  /// Opens a subscription with [message], such as
+  /// `weather/subscribe_forecast`, whose events go to [onEvent], now when
+  /// connected and again on every reconnect. [onError] hears why Home
+  /// Assistant refused it. Answers a handle for [unsubscribe]. The
+  /// connection opens for it when nothing else holds it open.
+  int subscribe(
+    Map<String, Object?> message,
+    void Function(Map event) onEvent, {
+    void Function(String error)? onError,
+  }) {
+    final handle = _nextHandle++;
+    _subs[handle] = (message, onEvent);
+    if (onError != null) _subErrors[handle] = onError;
+    if (connected.value) {
+      _open(handle);
+    } else if (!_running) {
+      _running = true;
+      unawaited(_connect());
+    }
+    return handle;
+  }
+
+  /// Closes the subscription [subscribe] answered [handle] for, and the
+  /// connection with the last one when no entities are watched.
+  void unsubscribe(int handle) {
+    _subs.remove(handle);
+    _subErrors.remove(handle);
+    final id = _subIds.remove(handle);
+    final channel = _channel;
+    if (id != null && channel != null && connected.value) {
+      channel.sink.add(
+        jsonEncode({
+          'id': _nextId++,
+          'type': 'unsubscribe_events',
+          'subscription': id,
+        }),
+      );
+    }
+    if (_subs.isEmpty && _wanted.isEmpty && _running) stop();
+  }
+
+  void _open(int handle) {
+    final sub = _subs[handle];
+    final channel = _channel;
+    if (sub == null || channel == null) return;
+    final id = _nextId++;
+    _subIds[handle] = id;
+    channel.sink.add(jsonEncode({...sub.$1, 'id': id}));
   }
 
   /// Fetches Home Assistant's words again when the app's language changed
@@ -306,13 +523,45 @@ class DashboardHaSocket {
     onTranslations!(words);
   }
 
+  /// Fetches the display precisions now and again when the entity registry
+  /// changes.
+  void _watchPrecisions() {
+    final channel = _channel;
+    if (onPrecisions == null || channel == null) return;
+    unawaited(_fetchPrecisions());
+    final id = _nextId++;
+    _registrySub = id;
+    channel.sink.add(
+      jsonEncode({
+        'id': id,
+        'type': 'subscribe_events',
+        'event_type': 'entity_registry_updated',
+      }),
+    );
+  }
+
+  Future<void> _fetchPrecisions() async {
+    final result = await call({
+      'type': 'config/entity_registry/list_for_display',
+    });
+    if (result?['result'] case {'entities': final List rows}) {
+      onPrecisions!({
+        for (final r in rows)
+          if (r case {'ei': final String id, 'dp': final int dp}) id: dp,
+      });
+    }
+  }
+
   void _drop() {
     _generation++;
+    _precisionsSoon?.cancel();
+    _registrySub = null;
     unawaited(_listener?.cancel());
     _listener = null;
     unawaited(_channel?.sink.close());
     _channel = null;
     _entitySub = null;
+    _subIds.clear();
     _subscribed = const {};
     connected.value = false;
     for (final p in _pending.values) {
@@ -330,7 +579,9 @@ class DashboardHaSocket {
       Duration(seconds: _retrySeconds),
       () => unawaited(_connect()),
     );
-    _retrySeconds = (_retrySeconds * 2).clamp(1, 30);
+    // At most 10 seconds apart: a Home Assistant that restarts is back
+    // within a minute, and its dashboards should follow it at once.
+    _retrySeconds = (_retrySeconds * 2).clamp(1, 10);
   }
 
   void dispose() {

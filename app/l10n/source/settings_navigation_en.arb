@@ -826,36 +826,10 @@
       ]
     }
   },
-  "settingsMenuNativeDashboardsSummary": "Theme, haptics and tap sounds",
-  "@settingsMenuNativeDashboardsSummary": {
-    "context": "Settings:Native Dashboards",
-    "description": "Second line of the Native Dashboards entry in the settings list.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "settingNativeDashboardsHapticsDescription": "Vibrate when buttons, sliders and dials on native dashboards are used. Requires a vibration motor.",
   "@settingNativeDashboardsHapticsDescription": {
     "context": "Settings:Native Dashboards",
     "description": "Help below the Enable haptics setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "settingNativeDashboardsTapSoundDescription": "Play the theme's tap sound when buttons, sliders and dials on native dashboards are used.",
-  "@settingNativeDashboardsTapSoundDescription": {
-    "context": "Settings:Native Dashboards",
-    "description": "Help below the Play tap sounds setting. The sound comes from the dashboard theme.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -908,19 +882,6 @@
   "@nativeDashboardsThemeGlass": {
     "context": "Settings:Native Dashboards:Theme",
     "description": "The name of the Glass theme of native dashboards: translucent cards with a white rim over a color gradient. A theme name, so in the gender of the word for theme.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > Theme"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > Theme"
-      ]
-    }
-  },
-  "settingNativeDashboardsBackgroundDescription": "What lies behind the cards: the theme's own, a color or an image.",
-  "@settingNativeDashboardsBackgroundDescription": {
-    "context": "Settings:Native Dashboards:Theme",
-    "description": "Help below the Background setting of native dashboards.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards > Theme"
@@ -1139,6 +1100,573 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsCover": "Cover",
+  "@nativeDashboardsCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a cover with its controls, as the mushroom-cover-card for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverHint": "A cover with its buttons and sliders",
+  "@nativeDashboardsCoverHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Cover in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsControls": "Controls",
+  "@nativeDashboardsControls": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of a Cover card's settings for the controls it shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverButtons": "Buttons",
+  "@nativeDashboardsCoverButtons": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show its open, stop and close buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverPosition": "Position slider",
+  "@nativeDashboardsCoverPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show a slider that sets how far open it is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCoverTilt": "Tilt slider",
+  "@nativeDashboardsCoverTilt": {
+    "context": "Native Dashboards:Editor",
+    "description": "Cover card switch: show a slider that sets its tilt.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsViewOrder": "View order",
+  "@nativeDashboardsViewOrder": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings group: a list of the dashboard's views, dragged into the order of the view tabs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMargins": "Margins",
+  "@nativeDashboardsMargins": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings group: the room the view keeps from each edge of the screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginTop": "Top",
+  "@nativeDashboardsMarginTop": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room between the top of the screen and the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginLeft": "Left",
+  "@nativeDashboardsMarginLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room between the left edge of the screen and the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginBottom": "Bottom",
+  "@nativeDashboardsMarginBottom": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room under the last cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMarginRight": "Right",
+  "@nativeDashboardsMarginRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "View settings margins row: the room between the right edge of the screen and the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsVisibilityHint": "Shown when every condition is met.",
+  "@nativeDashboardsVisibilityHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note at the top of a Visibility group: the card, section or view shows only when all its conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddCondition": "Add condition",
+  "@nativeDashboardsAddCondition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button that adds a visibility condition.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionState": "Entity state",
+  "@nativeDashboardsConditionState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: an entity is or is not in a state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionNumericState": "Numeric state",
+  "@nativeDashboardsConditionNumericState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: an entity's number is above or below a value.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionScreen": "Screen size",
+  "@nativeDashboardsConditionScreen": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: the screen is one of the chosen sizes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionPerson": "Person at the kiosk",
+  "@nativeDashboardsConditionPerson": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: Face Recognition sees one of the chosen people at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionKiosk": "Kiosk",
+  "@nativeDashboardsConditionKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: the dashboard is on one of the chosen kiosks of the fleet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionKioskState": "Kiosk state",
+  "@nativeDashboardsConditionKioskState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: the kiosk is doing something, such as running a timer.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionAnd": "All of",
+  "@nativeDashboardsConditionAnd": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: a group met when all the conditions in it are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsConditionOr": "Any of",
+  "@nativeDashboardsConditionOr": {
+    "context": "Native Dashboards:Editor",
+    "description": "Visibility condition type: a group met when any condition in it is met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStateIs": "Is",
+  "@nativeDashboardsStateIs": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice in an entity state condition: the state is the one typed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStateIsNot": "Is not",
+  "@nativeDashboardsStateIsNot": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice in an entity state condition: the state is not the one typed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAbove": "Above",
+  "@nativeDashboardsAbove": {
+    "context": "Native Dashboards:Editor",
+    "description": "Numeric state condition field: the number must be above this value.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsBelow": "Below",
+  "@nativeDashboardsBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Numeric state condition field: the number must be below this value.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenMobile": "Mobile",
+  "@nativeDashboardsScreenMobile": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: phone sized screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenTablet": "Tablet",
+  "@nativeDashboardsScreenTablet": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: tablet sized screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenDesktop": "Desktop",
+  "@nativeDashboardsScreenDesktop": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: desktop sized screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsScreenWide": "Wide",
+  "@nativeDashboardsScreenWide": {
+    "context": "Native Dashboards:Editor",
+    "description": "Screen size choice: the widest screens.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAfter": "After",
+  "@nativeDashboardsAfter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time condition row: the time of day the condition starts.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsBefore": "Before",
+  "@nativeDashboardsBefore": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time condition row: the time of day the condition ends.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDays": "Days",
+  "@nativeDashboardsDays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time condition row: the days of the week it applies.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTimerRunning": "Timer running",
+  "@nativeDashboardsTimerRunning": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer is running on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlarmRinging": "Alarm ringing",
+  "@nativeDashboardsAlarmRinging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: an alarm is ringing on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHaUnreachable": "Home Assistant unreachable",
+  "@nativeDashboardsHaUnreachable": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: the kiosk cannot reach Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHiddenNow": "Hidden now",
+  "@nativeDashboardsHiddenNow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Chip on a card in edit mode that its visibility conditions hide now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPreviewAs": "Preview as",
+  "@nativeDashboardsPreviewAs": {
+    "context": "Native Dashboards:Editor",
+    "description": "Edit bar button and dialog title: see what the visibility conditions show for another person, time, screen size, kiosk or kiosk state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAsItIs": "As it is",
+  "@nativeDashboardsAsItIs": {
+    "context": "Native Dashboards:Editor",
+    "description": "Preview as choice: keep what the kiosk itself reads for this, such as the real time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsNobody": "Nobody",
+  "@nativeDashboardsNobody": {
+    "context": "Native Dashboards:Editor",
+    "description": "Preview as choice for Person at the kiosk: no one is at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDay": "Day",
+  "@nativeDashboardsDay": {
+    "context": "Native Dashboards:Editor",
+    "description": "Preview as row: the day of the week to preview.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveSectionTitle": "Remove this section?",
+  "@nativeDashboardsRemoveSectionTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms removing a section in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveSectionMessage": "Its cards are removed with it. Undo brings them back until you tap Done.",
+  "@nativeDashboardsRemoveSectionMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms removing a section in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveViewTitle": "Remove this view?",
+  "@nativeDashboardsRemoveViewTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms removing a view in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveViewMessage": "Its sections and cards are removed with it. Undo brings them back until you tap Done.",
+  "@nativeDashboardsRemoveViewMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms removing a view in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEditOnKiosk": "Edit on the kiosk",
+  "@nativeDashboardsEditOnKiosk": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Menu item that opens the dashboard in edit mode on the kiosk's own screen, next to Edit, which edits it in the browser.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsHeight": "Height",
+  "@nativeDashboardsHeight": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Field in the custom size dialog of the remote dashboard editor: the screen height in logical pixels.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPreviewFailed": "The kiosk could not draw this view.",
+  "@nativeDashboardsPreviewFailed": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Shown in the remote dashboard editor when the kiosk could not draw the view.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsInformation": "Information",
+  "@nativeDashboardsInformation": {
+    "context": "Native Dashboards:Editor",
+    "description": "Add card picker chip: cards that show information, such as Sensor, Entities, Mini graph, Clock and weather and Camera.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSearchCards": "Search cards",
+  "@nativeDashboardsSearchCards": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint in the search field of the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsShowCurrentWeather": "Show current weather",
+  "@nativeDashboardsShowCurrentWeather": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather switch: show the weather now and the temperature under the clock.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCardSettings": "Card settings",
   "@nativeDashboardsCardSettings": {
     "context": "Native Dashboards:Editor",
@@ -1164,7 +1692,7 @@
   "nativeDashboardsSectionSettings": "Section settings",
   "@nativeDashboardsSectionSettings": {
     "context": "Native Dashboards:Editor",
-    "description": "Button on a picked section and at the end of each section in edit mode, and the title of the section settings panel.",
+    "description": "Button on the tab at the top right of each section in edit mode, and the title of the section settings panel.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -1183,10 +1711,511 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsCardTab": "Card",
-  "@nativeDashboardsCardTab": {
+  "nativeDashboardsHeadingStyle": "Style",
+  "@nativeDashboardsHeadingStyle": {
     "context": "Native Dashboards:Editor",
-    "description": "Tab of the card settings with the card's own fields.",
+    "description": "Label of a Heading card's setting that picks Title or Subtitle, as Home Assistant's heading style.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeadingStyleTitle": "Title",
+  "@nativeDashboardsHeadingStyleTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading style choice: the larger heading in the main text color, as Home Assistant names it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeadingStyleSubtitle": "Subtitle",
+  "@nativeDashboardsHeadingStyleSubtitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading style choice: a smaller heading in the secondary text color, as Home Assistant names it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignment": "Alignment",
+  "@nativeDashboardsAlignment": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Heading card's setting for where the heading sits in its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignLeft": "Left",
+  "@nativeDashboardsAlignLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading alignment choice: at the left of its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignCenter": "Center",
+  "@nativeDashboardsAlignCenter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading alignment choice: centered in its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAlignRight": "Right",
+  "@nativeDashboardsAlignRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading alignment choice: at the right of its row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsViewSettings": "View settings",
+  "@nativeDashboardsViewSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Item in the edit bar view menu, and the title of the panel with the settings of the view on screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMaxSections": "Max number of sections wide",
+  "@nativeDashboardsMaxSections": {
+    "context": "Native Dashboards:Editor",
+    "description": "View setting for how many sections sit side by side at most, as Home Assistant's view editor names it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsIconColor": "Icon color",
+  "@nativeDashboardsIconColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a card's setting for the color of its icon, as Home Assistant's tile color.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColumnWidths": "Column widths",
+  "@nativeDashboardsColumnWidths": {
+    "context": "Native Dashboards:Editor",
+    "description": "View setting listing each column of the view with its width in percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColumnNumber": "Column {number}",
+  "@nativeDashboardsColumnNumber": {
+    "context": "Native Dashboards:Editor",
+    "description": "One column in the Column widths view setting, by its place from the left.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "nativeDashboardsEqualWidths": "Equal widths",
+  "@nativeDashboardsEqualWidths": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in View settings that gives every column the same width.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHeader": "Header",
+  "@nativeDashboardsHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name on the outline of a view's header in edit mode: the cards across the full width above the columns.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFooter": "Footer",
+  "@nativeDashboardsFooter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name on the outline of a view's footer in edit mode: the cards across the full width below the columns.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMiniGraph": "Mini graph",
+  "@nativeDashboardsMiniGraph": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: sensors and their history drawn as lines, as the mini-graph-card for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMiniGraphHint": "Sensors and their history as lines",
+  "@nativeDashboardsMiniGraphHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Mini graph in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsClockWeather": "Clock and weather",
+  "@nativeDashboardsClockWeather": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: the time, the weather now and the days ahead, as the clock-weather-card for Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsClockWeatherHint": "The time, the weather now and the days ahead",
+  "@nativeDashboardsClockWeatherHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Clock and weather in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHoursToShow": "Hours to show",
+  "@nativeDashboardsHoursToShow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: how many hours of history the graph draws.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsForecastDays": "Forecast days",
+  "@nativeDashboardsForecastDays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather setting: how many days ahead it lists.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLayout": "Layout",
+  "@nativeDashboardsLayout": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Tile or Button card's setting for its icon over or beside its name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsVertical": "Vertical",
+  "@nativeDashboardsVertical": {
+    "context": "Native Dashboards:Editor",
+    "description": "Layout choice: the icon over the name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsHorizontal": "Horizontal",
+  "@nativeDashboardsHorizontal": {
+    "context": "Native Dashboards:Editor",
+    "description": "Layout choice: the icon beside the name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSecondaryInfo": "Secondary info",
+  "@nativeDashboardsSecondaryInfo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile setting for what shows under the card's name, as Mushroom cards name it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsInfoState": "State",
+  "@nativeDashboardsInfoState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Secondary info and of a Mini graph's Show: the entity's state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsInfoLastChanged": "Last changed",
+  "@nativeDashboardsInfoLastChanged": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Secondary info: how long ago the entity's state changed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsShowState": "Show state",
+  "@nativeDashboardsShowState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Button or Camera card: show the entity's state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsShowName": "Show name",
+  "@nativeDashboardsShowName": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Camera card: show the camera's name on the picture.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraphHeight": "Graph height",
+  "@nativeDashboardsGraphHeight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: the graph's height, as mini-graph-card's height.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLineWidth": "Line width",
+  "@nativeDashboardsLineWidth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: how thick the graph's lines are.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDecimals": "Decimals",
+  "@nativeDashboardsDecimals": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph setting: how many decimals the values show.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAuto": "Auto",
+  "@nativeDashboardsAuto": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of Decimals when the card shows the number as it comes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsShow": "Show",
+  "@nativeDashboardsShow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a Mini graph's choices of what it shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLegend": "Legend",
+  "@nativeDashboardsLegend": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of a Mini graph's Show: the names of its lines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFill": "Fill",
+  "@nativeDashboardsFill": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of a Mini graph's Show: the shading under its lines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSmoothing": "Smoothing",
+  "@nativeDashboardsSmoothing": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph switch: draw its lines as curves.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTemperatureSensor": "Temperature sensor",
+  "@nativeDashboardsTemperatureSensor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather setting: the sensor its temperature now comes from.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCamera": "Camera",
+  "@nativeDashboardsCamera": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a camera, as Home Assistant's Picture entity card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCameraHint": "A camera's picture or live video",
+  "@nativeDashboardsCameraHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Line under Camera in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLiveVideo": "Live video",
+  "@nativeDashboardsLiveVideo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Camera card switch: play the camera's video rather than its picture refreshed every ten seconds.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFit": "Fit",
+  "@nativeDashboardsFit": {
+    "context": "Native Dashboards:Editor",
+    "description": "Camera card setting: how the picture fits the card, as Home Assistant's fit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFitCover": "Cover",
+  "@nativeDashboardsFitCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Fit choice: the picture fills the card, its edges cut.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFitContain": "Contain",
+  "@nativeDashboardsFitContain": {
+    "context": "Native Dashboards:Editor",
+    "description": "Fit choice: the whole picture shows, bars beside it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFitFill": "Fill",
+  "@nativeDashboardsFitFill": {
+    "context": "Native Dashboards:Editor",
+    "description": "Fit choice: the picture stretches to the card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGraph": "Graph",
+  "@nativeDashboardsGraph": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of a Mini graph card's settings for its graph: hours, height, lines and what it shows.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -1445,6 +2474,1884 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddDock": "Add dock",
+  "@nativeDashboardsAddDock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Menu item and button in edit mode that adds a dock, a band of cards along an edge of the screen that stays in place on every view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDock": "Dock",
+  "@nativeDashboardsDock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of a dock's settings panel and the label on a dock's outline in edit mode. A dock is a band of cards along an edge of the screen that stays in place on every view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockSettings": "Dock settings",
+  "@nativeDashboardsDockSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tooltip of the button at the end of a dock in edit mode that opens its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockEdge": "Edge",
+  "@nativeDashboardsDockEdge": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a dock: the edge of the screen it stands on (left, right, top or bottom).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockOrderHint": "Docks are laid out in order. The first one runs the full length of its edge and the next ones fit in the room left. On phones, left and right docks move to the bottom.",
+  "@nativeDashboardsDockOrderHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note in a dock's settings that explains how the order of docks decides their layout.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoveEarlier": "Move earlier",
+  "@nativeDashboardsMoveEarlier": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in a dock's settings that moves it one place earlier in the order docks are laid out in.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoveLater": "Move later",
+  "@nativeDashboardsMoveLater": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button in a dock's settings that moves it one place later in the order docks are laid out in.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveDockTitle": "Remove this dock?",
+  "@nativeDashboardsRemoveDockTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms removing a dock in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsRemoveDockMessage": "Its cards are removed with it. Undo brings them back until you tap Done.",
+  "@nativeDashboardsRemoveDockMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms removing a dock in edit mode.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsNavigationHint": "Buttons for the dashboard's views, made for docks.",
+  "@nativeDashboardsNavigationHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Navigation card shows, in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockFloating": "Floating",
+  "@nativeDashboardsDockFloating": {
+    "context": "Native Dashboards:Editor",
+    "description": "A dock's style: its cards float inside it with room around them and rounded corners.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDockFlat": "Flat",
+  "@nativeDashboardsDockFlat": {
+    "context": "Native Dashboards:Editor",
+    "description": "A dock's style: its cards fill it edge to edge as one flat bar, with no room around them and no rounded corners.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddButton": "Add button",
+  "@nativeDashboardsAddButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Adds a button to a Navigation card's list of buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEditButton": "Edit button",
+  "@nativeDashboardsEditButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that edits one button of a Navigation card: its name, icon, icon color and where it goes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGoTo": "Go to",
+  "@nativeDashboardsGoTo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Field of a Navigation card's button: where a tap goes, a view of the dashboard or a link.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLink": "Link",
+  "@nativeDashboardsLink": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice in a Navigation button's Go to field for a link such as ks://calendar instead of a view, and the title of the field the link is typed in.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsUseViews": "Use the dashboard's views",
+  "@nativeDashboardsUseViews": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button that drops a Navigation card's own buttons and goes back to a button for each view of the dashboard.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFoldedDocks": "Docks that do not fit",
+  "@nativeDashboardsFoldedDocks": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the list behind a dock's More button in edit mode: the docks that pass the 40% of the screen all docks may take together, folded into More. Picking one opens its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGlance": "Glance",
+  "@nativeDashboardsGlance": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Glance card, as Home Assistant's: several entities side by side, each with its name, icon and state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsGlanceHint": "Several entities side by side, with their icons and states.",
+  "@nativeDashboardsGlanceHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Glance card shows, in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPicture": "Picture",
+  "@nativeDashboardsPicture": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Picture card, as Home Assistant's: an image with a tap action.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPictureHint": "An image from a link or Home Assistant, with a tap action.",
+  "@nativeDashboardsPictureHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Picture card shows, in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsBadges": "Badges",
+  "@nativeDashboardsBadges": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Badges card: a row of Home Assistant's entity badges, small chips with an entity's icon and state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsBadgesHint": "Small chips with entities' icons and states, made for a header.",
+  "@nativeDashboardsBadgesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Badges card shows, in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColumns": "Columns",
+  "@nativeDashboardsColumns": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Glance card: how many entities show side by side on a line.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFromTemplate": "Start from template",
+  "@nativeDashboardsFromTemplate": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Row in the list of native dashboards, on the device and in the remote admin, that makes a new dashboard filled with the person's own Home Assistant entities, laid out for this kiosk's screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTemplateScenes": "Scenes",
+  "@nativeDashboardsTemplateScenes": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Heading of the template's section with Home Assistant scenes as buttons.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsNewHint": "Create a new empty native dashboard.",
+  "@nativeDashboardsNewHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Second line of the New dashboard row in the list of native dashboards, above Start from template.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightExtraButton": "Extra button",
+  "@nativeDashboardsLightExtraButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light card: an entity, such as an Adaptive Lighting switch, shown as a round button beside the power button and toggled by it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightExtraIcon": "Extra button icon",
+  "@nativeDashboardsLightExtraIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light card: the icon of its extra button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPowerButton": "Power button",
+  "@nativeDashboardsPowerButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light card: whether it shows the round button that turns the light on and off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorTempButton": "Color temperature button",
+  "@nativeDashboardsColorTempButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light card: whether it shows the button that turns its slider into a warm to cool color temperature slider.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorButton": "Color button",
+  "@nativeDashboardsColorButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light card: whether it shows the button that turns its slider into a color slider.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFanModes": "Fan modes",
+  "@nativeDashboardsFanModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Feature of the Thermostat card: a row of buttons for the climate entity's fan modes, as Home Assistant's climate fan modes feature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSwingModes": "Swing modes",
+  "@nativeDashboardsSwingModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Feature of the Thermostat card: a row of buttons for the climate entity's (vertical) swing modes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsSwingHorizontalModes": "Horizontal swing modes",
+  "@nativeDashboardsSwingHorizontalModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Feature of the Thermostat card: a row of buttons for the climate entity's horizontal swing modes.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPresetModes": "Preset modes",
+  "@nativeDashboardsPresetModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Feature of the Thermostat card: a row of buttons for the climate entity's presets, such as Eco or Away.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCompactStyle": "Compact style",
+  "@nativeDashboardsCompactStyle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Thermostat card: one row with its name and the target temperature between minus and plus buttons, in place of the dial.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsDropdown": "Dropdown",
+  "@nativeDashboardsDropdown": {
+    "context": "Native Dashboards:Editor",
+    "description": "Style of a Thermostat card's mode feature: one control showing the current mode that opens the list of modes, in place of a row of buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsModes": "Modes",
+  "@nativeDashboardsModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Thermostat card's mode feature: which of the climate entity's modes it offers.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEditEntity": "Edit entity",
+  "@nativeDashboardsEditEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that edits one entity of a card's list, such as a Glance, Badges or Entities card: the name it shows, its icon and its icon color.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsViewport": "Viewport",
+  "@nativeDashboardsViewport": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name before the remote admin editor's screen size dropdown, such as Viewport: This kiosk or Viewport: Echo Show 5. The dashboard is drawn at that size.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowClock": "Show clock",
+  "@nativeDashboardsShowClock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowWeather": "Show weather",
+  "@nativeDashboardsShowWeather": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Clock and weather card: shows the weather now, its icon beside the time.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowForecast": "Show forecast",
+  "@nativeDashboardsShowForecast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Clock and weather card: shows a row for each day ahead.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDigitalClock": "Digital clock",
+  "@nativeDashboardsDigitalClock": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDigitalClockHint": "The time in large numbers",
+  "@nativeDashboardsDigitalClockHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Digital clock card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsClockSize": "Clock size",
+  "@nativeDashboardsClockSize": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Digital clock card: how large the time is, Small, Medium or Large.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSmall": "Small",
+  "@nativeDashboardsSmall": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Digital clock card's Clock size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMedium": "Medium",
+  "@nativeDashboardsMedium": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Digital clock card's Clock size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsLarge": "Large",
+  "@nativeDashboardsLarge": {
+    "context": "Native Dashboards:Editor",
+    "description": "Value of the Digital clock card's Clock size.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMiniMediaPlayer": "Mini media player",
+  "@nativeDashboardsMiniMediaPlayer": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMiniMediaPlayerHint": "What this kiosk plays, with its controls",
+  "@nativeDashboardsMiniMediaPlayerHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Mini media player card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsLibraryButton": "Music Library button",
+  "@nativeDashboardsLibraryButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFitContent": "Fit to content",
+  "@nativeDashboardsFitContent": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsPerformAction": "Perform action",
+  "@nativeDashboardsPerformAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsNavigate": "Navigate",
+  "@nativeDashboardsNavigate": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsActionData": "Data (optional)",
+  "@nativeDashboardsActionData": {
+    "context": "Native Dashboards:Editor",
+    "description": "Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsActionDataInvalid": "Data must be a JSON object.",
+  "@nativeDashboardsActionDataInvalid": {
+    "context": "Native Dashboards:Editor",
+    "description": "Error under the Data field of a card's Perform action when what is typed is not a JSON object.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFleetShared": "Shared with the fleet. Changes are saved on the fleet leader first.",
+  "@nativeDashboardsFleetShared": {
+    "context": "Settings:Native Dashboards",
+    "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards",
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFleetUnreachable": "Fleet dashboards cannot be changed while {leader} cannot be reached.",
+  "@nativeDashboardsFleetUnreachable": {
+    "context": "Settings:Native Dashboards",
+    "description": "Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards",
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "leader": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsFleetChanged": "This dashboard was changed elsewhere while you were editing it. Your changes were not saved.",
+  "@nativeDashboardsFleetChanged": {
+    "context": "Settings:Native Dashboards",
+    "description": "Error when a native dashboard was changed on another kiosk or in the remote admin while it was being edited.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards",
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFleetRefused": "This kiosk can no longer change the fleet's dashboards on {leader}.",
+  "@nativeDashboardsFleetRefused": {
+    "context": "Settings:Native Dashboards",
+    "description": "Error when the fleet leader refuses a kiosk's dashboard change, as after the kiosk was removed from the fleet. {leader} is the leader's name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards",
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "leader": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsMoveToPrevious": "Move to previous",
+  "@nativeDashboardsMoveToPrevious": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMoveToNext": "Move to next",
+  "@nativeDashboardsMoveToNext": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button on a picked card in edit mode: moves it after the card or slot that follows it, which may be beside it rather than below it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsKioskAction": "Kiosk Satellite action",
+  "@nativeDashboardsKioskAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "A card's Tap or Hold action that runs one of the actions gestures run, such as opening the calendar or starting the screensaver.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDefaultAction": "Default ({action})",
+  "@nativeDashboardsDefaultAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Default choice of a card's Tap or Hold action, with what it does for this card and its entity, such as Default (Toggle) or Default (More info). {action} is that action's name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    },
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsActionRun": "Run",
+  "@nativeDashboardsActionRun": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap on a card does by default for a script or a scene, shown as Default (Run).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsActionPress": "Press",
+  "@nativeDashboardsActionPress": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap on a card does by default for a button entity, shown as Default (Press).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsCardBackground": "Background color",
+  "@nativeDashboardsCardBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "settingNativeDashboardsUiScaleTitle": "UI scale",
+  "@settingNativeDashboardsUiScaleTitle": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Setting under Sizing in Settings > Native Dashboards > User Interface: the size of everything on native dashboards, as a percentage.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsUiScaleDescription": "Size of everything on native dashboards.",
+  "@settingNativeDashboardsUiScaleDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below UI scale.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsTextScaleDescription": "Size of the text on native dashboards.",
+  "@settingNativeDashboardsTextScaleDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below Text scale in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "nativeDashboardsSizing": "Sizing",
+  "@nativeDashboardsSizing": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Heading of the group with UI scale and Text scale in Settings > Native Dashboards > User Interface.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "compassKindNativeDashboard": "Native dashboard",
+  "@compassKindNativeDashboard": {
+    "context": "Settings:Navigation",
+    "description": "A kind of Compass view: one of the kiosk's native dashboards, which the app draws without a WebView.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "compassKindNativeDashboardHint": "As many as the layout has room for",
+  "@compassKindNativeDashboardHint": {
+    "context": "Settings:Navigation",
+    "description": "Hint under the native dashboard choice: unlike the other kinds, a layout holds several, each dashboard once.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "nativeDashboardsCoverOpens": "Opens",
+  "@nativeDashboardsCoverOpens": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensLeft": "To the left",
+  "@nativeDashboardsOpensLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: one panel that gathers to the left.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensRight": "To the right",
+  "@nativeDashboardsOpensRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: one panel that gathers to the right.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensBoth": "To both sides",
+  "@nativeDashboardsOpensBoth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: two panels that part in the middle, as curtains.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensUp": "Upward",
+  "@nativeDashboardsOpensUp": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: it rolls up, as a blind.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsOpensDown": "Downward",
+  "@nativeDashboardsOpensDown": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Opens: it goes down to open, as a top-down blind.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsCreatedOn": "Created on",
+  "@nativeDashboardsCreatedOn": {
+    "context": "Native Dashboards:Editor",
+    "description": "In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDiscardTitle": "Discard changes?",
+  "@nativeDashboardsDiscardTitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the dialog that confirms discarding every change made in the native dashboard editor.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDiscardRevertMessage": "Reverts all changes done to the dashboard on this edit session.",
+  "@nativeDashboardsDiscardRevertMessage": {
+    "context": "Native Dashboards:Editor",
+    "description": "Message of the dialog that confirms discarding every change made in the native dashboard editor.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsDiscard": "Discard",
+  "@nativeDashboardsDiscard": {
+    "context": "Native Dashboards:Editor",
+    "description": "The confirming button of the dialog that discards every change made in the native dashboard editor.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowProtocol": "Show protocol",
+  "@nativeDashboardsShowProtocol": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSnapshot": "Snapshot",
+  "@nativeDashboardsSnapshot": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowFullScreenButton": "Show full screen button",
+  "@nativeDashboardsShowFullScreenButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in a native dashboard Camera card's settings, on by default: shows a button on the card that opens the camera full screen in the camera view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFullScreen": "Full screen",
+  "@nativeDashboardsFullScreen": {
+    "context": "Native Dashboards:Editor",
+    "description": "The accessibility label of the button on a native dashboard Camera card that opens the camera full screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "nativeDashboardsDiscardChangedElsewhere": "Discard is not available because this dashboard was also changed elsewhere during this edit session.",
+  "@nativeDashboardsDiscardChangedElsewhere": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowArtworkBackground": "Show artwork as background",
+  "@nativeDashboardsShowArtworkBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsSkin": "Skin",
+  "@nativeDashboardsSkin": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "The name of the setting that picks how native dashboards look and sound, Default, Glass or Notebook, of its group on the User Interface page of Settings > Native Dashboards, and of the Background choice that keeps the skin's own background. A skin changes the whole look of the cards, not light or dark, which the app calls its theme. Use the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingsMenuNativeDashboardsSkinSummary": "Skin, haptics and tap sounds",
+  "@settingsMenuNativeDashboardsSkinSummary": {
+    "context": "Settings:Native Dashboards",
+    "description": "Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUserInterfaceSkinHint": "Skin, sizing, haptics and tap sounds",
+  "@nativeDashboardsUserInterfaceSkinHint": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsTapSoundSkinDescription": "Play the skin's tap sound when buttons, sliders and dials on native dashboards are used.",
+  "@settingNativeDashboardsTapSoundSkinDescription": {
+    "context": "Settings:Native Dashboards",
+    "description": "Help below the Play tap sounds setting of native dashboards. The sound comes from the dashboard skin (Default, Glass or Notebook).",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundSkinDescription": "What lies behind the cards: the skin's own, a color or an image.",
+  "@settingNativeDashboardsBackgroundSkinDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "nativeDashboardsMarkdown": "Markdown",
+  "@nativeDashboardsMarkdown": {
+    "context": "Native Dashboards:Editor",
+    "description": "The name of Home Assistant's Markdown card in the native dashboard card picker and its settings title: text written in Markdown, with Home Assistant templates in it. Markdown is a product name and usually stays as is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMarkdownHint": "Text with Markdown and Home Assistant templates.",
+  "@nativeDashboardsMarkdownHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Markdown card shows, under its name in the native dashboard card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateCard": "Template",
+  "@nativeDashboardsTemplateCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "The name of the Template card in the native dashboard card picker and its settings title: a card whose icon and lines come from Home Assistant templates, as the Mushroom template card. Use the word Home Assistant uses for templates.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateCardHint": "An icon and two lines from Home Assistant templates.",
+  "@nativeDashboardsTemplateCardHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Template card shows, under its name in the native dashboard card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsContent": "Content",
+  "@nativeDashboardsContent": {
+    "context": "Native Dashboards:Editor",
+    "description": "A field in the Markdown card's settings: the text the card shows, in Markdown with Home Assistant templates.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsPrimaryInfo": "Primary info",
+  "@nativeDashboardsPrimaryInfo": {
+    "context": "Native Dashboards:Editor",
+    "description": "A field in the Template card's settings: the template for the card's first, larger line. Pairs with Secondary info.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsBadgeIcon": "Badge icon",
+  "@nativeDashboardsBadgeIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "A field in the Template card's settings: the icon of the small badge on the corner of the card's icon.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsBadgeColor": "Badge color",
+  "@nativeDashboardsBadgeColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "A field in the Template card's settings: the color of the small badge on the corner of the card's icon.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowCardBackground": "Show card background",
+  "@nativeDashboardsShowCardBackground": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in the Markdown card's settings, on by default. Off, the text shows on the dashboard with no card behind it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsWrapSecondaryInfo": "Wrap secondary info",
+  "@nativeDashboardsWrapSecondaryInfo": {
+    "context": "Native Dashboards:Editor",
+    "description": "A switch in the Template card's settings: lets the second line run over several lines instead of being cut short.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsChooseTemplate": "Choose a template",
+  "@nativeDashboardsChooseTemplate": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the picker Start from template opens when plugins offer templates besides the built-in Home.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsUseTemplateSkin": "Use the {skin} skin?",
+  "@nativeDashboardsUseTemplateSkin": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the question after a dashboard is made from a plugin's template that comes with a skin of its own. {skin} is the skin's name, such as Neon.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "skin": {
+        "type": "String",
+        "example": "Neon"
+      }
+    }
+  },
+  "nativeDashboardsUseTemplateSkinText": "This dashboard is made for it. The skin applies to all native dashboards.",
+  "@nativeDashboardsUseTemplateSkinText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the question whether to switch the Skin setting to the skin a new dashboard's template is made for.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardMoreInfoFailed": "This could not be shown. Tap to close.",
+  "@nativeDashboardMoreInfoFailed": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Shown in place of a native dashboard card's more info dialog when the dialog could not be drawn. A tap anywhere closes it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Card more info dialog"
+      ]
+    }
+  },
+  "nativeDashboardsUseSkin": "Use skin",
+  "@nativeDashboardsUseSkin": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button that switches the Skin setting to the skin a new dashboard's template is made for.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplatesBuiltIn": "Built-in",
+  "@nativeDashboardsTemplatesBuiltIn": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Heading over the templates that come with the app in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplatesPlugins": "Plugins",
+  "@nativeDashboardsTemplatesPlugins": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Heading over the templates plugins offer in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateFromPlugin": "From {plugin}",
+  "@nativeDashboardsTemplateFromPlugin": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Line under a template in the Start from template picker naming the plugin that offers it. {plugin} is the plugin's name, such as Skin Lab.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "plugin": {
+        "type": "String",
+        "example": "Skin Lab"
+      }
+    }
+  },
+  "nativeDashboardsTemplateTablet": "Tablet (1920x1080)",
+  "@nativeDashboardsTemplateTablet": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for tablets in the Start from template picker. Keep 1920x1080, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateTabletHint": "An overview with a camera, lights by room and climate.",
+  "@nativeDashboardsTemplateTabletHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in tablet template has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateSmall": "Small screen (1280x800)",
+  "@nativeDashboardsTemplateSmall": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for 8 inch screens such as the Echo Show 8 in the Start from template picker. Keep 1280x800, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateSmallHint": "Fewer, larger cards for an 8 inch screen.",
+  "@nativeDashboardsTemplateSmallHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in template for 8 inch screens has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateExtraSmall": "Extra small screen (960x480)",
+  "@nativeDashboardsTemplateExtraSmall": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Name of the built-in template for 5 inch screens such as the Echo Show 5 in the Start from template picker. Keep 960x480, the screen's size in pixels.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTemplateExtraSmallHint": "The essentials in a few large cards for a 5 inch screen.",
+  "@nativeDashboardsTemplateExtraSmallHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "What the built-in template for 5 inch screens has, under its name in the Start from template picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsIntro": "Native dashboards are drawn directly by Kiosk Satellite with no WebView in between, so they open fast and scroll smoothly, even on slower devices.",
+  "@nativeDashboardsIntro": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Introduction at the top of the Native Dashboards page, on the device and in the remote admin.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsNameStep": "Name the dashboard",
+  "@nativeDashboardsNameStep": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the second step of the Start from template wizard, where the new dashboard gets its name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsAfterCreating": "After creating the dashboard:",
+  "@nativeDashboardsAfterCreating": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the last step of the Start from template wizard, above the things to do once the dashboard is made.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSetDefaultCheck": "Set as default dashboard",
+  "@nativeDashboardsSetDefaultCheck": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Checkbox in the last step of the Start from template wizard: the new dashboard becomes the one the kiosk shows, the start dashboard in Classic navigation or a Compass view.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEditCheck": "Edit dashboard",
+  "@nativeDashboardsEditCheck": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Checkbox in the last step of the Start from template wizard in the remote admin: opens the new dashboard in the editor.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSetAsDefault": "Set as default",
+  "@nativeDashboardsSetAsDefault": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Menu item of a native dashboard in the dashboard list: makes it the one the kiosk shows, the start dashboard in Classic navigation or a Compass view, and shows it.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDefaultSet": "{name} is the default dashboard now.",
+  "@nativeDashboardsDefaultSet": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Message after a native dashboard is set as the default. {name} is the dashboard's name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
+    }
+  },
+  "nativeDashboardsCompassFull": "Compass has no free spot for the dashboard. Remove a view from its layout first.",
+  "@nativeDashboardsCompassFull": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error when a native dashboard cannot be set as the default because every side of the Compass layout is full and it holds no dashboard view to replace.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsOpenedTitle": "Opened on the kiosk",
+  "@nativeDashboardsOpenedTitle": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsKioskEditing": "{name} is open in the kiosk's editor. Tap Done or Discard there first.",
+  "@nativeDashboardsKioskEditing": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error the remote admin shows when a click on a dashboard in the list cannot open it on the kiosk because the kiosk's own dashboard editor is open. {name} is the name of the dashboard in the editor.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
+    }
+  },
+  "nativeDashboardsOpenedText": "{name} is showing on the kiosk now.",
+  "@nativeDashboardsOpenedText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk. {name} is the dashboard's name.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living Room"
+      }
+    }
+  },
+  "nativeDashboardsImport": "Import from file",
+  "@nativeDashboardsImport": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Row after Start from template that makes a native dashboard from a file someone exported. Also the title of the name dialog that follows.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExport": "Export as file",
+  "@nativeDashboardsExport": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Item of a native dashboard's menu that saves it as a file to share or keep.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportTitle": "Include entity IDs?",
+  "@nativeDashboardsExportTitle": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the question before a native dashboard is exported as a file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportText": "Include them to bring this dashboard back as it is, on your own kiosks or from a backup. Leave them out to share it. Each card then only says what kind of entity it needs, so whoever imports it fills it from their own home. Names and headings you typed stay in the file either way.",
+  "@nativeDashboardsExportText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the question before a native dashboard is exported: whether the file keeps the Home Assistant entity IDs.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportInclude": "Include",
+  "@nativeDashboardsExportInclude": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the export question that keeps the entity IDs in the file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExportLeaveOut": "Leave out",
+  "@nativeDashboardsExportLeaveOut": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the export question that leaves the entity IDs out of the file, for sharing.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsExported": "Dashboard exported",
+  "@nativeDashboardsExported": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Message after a native dashboard was saved as a file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportTitle": "Use the entity IDs in the file?",
+  "@nativeDashboardsImportTitle": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the question when an imported dashboard file has Home Assistant entity IDs.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportText": "Use them for a dashboard from this home. Pick from this home to fill its cards with your own entities instead.",
+  "@nativeDashboardsImportText": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Text of the question whether an imported dashboard keeps the entity IDs in its file or is filled with this home's entities.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportUse": "Use them",
+  "@nativeDashboardsImportUse": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button that imports a dashboard with the entity IDs in its file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportPick": "Pick from this home",
+  "@nativeDashboardsImportPick": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button that imports a dashboard and fills its cards with this home's entities, as Start from template does.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportBadFile": "This file is not a Kiosk Satellite dashboard.",
+  "@nativeDashboardsImportBadFile": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error when the picked file is not a dashboard exported by Kiosk Satellite.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportNewerFile": "This dashboard comes from a newer Kiosk Satellite. Update the app to import it.",
+  "@nativeDashboardsImportNewerFile": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Error when a dashboard file was written by a newer version of the app.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsImportMissingPlugins": "Some cards need plugins that are not installed: {plugins}",
+  "@nativeDashboardsImportMissingPlugins": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Warning after importing a dashboard whose cards or skin come from plugins this kiosk does not have. {plugins} is a comma separated list of plugin IDs.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "plugins": {
+        "type": "String",
+        "example": "wall-panels"
+      }
+    }
+  },
+  "nativeDashboardsFromTemplateEntitiesHint": "Using your Home Assistant entities and adapted to the screen.",
+  "@nativeDashboardsFromTemplateEntitiesHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Second line of the Start from template row.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsImportFileHint": "Upload a previously exported dashboard.",
+  "@nativeDashboardsImportFileHint": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Second line of the Import from file row.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   }
 }

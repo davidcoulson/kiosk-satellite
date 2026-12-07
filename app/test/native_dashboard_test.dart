@@ -1,22 +1,45 @@
+import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/card_picture.dart';
+import 'package:kiosk_satellite/ui/resized_image.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/clock_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_editor.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
+import 'package:kiosk_satellite/ui/mdi_icon.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/more_info.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/extra_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
 /// The office panel of the Echo Show 5, as a native dashboard.
@@ -57,7 +80,12 @@ Map<String, Object?> officeDoc() => {
         },
         {
           'cards': [
-            {'type': 'heading', 'heading': 'Covers'},
+            {
+              'type': 'heading',
+              'heading': 'Covers',
+              'heading_style': 'subtitle',
+              'alignment': 'end',
+            },
             {
               'type': 'tile',
               'entity': 'cover.office_curtains',
@@ -110,6 +138,9 @@ class _FakeSocket extends DashboardHaSocket {
   final calls = <String>[];
   Set<String> watched = const {};
 
+  /// Whether calls reach Home Assistant.
+  bool reachable = true;
+
   @override
   void watch(Set<String> ids) => watched = ids;
 
@@ -134,8 +165,58 @@ class _FakeSocket extends DashboardHaSocket {
         {'area_id': 'office', 'name': 'Study'},
       ],
     },
+    // Two readings an hour apart for each entity asked about.
+    'history/history_during_period' => {
+      'success': true,
+      'result': {
+        for (final id in message['entity_ids'] as List)
+          '$id': [
+            {
+              's': '20',
+              'lu': DateTime.now().millisecondsSinceEpoch / 1000 - 3600,
+            },
+            {'s': '22', 'lu': DateTime.now().millisecondsSinceEpoch / 1000},
+          ],
+      },
+    },
     _ => null,
   };
+
+  /// The forecast subscription's events go here.
+  void Function(Map event)? forecastEvents;
+
+  /// The templates cards subscribed to, by template, with where their
+  /// results and errors go.
+  final templates =
+      <String, (void Function(Map) onEvent, void Function(String)? onError)>{};
+  final unsubscribed = <int>[];
+  int _handles = 1;
+  final _templateOf = <int, String>{};
+
+  @override
+  int subscribe(
+    Map<String, Object?> message,
+    void Function(Map) onEvent, {
+    void Function(String error)? onError,
+  }) {
+    if (message['type'] == 'weather/subscribe_forecast') {
+      forecastEvents = onEvent;
+    }
+    final handle = ++_handles;
+    if (message['type'] == 'render_template') {
+      final template = '${message['template']}';
+      templates[template] = (onEvent, onError);
+      _templateOf[handle] = template;
+    }
+    return handle;
+  }
+
+  @override
+  void unsubscribe(int handle) {
+    unsubscribed.add(handle);
+    final template = _templateOf.remove(handle);
+    if (template != null) templates.remove(template);
+  }
 
   @override
   Future<bool> callService(
@@ -150,7 +231,7 @@ class _FakeSocket extends DashboardHaSocket {
         if (data.isNotEmpty) '$data',
       ].join(' '),
     );
-    return true;
+    return reachable;
   }
 }
 
@@ -255,6 +336,32 @@ void main() {
       expect(layoutView(view, 390, m).columns, 1);
     });
 
+    test('equal widths and the same widths set by hand lay out alike', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      DashboardView two([Object? widths]) => DashboardView.fromJson({
+        'path': 'w',
+        'max_columns': 2,
+        'column_widths': ?widths,
+        'sections': [
+          {'cards': <Object?>[]},
+          {'cards': <Object?>[]},
+        ],
+      }, 0);
+      // About what is left of a 788 wide screen beside a navigation rail:
+      // two columns narrower than 300 each, wide enough for two asked for.
+      expect(layoutView(two(), 640, m).columns, 2);
+      expect(layoutView(two([50, 50]), 640, m).columns, 2);
+      // A view left at Home Assistant's four keeps its fitting.
+      final auto = DashboardView.fromJson({
+        'path': 'a',
+        'sections': [
+          {'cards': <Object?>[]},
+          {'cards': <Object?>[]},
+        ],
+      }, 0);
+      expect(layoutView(auto, 640, m).columns, 1);
+    });
+
     test('places cards inside their section without overlap', () {
       final layout = layoutView(
         view,
@@ -275,6 +382,223 @@ void main() {
       expect(rects[0].height, 40);
       expect(rects[1].height, 56 * 2 + 8);
     });
+    test('keeps the view margins from the screen edges', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      final doc = officeDoc();
+      final views = (doc['views'] as List).cast<Map<String, Object?>>();
+      views.first['margins'] = {'left': 40, 'right': 0, 'bottom': 24};
+      final own = NativeDashboard.fromJson(doc).view(null);
+      final usual = layoutView(view, 1280, m);
+      final layout = layoutView(own, 1280, m);
+      final lefts = layout.cards.map((p) => p.rect.left);
+      expect(lefts.reduce(math.min), 40);
+      final rights = layout.cards.map((p) => p.rect.right);
+      expect(rights.reduce(math.max), closeTo(1280, .01));
+      final bottom = layout.cards.map((p) => p.rect.bottom).reduce(math.max);
+      expect(layout.height, closeTo(bottom + 24, .01));
+      // Left out, a side keeps the usual room, and edit mode keeps the
+      // margin inside its spread.
+      expect(own.margin('top'), isNull);
+      expect(m.edge(own, 'top'), m.gap);
+      expect(usual.cards.map((p) => p.rect.left).reduce(math.min), m.padding);
+      expect(
+        layoutView(
+          own,
+          1280,
+          m.editing,
+        ).cards.map((p) => p.rect.left).reduce(math.min),
+        40 + m.editing.spread,
+      );
+    });
+
+    test('flows each section to the top of the shortest column', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> section(int rows, {int span = 1}) => {
+        if (span > 1) 'column_span': span,
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'grid_options': {'columns': 12, 'rows': rows},
+          },
+        ],
+      };
+      ViewLayout lay(List<Map<String, Object?>> sections) => layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {'path': 'v', 'max_columns': 2, 'sections': sections},
+          ],
+        }).views.single,
+        1280,
+        m,
+      );
+      // A short section and a tall one side by side: the third flows right
+      // under the short one, not under the tall one.
+      final s = lay([section(1), section(4), section(1)]).sections;
+      expect(s[2].left, s[0].left);
+      expect(s[2].top, s[0].bottom + m.sectionGap);
+      expect(s[2].top, lessThan(s[1].bottom));
+      // A section across both columns starts under the taller of them.
+      final w = lay([section(1), section(4), section(1, span: 2)]).sections;
+      expect(w[2].top, w[1].bottom + m.sectionGap);
+    });
+
+    test('a header and a footer take the full width', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> band(String type) => {
+        'cards': [
+          {'type': type, 'entity': 'light.a', 'heading': 'Home'},
+        ],
+      };
+      final layout = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 2,
+              'header': band('heading'),
+              'footer': band('tile'),
+              'sections': [
+                {
+                  'cards': [
+                    {'type': 'tile', 'entity': 'light.a'},
+                  ],
+                },
+                {
+                  'cards': [
+                    {'type': 'tile', 'entity': 'light.a'},
+                  ],
+                },
+              ],
+            },
+          ],
+        }).views.single,
+        1280,
+        m,
+      );
+      final header = layout.header!, footer = layout.footer!;
+      expect(header.width, 1280 - 2 * m.padding);
+      expect(footer.width, header.width);
+      expect(layout.sections.every((s) => s.top > header.bottom), isTrue);
+      expect(layout.sections.every((s) => s.bottom < footer.top), isTrue);
+    });
+
+    test("keeps a section in its column, at the view's own widths", () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      Map<String, Object?> section(int? column) => {
+        'column': ?column,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a'},
+        ],
+      };
+      final layout = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'column_widths': [28, 44, 28],
+              'sections': [section(2), section(2), section(null)],
+            },
+          ],
+        }).views.single,
+        1280,
+        m,
+      );
+      expect(layout.ownColumns, isTrue);
+      final w = layout.columnWidths;
+      expect(w[1] / w[0], closeTo(44 / 28, .01));
+      // Both pinned sections stand in the last column, one under the
+      // other, and the unpinned one flows to the shortest, the first.
+      expect(layout.sectionColumns, [2, 2, 0]);
+      expect(layout.sections[1].top, greaterThan(layout.sections[0].top));
+      expect(layout.sections[2].left, layout.columnLefts[0]);
+      // Too narrow for its widths, the view takes equal columns.
+      final narrow = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'column_widths': [28, 44, 28],
+              'sections': [section(2)],
+            },
+          ],
+        }).views.single,
+        700,
+        m,
+      );
+      expect(narrow.ownColumns, isFalse);
+      // The editor keeps them, narrower, so a panel beside it does not
+      // shuffle the sections.
+      final kept = layoutView(
+        NativeDashboard.fromJson({
+          'schema': 1,
+          'id': 'grid',
+          'path': 'grid',
+          'title': 'Grid',
+          'views': [
+            {
+              'path': 'v',
+              'max_columns': 3,
+              'column_widths': [28, 44, 28],
+              'sections': [section(2)],
+            },
+          ],
+        }).views.single,
+        700,
+        m,
+        keepColumns: true,
+      );
+      expect(kept.ownColumns, isTrue);
+      expect(kept.sectionColumns, [2]);
+    });
+  });
+
+  test('card options size buttons, tiles and pictures', () {
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    DashboardCard card(Map<String, Object?> c) =>
+        DashboardCard.fromJson(c, 'c');
+    expect(buttonHeight(card({'type': 'button'}), m), 84);
+    expect(
+      buttonHeight(card({'type': 'button', 'layout': 'horizontal'}), m),
+      m.rowHeight,
+    );
+    expect(
+      buttonHeight(card({'type': 'button', 'show_state': true}), m),
+      greaterThan(84),
+    );
+    expect(card({'type': 'tile', 'vertical': true}).grid.rows, 2);
+    expect(card({'type': 'picture-entity'}).autoHeight, isTrue);
+    expect(pictureAspectRatio(card({'type': 'picture-entity'})), 16 / 9);
+    expect(
+      pictureAspectRatio(
+        card({'type': 'picture-entity', 'aspect_ratio': '4:3'}),
+      ),
+      4 / 3,
+    );
+    expect(
+      pictureAspectRatio(
+        card({'type': 'picture-entity', 'aspect_ratio': '50%'}),
+      ),
+      2,
+    );
   });
 
   test('a dial reads a touch along its 270 degree ring', () {
@@ -291,12 +615,35 @@ void main() {
     expect(dialTouchOnRing(const Offset(100, 100), 200, 14), isFalse);
   });
 
-  test('the dial cards take the sizes Home Assistant gives them', () {
+  test('the light and thermostat cards take their sizes', () {
     final cards = NativeDashboard.fromJson(
       dialsDoc(),
     ).view(null).sections.first.cards;
-    expect(cards[0].grid, (columns: 6, rows: 4));
+    // The Light card spans the section and sizes itself to its rows.
+    expect(cards[0].grid.columns, 12);
+    expect(cards[0].autoHeight, isTrue);
     expect(cards[1].grid, (columns: 12, rows: 5));
+  });
+
+  testWidgets('cards name their colors as Home Assistant tiles do', (
+    tester,
+  ) async {
+    late DashboardTheme t;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            t = DashboardTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(t.namedColor('red'), isNotNull);
+    expect(t.namedColor('#112233'), const Color(0xFF112233));
+    expect(t.namedColor('state'), isNull);
+    expect(t.namedColor(null), isNull);
+    expect(t.namedColor('primary'), t.primary);
   });
 
   testWidgets('the Default controls keep their corners', (tester) async {
@@ -353,10 +700,79 @@ void main() {
     }
   });
 
+  test('a narrow Glance card takes more lines, not narrower entities', () {
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    final card = DashboardCard.fromJson({
+      'type': 'glance',
+      'columns': 5,
+      'entities': ['a.1', 'a.2', 'a.3', 'a.4', 'a.5', 'a.6'],
+    }, 'g/0');
+    expect(glanceColumns(card, 1000, m), 5);
+    final narrow = glanceColumns(card, 300, m);
+    expect(narrow, lessThan(5));
+    expect(
+      glanceHeight(card, 300, m),
+      greaterThan(glanceHeight(card, 1000, m)),
+    );
+  });
+
+  test('an Entities card is as tall as its lines unless it sets rows', () {
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    final card = DashboardCard.fromJson({
+      'type': 'entities',
+      'entities': ['light.a', 'lock.b', 'sensor.c'],
+    }, 'e/0');
+    expect(card.autoHeight, isTrue);
+    expect(
+      cardAutoHeight(card, 400, m),
+      2 * (m.inset - 6) + 3 * entityLineHeight(m),
+    );
+    final fixed = DashboardCard.fromJson({
+      'type': 'entities',
+      'entities': ['light.a'],
+      'grid_options': {'rows': 4},
+    }, 'e/1');
+    expect(fixed.autoHeight, isFalse);
+  });
+
+  testWidgets('a dock tap that slides past Android\'s slop still counts', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            gestureSettings: DeviceGestureSettings(touchSlop: 8),
+          ),
+          child: Builder(
+            builder: (context) => withTapSlop(
+              context,
+              24,
+              Center(
+                child: SizedBox.square(
+                  dimension: 100,
+                  child: Material(child: InkWell(onTap: () => taps++)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final at = tester.getCenter(find.byType(InkWell));
+    final gesture = await tester.startGesture(at);
+    await gesture.moveBy(const Offset(14, 6));
+    await gesture.up();
+    await tester.pump();
+    expect(taps, 1);
+  });
+
   group('the screen', () {
     late Directory dir;
     late NativeDashboardManager manager;
     late _FakeSocket socket;
+    late CommandRegistry commands;
 
     setUpAll(() async {
       final font = FontLoader('Rubik')
@@ -368,9 +784,10 @@ void main() {
       dir = await Directory.systemTemp.createTemp('native-dashboards');
       final log = Logger();
       socket = _FakeSocket(log);
+      commands = CommandRegistry(log);
       manager = NativeDashboardManager(
         EventBus(),
-        CommandRegistry(log),
+        commands,
         log,
         baseUrl: () => '',
         token: () => '',
@@ -427,6 +844,15 @@ void main() {
       expect(find.text('Cove'), findsOneWidget);
       expect(find.text('80%'), findsOneWidget);
       expect(find.text('Closed'), findsOneWidget);
+      // A subtitle heading is smaller and in the secondary text color.
+      final title = tester.widget<Text>(find.text('Lights')).style!;
+      final subtitle = tester.widget<Text>(find.text('Covers')).style!;
+      expect(subtitle.fontSize, lessThan(title.fontSize!));
+      expect(subtitle.color, isNot(title.color));
+      // An end aligned heading sits at the right of its section.
+      final covers = tester.getRect(find.text('Covers'));
+      final cards = tester.getRect(find.text('Closed'));
+      expect(covers.right, greaterThan(cards.right));
       await tester.tapAt(tester.getCenter(find.text('Cove')));
       await tester.tap(find.text('Bright'));
       await tester.tap(find.bySemanticsLabel('Close').first);
@@ -452,6 +878,28 @@ void main() {
       manager.setHomeLink('https://ha.example/lovelace/0');
       expect(manager.homeLinked, isFalse);
       expect(socket.watched, isEmpty);
+    });
+
+    testWidgets('the start dashboard opens and edits where it is', (
+      tester,
+    ) async {
+      manager.setHomeLink('ks://dashboard/office/main');
+      // Opening it shows the start dashboard, not a second copy over it.
+      expect(manager.open('office'), isTrue);
+      expect(manager.current.value, isNull);
+      expect(manager.edit('office'), isTrue);
+      expect(manager.current.value, isNull);
+      expect(manager.editingHome, isTrue);
+      await tester.pumpWidget(
+        MaterialApp(home: NativeDashboardHome(manager: manager)),
+      );
+      expect(find.text('Done'), findsOneWidget);
+      await manager.finishEditing();
+      await tester.pump();
+      expect(find.text('Done'), findsNothing);
+      expect(manager.current.value, isNull);
+      expect(find.byType(NativeDashboardScreen), findsOneWidget);
+      manager.setHomeLink('');
     });
 
     Future<void> pumpScreen(WidgetTester tester, Size size) async {
@@ -501,6 +949,132 @@ void main() {
           'a': {'current_position': 40, 'supported_features': 15},
         },
       },
+    });
+
+    test('Open on kiosk says why while the kiosk editor is open', () async {
+      manager.edit('office');
+      final r = await commands.execute('openNativeDashboard', {
+        'path': 'office',
+      });
+      expect(r.ok, isFalse);
+      expect(r.error, 'kiosk_editing: Office');
+      manager.editor.value = null;
+      final again = await commands.execute('openNativeDashboard', {
+        'path': 'office',
+      });
+      expect(again.ok, isTrue);
+    });
+
+    test('the Home Assistant status speaks for native dashboards while no '
+        'dashboard page is in use', () async {
+      Future<Object?> status() async =>
+          ((await commands.execute('nativeDashboardStatus', {})).data
+              as Map)['home'];
+      // A Home Assistant page in use: its own filter check answers.
+      manager.pageInUse = () => true;
+      expect(await status(), isNull);
+      // No page, as in Compass with only native views: the dashboard on
+      // screen, or none between views.
+      manager.pageInUse = () => false;
+      expect(await status(), {
+        'title': null,
+        'path': null,
+        'connected': false,
+        'entities': 0,
+      });
+      expect(manager.open('office'), isTrue);
+      final open = await status() as Map;
+      expect(open['path'], 'office');
+      expect(open['entities'], greaterThan(0));
+    });
+
+    testWidgets('more info opens at a dashboard UI scale other than 100%', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      manager.open('office');
+      seedStates();
+      manager.uiScale.value = 1.25;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          // As the kiosk screen sets it: the scale over the layer.
+          home: Stack(
+            fit: StackFit.expand,
+            children: [
+              DashboardUiScale(
+                manager: manager,
+                child: NativeMoreInfoLayer(manager: manager),
+              ),
+            ],
+          ),
+        ),
+      );
+      manager.moreInfo.value = 'light.office_cove_lights';
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Cove lights'), findsOneWidget);
+    });
+
+    testWidgets('an on and off light shows one toggle, as Home Assistant '
+        'does', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      manager.open('office');
+      manager.entities.applyCompressed({
+        'a': {
+          'light.hall_lamp': {
+            's': 'off',
+            'a': {
+              'friendly_name': 'Hall lamp',
+              'supported_color_modes': ['onoff'],
+              'color_mode': null,
+            },
+          },
+        },
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Stack(
+            fit: StackFit.expand,
+            children: [NativeMoreInfoLayer(manager: manager)],
+          ),
+        ),
+      );
+      manager.moreInfo.value = 'light.hall_lamp';
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // The toggle alone: no power button under it.
+      final toggle = find.bySemanticsLabel('Turn on');
+      expect(toggle, findsOneWidget);
+      final box = tester.getRect(toggle);
+      expect(box.height, greaterThan(box.width));
+      // A tap on either half turns it the other way.
+      await tester.tapAt(box.topCenter + const Offset(0, 20));
+      await tester.tapAt(box.bottomCenter - const Offset(0, 20));
+      // A swipe down turns it off, a swipe up on.
+      await tester.flingFrom(box.center, const Offset(0, 120), 800);
+      await tester.flingFrom(box.center, const Offset(0, -120), 800);
+      expect(socket.calls, [
+        'homeassistant.turn_on light.hall_lamp',
+        'homeassistant.turn_on light.hall_lamp',
+        'homeassistant.turn_on light.hall_lamp',
+      ]);
+      manager.entities.applyCompressed({
+        'c': {
+          'light.hall_lamp': {
+            '+': {'s': 'on'},
+          },
+        },
+      });
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Turn off'), findsOneWidget);
+      await tester.flingFrom(box.center, const Offset(0, 120), 800);
+      expect(socket.calls.last, 'homeassistant.turn_off light.hall_lamp');
     });
 
     testWidgets('a hold opens more info, with Home Assistant words', (
@@ -639,10 +1213,18 @@ void main() {
       );
       final name = tester.widget<Text>(find.text('Curtains'));
       expect(name.style?.color, Colors.white);
-      // The dialog frosts what lies under it.
+      // The dialog is glass over a picture of the dashboard, as the cards
+      // are over one of the background: nothing reads the screen behind.
       manager.showMoreInfo('cover.office_curtains');
       await tester.pumpAndSettle();
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.byType(GlassBody),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -747,7 +1329,7 @@ void main() {
       expect(manager.editor.value!.selected, (view: 0, section: 0, card: 2));
       // The toolbar moves it up, then Undo and Redo walk the step.
       final before = cardOrder();
-      await tester.tap(find.byTooltip('Move up'));
+      await tester.tap(find.byTooltip('Move to previous'));
       await tester.pump();
       expect(cardOrder().sublist(0, 3), [
         'heading',
@@ -764,7 +1346,8 @@ void main() {
       await tester.tapAt(tester.getCenter(find.text('Cove')));
       await tester.pump();
       await tester.tap(find.byTooltip('Duplicate'));
-      await tester.pump();
+      // The copy scrolls into view, clear of the edit bar.
+      await tester.pumpAndSettle();
       expect(
         cardOrder().where((c) => c == 'light.office_cove_lights').length,
         2,
@@ -778,18 +1361,103 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('visibility conditions are set per card and dim it', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Visibility'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shown when every condition is met.'), findsOneWidget);
+      await tester.tap(find.text('Add condition'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kiosk state').last);
+      await tester.pumpAndSettle();
+      CardAt at() => manager.editor.value!.selected!;
+      Map<String, Object?> config() => manager
+          .editor
+          .value!
+          .dashboard
+          .views
+          .single
+          .sections[at().section]
+          .cards[at().card]
+          .config;
+      expect(config()['visibility'], [
+        {
+          'condition': 'kiosk_state',
+          'state': ['timer_running'],
+        },
+      ]);
+      // No timer runs: the card is hidden now, dimmed in edit mode.
+      expect(find.text('Hidden now'), findsOneWidget);
+      await tester.tap(find.byTooltip('Remove').last);
+      await tester.pumpAndSettle();
+      expect(config().containsKey('visibility'), isFalse);
+      expect(find.text('Hidden now'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Preview as shows what the conditions show for others', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      manager.people = () => [(id: 'ana', name: 'Ana')];
+      final doc = manager.editor.value!.doc;
+      final cards =
+          (((doc['views'] as List).single as Map)['sections'] as List).first
+              as Map;
+      ((cards['cards'] as List)[1] as Map)['visibility'] = [
+        {
+          'condition': 'person_at_kiosk',
+          'people': ['ana'],
+        },
+      ];
+      manager.editor.value!.apply(doc);
+      await pumpEditor(tester);
+      expect(find.text('Hidden now'), findsOneWidget);
+      await tester.tap(find.byTooltip('Preview as'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('As it is').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ana').last);
+      await tester.pumpAndSettle();
+      expect(manager.preview.value?.people, {'ana'});
+      await tester.tap(find.text('Done').last);
+      await tester.pumpAndSettle();
+      // As Ana, the card shows.
+      expect(find.text('Hidden now'), findsNothing);
+      // Leaving edit mode lets the preview go at once.
+      unawaited(manager.finishEditing());
+      expect(manager.preview.value, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a new card opens its settings, and Done saves it', (
       tester,
     ) async {
       manager.edit('office');
       seedStates();
       await pumpEditor(tester);
+      // Add card is in the bar's Add menu.
       await tester.tap(
         find.descendant(
           of: find.byType(DashboardEditBar),
-          matching: find.text('Add card'),
+          matching: find.byTooltip('Add'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add card').last);
+      await tester.pumpAndSettle();
+      // The Layout chip narrows the picker to the Heading card.
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Heading'));
       await tester.pumpAndSettle();
@@ -829,6 +1497,53 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'Discard changes asks first and leaves the dashboard as it was',
+      (tester) async {
+        manager.edit('office');
+        seedStates();
+        await pumpEditor(tester);
+        Finder discard() => find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.text('Discard'),
+        );
+        // Nothing to discard yet.
+        expect(
+          tester
+              .widget<TextButton>(
+                find.ancestor(of: discard(), matching: find.byType(TextButton)),
+              )
+              .onPressed,
+          isNull,
+        );
+        final before = manager.byPath('office')!.toJson();
+        final e = manager.editor.value!;
+        e.apply(removeSection(e.doc, 0, 0));
+        await tester.pump();
+        await tester.tap(discard());
+        await tester.pumpAndSettle();
+        // Cancel keeps editing, with the change.
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(manager.editor.value, same(e));
+        await tester.tap(discard());
+        await tester.pumpAndSettle();
+        expect(find.text('Discard changes?'), findsOneWidget);
+        expect(
+          find.text(
+            'Reverts all changes done to the dashboard on this edit '
+            'session.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Discard').last);
+        await tester.pumpAndSettle();
+        expect(manager.editor.value, isNull);
+        expect(manager.byPath('office')!.toJson(), before);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('the edit bar floats at the bottom and edits sections', (
       tester,
     ) async {
@@ -842,11 +1557,19 @@ void main() {
           manager.editor.value!.dashboard.views.single.sections.length;
       final before = sections();
       // Add section makes an empty one and picks it.
-      await tester.tap(find.text('Add section'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.byTooltip('Add'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add section').last);
       await tester.pumpAndSettle();
       expect(sections(), before + 1);
       expect(manager.editor.value!.selectedSection, before);
-      // Its toolbar opens its settings, where Width widens it.
+      // The tab on its outline opens its settings, where Width widens it.
+      expect(find.byTooltip('Drag to reorder'), findsNWidgets(before + 1));
       await tester.tap(find.byTooltip('Section settings').last);
       await tester.pumpAndSettle();
       expect(find.text('Width'), findsOneWidget);
@@ -856,44 +1579,1128 @@ void main() {
         manager.editor.value!.dashboard.views.single.sections.last.columnSpan,
         2,
       );
-      // Remove takes it away, and Undo brings it back.
-      await tester.tap(find.byTooltip('Close').last);
+      // Remove asks first, takes it away, and Undo brings it back.
+      await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Remove'));
-      await tester.pump();
+      expect(find.text('Remove this section?'), findsOneWidget);
+      expect(sections(), before + 1);
+      await tester.tap(find.text('Remove').last);
+      await tester.pumpAndSettle();
       expect(sections(), before);
       await tester.tap(find.byTooltip('Undo'));
       await tester.pump();
       expect(sections(), before + 1);
-      // Moving the first section down swaps the first two.
-      manager.editor.value!.selectSection(0);
+      // Undo the added section, then drag the first section by its handle
+      // to the bottom of the other column: it stands there, last.
+      await tester.tap(find.byTooltip('Undo'));
       await tester.pump();
-      final first = manager
-          .editor
-          .value!
-          .dashboard
-          .views
-          .single
-          .sections
-          .first
-          .cards
-          .first
-          .config['heading'];
-      await tester.tap(find.byTooltip('Move down'));
+      List<DashboardSection> shown() =>
+          manager.editor.value!.dashboard.views.single.sections;
+      final count = shown().length;
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byTooltip('Drag to reorder').first),
+      );
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, 30));
+      await tester.pump();
+      await gesture.moveTo(
+        tester.getCenter(find.byKey(const ValueKey('column-slot-1'))),
+      );
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(shown().length, count);
+      expect(shown().last.cards.first.config['heading'], 'Lights');
+      expect(shown().last.column, 1);
+      // Every section now stands in its own column.
+      expect(shown().every((s) => s.column != null), isTrue);
+      // A section drag leaves the column widths alone.
+      expect(
+        ((manager.editor.value!.doc['views'] as List).single
+            as Map)['column_widths'],
+        isNull,
+      );
+      // A column's slot adds a section at its bottom.
+      await tester.tap(find.byKey(const ValueKey('column-slot-0')));
+      await tester.pump();
+      expect(shown().length, count + 1);
+      expect(shown().last.column, 0);
+      // The gap between the columns drags to resize them.
+      await tester.drag(
+        find.byKey(const ValueKey('column-gap-0')),
+        const Offset(120, 0),
+      );
+      await tester.pump();
+      final widths = manager.editor.value!.dashboard.views.single.columnWidths;
+      expect(widths.first, greaterThan(.55));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the Entities card switch is drawn by the theme and toggles', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(officeDoc())) as Map)
+          .cast<String, Object?>();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'entities',
+          'entities': ['light.office_cove_lights'],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      for (final theme in const ['default', 'glass', 'notebook']) {
+        manager.themeId.value = theme;
+        await pumpScreen(tester, const Size(1280, 800));
+        expect(find.byType(Switch), findsNothing, reason: theme);
+        expect(find.byType(DashboardSwitch), findsOneWidget, reason: theme);
+      }
+      await tester.tap(find.byType(DashboardSwitch));
+      await tester.pump();
+      expect(socket.calls, ['homeassistant.toggle light.office_cove_lights']);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Glance, Picture and Badges cards draw their entities', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_name': true,
+            'entities': [
+              {'entity': 'light.office_cove_lights', 'name': 'Cove'},
+            ],
+          },
+        ],
+      };
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'glance',
+          'title': 'At a glance',
+          'entities': [
+            {'entity': 'light.office_cove_lights', 'name': 'Cove glance'},
+            {'entity': 'cover.office_curtains', 'name': 'Curtains glance'},
+          ],
+        },
+        {'type': 'picture'},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.text('At a glance'), findsOneWidget);
+      expect(find.text('Cove glance'), findsOneWidget);
+      expect(find.text('Curtains glance'), findsOneWidget);
+      // The badge's name over its state.
+      expect(find.text('Cove'), findsOneWidget);
+      // A picture with nothing to show yet.
+      expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+      // A tap on an entity of the glance opens its more info.
+      await tester.tap(find.text('Cove glance'));
+      await tester.pumpAndSettle();
+      expect(manager.moreInfo.value, 'light.office_cove_lights');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Digital clock and a Clock and weather card hide parts', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'clock',
+          'title': 'Kitchen time',
+          'show_date': true,
+          'time_format': '24',
+        },
+        {
+          'type': 'clock-weather',
+          'entity': 'weather.home',
+          'hide_clock': true,
+          'hide_forecast_section': true,
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'rainy',
+            'a': {'temperature': 21.4, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(find.text('Kitchen time'), findsOneWidget);
+      expect(
+        find.textContaining(DateFormat('HH:mm').format(DateTime.now())),
+        findsWidgets,
+      );
+      // With its clock hidden, the weather card shows the temperature now
+      // in its place, and no days ahead.
+      expect(find.text('21°C'), findsOneWidget);
+      // Sizes follow what they show.
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      DashboardCard card(Map<String, Object?> c) =>
+          DashboardCard.fromJson({'type': 'clock', ...c}, 'c/0');
+      expect(
+        clockHeight(card({'clock_size': 'large'}), m),
+        greaterThan(clockHeight(card({}), m)),
+      );
+      expect(
+        clockHeight(card({'show_date': true}), m),
+        greaterThan(clockHeight(card({}), m)),
+      );
+      DashboardCard weather(Map<String, Object?> c) =>
+          DashboardCard.fromJson({'type': 'clock-weather', ...c}, 'w/0');
+      final all = clockWeatherHeight(weather({}), m);
+      expect(
+        clockWeatherHeight(weather({'hide_forecast_section': true}), m),
+        lessThan(all),
+      );
+      expect(
+        clockWeatherHeight(
+          weather({'hide_clock': true, 'hide_weather': true}),
+          m,
+        ),
+        lessThan(all),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Mini media player plays, pauses and opens the library', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      final opened = <Map<String, Object?>>[];
+      manager.runKioskAction = (a) async {
+        opened.add(a);
+        return const CommandResult.ok();
+      };
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {'type': 'mini-media-player'},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      // Nothing playing yet, and the way into the library.
+      expect(find.text('Nothing playing'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Music Library'));
+      await tester.pump();
+      expect(opened.single['type'], 'music_library');
+      media.nowPlaying.value = {
+        'title': 'Teardrop',
+        'artist': 'Massive Attack',
+        'album': 'Mezzanine',
+        'playing': true,
+        'durationMs': 330000,
+        'positionMs': 60000,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('Massive Attack · Mezzanine'), findsOneWidget);
+      expect(find.text('Living room'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.pump();
+      expect(media.commands, ['pause', 'next']);
+      // The volume where the player takes one, and the speaker beside it
+      // mutes and unmutes.
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.pump();
+      expect(media.muted, isTrue);
+      expect(find.bySemanticsLabel('Unmute'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Unmute'));
+      await tester.pump();
+      expect(media.muted, isFalse);
+      media.nowPlaying.value = null;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'a Markdown card shows what Home Assistant renders and sizes to it',
+      (tester) async {
+        final doc = officeDoc();
+        final view = (doc['views'] as List).first as Map;
+        ((view['sections'] as List).first as Map)['cards'] = [
+          {
+            'type': 'markdown',
+            'title': 'Today',
+            'content': "Lights are {{ states('light.office_cove_lights') }}",
+          },
+          // Plain words need no Home Assistant.
+          {'type': 'markdown', 'content': 'Just **words**', 'text_only': true},
+        ];
+        await tester.runAsync(() => manager.put(doc));
+        expect(manager.open('office'), isTrue);
+        await pumpScreen(tester, const Size(1280, 800));
+        expect(socket.templates.keys, [
+          "Lights are {{ states('light.office_cove_lights') }}",
+        ]);
+        expect(find.text('Today'), findsOneWidget);
+        bool shows(String words) => find
+            .byWidgetPredicate(
+              (w) => w is RichText && w.text.toPlainText().contains(words),
+            )
+            .evaluate()
+            .isNotEmpty;
+        expect(shows('Just words'), isTrue);
+        final before = tester.getSize(find.byType(MarkdownCard).first).height;
+        socket.templates.values.single.$1({
+          'result': 'Lights are **on**\n\n- Desk\n- Cove\n- Shelf\n- Floor',
+        });
+        await tester.pump();
+        await tester.pump();
+        expect(shows('Lights are on'), isTrue);
+        expect(shows('Shelf'), isTrue);
+        // Measured once drawn: the card grew to its lines.
+        final after = tester.getSize(find.byType(MarkdownCard).first).height;
+        expect(after, greaterThan(before));
+        // An error leaves the last text, and says nothing out of edit mode.
+        socket.templates.values.single.$1({
+          'error': "UndefinedError: 'x' is undefined",
+          'level': 'ERROR',
+        });
+        await tester.pump();
+        expect(shows('Lights are on'), isTrue);
+        expect(find.textContaining('UndefinedError'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('a Template card draws its templates and opens more info', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'template',
+          'entity': 'light.office_cove_lights',
+          'icon': 'mdi:sofa',
+          'icon_color': "{{ 'amber' if is_state(entity, 'on') else 'grey' }}",
+          'primary': 'Cove',
+          'secondary': "{{ states(entity) }}",
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(socket.templates.length, 2);
+      expect(find.text('Cove'), findsOneWidget);
+      socket.templates["{{ states(entity) }}"]!.$1({'result': 'on'});
+      socket.templates["{{ 'amber' if is_state(entity, 'on') else 'grey' }}"]!
+          .$1({'result': 'amber'});
+      await tester.pump();
+      expect(find.text('on'), findsOneWidget);
+      await tester.tap(find.text('Cove'));
+      await tester.pump();
+      expect(manager.moreInfo.value, 'light.office_cove_lights');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a dock with a Navigation card switches views', (tester) async {
+      final doc = officeDoc();
+      (doc['views'] as List).add({
+        'path': 'second',
+        'title': 'Second',
+        'icon': 'mdi:sofa',
+        'sections': <Object?>[],
+      });
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      // The dock runs down the left edge and the view starts after it.
+      final office = tester.getRect(find.text('Office').first);
+      expect(office.left, lessThan(100));
+      expect(tester.getRect(find.text('Lights')).left, greaterThan(100));
+      await tester.tap(find.text('Second'));
+      await tester.pump();
+      expect(manager.viewPath.value, 'second');
+      expect(find.text('Lights'), findsNothing);
+      // On a phone the dock moves to the bottom.
+      await pumpScreen(tester, const Size(390, 844));
+      expect(tester.getRect(find.text('Second')).top, greaterThan(700));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a long view name wraps in a Navigation rail at full size', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      (doc['views'] as List).add({
+        'path': 'garden',
+        'title': 'Lawn and garden',
+        'icon': 'mdi:flower',
+        'sections': <Object?>[],
+      });
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      // Nothing scales the button down: the name keeps the size of the
+      // others and takes a second line.
+      expect(
+        find.byType(FittedBox).evaluate().where((e) {
+          return find
+              .descendant(
+                of: find.byWidget(e.widget),
+                matching: find.text('Lawn and garden'),
+              )
+              .evaluate()
+              .isNotEmpty;
+        }),
+        isEmpty,
+      );
+      final long = tester.getRect(find.text('Lawn and garden'));
+      final short = tester.getRect(find.text('Office').first);
+      expect(long.height, greaterThan(short.height * 1.8));
+      // The button below the long one is not overlapped.
+      expect(tester.takeException(), isNull);
+      // Along a bottom bar on a phone it fits too.
+      await pumpScreen(tester, const Size(390, 844));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a word wider than a narrow rail stays whole', (tester) async {
+      final doc = officeDoc();
+      (doc['views'] as List).add({
+        'path': 'fun',
+        'title': 'Entertainment',
+        'icon': 'mdi:television',
+        'sections': <Object?>[],
+      });
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'size': 60,
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(787, 393));
+      // One line, made smaller to fit, rather than broken in two.
+      final word = tester.getRect(find.text('Entertainment'));
+      final style = tester.widget<Text>(find.text('Entertainment')).style!;
+      expect(
+        word.height,
+        lessThanOrEqualTo(style.fontSize! * style.height! + .5),
+      );
+      final rail = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('Entertainment'),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      expect(word.width, lessThanOrEqualTo(rail.width));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Notebook marks the view on screen with a highlighter', (
+      tester,
+    ) async {
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.themeId.value = 'notebook';
+      expect(manager.open('office'), isTrue);
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is HighlighterPainter,
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('edit mode adds a dock and edits its cards', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      // Add dock is in the bar's Add menu.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DashboardEditBar),
+          matching: find.byTooltip('Add'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add dock'));
+      await tester.pumpAndSettle();
+      final editor = manager.editor.value!;
+      expect(editor.dashboard.docks.single.edge, 'left');
+      expect(editor.dashboard.docks.single.cards.single.type, 'navigation');
+      expect(editor.selectedDock, 0);
+      // Its settings open: the edge, the width and the order note.
+      expect(find.text('Edge'), findsOneWidget);
+      expect(find.text('Move earlier'), findsOneWidget);
+      // A tap on its card picks it, with the card toolbar.
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Office').first);
+      await tester.pump();
+      expect(editor.selected, (view: 0, section: dockSection(0), card: 0));
+      // Undo takes the dock away again.
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      expect(manager.editor.value!.dashboard.docks, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Navigation card takes buttons of its own', (tester) async {
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {'type': 'navigation'},
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final editor = manager.editor.value!;
+      editor.select((view: 0, section: dockSection(0), card: 0));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      // The view's own button to begin with, then a link added to it.
+      expect(find.text('Add button'), findsOneWidget);
+      expect(find.text("Use the dashboard's views"), findsNothing);
+      await tester.tap(find.text('Add button'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Office').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Link').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Calendar');
+      await tester.enterText(find.byType(TextField).last, 'ks://calendar');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final buttons =
+          (dockAt(manager.editor.value!.doc, 0)['cards'] as List).single as Map;
+      expect(buttons['buttons'], [
+        {
+          'icon': 'mdi:view-dashboard-outline',
+          'name': 'Office',
+          'navigation_path': 'main',
+        },
+        {
+          'icon': 'mdi:circle-outline',
+          'name': 'Calendar',
+          'navigation_path': 'ks://calendar',
+        },
+      ]);
+      // Use the dashboard's views drops them again.
+      await tester.tap(find.text("Use the dashboard's views"));
       await tester.pump();
       expect(
-        manager
-            .editor
-            .value!
-            .dashboard
-            .views
-            .single
-            .sections[1]
-            .cards
-            .first
-            .config['heading'],
-        first,
+        ((dockAt(manager.editor.value!.doc, 0)['cards'] as List).single
+            as Map)['buttons'],
+        isNull,
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a long press drags a card into another section', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      List<DashboardSection> shown() =>
+          manager.editor.value!.dashboard.views.single.sections;
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Bright')),
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      // Left of the Covers heading: the card lands before it.
+      await gesture.moveTo(
+        tester.getTopLeft(
+              find
+                  .ancestor(
+                    of: find.text('Covers'),
+                    matching: find.byType(DashboardCardView),
+                  )
+                  .first,
+            ) +
+            const Offset(8, 8),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(shown()[1].cards.first.config['name'], 'Bright');
+      expect(shown()[0].cards.length, 2);
+      expect(manager.editor.value!.selected, (view: 0, section: 1, card: 0));
+      // Undo puts it back.
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+      expect(shown()[0].cards[1].config['name'], 'Bright');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a settings panel lies over the dashboard, not beside it', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      final before = tester.getSize(find.text('Cove').first);
+      final lights = tester.getRect(
+        find
+            .ancestor(of: find.text('Bright'), matching: find.byType(CardShell))
+            .first,
+      );
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      // The cards keep their size with the panel open.
+      expect(
+        tester
+            .getRect(
+              find
+                  .ancestor(
+                    of: find.text('Bright'),
+                    matching: find.byType(CardShell),
+                  )
+                  .first,
+            )
+            .width,
+        lights.width,
+      );
+      expect(tester.getSize(find.text('Cove').first), before);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a picked card at the edge keeps its toolbar on screen', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      // Bright is the first card of the left column.
+      await tester.tapAt(tester.getCenter(find.text('Bright')));
+      await tester.pump();
+      final settings = tester.getRect(find.byTooltip('Card settings'));
+      expect(settings.left, greaterThanOrEqualTo(0));
+      expect(tester.getRect(find.byTooltip('Remove')).right, lessThan(1400));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('edit mode shows the header and footer to add cards to', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      expect(find.text('Header'), findsOneWidget);
+      expect(find.text('Footer'), findsOneWidget);
+      // The first Add card slot is the header's.
+      await tester.tap(find.text('Add card').first);
+      await tester.pumpAndSettle();
+      // The Layout chip narrows the picker to the Heading card.
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heading'));
+      await tester.pumpAndSettle();
+      final view = manager.editor.value!.dashboard.views.single;
+      expect(view.header!.cards.single.type, 'heading');
+      expect(manager.editor.value!.selected?.section, headerSection);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('View settings sets column widths in numbers', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
+      expect(find.text('50%'), findsNWidgets(2));
+      // Column 1 one step wider takes it from column 2.
+      Finder stepIn(String label, IconData icon) => find.descendant(
+        of: find
+            .ancestor(of: find.text(label), matching: find.byType(Row))
+            .first,
+        matching: find.byIcon(icon),
+      );
+      await tester.tap(stepIn('Column 1', Icons.add));
+      await tester.pump();
+      final widths = manager.editor.value!.dashboard.views.single.columnWidths;
+      expect((widths[0] * 100).round(), 51);
+      expect((widths[1] * 100).round(), 49);
+      await tester.tap(find.text('Equal widths'));
+      await tester.pump();
+      expect(
+        manager.editor.value!.dashboard.views.single.columnWidths.first,
+        .5,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the view menu adds a view and opens its settings', (
+      tester,
+    ) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      List<DashboardView> views() => manager.editor.value!.dashboard.views;
+      // The view menu sits in the edit bar even with one view.
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add view'));
+      await tester.pumpAndSettle();
+      expect(views().length, 2);
+      expect(manager.viewPath.value, views().last.path);
+      // Its settings are open: a new name and a narrower grid.
+      expect(find.text('View settings'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'Living');
+      await tester.pump();
+      expect(views().last.title, 'Living');
+      // The column settings are in the Layout group.
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find
+              .ancestor(
+                of: find.text('Max number of sections wide'),
+                matching: find.byType(Row),
+              )
+              .first,
+          matching: find.byIcon(Icons.remove),
+        ),
+      );
+      await tester.pump();
+      expect(views().last.maxColumns, 3);
+      // View order lists the views, this one marked. Dragged by its
+      // handle above the first, it goes first and its settings stay open.
+      await tester.tap(find.text('View order'));
+      await tester.pumpAndSettle();
+      final order = find.ancestor(
+        of: find.text('View order'),
+        matching: find.byType(ListView),
+      );
+      final handles = find.descendant(
+        of: order,
+        matching: find.byIcon(Icons.drag_indicator),
+      );
+      expect(handles, findsNWidgets(2));
+      final drag = await tester.startGesture(tester.getCenter(handles.last));
+      for (var i = 0; i < 8; i++) {
+        await drag.moveBy(const Offset(0, -12));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(views().first.title, 'Living');
+      expect(find.text('View settings'), findsOneWidget);
+      await tester.tap(find.text('General'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+        'Living',
+      );
+      // Remove takes it away.
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove this view?'), findsOneWidget);
+      await tester.tap(find.text('Remove').last);
+      await tester.pumpAndSettle();
+      expect(views().length, 1);
+      expect(manager.viewPath.value, views().single.path);
+      expect(tester.takeException(), isNull);
+    });
+
+    Future<void> pumpCard(
+      WidgetTester tester,
+      Map<String, Object?> config, {
+      double width = 600,
+    }) async {
+      final card = DashboardCard.fromJson(config, 'card');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: width,
+                height: 280,
+                child: DashboardCardView(
+                  card: card,
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('a mini graph draws its states, legend and history', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.inside': {
+            's': '28.24',
+            'a': {'unit_of_measurement': '°C'},
+          },
+          'sensor.outside': {
+            's': '28.1',
+            'a': {'unit_of_measurement': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'mini-graph',
+        'name': 'Temperatura',
+        'decimals': 1,
+        'align_state': 'center',
+        'entities': [
+          {'entity': 'sensor.inside', 'name': 'Interior', 'color': '#3498db'},
+          {'entity': 'sensor.outside', 'name': 'Exterior', 'color': '#c44d56'},
+        ],
+      });
+      expect(find.text('Temperatura'), findsOneWidget);
+      expect(find.textContaining('28.2'), findsOneWidget);
+      expect(find.text('Interior'), findsOneWidget);
+      expect(find.text('Exterior'), findsOneWidget);
+      final graph = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GraphPainter>()
+          .single;
+      expect(graph.lines.length, 2);
+      expect(graph.lines.first.color, const Color(0xFF3498DB));
+      expect(graph.lines.first.points.length, greaterThanOrEqualTo(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a sensor shows the decimals Home Assistant sets for it', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.soil': {
+            's': '41.45',
+            'a': {'friendly_name': 'Soil', 'unit_of_measurement': '°F'},
+          },
+          'sensor.power': {
+            's': '1234.5',
+            'a': {'friendly_name': 'Power', 'unit_of_measurement': 'W'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'entities',
+        'entities': ['sensor.soil', 'sensor.power'],
+      });
+      // Without a precision, as the state came.
+      expect(find.text('41.45 °F'), findsOneWidget);
+      expect(find.text('1,234.5 W'), findsOneWidget);
+      manager.precisions.value = {'sensor.soil': 1, 'sensor.power': 0};
+      await pumpCard(tester, {
+        'type': 'entities',
+        'entities': ['sensor.soil', 'sensor.power'],
+      });
+      expect(find.text('41.5 °F'), findsOneWidget);
+      expect(find.text('1,235 W'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a clock and weather card lists the days ahead', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'rainy',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      });
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          for (var i = 0; i < 5; i++)
+            {
+              'datetime': now.add(Duration(days: i)).toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 31,
+              'templow': 25,
+            },
+        ],
+      });
+      await tester.pump();
+      // Three days by default, each with its low and its high.
+      expect(find.text('31°C'), findsNWidgets(3));
+      expect(find.text('25°C'), findsNWidgets(3));
+      final digits = '${now.minute}'.padLeft(2, '0');
+      expect(find.textContaining(':$digits'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a narrow clock and weather card fits its rows', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      }, width: 220);
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'forecast': [
+          for (var i = 0; i < 3; i++)
+            {
+              'datetime': now.add(Duration(days: i)).toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 31,
+              'templow': 25,
+            },
+        ],
+      });
+      await tester.pump();
+      expect(find.text('31°C'), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a clock and weather card follows its clock options', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'rainy',
+            'a': {'temperature': 26.6, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '24',
+        'show_current': true,
+      });
+      final now = DateTime.now();
+      final h24 = DateFormat('HH:mm').format(now);
+      expect(find.textContaining(h24), findsOneWidget);
+      // The weather now under the clock, in Home Assistant's words.
+      expect(find.text('Rainy · 27°C'), findsOneWidget);
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '12',
+      });
+      final h12 = DateFormat('h:mm a').format(DateTime.now());
+      expect(find.text(h12, findRichText: true), findsOneWidget);
+      expect(find.text('Rainy · 27°C'), findsNothing);
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '12',
+        'hide_am_pm': true,
+      });
+      final bare = DateFormat('h:mm').format(DateTime.now());
+      expect(find.text(bare, findRichText: true), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a cover card shows the buttons the cover supports', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          // A curtain that opens and closes (1 + 2) and sets its position
+          // (4), fully open.
+          'cover.curtain': {
+            's': 'open',
+            'a': {
+              'friendly_name': 'Curtain',
+              'device_class': 'curtain',
+              'supported_features': 7,
+              'current_position': 100,
+            },
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'cover',
+        'entity': 'cover.curtain',
+        'show_buttons_control': true,
+        'show_position_control': true,
+      });
+      expect(find.text('Curtain'), findsOneWidget);
+      // No stop: the cover does not support it. Open does nothing on a
+      // fully open curtain, close closes it.
+      final icons = tester
+          .widgetList<MdiIcon>(find.byType(MdiIcon))
+          .map((i) => i.name)
+          .toList();
+      expect(icons, contains('mdi:arrow-expand-horizontal'));
+      expect(icons, contains('mdi:arrow-collapse-horizontal'));
+      expect(icons, isNot(contains('mdi:stop')));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MdiIcon && w.name == 'mdi:arrow-expand-horizontal',
+        ),
+      );
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MdiIcon && w.name == 'mdi:arrow-collapse-horizontal',
+        ),
+      );
+      await tester.pump();
+      expect(socket.calls, ['cover.close_cover cover.curtain']);
+      // The mode button passes to the position slider.
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MdiIcon && w.name == 'mdi:arrow-up-down',
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(FeatureSlider), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a camera card shows its picture and its name', (tester) async {
+      manager.cameraSnapshot = (id) =>
+          (uri: Uri.parse('http://ha.local/api/camera_proxy/$id'), token: 't');
+      manager.entities.applyCompressed({
+        'a': {
+          'camera.door': {
+            's': 'streaming',
+            'a': {'friendly_name': 'Door'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'picture-entity',
+        'entity': 'camera.door',
+        'show_state': false,
+      });
+      final image = tester.widget<Image>(find.byType(Image));
+      final provider = image.image as SizedImage;
+      expect(
+        provider.source,
+        startsWith('http://ha.local/api/camera_proxy/camera.door'),
+      );
+      expect(provider.headers, {'Authorization': 'Bearer t'});
+      // Decoded at the size it is drawn. Home Assistant is asked for a
+      // still of that size, not the camera's own.
+      final box = tester.getSize(find.byType(CardPicture));
+      final ratio = tester.view.devicePixelRatio;
+      expect(provider.width, (box.width * ratio).ceil());
+      expect(provider.height, (box.height * ratio).ceil());
+      final asked = Uri.parse(provider.source).queryParameters;
+      expect(asked['width'], '${provider.width}');
+      expect(asked['height'], '${provider.height}');
+      expect(find.text('Door'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a vertical tile stacks its icon over its name', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {'s': 'on', 'a': <String, Object?>{}},
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'tile',
+        'entity': 'light.desk',
+        'name': 'Desk',
+        'vertical': true,
+        'hide_state': true,
+      });
+      final name = tester.getRect(find.text('Desk'));
+      final disc = tester.getRect(find.byType(CardDisc));
+      expect(name.top, greaterThan(disc.bottom));
+      expect(find.text('On'), findsNothing);
+      // Centered across the card, not on its widest line at the left.
+      final card = tester.getRect(find.byType(DashboardCardView));
+      expect(disc.center.dx, moreOrLessEquals(card.center.dx, epsilon: 1));
+      expect(name.center.dx, moreOrLessEquals(card.center.dx, epsilon: 1));
       expect(tester.takeException(), isNull);
     });
 
@@ -983,40 +2790,295 @@ void main() {
       },
     });
 
-    testWidgets(
-      'the light card dims along its ring and toggles in the middle',
-      (tester) async {
-        await tester.runAsync(() => manager.put(dialsDoc()));
-        manager.open('dials');
-        seedDials();
-        await pumpScreen(tester, const Size(1280, 1000));
-        expect(find.text('80%'), findsOneWidget);
-        final ring = find.descendant(
-          of: find.byType(LightDialCard),
-          matching: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is DialPainter,
+    testWidgets('the light card dims along its slider and runs its buttons', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+          .cast<String, Object?>();
+      final cards =
+          ((((doc['views'] as List).first as Map)['sections'] as List).first
+                  as Map)['cards']
+              as List;
+      cards[0] = <String, Object?>{
+        ...(cards[0] as Map).cast<String, Object?>(),
+        'toggle_entity': 'switch.adaptive',
+        'scenes': [
+          {'entity': 'scene.read', 'name': 'Read'},
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('dials');
+      seedDials();
+      manager.entities.applyCompressed({
+        'a': {
+          'switch.adaptive': {'s': 'on', 'a': <String, Object?>{}},
+          'scene.read': {'s': '2026-12-01T10:00:00', 'a': <String, Object?>{}},
+          'light.office_cove_lights': {
+            's': 'on',
+            'a': {
+              'friendly_name': 'Cove',
+              'brightness': 204,
+              'supported_color_modes': ['color_temp', 'hs'],
+              'color_temp_kelvin': 3000,
+              'min_color_temp_kelvin': 2000,
+              'max_color_temp_kelvin': 6500,
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 1000));
+      expect(find.text('Cove'), findsOneWidget);
+      expect(find.text('80%'), findsOneWidget);
+      // A drag to the middle of the slider sets half.
+      final slider = find
+          .byWidgetPredicate(
+            (w) => w is Semantics && w.properties.slider == true,
+          )
+          .first;
+      final box = tester.getRect(slider);
+      final gesture = await tester.startGesture(
+        box.centerLeft + const Offset(20, 0),
+      );
+      await tester.pump();
+      await gesture.moveTo(box.center);
+      await tester.pump();
+      expect(find.text('50%'), findsOneWidget);
+      await gesture.up();
+      await tester.pump();
+      // The power button, the extra button and a scene.
+      await tester.tap(find.bySemanticsLabel('Cove').last);
+      await tester.tap(find.text('Read'));
+      await tester.pump();
+      expect(socket.calls, [
+        'light.turn_on light.office_cove_lights {brightness_pct: 50}',
+        'homeassistant.toggle light.office_cove_lights',
+        'scene.turn_on scene.read',
+      ]);
+      // The color temperature button turns the slider warm to cool, and a
+      // tap at its middle sets the middle of the light's range.
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Color temperature'));
+      await tester.pump();
+      await tester.tapAt(tester.getRect(slider).center);
+      await tester.pump();
+      expect(socket.calls, [
+        'light.turn_on light.office_cove_lights {color_temp_kelvin: 4250}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a compact thermostat steps and sets its fan and swing', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+          .cast<String, Object?>();
+      final cards =
+          ((((doc['views'] as List).first as Map)['sections'] as List).first
+                  as Map)['cards']
+              as List;
+      cards[1] = <String, Object?>{
+        'type': 'thermostat',
+        'entity': 'climate.office',
+        'layout': 'compact',
+        'features': [
+          {'type': 'climate-fan-modes', 'style': 'icons'},
+          {'type': 'climate-swing-modes'},
+          {'type': 'climate-swing-horizontal-modes'},
+          {
+            'type': 'climate-hvac-modes',
+            'style': 'icons',
+            'hvac_modes': ['cool'],
+          },
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('dials');
+      seedDials();
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'cool',
+            'a': {
+              'friendly_name': 'Office',
+              'temperature': 21.0,
+              'current_temperature': 24.5,
+              'target_temp_step': 0.5,
+              'hvac_modes': ['off', 'cool'],
+              'fan_modes': ['auto', 'low', 'high'],
+              'fan_mode': 'auto',
+              'swing_modes': ['on', 'off'],
+              'swing_mode': 'off',
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 1000));
+      // One row: the name, the target between minus and plus.
+      expect(find.text('Office'), findsOneWidget);
+      expect(find.text('21.0°'), findsOneWidget);
+      // A fan mode row with Home Assistant's icons, a swing mode dropdown
+      // and no horizontal swing row, which this thermostat does not have.
+      // The HVAC row holds only the modes the card chose.
+      expect(find.bySemanticsLabel('Cool'), findsOneWidget);
+      expect(find.bySemanticsLabel('Off'), findsNothing);
+      // The swing mode's dropdown, under its name.
+      expect(find.text('Swing mode'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Low'));
+      await tester.tap(find.text('Off'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('On').last);
+      await tester.pumpAndSettle();
+      expect(socket.calls, [
+        'climate.set_fan_mode climate.office {fan_mode: low}',
+        'climate.set_swing_mode climate.office {swing_mode: on}',
+      ]);
+      expect(
+        NativeDashboard.fromJson(
+          doc,
+        ).views.single.sections.single.cards[1].grid.rows,
+        5,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an entity list names its entities for the editors', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
           ),
-        );
-        final box = tester.getRect(ring);
-        final r = box.width / 2 - 14 / 2 - 4;
-        // The middle toggles.
-        await tester.tapAt(box.center.translate(0, 10));
-        // A drag from the start of the ring to its top sets half.
-        final start = box.center + Offset.fromDirection(135 * 3.14159 / 180, r);
-        final gesture = await tester.startGesture(start);
-        await tester.pump();
-        await gesture.moveTo(box.center + Offset(0, -r));
-        await tester.pump();
-        expect(find.text('50%'), findsOneWidget);
-        await gesture.up();
-        await tester.pump();
-        expect(socket.calls, [
-          'homeassistant.toggle light.office_cove_lights',
-          'light.turn_on light.office_cove_lights {brightness_pct: 50}',
-        ]);
-        expect(tester.takeException(), isNull);
-      },
-    );
+        ),
+      );
+      manager.entities.applyCompressed({
+        'a': {
+          'lock.front': {
+            's': 'locked',
+            'a': {'friendly_name': 'Front Door'},
+          },
+        },
+      });
+      final rows = cardSettings(
+        context,
+        {
+          'type': 'glance',
+          'entities': ['lock.front', 'sensor.gone'],
+        },
+        h24: false,
+        manager: manager,
+      ).expand((g) => g.rows);
+      expect(rows.firstWhere((r) => r.id == 'entities').options, [
+        ('lock.front', 'Front Door'),
+        ('sensor.gone', 'sensor.gone'),
+      ]);
+      // A Glance card's entities take icons of their own, a graph's lines
+      // do not.
+      expect(rows.firstWhere((r) => r.id == 'entities').rowIcons, isTrue);
+      final graph = cardSettings(
+        context,
+        {
+          'type': 'mini-graph',
+          'entities': ['sensor.gone'],
+        },
+        h24: false,
+      ).expand((g) => g.rows).firstWhere((r) => r.id == 'entities');
+      expect(graph.toJson()['rowIcons'], false);
+    });
+
+    testWidgets('a climate mode feature picks its style and its modes', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'cool',
+            'a': {
+              'hvac_modes': ['off', 'cool', 'dry'],
+            },
+          },
+        },
+      });
+      final card = {
+        'type': 'thermostat',
+        'entity': 'climate.office',
+        'features': [
+          {'type': 'climate-hvac-modes'},
+        ],
+      };
+      final rows = cardSettings(
+        context,
+        card,
+        h24: false,
+        manager: manager,
+      ).expand((g) => g.rows);
+      SettingRow row(String id) => rows.firstWhere((r) => r.id == id);
+      // Under the feature's switch, a dropdown by default, every mode the
+      // entity has.
+      expect(
+        row('style:climate-hvac-modes').parent,
+        'feature:climate-hvac-modes',
+      );
+      expect(
+        row('modes:climate-hvac-modes').parent,
+        'feature:climate-hvac-modes',
+      );
+      expect(row('style:climate-hvac-modes').value, 'dropdown');
+      expect(row('modes:climate-hvac-modes').value, ['off', 'cool', 'dry']);
+      final icons = row('style:climate-hvac-modes').apply!('icons');
+      expect((icons['features'] as List).single, {
+        'type': 'climate-hvac-modes',
+        'style': 'icons',
+      });
+      final some = row('modes:climate-hvac-modes').apply!(['cool', 'dry']);
+      expect(((some['features'] as List).single as Map)['hvac_modes'], [
+        'cool',
+        'dry',
+      ]);
+      // All of them again follows the entity's own list.
+      final all = row('modes:climate-hvac-modes').apply!([
+        'off',
+        'cool',
+        'dry',
+      ]);
+      expect(
+        ((all['features'] as List).single as Map).containsKey('hvac_modes'),
+        isFalse,
+      );
+      // A feature turned on takes its place in the card's order.
+      final fan = row('feature:climate-fan-modes').apply!(true);
+      final swing = cardSettings(context, fan, h24: false)
+          .expand((g) => g.rows)
+          .firstWhere((r) => r.id == 'feature:climate-swing-modes')
+          .apply!(true);
+      final hvacOff = cardSettings(context, swing, h24: false)
+          .expand((g) => g.rows)
+          .firstWhere((r) => r.id == 'feature:climate-hvac-modes')
+          .apply!(false);
+      final hvacOn = cardSettings(context, hvacOff, h24: false)
+          .expand((g) => g.rows)
+          .firstWhere((r) => r.id == 'feature:climate-hvac-modes')
+          .apply!(true);
+      expect(
+        [for (final f in hvacOn['features'] as List) (f as Map)['type']],
+        ['climate-hvac-modes', 'climate-fan-modes', 'climate-swing-modes'],
+      );
+    });
 
     testWidgets('the thermostat card steps, shows what it does and sets modes', (
       tester,
@@ -1051,15 +3113,51 @@ void main() {
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 1));
+      // The HVAC modes are a dropdown unless the card asks for buttons.
       await tester.tap(
-        find.descendant(of: card, matching: find.bySemanticsLabel('Off')),
+        find.descendant(
+          of: card,
+          matching: find.byType(PopupMenuButton<String>),
+        ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Off').last);
+      await tester.pumpAndSettle();
       expect(socket.calls, [
         'climate.set_temperature climate.office {temperature: 21.5}',
         'climate.set_hvac_mode climate.office {hvac_mode: off}',
       ]);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'a thermostat step that reaches nothing shows the target again',
+      (tester) async {
+        await tester.runAsync(() => manager.put(dialsDoc()));
+        manager.open('dials');
+        seedDials();
+        socket.reachable = false;
+        await pumpScreen(tester, const Size(1280, 1000));
+        final card = find.byType(ThermostatCard);
+        await tester.tap(
+          find.descendant(of: card, matching: find.byIcon(Icons.add)),
+        );
+        await tester.pump();
+        expect(
+          find.descendant(of: card, matching: find.text('21.5°')),
+          findsOneWidget,
+        );
+        // Sent after a moment, and not answered: Home Assistant's 21.0°
+        // shows again rather than a target it never got.
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        expect(
+          find.descendant(of: card, matching: find.text('21.0°')),
+          findsOneWidget,
+        );
+        expect(manager.haUnreachable.value, isTrue);
+      },
+    );
 
     for (final size in const [
       Size(787, 393),
@@ -1071,7 +3169,7 @@ void main() {
         manager.open('dials');
         seedDials();
         await pumpScreen(tester, size);
-        expect(find.byType(LightDialCard), findsOneWidget);
+        expect(find.byType(LightCard), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -1101,5 +3199,921 @@ void main() {
       }
       tester.view.reset();
     });
+
+    testWidgets(
+      'a vector card draws, eases, reads plugin data and takes touches',
+      (tester) async {
+        const red = Color(0xFFFF0000), green = Color(0xFF00FF00);
+        final card = PluginCard.fromManifest(
+          'fans',
+          {'key': 'dial', 'name': 'Dial'},
+          {
+            'type': 'vector',
+            'view_box': [100, 100],
+            'channels': {
+              'lvl': {'follow': '=card.level', 'duration': 400},
+              'spin': {
+                'period': 1000,
+                'from': 0,
+                'to': 360,
+                'while': '=card.active',
+              },
+            },
+            'ops': [
+              {
+                'type': 'group',
+                'rotate': '=anim.spin',
+                'origin': [50, 50],
+                'ops': [
+                  {
+                    'type': 'circle',
+                    'cx': 50,
+                    'cy': 50,
+                    'r': '=10 + anim.lvl * 30',
+                    'fill': '#ff0000',
+                  },
+                ],
+              },
+              {
+                'type': 'repeat',
+                'items': '=data.dots',
+                'as': 'd',
+                'ops': [
+                  {
+                    'type': 'circle',
+                    'cx': '=d.x',
+                    'cy': 10,
+                    // Drawn each frame, as it reads a channel.
+                    'r': '=2 + anim.lvl * 0',
+                    'fill': '#00ff00',
+                  },
+                ],
+              },
+              // Still: recorded once and played back each frame.
+              {
+                'type': 'rect',
+                'x': 0,
+                'y': 0,
+                'w': 100,
+                'h': 4,
+                'fill': '#0000ff',
+              },
+              {
+                'type': 'hit',
+                'x': 0,
+                'y': 0,
+                'w': 20,
+                'h': 20,
+                'tap': {
+                  'action': 'perform-action',
+                  'perform_action': 'light.turn_off',
+                  'target': {'entity_id': '=entity.id'},
+                },
+              },
+              {
+                'type': 'hit',
+                'name': 'level',
+                'x': 0,
+                'y': 80,
+                'w': 100,
+                'h': 20,
+                'drag': {
+                  'axis': 'x',
+                  'min': 0,
+                  'max': 100,
+                  'step': 10,
+                  'on_change': {
+                    'action': 'perform-action',
+                    'perform_action': 'light.turn_on',
+                    'target': {'entity_id': '=entity.id'},
+                    'data': {'brightness_pct': '=value'},
+                  },
+                },
+              },
+            ],
+          },
+        )!;
+        dashboardPluginCards.replaceAll({card.type: card});
+        addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+        pluginCardData.set('fans', {
+          'dots': [
+            {'x': 20},
+            {'x': 80},
+          ],
+        });
+        addTearDown(() => pluginCardData.set('fans', const {}));
+        manager.entities.applyCompressed({
+          'a': {
+            'light.desk': {
+              's': 'on',
+              'a': {'brightness': 128},
+            },
+          },
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 300,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({
+                      'type': card.type,
+                      'entity': 'light.desk',
+                    }, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final drawing = find.descendant(
+          of: find.byType(VectorView),
+          matching: find.byType(CustomPaint),
+        );
+        // Half way, a radius of 25, and the plugin's two dots.
+        expect(
+          tester.renderObject(drawing),
+          paints
+            ..path(
+              color: red,
+              includes: [const Offset(50, 74)],
+              excludes: [const Offset(50, 76)],
+            )
+            ..path(color: green, includes: [const Offset(20, 10)])
+            ..path(color: green, includes: [const Offset(80, 10)])
+            ..something((method, _) => method == #drawPicture),
+        );
+        // Full brightness eases the ring out to 40.
+        manager.entities.applyCompressed({
+          'c': {
+            'light.desk': {
+              '+': {
+                'a': {'brightness': 255},
+              },
+            },
+          },
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          tester.renderObject(drawing),
+          paints..path(color: red, excludes: [const Offset(50, 89)]),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          tester.renderObject(drawing),
+          paints..path(color: red, includes: [const Offset(50, 89)]),
+        );
+        // New data from the plugin draws at once.
+        pluginCardData.set('fans', {
+          'dots': [
+            {'x': 50},
+          ],
+        });
+        await tester.pump();
+        expect(
+          tester.renderObject(drawing),
+          paints
+            ..path(color: red)
+            ..path(color: green, includes: [const Offset(50, 10)]),
+        );
+        // The view box is 300 pixels wide here: 3 to a unit.
+        final box = tester.getRect(drawing);
+        final scale = math.min(box.width, box.height) / 100;
+        Offset at(double x, double y) => Offset(
+          box.left + (box.width - 100 * scale) / 2 + x * scale,
+          box.top + (box.height - 100 * scale) / 2 + y * scale,
+        );
+        await tester.tapAt(at(10, 10));
+        expect(socket.calls.last, 'light.turn_off light.desk');
+        await tester.dragFrom(at(5, 90), Offset(66 * scale, 0));
+        await tester.pump();
+        expect(
+          socket.calls.last,
+          'light.turn_on light.desk {brightness_pct: 70.0}',
+        );
+        // Where the drawing has no hit, the card takes the tap.
+        final before = socket.calls.length;
+        await tester.tapAt(at(50, 50));
+        expect(socket.calls.length, before + 1);
+        expect(socket.calls.last, 'homeassistant.toggle light.desk');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 3));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('a texture card shows its renderer surface and feeds it', (
+      tester,
+    ) async {
+      final host = _FakeTextures();
+      cardTextureHost = host;
+      addTearDown(() => cardTextureHost = null);
+      final card = PluginCard.fromManifest(
+        'clocks',
+        {'key': 'clock', 'name': 'Clock'},
+        {
+          'type': 'texture',
+          'renderer': 'face',
+          'touch': true,
+          'args': {'level': '=card.level', 'accent': '=skin.primary'},
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      addTearDown(() => setPluginCardRenderers('clocks', const []));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 255},
+          },
+        },
+      });
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      var shown = true;
+      late StateSetter setShown;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: StatefulBuilder(
+            builder: (c, set) {
+              setShown = set;
+              return TickerMode(
+                enabled: shown,
+                child: Center(
+                  child: SizedBox(
+                    width: 200,
+                    height: 100,
+                    child: DashboardCardView(
+                      card: DashboardCard.fromJson({
+                        'type': card.type,
+                        'entity': 'light.desk',
+                      }, 'card'),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      // Nothing until the plugin publishes the renderer.
+      expect(host.calls, isEmpty);
+      setPluginCardRenderers('clocks', ['face']);
+      await tester.pump();
+      await tester.pump();
+      final create = host.calls.single;
+      expect(create, startsWith('create clocks face '));
+      expect(create, contains('{level: 1.0, accent: #'));
+      expect(find.byType(Texture), findsOneWidget);
+      // The card's size in pixels, at the screen's density.
+      final px = RegExp(r'face (\d+)x(\d+) ').firstMatch(create)!;
+      final box = tester.getSize(find.byType(Texture));
+      expect(int.parse(px[1]!), (box.width * 2).round());
+      expect(int.parse(px[2]!), (box.height * 2).round());
+      // State the args read reaches the renderer.
+      manager.entities.applyCompressed({
+        'c': {
+          'light.desk': {
+            '+': {
+              'a': {'brightness': 0},
+              's': 'off',
+            },
+          },
+        },
+      });
+      await tester.pump();
+      expect(host.calls.last, startsWith('args 7 {level: 0'));
+      await tester.tapAt(tester.getCenter(find.byType(Texture)));
+      expect(host.calls.where((c) => c.startsWith('touch 7 ')), hasLength(2));
+      setShown(() => shown = false);
+      await tester.pump();
+      expect(host.calls.last, 'visible 7 false');
+      setShown(() => shown = true);
+      await tester.pump();
+      expect(host.calls.last, 'visible 7 true');
+      // The renderer goes away: so does the surface.
+      setPluginCardRenderers('clocks', const []);
+      await tester.pump();
+      expect(host.calls.last, 'dispose 7');
+      expect(find.byType(Texture), findsNothing);
+      setPluginCardRenderers('clocks', ['face']);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(Texture), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      expect(host.calls.last, 'dispose 8');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a plugin card is picked, set and drawn from its template', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'fans',
+        {
+          'key': 'fan',
+          'name': 'Fan',
+          'description': 'A fan that spins',
+          'icon': 'mdi:fan',
+          'group': 'controls',
+          'size': {'columns': 6, 'rows': 2},
+          'settings': [
+            {
+              'key': 'entity',
+              'type': 'entity',
+              'name': 'Fan entity',
+              'domains': ['fan'],
+            },
+            {
+              'key': 'label',
+              'type': 'text',
+              'name': 'Label',
+              'default': 'Breeze',
+            },
+            {
+              'key': 'speed',
+              'type': 'number',
+              'name': 'Speed',
+              'min': 0,
+              'max': 720,
+              'step': 30,
+              'default': 240,
+            },
+          ],
+        },
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '=config.label + " " + config.speed'},
+            {'type': 'text', 'text': '=card.name + ": " + card.state'},
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      expect(card.type, 'plugin:fans/fan');
+      // Added at the size it asks for, and through the remote's edit too.
+      final added = newCard(card.type);
+      expect(added['grid_options'], {'columns': 6, 'rows': 2});
+      final doc = officeDoc();
+      final r = applyDashboardOp(doc, 'card.add', {
+        'view': 0,
+        'section': 0,
+        'type': card.type,
+      });
+      expect(r.doc['views'], isNotNull);
+      expect(
+        () => applyDashboardOp(doc, 'card.add', {
+          'view': 0,
+          'section': 0,
+          'type': 'plugin:fans/gone',
+        }),
+        throwsFormatException,
+      );
+      manager.entities.applyCompressed({
+        'a': {
+          'fan.desk': {
+            's': 'on',
+            'a': {'friendly_name': 'Desk Fan', 'percentage': 50},
+          },
+        },
+      });
+      late BuildContext context;
+      Future<void> draw(Map<String, Object?> config) => tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 200,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson(config, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await draw(added);
+      await tester.pump();
+      // Its settings at their defaults until set.
+      expect(find.text('Breeze 240'), findsOneWidget);
+      final groups = cardSettings(context, added, h24: false, manager: manager);
+      final group = groups.firstWhere((g) => g.key == 'plugin');
+      expect(group.title, 'Fan');
+      expect([for (final r in group.rows) r.kind], ['entity', 'text', 'step']);
+      expect(group.rows[2].step, 30);
+      // Plugin cards get the actions, visibility and size every card has.
+      expect(
+        groups.map((g) => g.key),
+        containsAll(['actions', 'visibility', 'size']),
+      );
+      expect(
+        groups.expand((g) => g.rows).where((r) => r.id == 'name'),
+        isEmpty,
+      );
+      var set = group.rows[0].apply!('fan.desk');
+      set = cardSettings(
+        context,
+        set,
+        h24: false,
+        manager: manager,
+      ).firstWhere((g) => g.key == 'plugin').rows[2].apply!(480);
+      expect(set['entity'], 'fan.desk');
+      expect(set['speed'], 480);
+      await draw(set);
+      await tester.pump();
+      expect(find.text('Breeze 480'), findsOneWidget);
+      expect(find.text('Desk Fan: On'), findsOneWidget);
+      expect(socket.watched, contains('fan.desk'));
+      // A card whose plugin is gone shows its type, as an unknown card does.
+      dashboardPluginCards.replaceAll(const {});
+      await draw(set);
+      expect(find.text('plugin:fans/fan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a skin draws a built-in card from its template', (
+      tester,
+    ) async {
+      final template = <String, Object?>{
+        'type': 'column',
+        'children': [
+          {'type': 'text', 'text': '=card.name'},
+          {'type': 'text', 'text': '="Level " + round(card.level * 100) + "%"'},
+          {
+            'type': 'text',
+            'text': '="Outside " + state("sensor.outside") + "°"',
+            'visible': '=state("sensor.outside") != null',
+          },
+          {
+            'type': 'text',
+            'text': 'Warm',
+            'tap': {
+              'action': 'perform-action',
+              'perform_action': 'light.turn_on',
+              'target': {'entity_id': '=entity.id'},
+              'data': {'kelvin': '=200 * 10 + 700'},
+            },
+          },
+          {
+            'type': 'progress',
+            'value': '=card.level',
+            'width': 120,
+            'animate': 200,
+          },
+          {
+            'type': 'icon',
+            'icon': '=card.icon',
+            'spin': {'speed': 180, 'while': '=card.active'},
+          },
+        ],
+      };
+      dashboardSkins.replaceAll({
+        'plugin:lab/neon': parseSkin(
+          'Neon',
+          const {},
+          image: (name) => name,
+          font: (_) => null,
+          cards: {'tile': template},
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 128, 'friendly_name': 'Desk'},
+          },
+        },
+      });
+      final card = DashboardCard.fromJson({
+        'type': 'tile',
+        'entity': 'light.desk',
+      }, 'card');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 280,
+                child: DashboardCardView(
+                  card: card,
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/neon'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Desk'), findsOneWidget);
+      expect(find.text('Level 50%'), findsOneWidget);
+      expect(find.text('Outside 12°'), findsNothing);
+      // An entity the template reads is subscribed while the card shows.
+      await tester.pump();
+      expect(socket.watched, contains('sensor.outside'));
+      manager.entities.applyCompressed({
+        'a': {
+          'sensor.outside': {'s': '12', 'a': <String, Object?>{}},
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 255, 'friendly_name': 'Desk'},
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Outside 12°'), findsOneWidget);
+      expect(find.text('Level 100%'), findsOneWidget);
+      // Its actions work their expressions out first.
+      await tester.tap(find.text('Warm'));
+      expect(socket.calls.last, 'light.turn_on light.desk {kelvin: 2700}');
+      // The card's own tap stays where the template sets none.
+      await tester.tap(find.text('Desk'));
+      expect(socket.calls.last, 'homeassistant.toggle light.desk');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(socket.watched, isNot(contains('sensor.outside')));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a stack in a row takes its size and lays out', (tester) async {
+      dashboardSkins.replaceAll({
+        'plugin:lab/disc': parseSkin(
+          'Disc',
+          const {},
+          image: (name) => name,
+          font: (_) => null,
+          cards: {
+            'tile': {
+              'type': 'row',
+              'children': [
+                {
+                  'type': 'stack',
+                  'width': 42,
+                  'height': 42,
+                  'children': [
+                    {'type': 'icon', 'icon': '=card.icon'},
+                  ],
+                },
+                {'type': 'text', 'text': '=card.name'},
+              ],
+            },
+          },
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'friendly_name': 'Desk'},
+          },
+        },
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 100,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({
+                    'type': 'tile',
+                    'entity': 'light.desk',
+                  }, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/disc'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Desk'), findsOneWidget);
+      expect(tester.getSize(find.byType(Stack).last), const Size(42, 42));
+    });
+
+    test('names with marks or in other scripts keep working', () async {
+      final made = <String, String>{};
+      for (final name in [
+        'Salón',
+        'Küche',
+        'Гостиная',
+        'Вітальня',
+        '客厅',
+        '客厅',
+      ]) {
+        final r = await commands.execute('dashboardCreate', {'title': name});
+        expect(r.ok, isTrue, reason: name);
+        made['${(r.data as Map)['path']}'] = name;
+      }
+      expect(
+        made.keys,
+        containsAll(['salon', 'kueche', 'gostinaya', 'vitalnya']),
+      );
+      // Two Chinese names, two free paths.
+      expect(made.keys.where((p) => p.startsWith('dashboard')), hasLength(2));
+      for (final MapEntry(key: path, value: name) in made.entries) {
+        final d = manager.byPath(path)!;
+        expect(d.title, name);
+        expect(dashboardPathPattern.hasMatch(path), isTrue);
+        expect(manager.open(path), isTrue);
+      }
+    });
+
+    test('usage counts the dashboards and their card kinds', () {
+      final names = <String>[];
+      manager.onActivity = names.add;
+      final u = manager.usage();
+      expect(u['dashboards'], 1);
+      expect(u['views'], greaterThan(0));
+      expect(u['cards'], greaterThan(0));
+      expect(u['card_types'], contains('heading'));
+      expect(u['shared'], isFalse);
+      // Opening counts, and a remote editor's changes count once per
+      // session.
+      manager.open('office');
+      manager.noteRemoteEdit('office');
+      manager.noteRemoteEdit('office');
+      expect(names, [
+        'native_dashboard_opens',
+        'native_dashboard_edits_remote',
+      ]);
+    });
+
+    testWidgets('a tap that reaches nothing shows Home Assistant is gone', (
+      tester,
+    ) async {
+      Future<void> pill({required bool network}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(
+              body: HaUnreachablePill(manager: manager, network: network),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      double shown() =>
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+
+      await pill(network: true);
+      expect(shown(), 0);
+      // A toggle with no connection says so at once.
+      socket.reachable = false;
+      await manager.runAction({'action': 'toggle'}, entity: 'light.desk');
+      await tester.pumpAndSettle();
+      expect(shown(), 1);
+      expect(find.text('Home Assistant unreachable'), findsOneWidget);
+      // Back: the pill goes.
+      socket.connected.value = true;
+      await tester.pumpAndSettle();
+      expect(shown(), 0);
+      // With no network the dashboard over the kiosk says that instead,
+      // and the start dashboard leaves it to the kiosk's own pill.
+      manager.networkUp.value = false;
+      await tester.pumpAndSettle();
+      expect(shown(), 1);
+      expect(find.text('Network connection lost'), findsOneWidget);
+      await pill(network: false);
+      expect(shown(), 0);
+      manager.networkUp.value = true;
+    });
+
+    testWidgets('a skin card look keeps its tap through a pressed look', (
+      tester,
+    ) async {
+      dashboardSkins.replaceAll({
+        'plugin:lab/press': parseSkin(
+          'Press',
+          const {
+            'material': {
+              'fill': '#1c1c1c',
+              'pressed': {'opacity': 0.85},
+            },
+          },
+          image: (n) => n,
+          font: (_) => null,
+          cards: {
+            'tile': {
+              'type': 'stack',
+              'children': [
+                {'type': 'text', 'text': '=card.name'},
+              ],
+            },
+          },
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'off',
+            'a': {'friendly_name': 'Desk'},
+          },
+        },
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 200,
+                height: 120,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({
+                    'type': 'tile',
+                    'entity': 'light.desk',
+                  }, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/press'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      // A frame between down and up, as on a device, draws the pressed
+      // look while the finger is down.
+      final touch = await tester.startGesture(
+        tester.getCenter(find.text('Desk')),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await touch.up();
+      await tester.pump();
+      expect(socket.calls, ['homeassistant.toggle light.desk']);
+    });
+
+    testWidgets('a template that reads views follows the open view', (
+      tester,
+    ) async {
+      dashboardSkins.replaceAll({
+        'plugin:lab/tabs': parseSkin(
+          'Tabs',
+          const {},
+          image: (name) => name,
+          font: (_) => null,
+          cards: {
+            'tile': {
+              'type': 'repeat',
+              'items': '=views',
+              'direction': 'row',
+              'template': {
+                'type': 'text',
+                'text': "=item.current ? '[' + item.title + ']' : item.title",
+              },
+            },
+          },
+        ),
+      });
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      final dashboard = NativeDashboard.fromJson({
+        'schema': 1,
+        'id': 'home',
+        'title': 'Home',
+        'path': 'home',
+        'views': [
+          {'path': 'one', 'title': 'One', 'sections': <Object>[]},
+          {'path': 'two', 'title': 'Two', 'sections': <Object>[]},
+        ],
+      });
+      final view = ValueNotifier<String?>(null);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 100,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': 'tile'}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(context, id: 'plugin:lab/tabs'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ).on(dashboard, view),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      // No view picked yet is the first.
+      expect(find.text('[One]'), findsOneWidget);
+      view.value = 'two';
+      await tester.pump();
+      expect(find.text('One'), findsOneWidget);
+      expect(find.text('[Two]'), findsOneWidget);
+    });
   });
+}
+
+class _FakeMedia implements DashboardMedia {
+  @override
+  final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
+  final commands = <String>[];
+
+  @override
+  String get playerName => 'Living room';
+  @override
+  bool get volumeAvailable => true;
+  @override
+  int? get volumeLevel => 40;
+  @override
+  Future<void> control(String command) async => commands.add(command);
+  @override
+  Future<void> setVolume(int percent) async {}
+  @override
+  bool muted = false;
+  @override
+  Future<void> toggleMute() async => muted = !muted;
+  @override
+  Future<Uint8List?> artwork(String url) async => null;
+  @override
+  bool get libraryAvailable => true;
+  @override
+  Future<void> showNowPlaying() async {}
+}
+
+class _FakeTextures implements CardTextureHost {
+  final calls = <String>[];
+  int _next = 7;
+
+  @override
+  Future<int?> create(
+    String plugin,
+    String key,
+    int width,
+    int height,
+    double density,
+    Map<String, Object?> args,
+  ) async {
+    calls.add('create $plugin $key ${width}x$height $density $args');
+    return _next++;
+  }
+
+  @override
+  void resize(int texture, int width, int height) =>
+      calls.add('resize $texture ${width}x$height');
+  @override
+  void args(int texture, Map<String, Object?> args) =>
+      calls.add('args $texture $args');
+  @override
+  void visible(int texture, bool visible) =>
+      calls.add('visible $texture $visible');
+  @override
+  void touch(int texture, int action, double x, double y) =>
+      calls.add('touch $texture $action');
+  @override
+  void dispose(int texture) => calls.add('dispose $texture');
 }

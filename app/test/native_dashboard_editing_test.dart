@@ -97,6 +97,12 @@ void main() {
     expect(layout(up.doc).first, ['cover.c']);
     expect(up.section, 0);
     expect(moveSection(doc(), 0, 0, -1), isNull);
+    // A drag drops a section at another one's place.
+    final dropped = moveSectionTo(doc(), 0, 0, 1)!;
+    expect(layout(dropped.doc).last.first, 'heading');
+    expect(dropped.section, 1);
+    expect(moveSectionTo(doc(), 0, 1, 1), isNull);
+    expect(moveSectionTo(doc(), 0, 0, 5), isNull);
     final copy = duplicateSection(doc(), 0, 0);
     expect(layout(copy.doc).length, 3);
     expect(layout(copy.doc)[1], layout(doc())[0]);
@@ -113,6 +119,88 @@ void main() {
       ((narrow['views'] as List).first as Map)['sections'].first,
       isNot(contains('column_span')),
     );
+  });
+
+  test('adds, moves, changes and removes views', () {
+    final added = addView(doc(), 'Living Room');
+    expect(added.path, 'living-room');
+    final views = NativeDashboard.fromJson(added.doc).views;
+    expect(views.length, 2);
+    expect(
+      views.last.sections.single.cards.single.config['heading'],
+      'Living Room',
+    );
+    // A second view of the same name takes a free path.
+    expect(addView(added.doc, 'Living Room').path, 'living-room-2');
+    final moved = moveView(added.doc, 1, -1)!;
+    expect(NativeDashboard.fromJson(moved).views.first.path, 'living-room');
+    expect(moveView(added.doc, 0, -1), isNull);
+    final named = withViewField(added.doc, 1, 'icon', 'mdi:sofa');
+    expect(NativeDashboard.fromJson(named).views.last.icon, 'mdi:sofa');
+    final plain = withViewField(named, 1, 'icon', null);
+    expect(NativeDashboard.fromJson(plain).views.last.icon, isNull);
+    expect(NativeDashboard.fromJson(removeView(added.doc, 1)!).views.length, 1);
+    expect(removeView(doc(), 0), isNull);
+  });
+
+  test('places a section in a column, above another or at its bottom', () {
+    // Two sections, both flowing on screen into column 0 and 1.
+    final placed = placeSection(
+      doc(),
+      0,
+      0,
+      1,
+      null,
+      columns: [0, 1],
+      count: 2,
+    );
+    final sections = NativeDashboard.fromJson(placed.doc).views.single.sections;
+    expect(sections.map((s) => s.column), [1, 1]);
+    expect(sections.last.cards.first.config['heading'], 'Lights');
+    expect(placed.section, 1);
+    expect(placed.order, [1, 0]);
+    // Above a section of the column.
+    final above = placeSection(doc(), 0, 1, 0, 0, columns: [0, 1], count: 2);
+    expect(above.order, [1, 0]);
+    expect(above.section, 0);
+    // A view laid out by the shortest column keeps its column count.
+    final view = NativeDashboard.fromJson(placed.doc).views.single;
+    expect(view.maxColumns, 2);
+    final added = addSectionTo(doc(), 0, 1, columns: [0, 0], count: 3);
+    final after = NativeDashboard.fromJson(added.doc).views.single;
+    expect(after.maxColumns, 3);
+    expect(after.sections.map((s) => s.column), [0, 0, 1]);
+  });
+
+  test('column widths are shares of the view', () {
+    final wide = withColumnWidths(
+      withViewField(doc(), 0, 'max_columns', 3),
+      0,
+      [28, 44, 28],
+    );
+    final view = NativeDashboard.fromJson(wide).views.single;
+    expect(view.columnWidths.map((w) => (w * 100).round()), [28, 44, 28]);
+    // A shorter list is padded with its average.
+    final two = NativeDashboard.fromJson(
+      withColumnWidths(withViewField(doc(), 0, 'max_columns', 3), 0, [50, 50]),
+    ).views.single;
+    expect(two.columnWidths.length, 3);
+  });
+
+  test('cards go into the header and footer, and stay there', () {
+    final added = addCard(doc(), 0, headerSection, newCard('heading'));
+    expect(added.at, (view: 0, section: headerSection, card: 0));
+    final view = NativeDashboard.fromJson(added.doc).views.single;
+    expect(view.header!.cards.single.type, 'heading');
+    expect(view.footer, isNull);
+    // A header card does not move out of its band.
+    expect(moveCard(added.doc, added.at, -1), isNull);
+    expect(moveCard(added.doc, added.at, 1), isNull);
+    final footer = addCard(added.doc, 0, footerSection, newCard('button'));
+    final both = NativeDashboard.fromJson(footer.doc).views.single;
+    expect(both.footer!.cards.single.type, 'button');
+    final gone = removeCard(footer.doc, footer.at);
+    expect(NativeDashboard.fromJson(gone).views.single.footer!.cards, isEmpty);
   });
 
   test('a card and a section are never picked together', () {

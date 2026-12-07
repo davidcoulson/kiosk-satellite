@@ -1332,12 +1332,6 @@ abstract class UiStrings {
   /// **'Up next for {name}'**
   String calendarUpNextFor(String name);
 
-  /// Page title.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera view'**
-  String get cameraViewerTitle;
-
   /// Status shown over a camera tile.
   ///
   /// In en, this message translates to:
@@ -1361,12 +1355,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'This device cannot decode {codec}'**
   String cameraViewerCannotDecode(String codec);
-
-  /// Status shown over a camera tile.
-  ///
-  /// In en, this message translates to:
-  /// **'This device cannot play {transport} streams'**
-  String cameraViewerCannotPlay(String transport);
 
   /// Status shown over a camera tile.
   ///
@@ -1395,12 +1383,6 @@ abstract class UiStrings {
   /// Status shown over a camera tile.
   ///
   /// In en, this message translates to:
-  /// **'The camera server could not start this stream. Retrying...'**
-  String get cameraViewerStartRetry;
-
-  /// Status shown over a camera tile.
-  ///
-  /// In en, this message translates to:
   /// **'The camera server could not start this stream. Retrying in {seconds}s'**
   String cameraViewerStartDelayedRetry(String seconds);
 
@@ -1415,12 +1397,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'The camera server rejected the login. Retrying in {seconds}s'**
   String cameraViewerLoginRetry(String seconds);
-
-  /// Status shown over a camera tile.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream missing from Go2RTC'**
-  String get cameraViewerMissing;
 
   /// Hint shown for 3 seconds after a single tap on a camera view that a double tap closes.
   ///
@@ -1607,6 +1583,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Warm'**
   String get commonColorWarm;
+
+  /// Heading of the color picker's row of the last colors saved with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get commonColorRecent;
 
   /// Shared dialog action, time picker label or color preset.
   ///
@@ -3186,6 +3168,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'The named lists a follower can be given: categories, credentials, the dashboard and the settings left out.'**
   String get fleetSearchProfiles;
+
+  /// Switch in a fleet profile: the kiosks of the profile share every native dashboard with the leader.
+  ///
+  /// In en, this message translates to:
+  /// **'Include native dashboards'**
+  String get fleetIncludeNativeDashboards;
+
+  /// Help under Include native dashboards in a fleet profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiosks of this profile share every native dashboard. The leader holds the master copy.'**
+  String get fleetIncludeNativeDashboardsHint;
 
   /// Visible label, help or status in this section.
   ///
@@ -6043,6 +6037,30 @@ abstract class UiStrings {
   /// **'Compact'**
   String get libraryDensityCompact;
 
+  /// Setting label: whether a tablet lists the library's sections in a sidebar or on a narrow rail of icons.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get settingLibraryNavigationTitle;
+
+  /// Setting description. Sidebar, rail and Automatic are the options. The rail is a narrow column of icons with short labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar or rail on a tablet. Automatic uses the rail in portrait.'**
+  String get settingLibraryNavigationDescription;
+
+  /// Navigation option: a wide column listing the library's sections by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar'**
+  String get libraryNavigationSidebar;
+
+  /// Navigation option: a narrow column of icons with short labels, which leaves more room for the tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Rail'**
+  String get libraryNavigationRail;
+
   /// Search results shelf for entries of other kinds.
   ///
   /// In en, this message translates to:
@@ -7591,6 +7609,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Release notes'**
   String get pluginReleaseNotes;
+
+  /// Notice on the review before installing a plugin that has no code, only files such as native dashboard skins and cards. It replaces the warning that plugins run code. Skins are the looks of native dashboards, the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.'**
+  String get pluginNoCodeNotice;
 
   /// Visible label, help or status in this section.
   ///
@@ -9151,6 +9175,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Headless mode'**
   String get overviewHeadlessMode;
+
+  /// The Home Assistant status chip when the start dashboard is a native one and its connection to Home Assistant is not open yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get overviewConnecting;
 
   /// Translate the interface text. Keep external names, versions and technical details unchanged.
   ///
@@ -10979,26 +11009,14 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
-  /// **'Prefer MSE over WebRTC'**
-  String get settingCameraPreferMseTitle;
-
-  /// Help below this setting.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream Go2RTC cameras over MSE first. For devices that cannot play WebRTC; adds a second or two of delay.'**
-  String get settingCameraPreferMseDescription;
-
-  /// Setting label.
-  ///
-  /// In en, this message translates to:
   /// **'Prefer HLS over WebRTC'**
   String get settingCameraPreferHlsTitle;
 
   /// Help below this setting.
   ///
   /// In en, this message translates to:
-  /// **'Stream Home Assistant cameras over HLS first. For devices that cannot play WebRTC; adds a few seconds of delay.'**
-  String get settingCameraPreferHlsDescription;
+  /// **'Stream Go2RTC and Home Assistant cameras over HLS first, for devices that cannot play WebRTC. Adds a few seconds of delay.'**
+  String get settingCameraPreferHlsGo2RtcDescription;
 
   /// Setting label.
   ///
@@ -20565,23 +20583,11 @@ abstract class UiStrings {
   /// **'Native Dashboards'**
   String get settingsMenuNativeDashboards;
 
-  /// Second line of the Native Dashboards entry in the settings list.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme, haptics and tap sounds'**
-  String get settingsMenuNativeDashboardsSummary;
-
   /// Help below the Enable haptics setting.
   ///
   /// In en, this message translates to:
   /// **'Vibrate when buttons, sliders and dials on native dashboards are used. Requires a vibration motor.'**
   String get settingNativeDashboardsHapticsDescription;
-
-  /// Help below the Play tap sounds setting. The sound comes from the dashboard theme.
-  ///
-  /// In en, this message translates to:
-  /// **'Play the theme\'s tap sound when buttons, sliders and dials on native dashboards are used.'**
-  String get settingNativeDashboardsTapSoundDescription;
 
   /// Help below the Theme setting of native dashboards.
   ///
@@ -20606,12 +20612,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Glass'**
   String get nativeDashboardsThemeGlass;
-
-  /// Help below the Background setting of native dashboards.
-  ///
-  /// In en, this message translates to:
-  /// **'What lies behind the cards: the theme\'s own, a color or an image.'**
-  String get settingNativeDashboardsBackgroundDescription;
 
   /// Help below the Background color setting of native dashboards.
   ///
@@ -20709,6 +20709,312 @@ abstract class UiStrings {
   /// **'Add card'**
   String get nativeDashboardsAddCard;
 
+  /// Card type in the Add card picker: a cover with its controls, as the mushroom-cover-card for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get nativeDashboardsCover;
+
+  /// Line under Cover in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A cover with its buttons and sliders'**
+  String get nativeDashboardsCoverHint;
+
+  /// Group of a Cover card's settings for the controls it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get nativeDashboardsControls;
+
+  /// Cover card switch: show its open, stop and close buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons'**
+  String get nativeDashboardsCoverButtons;
+
+  /// Cover card switch: show a slider that sets how far open it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Position slider'**
+  String get nativeDashboardsCoverPosition;
+
+  /// Cover card switch: show a slider that sets its tilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt slider'**
+  String get nativeDashboardsCoverTilt;
+
+  /// View settings group: a list of the dashboard's views, dragged into the order of the view tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get nativeDashboardsViewOrder;
+
+  /// View settings group: the room the view keeps from each edge of the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get nativeDashboardsMargins;
+
+  /// View settings margins row: the room between the top of the screen and the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get nativeDashboardsMarginTop;
+
+  /// View settings margins row: the room between the left edge of the screen and the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get nativeDashboardsMarginLeft;
+
+  /// View settings margins row: the room under the last cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get nativeDashboardsMarginBottom;
+
+  /// View settings margins row: the room between the right edge of the screen and the cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get nativeDashboardsMarginRight;
+
+  /// Note at the top of a Visibility group: the card, section or view shows only when all its conditions are met.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown when every condition is met.'**
+  String get nativeDashboardsVisibilityHint;
+
+  /// Button that adds a visibility condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add condition'**
+  String get nativeDashboardsAddCondition;
+
+  /// Visibility condition type: an entity is or is not in a state.
+  ///
+  /// In en, this message translates to:
+  /// **'Entity state'**
+  String get nativeDashboardsConditionState;
+
+  /// Visibility condition type: an entity's number is above or below a value.
+  ///
+  /// In en, this message translates to:
+  /// **'Numeric state'**
+  String get nativeDashboardsConditionNumericState;
+
+  /// Visibility condition type: the screen is one of the chosen sizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen size'**
+  String get nativeDashboardsConditionScreen;
+
+  /// Visibility condition type: Face Recognition sees one of the chosen people at the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Person at the kiosk'**
+  String get nativeDashboardsConditionPerson;
+
+  /// Visibility condition type: the dashboard is on one of the chosen kiosks of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk'**
+  String get nativeDashboardsConditionKiosk;
+
+  /// Visibility condition type: the kiosk is doing something, such as running a timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk state'**
+  String get nativeDashboardsConditionKioskState;
+
+  /// Visibility condition type: a group met when all the conditions in it are met.
+  ///
+  /// In en, this message translates to:
+  /// **'All of'**
+  String get nativeDashboardsConditionAnd;
+
+  /// Visibility condition type: a group met when any condition in it is met.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of'**
+  String get nativeDashboardsConditionOr;
+
+  /// Choice in an entity state condition: the state is the one typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Is'**
+  String get nativeDashboardsStateIs;
+
+  /// Choice in an entity state condition: the state is not the one typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Is not'**
+  String get nativeDashboardsStateIsNot;
+
+  /// Numeric state condition field: the number must be above this value.
+  ///
+  /// In en, this message translates to:
+  /// **'Above'**
+  String get nativeDashboardsAbove;
+
+  /// Numeric state condition field: the number must be below this value.
+  ///
+  /// In en, this message translates to:
+  /// **'Below'**
+  String get nativeDashboardsBelow;
+
+  /// Screen size choice: phone sized screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get nativeDashboardsScreenMobile;
+
+  /// Screen size choice: tablet sized screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get nativeDashboardsScreenTablet;
+
+  /// Screen size choice: desktop sized screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get nativeDashboardsScreenDesktop;
+
+  /// Screen size choice: the widest screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get nativeDashboardsScreenWide;
+
+  /// Time condition row: the time of day the condition starts.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get nativeDashboardsAfter;
+
+  /// Time condition row: the time of day the condition ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get nativeDashboardsBefore;
+
+  /// Time condition row: the days of the week it applies.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get nativeDashboardsDays;
+
+  /// Kiosk state choice: a timer is running on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get nativeDashboardsTimerRunning;
+
+  /// Kiosk state choice: an alarm is ringing on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm ringing'**
+  String get nativeDashboardsAlarmRinging;
+
+  /// Kiosk state choice: the kiosk cannot reach Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Assistant unreachable'**
+  String get nativeDashboardsHaUnreachable;
+
+  /// Chip on a card in edit mode that its visibility conditions hide now.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden now'**
+  String get nativeDashboardsHiddenNow;
+
+  /// Edit bar button and dialog title: see what the visibility conditions show for another person, time, screen size, kiosk or kiosk state.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview as'**
+  String get nativeDashboardsPreviewAs;
+
+  /// Preview as choice: keep what the kiosk itself reads for this, such as the real time.
+  ///
+  /// In en, this message translates to:
+  /// **'As it is'**
+  String get nativeDashboardsAsItIs;
+
+  /// Preview as choice for Person at the kiosk: no one is at the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get nativeDashboardsNobody;
+
+  /// Preview as row: the day of the week to preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get nativeDashboardsDay;
+
+  /// Title of the dialog that confirms removing a section in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this section?'**
+  String get nativeDashboardsRemoveSectionTitle;
+
+  /// Message of the dialog that confirms removing a section in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cards are removed with it. Undo brings them back until you tap Done.'**
+  String get nativeDashboardsRemoveSectionMessage;
+
+  /// Title of the dialog that confirms removing a view in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this view?'**
+  String get nativeDashboardsRemoveViewTitle;
+
+  /// Message of the dialog that confirms removing a view in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sections and cards are removed with it. Undo brings them back until you tap Done.'**
+  String get nativeDashboardsRemoveViewMessage;
+
+  /// Menu item that opens the dashboard in edit mode on the kiosk's own screen, next to Edit, which edits it in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit on the kiosk'**
+  String get nativeDashboardsEditOnKiosk;
+
+  /// Field in the custom size dialog of the remote dashboard editor: the screen height in logical pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get nativeDashboardsHeight;
+
+  /// Shown in the remote dashboard editor when the kiosk could not draw the view.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiosk could not draw this view.'**
+  String get nativeDashboardsPreviewFailed;
+
+  /// Add card picker chip: cards that show information, such as Sensor, Entities, Mini graph, Clock and weather and Camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get nativeDashboardsInformation;
+
+  /// Hint in the search field of the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cards'**
+  String get nativeDashboardsSearchCards;
+
+  /// Clock and weather switch: show the weather now and the temperature under the clock.
+  ///
+  /// In en, this message translates to:
+  /// **'Show current weather'**
+  String get nativeDashboardsShowCurrentWeather;
+
   /// Button on a picked card, and the title of its settings panel.
   ///
   /// In en, this message translates to:
@@ -20721,7 +21027,7 @@ abstract class UiStrings {
   /// **'Add section'**
   String get nativeDashboardsAddSection;
 
-  /// Button on a picked section and at the end of each section in edit mode, and the title of the section settings panel.
+  /// Button on the tab at the top right of each section in edit mode, and the title of the section settings panel.
   ///
   /// In en, this message translates to:
   /// **'Section settings'**
@@ -20733,11 +21039,281 @@ abstract class UiStrings {
   /// **'How many of the view\'s columns the section takes when the screen has room for them.'**
   String get nativeDashboardsSectionWidthHint;
 
-  /// Tab of the card settings with the card's own fields.
+  /// Label of a Heading card's setting that picks Title or Subtitle, as Home Assistant's heading style.
   ///
   /// In en, this message translates to:
-  /// **'Card'**
-  String get nativeDashboardsCardTab;
+  /// **'Style'**
+  String get nativeDashboardsHeadingStyle;
+
+  /// Heading style choice: the larger heading in the main text color, as Home Assistant names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get nativeDashboardsHeadingStyleTitle;
+
+  /// Heading style choice: a smaller heading in the secondary text color, as Home Assistant names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get nativeDashboardsHeadingStyleSubtitle;
+
+  /// Label of a Heading card's setting for where the heading sits in its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get nativeDashboardsAlignment;
+
+  /// Heading alignment choice: at the left of its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get nativeDashboardsAlignLeft;
+
+  /// Heading alignment choice: centered in its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get nativeDashboardsAlignCenter;
+
+  /// Heading alignment choice: at the right of its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get nativeDashboardsAlignRight;
+
+  /// Item in the edit bar view menu, and the title of the panel with the settings of the view on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'View settings'**
+  String get nativeDashboardsViewSettings;
+
+  /// View setting for how many sections sit side by side at most, as Home Assistant's view editor names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Max number of sections wide'**
+  String get nativeDashboardsMaxSections;
+
+  /// Label of a card's setting for the color of its icon, as Home Assistant's tile color.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon color'**
+  String get nativeDashboardsIconColor;
+
+  /// View setting listing each column of the view with its width in percent.
+  ///
+  /// In en, this message translates to:
+  /// **'Column widths'**
+  String get nativeDashboardsColumnWidths;
+
+  /// One column in the Column widths view setting, by its place from the left.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String nativeDashboardsColumnNumber(String number);
+
+  /// Button in View settings that gives every column the same width.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal widths'**
+  String get nativeDashboardsEqualWidths;
+
+  /// Name on the outline of a view's header in edit mode: the cards across the full width above the columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get nativeDashboardsHeader;
+
+  /// Name on the outline of a view's footer in edit mode: the cards across the full width below the columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer'**
+  String get nativeDashboardsFooter;
+
+  /// Card type in the Add card picker: sensors and their history drawn as lines, as the mini-graph-card for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini graph'**
+  String get nativeDashboardsMiniGraph;
+
+  /// Line under Mini graph in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensors and their history as lines'**
+  String get nativeDashboardsMiniGraphHint;
+
+  /// Card type in the Add card picker: the time, the weather now and the days ahead, as the clock-weather-card for Home Assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock and weather'**
+  String get nativeDashboardsClockWeather;
+
+  /// Line under Clock and weather in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The time, the weather now and the days ahead'**
+  String get nativeDashboardsClockWeatherHint;
+
+  /// Mini graph setting: how many hours of history the graph draws.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours to show'**
+  String get nativeDashboardsHoursToShow;
+
+  /// Clock and weather setting: how many days ahead it lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast days'**
+  String get nativeDashboardsForecastDays;
+
+  /// Label of a Tile or Button card's setting for its icon over or beside its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get nativeDashboardsLayout;
+
+  /// Layout choice: the icon over the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get nativeDashboardsVertical;
+
+  /// Layout choice: the icon beside the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get nativeDashboardsHorizontal;
+
+  /// Tile setting for what shows under the card's name, as Mushroom cards name it.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary info'**
+  String get nativeDashboardsSecondaryInfo;
+
+  /// Choice of Secondary info and of a Mini graph's Show: the entity's state.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get nativeDashboardsInfoState;
+
+  /// Choice of Secondary info: how long ago the entity's state changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed'**
+  String get nativeDashboardsInfoLastChanged;
+
+  /// Switch of a Button or Camera card: show the entity's state.
+  ///
+  /// In en, this message translates to:
+  /// **'Show state'**
+  String get nativeDashboardsShowState;
+
+  /// Switch of a Camera card: show the camera's name on the picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Show name'**
+  String get nativeDashboardsShowName;
+
+  /// Mini graph setting: the graph's height, as mini-graph-card's height.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph height'**
+  String get nativeDashboardsGraphHeight;
+
+  /// Mini graph setting: how thick the graph's lines are.
+  ///
+  /// In en, this message translates to:
+  /// **'Line width'**
+  String get nativeDashboardsLineWidth;
+
+  /// Mini graph setting: how many decimals the values show.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimals'**
+  String get nativeDashboardsDecimals;
+
+  /// Value of Decimals when the card shows the number as it comes.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get nativeDashboardsAuto;
+
+  /// Label of a Mini graph's choices of what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get nativeDashboardsShow;
+
+  /// Choice of a Mini graph's Show: the names of its lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Legend'**
+  String get nativeDashboardsLegend;
+
+  /// Choice of a Mini graph's Show: the shading under its lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get nativeDashboardsFill;
+
+  /// Mini graph switch: draw its lines as curves.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoothing'**
+  String get nativeDashboardsSmoothing;
+
+  /// Clock and weather setting: the sensor its temperature now comes from.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature sensor'**
+  String get nativeDashboardsTemperatureSensor;
+
+  /// Card type in the Add card picker: a camera, as Home Assistant's Picture entity card.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get nativeDashboardsCamera;
+
+  /// Line under Camera in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'A camera\'s picture or live video'**
+  String get nativeDashboardsCameraHint;
+
+  /// Camera card switch: play the camera's video rather than its picture refreshed every ten seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Live video'**
+  String get nativeDashboardsLiveVideo;
+
+  /// Camera card setting: how the picture fits the card, as Home Assistant's fit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get nativeDashboardsFit;
+
+  /// Fit choice: the picture fills the card, its edges cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get nativeDashboardsFitCover;
+
+  /// Fit choice: the whole picture shows, bars beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Contain'**
+  String get nativeDashboardsFitContain;
+
+  /// Fit choice: the picture stretches to the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get nativeDashboardsFitFill;
+
+  /// Group of a Mini graph card's settings for its graph: hours, height, lines and what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph'**
+  String get nativeDashboardsGraph;
 
   /// Hint in the Name and Icon fields: left empty, the card uses the entity's own.
   ///
@@ -20876,6 +21452,894 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'This view has no cards yet.'**
   String get nativeDashboardsEmptyView;
+
+  /// Menu item and button in edit mode that adds a dock, a band of cards along an edge of the screen that stays in place on every view.
+  ///
+  /// In en, this message translates to:
+  /// **'Add dock'**
+  String get nativeDashboardsAddDock;
+
+  /// Title of a dock's settings panel and the label on a dock's outline in edit mode. A dock is a band of cards along an edge of the screen that stays in place on every view.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock'**
+  String get nativeDashboardsDock;
+
+  /// Tooltip of the button at the end of a dock in edit mode that opens its settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock settings'**
+  String get nativeDashboardsDockSettings;
+
+  /// Setting of a dock: the edge of the screen it stands on (left, right, top or bottom).
+  ///
+  /// In en, this message translates to:
+  /// **'Edge'**
+  String get nativeDashboardsDockEdge;
+
+  /// Note in a dock's settings that explains how the order of docks decides their layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Docks are laid out in order. The first one runs the full length of its edge and the next ones fit in the room left. On phones, left and right docks move to the bottom.'**
+  String get nativeDashboardsDockOrderHint;
+
+  /// Button in a dock's settings that moves it one place earlier in the order docks are laid out in.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get nativeDashboardsMoveEarlier;
+
+  /// Button in a dock's settings that moves it one place later in the order docks are laid out in.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get nativeDashboardsMoveLater;
+
+  /// Title of the dialog that confirms removing a dock in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this dock?'**
+  String get nativeDashboardsRemoveDockTitle;
+
+  /// Message of the dialog that confirms removing a dock in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cards are removed with it. Undo brings them back until you tap Done.'**
+  String get nativeDashboardsRemoveDockMessage;
+
+  /// What the Navigation card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons for the dashboard\'s views, made for docks.'**
+  String get nativeDashboardsNavigationHint;
+
+  /// A dock's style: its cards float inside it with room around them and rounded corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating'**
+  String get nativeDashboardsDockFloating;
+
+  /// A dock's style: its cards fill it edge to edge as one flat bar, with no room around them and no rounded corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get nativeDashboardsDockFlat;
+
+  /// Adds a button to a Navigation card's list of buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Add button'**
+  String get nativeDashboardsAddButton;
+
+  /// Title of the dialog that edits one button of a Navigation card: its name, icon, icon color and where it goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit button'**
+  String get nativeDashboardsEditButton;
+
+  /// Field of a Navigation card's button: where a tap goes, a view of the dashboard or a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get nativeDashboardsGoTo;
+
+  /// Choice in a Navigation button's Go to field for a link such as ks://calendar instead of a view, and the title of the field the link is typed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get nativeDashboardsLink;
+
+  /// Button that drops a Navigation card's own buttons and goes back to a button for each view of the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the dashboard\'s views'**
+  String get nativeDashboardsUseViews;
+
+  /// Title of the list behind a dock's More button in edit mode: the docks that pass the 40% of the screen all docks may take together, folded into More. Picking one opens its settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Docks that do not fit'**
+  String get nativeDashboardsFoldedDocks;
+
+  /// Name of the Glance card, as Home Assistant's: several entities side by side, each with its name, icon and state.
+  ///
+  /// In en, this message translates to:
+  /// **'Glance'**
+  String get nativeDashboardsGlance;
+
+  /// What the Glance card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Several entities side by side, with their icons and states.'**
+  String get nativeDashboardsGlanceHint;
+
+  /// Name of the Picture card, as Home Assistant's: an image with a tap action.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get nativeDashboardsPicture;
+
+  /// What the Picture card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'An image from a link or Home Assistant, with a tap action.'**
+  String get nativeDashboardsPictureHint;
+
+  /// Name of the Badges card: a row of Home Assistant's entity badges, small chips with an entity's icon and state.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get nativeDashboardsBadges;
+
+  /// What the Badges card shows, in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Small chips with entities\' icons and states, made for a header.'**
+  String get nativeDashboardsBadgesHint;
+
+  /// Setting of a Glance card: how many entities show side by side on a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get nativeDashboardsColumns;
+
+  /// Row in the list of native dashboards, on the device and in the remote admin, that makes a new dashboard filled with the person's own Home Assistant entities, laid out for this kiosk's screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from template'**
+  String get nativeDashboardsFromTemplate;
+
+  /// Heading of the template's section with Home Assistant scenes as buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get nativeDashboardsTemplateScenes;
+
+  /// Second line of the New dashboard row in the list of native dashboards, above Start from template.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new empty native dashboard.'**
+  String get nativeDashboardsNewHint;
+
+  /// Setting of the Light card: an entity, such as an Adaptive Lighting switch, shown as a round button beside the power button and toggled by it.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra button'**
+  String get nativeDashboardsLightExtraButton;
+
+  /// Setting of the Light card: the icon of its extra button.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra button icon'**
+  String get nativeDashboardsLightExtraIcon;
+
+  /// Setting of the Light card: whether it shows the round button that turns the light on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Power button'**
+  String get nativeDashboardsPowerButton;
+
+  /// Setting of the Light card: whether it shows the button that turns its slider into a warm to cool color temperature slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Color temperature button'**
+  String get nativeDashboardsColorTempButton;
+
+  /// Setting of the Light card: whether it shows the button that turns its slider into a color slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Color button'**
+  String get nativeDashboardsColorButton;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's fan modes, as Home Assistant's climate fan modes feature.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan modes'**
+  String get nativeDashboardsFanModes;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's (vertical) swing modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Swing modes'**
+  String get nativeDashboardsSwingModes;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's horizontal swing modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal swing modes'**
+  String get nativeDashboardsSwingHorizontalModes;
+
+  /// Feature of the Thermostat card: a row of buttons for the climate entity's presets, such as Eco or Away.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset modes'**
+  String get nativeDashboardsPresetModes;
+
+  /// Setting of the Thermostat card: one row with its name and the target temperature between minus and plus buttons, in place of the dial.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact style'**
+  String get nativeDashboardsCompactStyle;
+
+  /// Style of a Thermostat card's mode feature: one control showing the current mode that opens the list of modes, in place of a row of buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropdown'**
+  String get nativeDashboardsDropdown;
+
+  /// Setting of a Thermostat card's mode feature: which of the climate entity's modes it offers.
+  ///
+  /// In en, this message translates to:
+  /// **'Modes'**
+  String get nativeDashboardsModes;
+
+  /// Title of the dialog that edits one entity of a card's list, such as a Glance, Badges or Entities card: the name it shows, its icon and its icon color.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entity'**
+  String get nativeDashboardsEditEntity;
+
+  /// Name before the remote admin editor's screen size dropdown, such as Viewport: This kiosk or Viewport: Echo Show 5. The dashboard is drawn at that size.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport'**
+  String get nativeDashboardsViewport;
+
+  /// Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show clock'**
+  String get nativeDashboardsShowClock;
+
+  /// Setting of the Clock and weather card: shows the weather now, its icon beside the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Show weather'**
+  String get nativeDashboardsShowWeather;
+
+  /// Setting of the Clock and weather card: shows a row for each day ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show forecast'**
+  String get nativeDashboardsShowForecast;
+
+  /// Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital clock'**
+  String get nativeDashboardsDigitalClock;
+
+  /// What the Digital clock card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The time in large numbers'**
+  String get nativeDashboardsDigitalClockHint;
+
+  /// Setting of the Digital clock card: how large the time is, Small, Medium or Large.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock size'**
+  String get nativeDashboardsClockSize;
+
+  /// Value of the Digital clock card's Clock size.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get nativeDashboardsSmall;
+
+  /// Value of the Digital clock card's Clock size.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get nativeDashboardsMedium;
+
+  /// Value of the Digital clock card's Clock size.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get nativeDashboardsLarge;
+
+  /// Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini media player'**
+  String get nativeDashboardsMiniMediaPlayer;
+
+  /// What the Mini media player card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'What this kiosk plays, with its controls'**
+  String get nativeDashboardsMiniMediaPlayerHint;
+
+  /// Setting of the Mini media player card: shows a button that opens the Music Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Music Library button'**
+  String get nativeDashboardsLibraryButton;
+
+  /// Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to content'**
+  String get nativeDashboardsFitContent;
+
+  /// A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform action'**
+  String get nativeDashboardsPerformAction;
+
+  /// A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get nativeDashboardsNavigate;
+
+  /// Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.
+  ///
+  /// In en, this message translates to:
+  /// **'Data (optional)'**
+  String get nativeDashboardsActionData;
+
+  /// Error under the Data field of a card's Perform action when what is typed is not a JSON object.
+  ///
+  /// In en, this message translates to:
+  /// **'Data must be a JSON object.'**
+  String get nativeDashboardsActionDataInvalid;
+
+  /// Note above the dashboard list on a kiosk whose fleet shares native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the fleet. Changes are saved on the fleet leader first.'**
+  String get nativeDashboardsFleetShared;
+
+  /// Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet dashboards cannot be changed while {leader} cannot be reached.'**
+  String nativeDashboardsFleetUnreachable(String leader);
+
+  /// Error when a native dashboard was changed on another kiosk or in the remote admin while it was being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard was changed elsewhere while you were editing it. Your changes were not saved.'**
+  String get nativeDashboardsFleetChanged;
+
+  /// Error when the fleet leader refuses a kiosk's dashboard change, as after the kiosk was removed from the fleet. {leader} is the leader's name.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk can no longer change the fleet\'s dashboards on {leader}.'**
+  String nativeDashboardsFleetRefused(String leader);
+
+  /// Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to previous'**
+  String get nativeDashboardsMoveToPrevious;
+
+  /// Button on a picked card in edit mode: moves it after the card or slot that follows it, which may be beside it rather than below it.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to next'**
+  String get nativeDashboardsMoveToNext;
+
+  /// A card's Tap or Hold action that runs one of the actions gestures run, such as opening the calendar or starting the screensaver.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiosk Satellite action'**
+  String get nativeDashboardsKioskAction;
+
+  /// The Default choice of a card's Tap or Hold action, with what it does for this card and its entity, such as Default (Toggle) or Default (More info). {action} is that action's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Default ({action})'**
+  String nativeDashboardsDefaultAction(String action);
+
+  /// What a tap on a card does by default for a script or a scene, shown as Default (Run).
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get nativeDashboardsActionRun;
+
+  /// What a tap on a card does by default for a button entity, shown as Default (Press).
+  ///
+  /// In en, this message translates to:
+  /// **'Press'**
+  String get nativeDashboardsActionPress;
+
+  /// Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.
+  ///
+  /// In en, this message translates to:
+  /// **'Background color'**
+  String get nativeDashboardsCardBackground;
+
+  /// Setting under Sizing in Settings > Native Dashboards > User Interface: the size of everything on native dashboards, as a percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'UI scale'**
+  String get settingNativeDashboardsUiScaleTitle;
+
+  /// Help below UI scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of everything on native dashboards.'**
+  String get settingNativeDashboardsUiScaleDescription;
+
+  /// Help below Text scale in Settings > Native Dashboards > User Interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of the text on native dashboards.'**
+  String get settingNativeDashboardsTextScaleDescription;
+
+  /// Heading of the group with UI scale and Text scale in Settings > Native Dashboards > User Interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizing'**
+  String get nativeDashboardsSizing;
+
+  /// A kind of Compass view: one of the kiosk's native dashboards, which the app draws without a WebView.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard'**
+  String get compassKindNativeDashboard;
+
+  /// Hint under the native dashboard choice: unlike the other kinds, a layout holds several, each dashboard once.
+  ///
+  /// In en, this message translates to:
+  /// **'As many as the layout has room for'**
+  String get compassKindNativeDashboardHint;
+
+  /// Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens'**
+  String get nativeDashboardsCoverOpens;
+
+  /// Choice of Opens: one panel that gathers to the left.
+  ///
+  /// In en, this message translates to:
+  /// **'To the left'**
+  String get nativeDashboardsOpensLeft;
+
+  /// Choice of Opens: one panel that gathers to the right.
+  ///
+  /// In en, this message translates to:
+  /// **'To the right'**
+  String get nativeDashboardsOpensRight;
+
+  /// Choice of Opens: two panels that part in the middle, as curtains.
+  ///
+  /// In en, this message translates to:
+  /// **'To both sides'**
+  String get nativeDashboardsOpensBoth;
+
+  /// Choice of Opens: it rolls up, as a blind.
+  ///
+  /// In en, this message translates to:
+  /// **'Upward'**
+  String get nativeDashboardsOpensUp;
+
+  /// Choice of Opens: it goes down to open, as a top-down blind.
+  ///
+  /// In en, this message translates to:
+  /// **'Downward'**
+  String get nativeDashboardsOpensDown;
+
+  /// In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on'**
+  String get nativeDashboardsCreatedOn;
+
+  /// Title of the dialog that confirms discarding every change made in the native dashboard editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get nativeDashboardsDiscardTitle;
+
+  /// Message of the dialog that confirms discarding every change made in the native dashboard editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverts all changes done to the dashboard on this edit session.'**
+  String get nativeDashboardsDiscardRevertMessage;
+
+  /// The confirming button of the dialog that discards every change made in the native dashboard editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get nativeDashboardsDiscard;
+
+  /// A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Show protocol'**
+  String get nativeDashboardsShowProtocol;
+
+  /// Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot'**
+  String get nativeDashboardsSnapshot;
+
+  /// A switch in a native dashboard Camera card's settings, on by default: shows a button on the card that opens the camera full screen in the camera view.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full screen button'**
+  String get nativeDashboardsShowFullScreenButton;
+
+  /// The accessibility label of the button on a native dashboard Camera card that opens the camera full screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get nativeDashboardsFullScreen;
+
+  /// Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard is not available because this dashboard was also changed elsewhere during this edit session.'**
+  String get nativeDashboardsDiscardChangedElsewhere;
+
+  /// A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show artwork as background'**
+  String get nativeDashboardsShowArtworkBackground;
+
+  /// The name of the setting that picks how native dashboards look and sound, Default, Glass or Notebook, of its group on the User Interface page of Settings > Native Dashboards, and of the Background choice that keeps the skin's own background. A skin changes the whole look of the cards, not light or dark, which the app calls its theme. Use the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin'**
+  String get nativeDashboardsSkin;
+
+  /// Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin, haptics and tap sounds'**
+  String get settingsMenuNativeDashboardsSkinSummary;
+
+  /// What the User Interface page of Settings > Native Dashboards holds, under its name in the list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin, sizing, haptics and tap sounds'**
+  String get nativeDashboardsUserInterfaceSkinHint;
+
+  /// Help below the Play tap sounds setting of native dashboards. The sound comes from the dashboard skin (Default, Glass or Notebook).
+  ///
+  /// In en, this message translates to:
+  /// **'Play the skin\'s tap sound when buttons, sliders and dials on native dashboards are used.'**
+  String get settingNativeDashboardsTapSoundSkinDescription;
+
+  /// Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).
+  ///
+  /// In en, this message translates to:
+  /// **'What lies behind the cards: the skin\'s own, a color or an image.'**
+  String get settingNativeDashboardsBackgroundSkinDescription;
+
+  /// The name of Home Assistant's Markdown card in the native dashboard card picker and its settings title: text written in Markdown, with Home Assistant templates in it. Markdown is a product name and usually stays as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown'**
+  String get nativeDashboardsMarkdown;
+
+  /// What the Markdown card shows, under its name in the native dashboard card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Text with Markdown and Home Assistant templates.'**
+  String get nativeDashboardsMarkdownHint;
+
+  /// The name of the Template card in the native dashboard card picker and its settings title: a card whose icon and lines come from Home Assistant templates, as the Mushroom template card. Use the word Home Assistant uses for templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get nativeDashboardsTemplateCard;
+
+  /// What the Template card shows, under its name in the native dashboard card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'An icon and two lines from Home Assistant templates.'**
+  String get nativeDashboardsTemplateCardHint;
+
+  /// A field in the Markdown card's settings: the text the card shows, in Markdown with Home Assistant templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get nativeDashboardsContent;
+
+  /// A field in the Template card's settings: the template for the card's first, larger line. Pairs with Secondary info.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary info'**
+  String get nativeDashboardsPrimaryInfo;
+
+  /// A field in the Template card's settings: the icon of the small badge on the corner of the card's icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge icon'**
+  String get nativeDashboardsBadgeIcon;
+
+  /// A field in the Template card's settings: the color of the small badge on the corner of the card's icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge color'**
+  String get nativeDashboardsBadgeColor;
+
+  /// A switch in the Markdown card's settings, on by default. Off, the text shows on the dashboard with no card behind it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show card background'**
+  String get nativeDashboardsShowCardBackground;
+
+  /// A switch in the Template card's settings: lets the second line run over several lines instead of being cut short.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap secondary info'**
+  String get nativeDashboardsWrapSecondaryInfo;
+
+  /// Title of the picker Start from template opens when plugins offer templates besides the built-in Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a template'**
+  String get nativeDashboardsChooseTemplate;
+
+  /// Title of the question after a dashboard is made from a plugin's template that comes with a skin of its own. {skin} is the skin's name, such as Neon.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the {skin} skin?'**
+  String nativeDashboardsUseTemplateSkin(String skin);
+
+  /// Text of the question whether to switch the Skin setting to the skin a new dashboard's template is made for.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard is made for it. The skin applies to all native dashboards.'**
+  String get nativeDashboardsUseTemplateSkinText;
+
+  /// Shown in place of a native dashboard card's more info dialog when the dialog could not be drawn. A tap anywhere closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be shown. Tap to close.'**
+  String get nativeDashboardMoreInfoFailed;
+
+  /// Button that switches the Skin setting to the skin a new dashboard's template is made for.
+  ///
+  /// In en, this message translates to:
+  /// **'Use skin'**
+  String get nativeDashboardsUseSkin;
+
+  /// Heading over the templates that come with the app in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get nativeDashboardsTemplatesBuiltIn;
+
+  /// Heading over the templates plugins offer in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get nativeDashboardsTemplatesPlugins;
+
+  /// Line under a template in the Start from template picker naming the plugin that offers it. {plugin} is the plugin's name, such as Skin Lab.
+  ///
+  /// In en, this message translates to:
+  /// **'From {plugin}'**
+  String nativeDashboardsTemplateFromPlugin(String plugin);
+
+  /// Name of the built-in template for tablets in the Start from template picker. Keep 1920x1080, the screen's size in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet (1920x1080)'**
+  String get nativeDashboardsTemplateTablet;
+
+  /// What the built-in tablet template has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'An overview with a camera, lights by room and climate.'**
+  String get nativeDashboardsTemplateTabletHint;
+
+  /// Name of the built-in template for 8 inch screens such as the Echo Show 8 in the Start from template picker. Keep 1280x800, the screen's size in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Small screen (1280x800)'**
+  String get nativeDashboardsTemplateSmall;
+
+  /// What the built-in template for 8 inch screens has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer, larger cards for an 8 inch screen.'**
+  String get nativeDashboardsTemplateSmallHint;
+
+  /// Name of the built-in template for 5 inch screens such as the Echo Show 5 in the Start from template picker. Keep 960x480, the screen's size in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra small screen (960x480)'**
+  String get nativeDashboardsTemplateExtraSmall;
+
+  /// What the built-in template for 5 inch screens has, under its name in the Start from template picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The essentials in a few large cards for a 5 inch screen.'**
+  String get nativeDashboardsTemplateExtraSmallHint;
+
+  /// Introduction at the top of the Native Dashboards page, on the device and in the remote admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboards are drawn directly by Kiosk Satellite with no WebView in between, so they open fast and scroll smoothly, even on slower devices.'**
+  String get nativeDashboardsIntro;
+
+  /// Title of the second step of the Start from template wizard, where the new dashboard gets its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the dashboard'**
+  String get nativeDashboardsNameStep;
+
+  /// Title of the last step of the Start from template wizard, above the things to do once the dashboard is made.
+  ///
+  /// In en, this message translates to:
+  /// **'After creating the dashboard:'**
+  String get nativeDashboardsAfterCreating;
+
+  /// Checkbox in the last step of the Start from template wizard: the new dashboard becomes the one the kiosk shows, the start dashboard in Classic navigation or a Compass view.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default dashboard'**
+  String get nativeDashboardsSetDefaultCheck;
+
+  /// Checkbox in the last step of the Start from template wizard in the remote admin: opens the new dashboard in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dashboard'**
+  String get nativeDashboardsEditCheck;
+
+  /// Menu item of a native dashboard in the dashboard list: makes it the one the kiosk shows, the start dashboard in Classic navigation or a Compass view, and shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get nativeDashboardsSetAsDefault;
+
+  /// Message after a native dashboard is set as the default. {name} is the dashboard's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is the default dashboard now.'**
+  String nativeDashboardsDefaultSet(String name);
+
+  /// Error when a native dashboard cannot be set as the default because every side of the Compass layout is full and it holds no dashboard view to replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass has no free spot for the dashboard. Remove a view from its layout first.'**
+  String get nativeDashboardsCompassFull;
+
+  /// Title of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened on the kiosk'**
+  String get nativeDashboardsOpenedTitle;
+
+  /// Error the remote admin shows when a click on a dashboard in the list cannot open it on the kiosk because the kiosk's own dashboard editor is open. {name} is the name of the dashboard in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is open in the kiosk\'s editor. Tap Done or Discard there first.'**
+  String nativeDashboardsKioskEditing(String name);
+
+  /// Text of the message the remote admin shows after a click on a dashboard in the list opened it on the kiosk. {name} is the dashboard's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is showing on the kiosk now.'**
+  String nativeDashboardsOpenedText(String name);
+
+  /// Row after Start from template that makes a native dashboard from a file someone exported. Also the title of the name dialog that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from file'**
+  String get nativeDashboardsImport;
+
+  /// Item of a native dashboard's menu that saves it as a file to share or keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as file'**
+  String get nativeDashboardsExport;
+
+  /// Title of the question before a native dashboard is exported as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Include entity IDs?'**
+  String get nativeDashboardsExportTitle;
+
+  /// Text of the question before a native dashboard is exported: whether the file keeps the Home Assistant entity IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Include them to bring this dashboard back as it is, on your own kiosks or from a backup. Leave them out to share it. Each card then only says what kind of entity it needs, so whoever imports it fills it from their own home. Names and headings you typed stay in the file either way.'**
+  String get nativeDashboardsExportText;
+
+  /// Button of the export question that keeps the entity IDs in the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get nativeDashboardsExportInclude;
+
+  /// Button of the export question that leaves the entity IDs out of the file, for sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get nativeDashboardsExportLeaveOut;
+
+  /// Message after a native dashboard was saved as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard exported'**
+  String get nativeDashboardsExported;
+
+  /// Title of the question when an imported dashboard file has Home Assistant entity IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the entity IDs in the file?'**
+  String get nativeDashboardsImportTitle;
+
+  /// Text of the question whether an imported dashboard keeps the entity IDs in its file or is filled with this home's entities.
+  ///
+  /// In en, this message translates to:
+  /// **'Use them for a dashboard from this home. Pick from this home to fill its cards with your own entities instead.'**
+  String get nativeDashboardsImportText;
+
+  /// Button that imports a dashboard with the entity IDs in its file.
+  ///
+  /// In en, this message translates to:
+  /// **'Use them'**
+  String get nativeDashboardsImportUse;
+
+  /// Button that imports a dashboard and fills its cards with this home's entities, as Start from template does.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from this home'**
+  String get nativeDashboardsImportPick;
+
+  /// Error when the picked file is not a dashboard exported by Kiosk Satellite.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Kiosk Satellite dashboard.'**
+  String get nativeDashboardsImportBadFile;
+
+  /// Error when a dashboard file was written by a newer version of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'This dashboard comes from a newer Kiosk Satellite. Update the app to import it.'**
+  String get nativeDashboardsImportNewerFile;
+
+  /// Warning after importing a dashboard whose cards or skin come from plugins this kiosk does not have. {plugins} is a comma separated list of plugin IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Some cards need plugins that are not installed: {plugins}'**
+  String nativeDashboardsImportMissingPlugins(String plugins);
+
+  /// Second line of the Start from template row.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your Home Assistant entities and adapted to the screen.'**
+  String get nativeDashboardsFromTemplateEntitiesHint;
+
+  /// Second line of the Import from file row.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a previously exported dashboard.'**
+  String get nativeDashboardsImportFileHint;
 
   /// Setting label.
   ///

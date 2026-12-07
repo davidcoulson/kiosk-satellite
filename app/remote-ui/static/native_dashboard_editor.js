@@ -1,0 +1,1305 @@
+import { haText, t } from './localization.js';
+import { cmd } from './core.js';
+import { messageBox, modalShell, showToast } from './widgets.js';
+import { settingsPanel } from './native_dashboard_settings.js';
+import { iconPaths } from './plugin_lists.js';
+import { watchUpdates } from './live.js';
+
+/* The native dashboard editor in the browser. The kiosk draws the view in
+   edit mode offscreen (dashboardPreview), the same canvas its own editor
+   shows with the dashed outlines, tabs, Add card and Add section slots,
+   header and footer and column grips, and says where each of those
+   landed. This page lays its clicks and drags over that picture and
+   changes the dashboard through dashboardEdit, the same edits the kiosk's
+   own editor makes. Each edit is saved at once and shows on the kiosk too.
+   Undo and Redo walk the edits made on this page. */
+
+const SVG = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  close: 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z',
+  undo: 'M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z',
+  redo: 'M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z',
+  up: 'M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z',
+  down: 'M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z',
+  copy: 'M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z',
+  remove: 'M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z',
+  addCard: 'M17,13H13V17H11V13H7V11H11V7H13V11H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z',
+  addSection: 'M3,3H11V11H3V3M13,3H21V11H13V3M3,13H11V21H3V13M18,13H16V16H13V18H16V21H18V18H21V16H18V13Z',
+  edit: 'M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z',
+  tune: 'M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z',
+  plus: 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z',
+  chevron: 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
+  dock: 'M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H9V5H19V19M7,19H5V5H7V19Z',
+};
+
+// The card types by kind, as the kiosk's Add card picker groups them, with
+// their names, what they show and their icons.
+const CARD_GROUPS = [
+  ['controls', 'nativeDashboardsControls', ['tile', 'light', 'thermostat', 'cover', 'button', 'mini-media-player']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'entities', 'mini-graph', 'clock-weather', 'clock', 'picture-entity', 'glance', 'badges', 'template']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown']],
+];
+const CARD_TEXT = {
+  tile: ['nativeDashboardsTile', 'nativeDashboardsTileHint'],
+  light: ['nativeDashboardsLightCard', 'nativeDashboardsLightHint'],
+  thermostat: ['nativeDashboardsThermostat', 'nativeDashboardsThermostatHint'],
+  cover: ['nativeDashboardsCover', 'nativeDashboardsCoverHint'],
+  button: ['gestureButton', 'nativeDashboardsButtonHint'],
+  sensor: ['esphomeTypeSensorGroup', 'nativeDashboardsSensorHint'],
+  entities: ['settingScreensaverGlanceEntitiesTitle', 'nativeDashboardsEntitiesHint'],
+  'mini-graph': ['nativeDashboardsMiniGraph', 'nativeDashboardsMiniGraphHint'],
+  'clock-weather': ['nativeDashboardsClockWeather', 'nativeDashboardsClockWeatherHint'],
+  clock: ['nativeDashboardsDigitalClock', 'nativeDashboardsDigitalClockHint'],
+  'mini-media-player': ['nativeDashboardsMiniMediaPlayer', 'nativeDashboardsMiniMediaPlayerHint'],
+  'picture-entity': ['nativeDashboardsCamera', 'nativeDashboardsCameraHint'],
+  heading: ['nativeDashboardsHeading', 'nativeDashboardsHeadingHint'],
+  navigation: ['settingsMenuNavigation', 'nativeDashboardsNavigationHint'],
+  glance: ['nativeDashboardsGlance', 'nativeDashboardsGlanceHint'],
+  picture: ['nativeDashboardsPicture', 'nativeDashboardsPictureHint'],
+  badges: ['nativeDashboardsBadges', 'nativeDashboardsBadgesHint'],
+  markdown: ['nativeDashboardsMarkdown', 'nativeDashboardsMarkdownHint'],
+  template: ['nativeDashboardsTemplateCard', 'nativeDashboardsTemplateCardHint'],
+};
+const CARD_ICONS = {
+  'tile': 'M20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20M4,6V18H20V6H4Z',
+  'light': 'M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z',
+  'thermostat': 'M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15.79,10.57 15.43,10L17.6,7.81C18.5,9 19,10.43 19,12C19,13.93 18.22,15.68 16.95,16.95M12,5C13.57,5 15,5.5 16.19,6.4L14,8.56C13.43,8.21 12.74,8 12,8A4,4 0 0,0 8,12C8,13.1 8.45,14.1 9.17,14.83L7.05,16.95C5.78,15.68 5,13.93 5,12A7,7 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z',
+  'button': 'M13 5C15.21 5 17 6.79 17 9C17 10.5 16.2 11.77 15 12.46V11.24C15.61 10.69 16 9.89 16 9C16 7.34 14.66 6 13 6S10 7.34 10 9C10 9.89 10.39 10.69 11 11.24V12.46C9.8 11.77 9 10.5 9 9C9 6.79 10.79 5 13 5M20 20.5C19.97 21.32 19.32 21.97 18.5 22H13C12.62 22 12.26 21.85 12 21.57L8 17.37L8.74 16.6C8.93 16.39 9.2 16.28 9.5 16.28H9.7L12 18V9C12 8.45 12.45 8 13 8S14 8.45 14 9V13.47L15.21 13.6L19.15 15.79C19.68 16.03 20 16.56 20 17.14V20.5M20 2H4C2.9 2 2 2.9 2 4V12C2 13.11 2.9 14 4 14H8V12L4 12L4 4H20L20 12H18V14H20V13.96L20.04 14C21.13 14 22 13.09 22 12V4C22 2.9 21.11 2 20 2Z',
+  'entities': 'M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z',
+  'sensor': 'M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z',
+  'heading': 'M3,4H5V10H9V4H11V18H9V12H5V18H3V4M14,18V16H16V6.31L13.5,7.75V5.44L16,4H18V16H20V18H14Z',
+  'mini-graph': 'M4 19V20H22V22H2V2H4V17C7 17 10 15 12.1 11.4C15.1 6.4 18.4 4 22 4V6C19.2 6 16.5 8.1 13.9 12.5C11.3 16.6 7.7 19 4 19Z',
+  clock: 'M2,6A2,2 0 0,0 0,8V16A2,2 0 0,0 2,18H22A2,2 0 0,0 24,16V8A2,2 0 0,0 22,6M2,8H22V16H2M3,9V10.5H6.25L3,15H4.75L8,10.5V9M9.25,9V10.5H10.75V9M12,9V10.5H13.5V15H15V9M17,9A1,1 0 0,0 16,10V14A1,1 0 0,0 17,15H20A1,1 0 0,0 21,14V10A1,1 0 0,0 20,9M17.5,10.5H19.5V13.5H17.5M9.25,13.5V15H10.75V13.5',
+  'mini-media-player': 'M16,9H13V14.5A2.5,2.5 0 0,1 10.5,17A2.5,2.5 0 0,1 8,14.5A2.5,2.5 0 0,1 10.5,12C11.07,12 11.58,12.19 12,12.5V7H16V9M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H19M5,5V19H19V5H5Z',
+  'clock-weather': 'M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z',
+  'picture-entity': 'M6.03 12.03L8.03 15.5L5.5 18.68L2 12.62L6.03 12.03M17 18V15.29C17.88 14.9 18.5 14.03 18.5 13C18.5 12.43 18.3 11.9 17.97 11.5L19.94 10.35C20.95 9.76 21.3 8.47 20.71 7.46L19.33 5.06C18.74 4.05 17.45 3.7 16.44 4.28L8.31 9C7.36 9.53 7.03 10.75 7.58 11.71L9.08 14.31C9.63 15.26 10.86 15.59 11.81 15.04L13.69 13.96C13.94 14.55 14.41 15.03 15 15.29V18C15 19.1 15.9 20 17 20H22V18H17Z',
+  'cover': 'M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9M8 12H16V14H8V12M8 15H16V17H8V15M8 18H16V20H8V18Z',
+  'navigation': 'M7,17L10.2,10.2L17,7L13.8,13.8L7,17M12,11.1A0.9,0.9 0 0,0 11.1,12A0.9,0.9 0 0,0 12,12.9A0.9,0.9 0 0,0 12.9,12A0.9,0.9 0 0,0 12,11.1M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z',
+  'glance': 'M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z',
+  'picture': 'M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z',
+  'badges': 'M6.5 10C7.3 10 8 9.3 8 8.5S7.3 7 6.5 7 5 7.7 5 8.5 5.7 10 6.5 10M9 6L16 13L11 18L4 11V6H9M9 4H4C2.9 4 2 4.9 2 6V11C2 11.6 2.2 12.1 2.6 12.4L9.6 19.4C9.9 19.8 10.4 20 11 20S12.1 19.8 12.4 19.4L17.4 14.4C17.8 14 18 13.5 18 13C18 12.4 17.8 11.9 17.4 11.6L10.4 4.6C10.1 4.2 9.6 4 9 4M13.5 5.7L14.5 4.7L21.4 11.6C21.8 12 22 12.5 22 13S21.8 14.1 21.4 14.4L16 19.8L15 18.8L20.7 13L13.5 5.7Z',
+  'markdown': 'M20.56 18H3.44C2.65 18 2 17.37 2 16.59V7.41C2 6.63 2.65 6 3.44 6H20.56C21.35 6 22 6.63 22 7.41V16.59C22 17.37 21.35 18 20.56 18M3.44 6.94C3.18 6.94 2.96 7.15 2.96 7.41V16.6C2.96 16.85 3.18 17.06 3.44 17.06H20.56C20.82 17.06 21.04 16.85 21.04 16.6V7.41C21.04 7.15 20.82 6.94 20.56 6.94H3.44M4.89 15.19V8.81H6.81L8.73 11.16L10.65 8.81H12.58V15.19H10.65V11.53L8.73 13.88L6.81 11.53V15.19H4.89M16.9 15.19L14 12.09H15.94V8.81H17.86V12.09H19.79L16.9 15.19',
+  'template': 'M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z',
+};
+
+// Sizes to edit at, in logical pixels. This kiosk asks the kiosk for its own.
+// The sizes the picture can be drawn at: this kiosk's own, the ten
+// devices Kiosk Satellite runs on most (from its analytics, December 2026,
+// every model of a device counted together, in logical pixels as the
+// dashboard lays out), a phone, and one of your own.
+const DEVICES = [
+  ['echo-show-5', 'Echo Show 5', 787, 393],
+  ['echo-show-8', 'Echo Show 8', 961, 600],
+  ['fire-hd-10', 'Fire HD 10', 1280, 800],
+  ['portal', 'Portal', 1280, 800],
+  ['fire-hd-8', 'Fire HD 8', 961, 600],
+  ['galaxy-tab-a11-plus', 'Galaxy Tab A11+', 1280, 800],
+  ['galaxy-tab-a9-plus', 'Galaxy Tab A9+', 1280, 800],
+  ['galaxy-tab-a8', 'Galaxy Tab A8', 1280, 800],
+  ['portal-plus', 'Portal+', 1920, 1080],
+  ['lenovo-starview', 'Lenovo StarView', 787, 492],
+];
+const SIZES = [
+  ['kiosk', () => t('voiceThisKiosk'), null],
+  ...DEVICES.map(([k, name, w, h]) => [k, () => `${name} · ${w} × ${h}`, [w, h]]),
+  ['tablet', () => `${t('nativeDashboardsScreenTablet')} · 1280 × 800`, [1280, 800]],
+  ['phone', () => `${t('nativeDashboardsScreenMobile')} · 390 × 844`, [390, 844]],
+  ['custom', () => t('calendarColorCustom'), 'custom'],
+];
+
+// The narrowest a column with a width of its own may be, as on the kiosk.
+const MIN_COLUMN = 240;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function icon(path) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(SVG, 'path');
+  p.setAttribute('fill', 'currentColor');
+  p.setAttribute('d', path);
+  svg.appendChild(p);
+  return svg;
+}
+
+function iconButton(path, label, onClick, cls = 'icon-btn nde-icon-btn') {
+  const b = el('button', cls);
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.appendChild(icon(path));
+  b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+  return b;
+}
+
+function textButton(path, label, onClick, cls = 'btn-text nde-text-btn') {
+  const b = el('button', cls);
+  b.type = 'button';
+  if (path) b.appendChild(icon(path));
+  b.appendChild(el('span', null, label));
+  b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+  return b;
+}
+
+// A dropdown with its name before it, such as Viewport: This kiosk.
+function labeled(name, control) {
+  const box = el('label', 'nde-labeled');
+  box.append(el('span', 'nde-labeled-name', name), control);
+  return box;
+}
+
+// A button that opens a menu of [icon, label, action] items under it,
+// closed by a pick, a click anywhere else or Escape.
+function menuButton(path, label, items) {
+  const b = el('button', 'btn-text nde-text-btn nde-menu-btn');
+  b.type = 'button';
+  b.setAttribute('aria-haspopup', 'menu');
+  b.append(icon(path), el('span', null, label), icon(ICONS.chevron));
+  let menu = null;
+  const shut = () => {
+    menu?.remove();
+    menu = null;
+    b.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', away, true);
+    document.removeEventListener('keydown', esc, true);
+  };
+  const away = (e) => { if (menu && !menu.contains(e.target) && !b.contains(e.target)) shut(); };
+  const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } };
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (menu) { shut(); return; }
+    menu = el('div', 'nd-menu nde-menu');
+    menu.setAttribute('role', 'menu');
+    items.forEach(([p, text, action]) => {
+      const item = el('button', 'nd-menu-item nde-menu-item');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.append(icon(p), el('span', null, text));
+      item.addEventListener('click', (ev) => { ev.stopPropagation(); shut(); action(); });
+      menu.appendChild(item);
+    });
+    const r = b.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = `${r.bottom + 6}px`;
+    menu.style.left = `${Math.max(8, r.right - 220)}px`;
+    document.body.appendChild(menu);
+    b.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', away, true);
+    document.addEventListener('keydown', esc, true);
+  });
+  return b;
+}
+
+function select(options, value, onChange, label) {
+  const s = el('select', 'field nde-select');
+  s.setAttribute('aria-label', label);
+  options.forEach(([v, text]) => {
+    const o = el('option', null, text);
+    o.value = v;
+    s.appendChild(o);
+  });
+  s.value = value;
+  s.addEventListener('change', () => onChange(s.value));
+  return s;
+}
+
+// The cards of the dashboard's dock i are addressed as section -10 - i.
+const dockOf = (section) => (section <= -10 ? -10 - section : null);
+
+const sameAt = (a, b) => a && b && a.view === b.view && a.section === b.section && a.card === b.card;
+
+// The card of [doc] at [at], or undefined.
+function cardAt(doc, at) {
+  const dock = dockOf(at.section);
+  if (dock != null) return doc?.docks?.[dock]?.cards?.[at.card];
+  const view = doc?.views?.[at.view];
+  if (at.section < 0) return view?.[at.section === -1 ? 'header' : 'footer']?.cards?.[at.card];
+  return view?.sections?.[at.section]?.cards?.[at.card];
+}
+
+// One of the docks that do not fit, as the kiosk's list behind More
+// names them, or null when dismissed.
+function pickFolded(folded) {
+  const EDGES = {
+    left: 'nativeDashboardsMarginLeft',
+    right: 'nativeDashboardsMarginRight',
+    top: 'nativeDashboardsMarginTop',
+    bottom: 'nativeDashboardsMarginBottom',
+  };
+  return new Promise((resolve) => {
+    const shell = modalShell({ title: t('nativeDashboardsFoldedDocks'), width: 380, onDismiss: () => done(null) });
+    const done = (v) => { shell.close(); resolve(v); };
+    for (const f of folded) {
+      const b = el('button', 'btn-ghost nde-folded', `${t('nativeDashboardsDock')} ${f.dock + 1} · ${t(EDGES[f.edge] || EDGES.left)}`);
+      b.type = 'button';
+      b.addEventListener('click', () => done(f.dock));
+      shell.body.appendChild(b);
+    }
+    const cancel = el('button', 'btn-text', t('commonCancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => done(null));
+    shell.foot.appendChild(cancel);
+  });
+}
+
+// A width and height, or null when cancelled.
+function askSize(w, h) {
+  return new Promise((resolve) => {
+    const shell = modalShell({ title: t('calendarColorCustom'), width: 400, onDismiss: () => done(null) });
+    const field = (label, value) => {
+      const wrap = el('label', 'nde-field');
+      wrap.appendChild(el('span', null, label));
+      const input = el('input', 'field');
+      input.type = 'number';
+      input.min = '240';
+      input.max = '3840';
+      input.value = String(Math.round(value));
+      wrap.appendChild(input);
+      shell.body.appendChild(wrap);
+      return input;
+    };
+    const width = field(t('nativeDashboardsWidth'), w);
+    const height = field(t('nativeDashboardsHeight'), h);
+    const done = (v) => { shell.close(); resolve(v); };
+    const cancel = el('button', 'btn-text', t('commonCancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => done(null));
+    const save = el('button', 'btn-primary', t('commonSave'));
+    save.type = 'button';
+    save.addEventListener('click', () => {
+      const a = Number(width.value), b = Number(height.value);
+      done(a >= 240 && b >= 240 ? [a, b] : null);
+    });
+    shell.foot.append(cancel, save);
+    setTimeout(() => width.focus(), 0);
+  });
+}
+
+/// The Add card picker, in the frame and look of the entity and dashboard
+/// pickers: a search, chips for each kind of card and a tile for each
+/// type. The type, or null when dismissed.
+export async function pickCardType() {
+  // The cards the kiosk's plugins bring join their kinds, after the app's.
+  const r = await cmd('dashboardPluginCards').catch(() => null);
+  const plugin = r?.ok && Array.isArray(r.data) ? r.data : [];
+  const glyphs = await iconPaths(plugin.map((c) => c.icon || 'mdi:puzzle-outline'));
+  const own = new Map(plugin.map((c, i) => [c.type, { ...c, path: glyphs[i] }]));
+  return new Promise((resolve) => {
+    const shell = modalShell({ title: '', width: 760, onDismiss: () => done(null) });
+    shell.card.classList.add('dash-picker-card');
+    shell.head.remove();
+    shell.body.classList.remove('edge-fade');
+    shell.back.classList.add('dash-picker-back');
+    const done = (v) => { shell.close(); resolve(v); };
+    const st = { query: '', group: null };
+    const root = el('div', 'dp cp');
+    const head = el('div', 'dp-head');
+    const bar = el('div', 'dp-bar');
+    const heading = el('div', 'dp-heading');
+    heading.appendChild(el('div', 'dp-name modal-title', t('nativeDashboardsAddCard')));
+    bar.appendChild(heading);
+    const search = el('input', 'dp-search');
+    search.type = 'search';
+    search.autocomplete = 'off';
+    search.placeholder = t('nativeDashboardsSearchCards');
+    search.addEventListener('input', () => { st.query = search.value.trim().toLowerCase(); paint(); });
+    head.append(bar, search);
+    const chips = el('div', 'ep-chips');
+    const grid = el('div', 'cp-grid');
+    root.append(head, chips, grid);
+    shell.body.appendChild(root);
+    const cancel = el('button', 'btn-text', t('commonCancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => done(null));
+    shell.foot.appendChild(cancel);
+    function paint() {
+      chips.replaceChildren(...[[null, haText('All')], ...CARD_GROUPS.map(([k, id]) => [k, t(id)])].map(([k, label]) => {
+        const c = el('button', 'ep-chip' + (st.group === k ? ' active' : ''), label);
+        c.type = 'button';
+        c.addEventListener('click', () => { st.group = k; paint(); });
+        return c;
+      }));
+      const tiles = [];
+      for (const [group, , types] of CARD_GROUPS) {
+        if (st.group && st.group !== group) continue;
+        for (const type of [...types, ...plugin.filter((c) => c.group === group).map((c) => c.type)]) {
+          const mine = own.get(type);
+          const [nameId, hintId] = CARD_TEXT[type] || [];
+          const name = mine ? mine.name : t(nameId), hint = mine ? mine.description || '' : t(hintId);
+          if (st.query && !name.toLowerCase().includes(st.query) && !hint.toLowerCase().includes(st.query)) continue;
+          const b = el('button', 'dp-tile cp-tile');
+          b.type = 'button';
+          const square = el('span', 'cp-square');
+          const glyph = mine ? mine.path : CARD_ICONS[type];
+          if (glyph) square.appendChild(icon(glyph));
+          const text = el('span', 'dp-text');
+          text.append(el('span', 'dp-title', name), el('span', 'cp-hint', hint));
+          b.append(square, text);
+          b.addEventListener('click', () => done(type));
+          tiles.push(b);
+        }
+      }
+      grid.replaceChildren(...tiles);
+    }
+    paint();
+    setTimeout(() => search.focus(), 0);
+  });
+}
+
+/// Opens the editor over the page for the dashboard [d] ({id, title}).
+// A native dashboard command's error in the app's language: the fleet's
+// own (fleet_<code>: ...) named, anything else as it came. [leader] is the
+// fleet leader's name.
+export function dashboardError(error, leader) {
+  const e = String(error || 'error');
+  if (e.startsWith('fleet_unreachable')) return t('nativeDashboardsFleetUnreachable', { leader: leader || '' });
+  if (e.startsWith('fleet_changed')) return t('nativeDashboardsFleetChanged');
+  if (e.startsWith('fleet_refused')) return t('nativeDashboardsFleetRefused', { leader: leader || '' });
+  if (e.startsWith('kiosk_editing')) return t('nativeDashboardsKioskEditing', { name: e.replace(/^kiosk_editing: ?/, '') });
+  return e.replace(/^fleet_[a-z]+: /, '');
+}
+
+const fleetChanged = (r) => String(r?.error || '').startsWith('fleet_changed');
+// Changed elsewhere, on this kiosk or another of the fleet: the editor takes
+// the kiosk's copy and draws it.
+const changedElsewhere = (r) => String(r?.error || '').startsWith('stale rev') || fleetChanged(r);
+
+export async function openDashboardEditor(d, { onClose } = {}) {
+  const say = (r) => showToast({ title: dashboardError(r?.error, d.leader), kind: 'error' });
+  const s = {
+    id: d.id,
+    doc: null,
+    rev: null,
+    view: null,
+    size: 'kiosk',
+    custom: [1280, 800],
+    dark: '',
+    preview: null,
+    selected: null,
+    undo: [],
+    redo: [],
+    busy: false,
+    reveal: false,
+    asked: 0,
+    panel: null,
+    drawTimer: null,
+    lastSetting: null,
+    start: null,
+    // Every revision this page saved or opened at, and whether the
+    // dashboard changed elsewhere during this edit session.
+    mine: new Set(),
+    foreign: false,
+  };
+
+  const root = el('div', 'nde');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-label', d.title);
+  const bar = el('div', 'nde-bar');
+  const body = el('div', 'nde-body');
+  const stage = el('div', 'nde-stage');
+  const img = el('img', 'nde-img');
+  img.alt = d.title;
+  img.draggable = false;
+  const layer = el('div', 'nde-layer');
+  stage.append(img, layer);
+  // Hidden until the first picture arrives, so no broken image or empty
+  // frame shows.
+  stage.classList.add('waiting');
+  const status = el('div', 'nde-status');
+  body.append(stage, status);
+  const main = el('div', 'nde-main');
+  const side = el('div', 'nde-side');
+  main.append(body, side);
+  root.append(bar, main);
+  document.body.appendChild(root);
+  document.body.classList.add('nde-open');
+
+  // Saves on their way to the kiosk.
+  const saving = new Set();
+  const track = (promise) => {
+    saving.add(promise);
+    promise.finally(() => saving.delete(promise));
+    return promise;
+  };
+  // Closing a tab or reloading while a save is on its way asks first.
+  const onUnload = (e) => {
+    if (!saving.size) return;
+    e.preventDefault();
+    e.returnValue = '';
+  };
+  window.addEventListener('beforeunload', onUnload);
+
+  // The editor takes a place in the browser's history, so Back closes it
+  // instead of changing the page behind it.
+  const marker = `nde-${Date.now()}`;
+  history.pushState({ nde: marker }, '', location.href);
+  const onPop = () => close({ fromHistory: true });
+  window.addEventListener('popstate', onPop);
+
+  let closing = false;
+  async function close({ fromHistory = false } = {}) {
+    if (closing) return;
+    closing = true;
+    window.removeEventListener('popstate', onPop);
+    // What is still being typed or saved reaches the kiosk first.
+    await s.panel?.flush?.();
+    await Promise.allSettled([...saving]);
+    window.removeEventListener('beforeunload', onUnload);
+    if (!fromHistory && history.state?.nde === marker) history.back();
+    root.remove();
+    document.body.classList.remove('nde-open');
+    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('pointerup', released);
+    window.removeEventListener('pointercancel', released);
+    stopFollow?.();
+    resize.disconnect();
+    onClose?.();
+  }
+  // No key removes a card: a field the panel draws again loses its focus to
+  // the page, and a Backspace typed into it would take the card away.
+  const typing = (target) => target instanceof HTMLInputElement
+    || target instanceof HTMLSelectElement
+    || target instanceof HTMLTextAreaElement
+    || target?.isContentEditable;
+  const onKey = (e) => {
+    if (document.querySelector('.modal-back')) return;
+    if (typing(e.target)) return;
+    if (e.key === 'Escape') { if (s.selected) { s.selected = null; paintLayer(); } else close(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  };
+  window.addEventListener('keydown', onKey);
+
+  const viewIndex = () => {
+    const views = s.doc?.views || [];
+    const i = views.findIndex((v) => (v.path ?? '') === s.view);
+    return i < 0 ? 0 : i;
+  };
+
+  // The logical size the dashboard was made on, when it says.
+  const createdSize = () => {
+    const c = s.doc?.created_size;
+    return c && c.width > 0 && c.height > 0 ? [Math.round(c.width), Math.round(c.height)] : null;
+  };
+  // The sizes the menu offers: the one it was made on first, when known.
+  const sizes = () => {
+    const made = createdSize();
+    return made
+      ? [['created', () => `${t('nativeDashboardsCreatedOn')} · ${made[0]} × ${made[1]}`, made], ...SIZES]
+      : SIZES;
+  };
+
+  // The size asked of the kiosk, or null for its own.
+  const sizeAsked = () => {
+    if (s.size === 'kiosk') return null;
+    if (s.size === 'created') return createdSize();
+    if (s.size === 'custom') return s.custom;
+    return SIZES.find(([k]) => k === s.size)?.[2] || null;
+  };
+
+  function paintBar() {
+    const views = (s.preview?.views || []).map((v) => [v.path, v.title]);
+    const closeBtn = iconButton(ICONS.close, t('commonClose'), () => close());
+    const title = el('div', 'nde-title', d.title);
+    // The views, then Add view under a rule.
+    const ADD_VIEW = '\u0000add';
+    const viewSel = select([...views, ['\u0000rule', '──────────'], [ADD_VIEW, `+ ${t('compassAddView')}`]],
+      s.view || '', (v) => {
+        if (v === ADD_VIEW) { viewSel.value = s.view || ''; newView(); return; }
+        s.view = v; s.selected = null;
+        // The view's settings follow to the new view. A card's or a
+        // section's belong to the view left behind and close. A dock's
+        // stay, as docks are on every view.
+        if (s.panel?.kind === 'view') openPanel({ kind: 'view' });
+        else if (s.panel && s.panel.kind !== 'dock') closePanel();
+        render();
+      }, t('libraryView'));
+    [...viewSel.options].find((o) => o.value === '\u0000rule').disabled = true;
+    const viewSettings = iconButton(ICONS.tune, t('nativeDashboardsViewSettings'), () => openPanel({ kind: 'view' }));
+    const sizeSel = select(sizes().map(([k, label]) => [k, label()]), s.size, async (v) => {
+      if (v === 'custom') {
+        const picked = await askSize(...s.custom);
+        if (!picked) { sizeSel.value = s.size; return; }
+        s.custom = picked;
+      }
+      s.size = v;
+      render();
+    }, t('nativeDashboardsSize'));
+    const themeSel = select([
+      ['', t('haThemeAuto')],
+      ['light', t('deviceThemeLight')],
+      ['dark', t('deviceThemeDark')],
+    ], s.dark, (v) => { s.dark = v; render(); }, t('settingsMenuTheme'));
+    const undoBtn = iconButton(ICONS.undo, t('gestureUndo'), undo);
+    undoBtn.disabled = !s.undo.length;
+    const redoBtn = iconButton(ICONS.redo, t('nativeDashboardsRedo'), redo);
+    redoBtn.disabled = !s.redo.length;
+    // Every Add in one menu.
+    const addBtn = menuButton(ICONS.plus, t('commonAdd'), [
+      [ICONS.addCard, t('nativeDashboardsAddCard'), () => addCard()],
+      [ICONS.addSection, t('nativeDashboardsAddSection'), addSection],
+      [ICONS.dock, t('nativeDashboardsAddDock'), newDock],
+    ]);
+    // Every change is saved as it is made: Discard changes puts the
+    // dashboard back as it was when the editor opened.
+    const discardBtn = el('button', 'btn-text nde-discard', t('nativeDashboardsDiscard'));
+    discardBtn.type = 'button';
+    discardBtn.disabled = !s.start || (!s.foreign && JSON.stringify(s.doc) === JSON.stringify(s.start));
+    discardBtn.addEventListener('click', () => discard());
+    const done = el('button', 'btn-primary nde-done', t('dashboardPickerDone'));
+    done.type = 'button';
+    done.addEventListener('click', () => close());
+    const left = el('div', 'nde-bar-group');
+    left.append(closeBtn, title, viewSel, viewSettings, el('span', 'nde-rule'),
+      labeled(t('nativeDashboardsViewport'), sizeSel), labeled(t('settingsMenuTheme'), themeSel), el('span', 'nde-spinner'));
+    const right = el('div', 'nde-bar-group');
+    right.append(undoBtn, redoBtn, el('span', 'nde-rule'), addBtn, el('span', 'nde-rule'), discardBtn, done);
+    bar.replaceChildren(left, right);
+  }
+
+  // Sizes the picture to the room the page has, at most its real size.
+  const fit = () => {
+    const p = s.preview;
+    if (!p) return 1;
+    const room = body.clientWidth - 48;
+    // At the kiosk's UI scale the picture is laid out smaller and drawn
+    // larger: the frame is the screen's size, and every place in it too.
+    const ui = p.uiScale || 1;
+    const scale = Math.min(1, room / (p.width * ui)) * ui;
+    stage.style.width = `${p.width * scale}px`;
+    stage.style.height = `${p.height * scale}px`;
+    return scale;
+  };
+  const resize = new ResizeObserver(() => paintLayer());
+  resize.observe(body);
+
+  const place = (node, r, k) => {
+    node.style.left = `${r.x * k}px`;
+    node.style.top = `${r.y * k}px`;
+    node.style.width = `${r.w * k}px`;
+    node.style.height = `${r.h * k}px`;
+  };
+
+  // The clicks, picks, toolbars and drags over the picture.
+  function paintLayer() {
+    const p = s.preview;
+    if (!p) { layer.replaceChildren(); return; }
+    const k = fit();
+    const v = viewIndex();
+    const parts = [];
+    for (const slot of p.addCard || []) {
+      const b = el('button', 'nde-slot');
+      b.type = 'button';
+      b.setAttribute('aria-label', t('nativeDashboardsAddCard'));
+      place(b, slot, k);
+      b.addEventListener('click', (e) => { e.stopPropagation(); addCard(slot.section); });
+      parts.push(b);
+    }
+    for (const slot of p.addSection || []) {
+      const b = el('button', 'nde-slot');
+      b.type = 'button';
+      b.setAttribute('aria-label', t('nativeDashboardsAddSection'));
+      place(b, slot, k);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        edit('section.addTo', { view: v, column: slot.column, columns: p.sectionColumns, count: p.columnCount });
+      });
+      parts.push(b);
+    }
+    for (const sec of p.sections || []) {
+      const picked = s.selected?.kind === 'section' && s.selected.section === sec.section;
+      if (picked) {
+        const ring = el('div', 'nde-ring');
+        place(ring, sec, k);
+        parts.push(ring);
+      }
+      // The tab: its left half drags the section, its right half picks it.
+      const handle = el('div', 'nde-handle');
+      handle.title = t('pluginDragToReorder');
+      place(handle, { x: sec.tab.x, y: sec.tab.y, w: sec.tab.w / 2, h: sec.tab.h }, k);
+      handle.addEventListener('pointerdown', (e) => dragSection(e, sec, k));
+      const pick = el('button', 'nde-tab-edit');
+      pick.type = 'button';
+      pick.title = t('nativeDashboardsSectionSettings');
+      place(pick, { x: sec.tab.x + sec.tab.w / 2, y: sec.tab.y, w: sec.tab.w / 2, h: sec.tab.h }, k);
+      pick.addEventListener('click', (e) => {
+        e.stopPropagation();
+        s.selected = { kind: 'section', view: v, section: sec.section };
+        openPanel({ kind: 'section', view: v, section: sec.section });
+        paintLayer();
+      });
+      parts.push(handle, pick);
+    }
+    for (const dk of p.docks || []) {
+      if (s.selected?.kind === 'dock' && s.selected.dock === dk.dock) {
+        const ring = el('div', 'nde-ring');
+        place(ring, dk, k);
+        parts.push(ring);
+      }
+      const b = el('button', 'nde-slot');
+      b.type = 'button';
+      b.setAttribute('aria-label', t('nativeDashboardsDockSettings'));
+      b.title = t('nativeDashboardsDockSettings');
+      place(b, dk.settings, k);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        s.selected = { kind: 'dock', dock: dk.dock };
+        openPanel({ kind: 'dock', dock: dk.dock });
+        paintLayer();
+      });
+      parts.push(b);
+    }
+    // The docks that do not fit, behind More on the last one.
+    if (p.more && (p.folded || []).length) {
+      const b = el('button', 'nde-slot');
+      b.type = 'button';
+      b.title = t('nativeDashboardsFoldedDocks');
+      b.setAttribute('aria-label', t('nativeDashboardsFoldedDocks'));
+      place(b, p.more, k);
+      b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const dock = await pickFolded(p.folded);
+        if (dock == null) return;
+        s.selected = { kind: 'dock', dock };
+        openPanel({ kind: 'dock', dock });
+        paintLayer();
+      });
+      parts.push(b);
+    }
+    for (const c of p.cards || []) {
+      const box = el('div', 'nde-card');
+      const at = { view: c.view, section: c.section, card: c.card };
+      const picked = s.selected?.kind === 'card' && sameAt(s.selected.at, at);
+      if (picked) box.classList.add('selected');
+      place(box, c, k);
+      box.addEventListener('pointerdown', (e) => dragCard(e, c, k));
+      box.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (s.dragged) { s.dragged = false; return; }
+        s.selected = { kind: 'card', at };
+        // An open card panel follows the pick.
+        if (s.panel?.kind === 'card') openPanel({ kind: 'card', at });
+        paintLayer();
+      });
+      box.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        openPanel({ kind: 'card', at });
+      });
+      parts.push(box);
+      if (picked) parts.push(cardTools(c, k));
+    }
+    for (const g of p.gaps || []) {
+      const grip = el('div', 'nde-gap');
+      place(grip, g, k);
+      grip.addEventListener('pointerdown', (e) => dragGap(e, g, k));
+      parts.push(grip);
+    }
+    layer.replaceChildren(...parts);
+    // After an edit, the part it landed on comes into sight.
+    if (s.reveal) {
+      s.reveal = false;
+      layer.querySelector('.selected, .nde-ring')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
+  // Drags a section by its handle: a ghost follows the pointer, a bar
+  // shows where it lands, and the drop places it there.
+  function dragSection(e, sec, k) {
+    e.preventDefault();
+    e.stopPropagation();
+    const p = s.preview;
+    const v = viewIndex();
+    const box = stage.getBoundingClientRect();
+    const ghost = el('div', 'nde-ghost');
+    place(ghost, sec, k);
+    const mark = el('div', 'nde-mark');
+    mark.hidden = true;
+    layer.append(ghost, mark);
+    const grabX = e.clientX - box.left - sec.x * k, grabY = e.clientY - box.top - sec.y * k;
+    let drop = null;
+    const move = (ev) => {
+      const x = (ev.clientX - box.left) / k, y = (ev.clientY - box.top) / k;
+      ghost.style.left = `${ev.clientX - box.left - grabX}px`;
+      ghost.style.top = `${ev.clientY - box.top - grabY}px`;
+      const column = (p.addSection || []).find((c) => x >= c.x && x <= c.x + c.w)?.column;
+      if (column == null) { drop = null; mark.hidden = true; return; }
+      const col = p.addSection.find((c) => c.column === column);
+      const inColumn = p.sections.filter((o) => o.section !== sec.section && p.sectionColumns[o.section] === column);
+      const before = inColumn.find((o) => o.y + o.h / 2 > y);
+      drop = { column, before: before ? before.section : null };
+      const lineY = before ? before.y - 12 : (inColumn.length ? inColumn[inColumn.length - 1].y + inColumn[inColumn.length - 1].h + 6 : col.y - 6);
+      place(mark, { x: col.x, y: lineY, w: col.w, h: 4 }, k);
+      mark.hidden = false;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      ghost.remove();
+      mark.remove();
+      if (drop) {
+        edit('section.place', {
+          view: v, section: sec.section, column: drop.column, before: drop.before,
+          columns: p.sectionColumns, count: p.columnCount,
+        });
+      }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  // Drags a card once the pointer moves past a few pixels: a ghost
+  // follows it, a bar shows where it lands (before a card, or at the end
+  // of a section, the header or the footer), and the drop places it there.
+  function dragCard(e, c, k) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const p = s.preview;
+    const box = stage.getBoundingClientRect();
+    const from = { view: c.view, section: c.section, card: c.card };
+    const startX = e.clientX, startY = e.clientY;
+    const grabX = startX - box.left - c.x * k, grabY = startY - box.top - c.y * k;
+    const landings = [
+      ...(p.header ? [{ ...p.header, section: -1 }] : []),
+      ...(p.sections || []).map((o) => ({ ...o, section: o.section })),
+      ...(p.footer ? [{ ...p.footer, section: -2 }] : []),
+      ...(p.docks || []).map((o) => ({ ...o, dock: true })),
+    ];
+    let ghost = null, mark = null, drop = null;
+    const move = (ev) => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+        ghost = el('div', 'nde-ghost nde-card-ghost');
+        place(ghost, c, k);
+        mark = el('div', 'nde-mark');
+        mark.hidden = true;
+        layer.append(ghost, mark);
+      }
+      const x = (ev.clientX - box.left) / k, y = (ev.clientY - box.top) / k;
+      ghost.style.left = `${ev.clientX - box.left - grabX}px`;
+      ghost.style.top = `${ev.clientY - box.top - grabY}px`;
+      const into = landings.findLast((l) => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h);
+      if (!into) { drop = null; mark.hidden = true; return; }
+      const cards = (p.cards || [])
+        .filter((o) => o.section === into.section && !sameAt(o, from))
+        .sort((a, b) => a.card - b.card);
+      // Along a dock, before the first card the pointer is ahead of.
+      const before = into.dock
+        ? cards.find((o) => (into.vertical ? y < o.y + o.h / 2 : x < o.x + o.w / 2))
+        : cards.find((o) => y < o.y || (y <= o.y + o.h && x < o.x + o.w / 2));
+      drop = { section: into.section, before: before ? before.card : null };
+      const slot = (p.addCard || []).find((a) => a.section === into.section);
+      if (into.dock && into.vertical) {
+        const r = before || slot;
+        place(mark, { x: r.x, y: r.y - 6, w: r.w, h: 4 }, k);
+      } else if (into.dock) {
+        const r = before || slot;
+        place(mark, { x: r.x - 6, y: r.y, w: 4, h: r.h }, k);
+      } else if (before) {
+        place(mark, { x: before.x - 8, y: before.y, w: 4, h: before.h }, k);
+      } else {
+        // At the end: over the section's Add card slot, or under its last
+        // card.
+        const last = cards[cards.length - 1];
+        const r = slot || (last && { x: into.x, y: last.y + last.h + 4, w: into.w });
+        place(mark, { x: r.x, y: r.y - 6, w: r.w, h: 4 }, k);
+      }
+      mark.hidden = false;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      if (!ghost) return;
+      ghost.remove();
+      mark.remove();
+      // The click that follows the drop does not pick the card.
+      s.dragged = true;
+      setTimeout(() => { s.dragged = false; }, 0);
+      if (!drop) return;
+      const same = drop.section === from.section
+        && (drop.before === from.card || drop.before === from.card + 1
+          || (drop.before == null && !(p.cards || []).some((o) => o.section === from.section && o.card > from.card)));
+      if (!same) edit('card.place', { at: from, section: drop.section, before: drop.before });
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  // Drags the gap after a column to share the width between it and the
+  // next, no column narrower than the kiosk allows.
+  function dragGap(e, g, k) {
+    e.preventDefault();
+    e.stopPropagation();
+    const p = s.preview;
+    const v = viewIndex();
+    const startX = e.clientX;
+    const line = el('div', 'nde-gap-line');
+    place(line, g, k);
+    layer.appendChild(line);
+    const shares = [...p.shares];
+    const min = MIN_COLUMN / p.usable;
+    let next = shares;
+    const move = (ev) => {
+      const dx = (ev.clientX - startX) / k / p.usable;
+      const a = shares[g.column], b = shares[g.column + 1];
+      const d = Math.max(min - a, Math.min(b - min, dx));
+      next = [...shares];
+      next[g.column] = a + d;
+      next[g.column + 1] = b - d;
+      line.style.left = `${(g.x + d * p.usable) * k}px`;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      line.remove();
+      if (next !== shares) {
+        edit('view.columns', { view: v, widths: next.map((x) => Math.round(x * 1000) / 10) });
+      }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  function toolbar(r, k, buttons) {
+    const tools = el('div', 'nde-tools');
+    tools.append(...buttons);
+    tools.addEventListener('click', (e) => e.stopPropagation());
+    // Over the part's top right corner, kept inside the picture.
+    const width = buttons.length * 40 + 8;
+    const left = Math.max(0, Math.min(r.x * k + r.w * k - width - 8, stage.clientWidth - width));
+    tools.style.left = `${left}px`;
+    tools.style.top = `${Math.max(0, r.y * k - 22)}px`;
+    return tools;
+  }
+
+  function cardTools(c, k) {
+    const at = { view: c.view, section: c.section, card: c.card };
+    return toolbar(c, k, [
+      iconButton(ICONS.edit, t('nativeDashboardsCardSettings'), () => openPanel({ kind: 'card', at })),
+      iconButton(ICONS.up, t('nativeDashboardsMoveToPrevious'), () => edit('card.move', { at, by: -1 })),
+      iconButton(ICONS.down, t('nativeDashboardsMoveToNext'), () => edit('card.move', { at, by: 1 })),
+      iconButton(ICONS.copy, t('fleetDuplicate'), () => edit('card.duplicate', { at })),
+      iconButton(ICONS.remove, t('commonRemove'), removeSelected),
+    ]);
+  }
+
+  async function removeSelected() {
+    const sel = s.selected;
+    if (!sel) return;
+    if (sel.kind === 'card') {
+      await edit('card.remove', { at: sel.at });
+      return;
+    }
+    if (sel.kind === 'dock') {
+      const yes = await messageBox({
+        title: t('nativeDashboardsRemoveDockTitle'),
+        message: t('nativeDashboardsRemoveDockMessage'),
+        buttons: [t('commonCancel'), t('commonRemove')],
+        buttonText: (x) => x,
+      });
+      if (yes !== t('commonRemove')) return;
+      closePanel();
+      await edit('dock.remove', { dock: sel.dock });
+      return;
+    }
+    const yes = await messageBox({
+      title: t('nativeDashboardsRemoveSectionTitle'),
+      message: t('nativeDashboardsRemoveSectionMessage'),
+      buttons: [t('commonCancel'), t('commonRemove')],
+      buttonText: (x) => x,
+    });
+    if (yes === t('commonRemove')) await edit('section.remove', { view: sel.view, section: sel.section });
+  }
+
+  // A card at the end of [section], or of the picked card's or section's.
+  async function addCard(section) {
+    const type = await pickCardType();
+    if (!type) return;
+    const sel = s.selected;
+    // As on the kiosk: the slot's section, the picked one, or the last.
+    const count = s.doc?.views?.[viewIndex()]?.sections?.length || 0;
+    const target = section ?? (sel?.kind === 'card' ? sel.at.section
+      : sel?.kind === 'section' ? sel.section : count ? count - 1 : null);
+    await edit('card.add', { view: viewIndex(), section: target, type });
+  }
+
+  // An empty section at the end of the view, with its Add card slot.
+  const addSection = () => edit('section.add', { view: viewIndex() });
+
+  // One edit, saved on the kiosk, then drawn again.
+  async function edit(op, args) {
+    if (s.busy) return null;
+    s.busy = true;
+    const before = s.doc;
+    try {
+      const r = await track(cmd('dashboardEdit', { id: s.id, rev: s.rev, op, ...args }));
+      if (!r?.ok) {
+        // Changed elsewhere: take the kiosk's copy and draw it.
+        if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
+        say(r);
+        return null;
+      }
+      s.undo.push(before);
+      s.redo = [];
+      s.doc = r.data.doc;
+      s.rev = r.data.rev;
+      s.mine.add(s.rev);
+      s.reveal = true;
+      if (r.data.at) s.selected = { kind: 'card', at: r.data.at };
+      else if (r.data.dock != null) s.selected = { kind: 'dock', dock: r.data.dock };
+      else if (r.data.section != null) s.selected = { kind: 'section', view: viewIndex(), section: r.data.section };
+      else s.selected = null;
+      await render();
+      afterEdit();
+      return r.data;
+    } finally {
+      s.busy = false;
+    }
+  }
+
+  async function swap(from, to) {
+    const doc = from.pop();
+    if (!doc || s.busy) return;
+    s.busy = true;
+    try {
+      const r = await cmd('dashboardEdit', { id: s.id, rev: s.rev, op: 'doc', doc });
+      if (!r?.ok) { from.push(doc); say(r); return; }
+      to.push(s.doc);
+      s.doc = r.data.doc;
+      s.rev = r.data.rev;
+      s.mine.add(s.rev);
+      s.selected = null;
+      await render();
+      afterEdit();
+    } finally {
+      s.busy = false;
+    }
+  }
+  const undo = () => swap(s.undo, s.redo);
+  const redo = () => swap(s.redo, s.undo);
+
+  // Asks first, then saves the dashboard as it was when the editor opened
+  // and closes the editor.
+  async function discard() {
+    const refuse = () => showToast({ title: t('nativeDashboardsDiscardChangedElsewhere'), kind: 'error' });
+    if (s.foreign) { refuse(); return; }
+    const yes = await messageBox({
+      title: t('nativeDashboardsDiscardTitle'),
+      message: t('nativeDashboardsDiscardRevertMessage'),
+      buttons: [t('commonCancel'), t('nativeDashboardsDiscard')],
+      buttonText: (x) => x,
+    });
+    if (yes !== t('nativeDashboardsDiscard') || !s.start) return;
+    // A name still being typed is saved first, so nothing lands after.
+    await s.panel?.flush?.();
+    await Promise.allSettled([...saving]);
+    if (s.busy) return;
+    s.busy = true;
+    try {
+      const r = await track(cmd('dashboardEdit', { id: s.id, rev: s.rev, op: 'doc', doc: s.start }));
+      if (!r?.ok) {
+        // Changed elsewhere since the last change made here: the kiosk
+        // refuses the old copy, and this page takes the new one.
+        if (changedElsewhere(r)) { await load(); refuse(); return; }
+        say(r);
+        return;
+      }
+      s.doc = r.data.doc;
+      s.rev = r.data.rev;
+      s.undo = [];
+      s.redo = [];
+    } finally {
+      s.busy = false;
+    }
+    close();
+  }
+
+  // The part a panel is about, as the kiosk's commands name it.
+  function target(p) {
+    if (p.kind === 'card') return { target: 'card', at: p.at };
+    if (p.kind === 'section') return { target: 'section', view: p.view, section: p.section };
+    const size = sizeAsked();
+    if (p.kind === 'dock') return { target: 'dock', dock: p.dock, ...(size ? { width: size[0], height: size[1] } : {}) };
+    return { target: 'view', view: viewIndex(), ...(size ? { width: size[0], height: size[1] } : {}) };
+  }
+
+  // Opens the settings of a card, a section or the view on screen beside
+  // the picture, in place of any other.
+  function openPanel(p) {
+    s.panel?.root.remove();
+    const panel = settingsPanel({
+      load: async () => {
+        const r = await cmd('dashboardSettings', { id: s.id, ...target(p) });
+        return r?.ok ? r.data : null;
+      },
+      change: (row, value) => setting(p, row, value),
+      onClose: closePanel,
+      actions: panelActions(p),
+    });
+    s.panel = { ...p, root: panel.root, refresh: panel.refresh, flush: panel.flush };
+    side.replaceChildren(panel.root);
+    root.classList.add('with-panel');
+  }
+
+  function closePanel() {
+    s.panel = null;
+    side.replaceChildren();
+    root.classList.remove('with-panel');
+  }
+
+  // After an edit elsewhere, the panel reads its part again, or closes
+  // when the part is gone.
+  function afterEdit() {
+    const p = s.panel;
+    if (!p) return;
+    const view = s.doc?.views?.[p.kind === 'view' || p.kind === 'dock' ? viewIndex() : p.view ?? p.at?.view];
+    const docks = s.doc?.docks || [];
+    const cardGone = (at) => {
+      const dock = dockOf(at.section);
+      if (dock != null) return !docks[dock]?.cards?.[at.card];
+      return !(at.section < 0
+        ? view[at.section === -1 ? 'header' : 'footer']?.cards?.[at.card]
+        : view.sections?.[at.section]?.cards?.[at.card]);
+    };
+    const gone = !view
+      || (p.kind === 'section' && !view.sections?.[p.section])
+      || (p.kind === 'dock' && !docks[p.dock])
+      || (p.kind === 'card' && cardGone(p.at));
+    if (gone) closePanel(); else p.refresh();
+  }
+
+  // The buttons under a panel's groups: a section's Duplicate and Remove,
+  // and a view's Remove beside other views.
+  function panelActions(p) {
+    const button = (label, onClick, danger = false) => () => {
+      const b = el('button', 'btn-ghost' + (danger ? ' danger' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    if (p.kind === 'section') {
+      return [
+        button(t('fleetDuplicate'), () => edit('section.duplicate', { view: p.view, section: p.section })),
+        button(t('commonRemove'), () => removeSelected(), true),
+      ];
+    }
+    if (p.kind === 'dock') {
+      const count = s.doc?.docks?.length || 0;
+      return [
+        ...(p.dock > 0 ? [button(t('nativeDashboardsMoveEarlier'), () => edit('dock.move', { dock: p.dock, by: -1 }))] : []),
+        ...(p.dock < count - 1 ? [button(t('nativeDashboardsMoveLater'), () => edit('dock.move', { dock: p.dock, by: 1 }))] : []),
+        button(t('commonRemove'), () => removeSelected(), true),
+      ];
+    }
+    if (p.kind === 'view' && (s.doc?.views?.length || 0) > 1) {
+      const v = viewIndex();
+      return [
+        button(t('commonRemove'), async () => {
+          const yes = await messageBox({
+            title: t('nativeDashboardsRemoveViewTitle'),
+            message: t('nativeDashboardsRemoveViewMessage'),
+            buttons: [t('commonCancel'), t('commonRemove')],
+            buttonText: (x) => x,
+          });
+          if (yes !== t('commonRemove')) return;
+          const views = s.doc.views;
+          s.view = (views[v + 1] || views[v - 1])?.path ?? null;
+          closePanel();
+          await edit('view.remove', { view: v });
+        }, true),
+      ];
+    }
+    return [];
+  }
+
+  // A dock on the first free edge with a Navigation card, its settings
+  // open, as on the kiosk.
+  async function newDock() {
+    const made = await edit('dock.add', {});
+    if (made?.dock != null) openPanel({ kind: 'dock', dock: made.dock });
+  }
+
+  // A view after the others, shown with its settings open, as on the
+  // kiosk.
+  async function newView() {
+    const count = s.doc?.views?.length || 0;
+    const made = await edit('view.add', { title: `${t('libraryView')} ${count + 1}` });
+    if (!made?.path) return;
+    s.view = made.path;
+    await render();
+    openPanel({ kind: 'view' });
+  }
+
+  // One setting changed in a panel: saved on the kiosk, one undo step (a
+  // name typed is one step), the picture drawn again shortly after.
+  async function setting(p, row, value) {
+    const before = s.doc;
+    const r = await track(cmd('dashboardSetting', { id: s.id, rev: s.rev, ...target(p), row: row.id, value }));
+    if (!r?.ok) {
+      if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); await load(); return null; }
+      say(r);
+      return null;
+    }
+    const now = Date.now();
+    const folds = row.merge && s.lastSetting && s.lastSetting.row === row.id && now - s.lastSetting.at < 3000;
+    if (!folds) { s.undo.push(before); s.redo = []; }
+    s.lastSetting = { row: row.id, at: now };
+    s.doc = r.data.doc;
+    s.rev = r.data.rev;
+    s.mine.add(s.rev);
+    clearTimeout(s.drawTimer);
+    s.drawTimer = setTimeout(() => render(), 120);
+    paintBar();
+    return r.data.groups ? { groups: r.data.groups } : null;
+  }
+
+  // Asks the kiosk for the picture, sharp for this screen. Only the newest
+  // of overlapping asks is drawn.
+  async function render() {
+    paintBar();
+    const ticket = ++s.asked;
+    status.textContent = '';
+    root.classList.add('loading');
+    const size = sizeAsked();
+    const params = { id: s.id, view: s.view || undefined, ratio: Math.min(2, Math.max(1, window.devicePixelRatio || 1)) };
+    if (size) { params.width = size[0]; params.height = size[1]; }
+    if (s.dark) params.dark = s.dark === 'dark';
+    // A picture that fails is asked for twice more before the page says
+    // so: a busy kiosk can miss one, and the editor is empty without it.
+    let r = null;
+    for (let tries = 0; tries < 3; tries++) {
+      if (tries) await new Promise((done) => setTimeout(done, 800));
+      if (ticket !== s.asked) return;
+      r = await cmd('dashboardPreview', params).catch(() => null);
+      if (r?.ok || r?.error === 'superseded') break;
+    }
+    if (ticket !== s.asked) return;
+    root.classList.remove('loading');
+    if (!r?.ok) {
+      if (r?.error === 'superseded') return;
+      status.textContent = t('nativeDashboardsPreviewFailed');
+      return;
+    }
+    if (s.rev == null) {
+      s.rev = r.data.rev;
+      s.mine.add(s.rev);
+    } else if (r.data.rev !== s.rev) {
+      // The picture may show an edit of this page still on its way back.
+      if (saving.size) await Promise.allSettled([...saving]);
+      if (ticket !== s.asked) return;
+      if (r.data.rev !== s.rev && !s.mine.has(r.data.rev)) {
+        // Saved elsewhere since: this page's copy follows.
+        const g = await cmd('dashboardGet', { id: s.id });
+        if (g?.ok) { s.doc = g.data; s.rev = r.data.rev; s.mine.add(s.rev); changedHere(); }
+      }
+    }
+    // The new picture shows once decoded, so the old one never blinks out.
+    const next = new Image();
+    next.src = `data:image/${r.data.format || 'png'};base64,${r.data.image}`;
+    try { await next.decode(); } catch (_) {}
+    if (ticket !== s.asked) return;
+    s.preview = r.data;
+    s.view = r.data.view;
+    img.src = next.src;
+    stage.classList.remove('waiting');
+    paintBar();
+    paintLayer();
+  }
+
+  // The dashboard changed elsewhere during this edit session, on this
+  // kiosk or another of the fleet. Undo, Redo and Discard put back whole
+  // copies made before that change and would undo it too, so they go.
+  function changedHere() {
+    s.foreign = true;
+    s.undo = [];
+    s.redo = [];
+  }
+
+  async function load() {
+    const g = await cmd('dashboardGet', { id: s.id });
+    if (!g?.ok) { showToast({ title: g?.error || 'error', kind: 'error' }); close(); return; }
+    if (s.start) changedHere();
+    s.doc = g.data;
+    s.rev = null;
+    s.selected = null;
+    // What Discard changes goes back to: the dashboard as the editor
+    // opened it.
+    if (!s.start) s.start = g.data;
+    // The editor opens at the size the dashboard was made on.
+    if (!s.sized) {
+      s.sized = true;
+      if (createdSize()) s.size = 'created';
+    }
+    await render();
+  }
+
+  // Live follow: the kiosk says when a dashboard is saved, and a change
+  // made elsewhere, on the kiosk or another kiosk of the fleet, is drawn
+  // here at once. Each word asks only the revision, so a change of this
+  // page, already drawn, costs one small command and no picture. A press
+  // held down, as in a drag, and a change of this page on its way are
+  // waited out first.
+  // Hoisted, as close() may run before this point is reached.
+  var pressed = false, waiting = false;
+  function released() {
+    if (!pressed) return;
+    pressed = false;
+    if (waiting) follow();
+  }
+  root.addEventListener('pointerdown', () => { pressed = true; }, true);
+  window.addEventListener('pointerup', released);
+  window.addEventListener('pointercancel', released);
+  const later = () => {
+    waiting = true;
+    if (!pressed) setTimeout(() => { if (waiting) follow(); }, 300);
+  };
+  async function follow() {
+    waiting = false;
+    if (closing || s.rev == null) return;
+    if (pressed || s.busy || saving.size) { later(); return; }
+    const r = await cmd('dashboardRev', { id: s.id }).catch(() => null);
+    const rev = r?.ok ? r.data.rev : null;
+    if (closing || rev == null || rev === s.rev || s.mine.has(rev)) return;
+    if (pressed || s.busy || saving.size) { later(); return; }
+    const before = s.doc;
+    // The picture comes with the revision it shows, and a copy saved
+    // elsewhere is taken with it.
+    await render();
+    if (closing || s.doc === before) return;
+    // The pick stays while the card in its place is the same card, of the
+    // same type for the same entity, as when only its settings changed.
+    // The open panel reads its part again, or closes when the part is gone.
+    const pick = s.selected;
+    const was = pick?.kind === 'card' ? cardAt(before, pick.at) : null;
+    const now = pick?.kind === 'card' ? cardAt(s.doc, pick.at) : null;
+    if (was && (!now || now.type !== was.type || now.entity !== was.entity)) {
+      // Moved, as when a card was added before it: the pick and its panel
+      // go with it when one card of the picture is exactly it.
+      const same = (s.preview?.cards || [])
+        .map((c) => ({ view: c.view, section: c.section, card: c.card }))
+        .filter((at) => JSON.stringify(cardAt(s.doc, at)) === JSON.stringify(was));
+      const panelOnPick = s.panel?.kind === 'card' && sameAt(s.panel.at, pick.at);
+      if (same.length === 1) {
+        s.selected = { kind: 'card', at: same[0] };
+        if (panelOnPick) openPanel({ kind: 'card', at: same[0] });
+      } else {
+        s.selected = null;
+        if (panelOnPick) closePanel();
+      }
+      paintLayer();
+      if (same.length === 1) return;
+    }
+    afterEdit();
+  }
+  // Declared before any close can run: close() ends the watch.
+  var stopFollow = watchUpdates(['dashboards'], follow, { owner: root });
+
+  // A click on the page away from the parts lets the pick go.
+  body.addEventListener('click', () => { if (s.selected) { s.selected = null; paintLayer(); } });
+  paintBar();
+  await load();
+}

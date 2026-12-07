@@ -1,8 +1,21 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+
 import '../../managers/native_dashboards/dashboard_model.dart';
+import 'camera_card.dart';
+import 'clock_card.dart';
+import 'cover_card.dart';
+import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'extra_cards.dart';
+import 'light_card.dart';
+import 'media_card.dart';
+import 'graph_cards.dart';
+import 'template_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
 class CardPlacement {
@@ -11,104 +24,628 @@ class CardPlacement {
   final Rect rect;
 }
 
-/// A laid out view: every card's rectangle and the height they need.
+/// A laid out view: every card's rectangle and the height they need, and
+/// for each section shown its rectangle and the column it stands in, and
+/// each column's left edge, width and bottom.
 class ViewLayout {
-  const ViewLayout(this.cards, this.sections, this.height, this.columns);
+  const ViewLayout(
+    this.cards,
+    this.sections,
+    this.height,
+    this.columns, {
+    this.sectionColumns = const [],
+    this.columnLefts = const [],
+    this.columnWidths = const [],
+    this.columnBottoms = const [],
+    this.ownColumns = false,
+    this.header,
+    this.footer,
+  });
   final List<CardPlacement> cards;
   final List<Rect> sections;
   final double height;
   final int columns;
+  final List<int> sectionColumns;
+  final List<double> columnLefts;
+  final List<double> columnWidths;
+  final List<double> columnBottoms;
+
+  /// Whether the view's own columns and widths fit, as opposed to equal
+  /// columns as many as fit on a narrow screen.
+  final bool ownColumns;
+
+  /// The header across the top and the footer across the bottom, when the
+  /// view has them with cards.
+  final Rect? header;
+  final Rect? footer;
+
+  /// The column at [x], the nearest one when [x] falls in a gap or beyond.
+  int columnAt(double x) {
+    var best = 0;
+    var bestDistance = double.infinity;
+    for (var c = 0; c < columnLefts.length; c++) {
+      final left = columnLefts[c], right = left + columnWidths[c];
+      final d = x < left ? left - x : (x > right ? x - right : 0.0);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = c;
+      }
+    }
+    return best;
+  }
 }
 
-/// Lays out [view] at [width] the way Home Assistant's sections view does:
-/// as many section columns as fit, up to the view's maximum, each section
-/// going to the shortest column in order, and each section's cards packed
-/// left to right on a 12 column grid, a new line when one does not fit.
-/// Heading rows are shorter than card rows.
-ViewLayout layoutView(DashboardView view, double width, DashboardMetrics m) {
-  final inner = width - 2 * m.padding;
-  final fit = ((inner + m.columnGap) / (m.minSectionWidth + m.columnGap))
-      .floor();
-  final columns = math.max(1, math.min(fit, view.maxColumns));
-  final colWidth = (inner - (columns - 1) * m.columnGap) / columns;
-  final heights = List<double>.filled(columns, 0);
+/// The narrowest a column may be when the view sets its columns, their
+/// number or their widths. Narrower, the view falls back to equal columns,
+/// as many as fit. A view left at Home Assistant's default of four keeps
+/// [DashboardMetrics.minSectionWidth].
+const minOwnColumnWidth = 240.0;
+
+/// Lays out [view] at [width] in its columns: [DashboardView.maxColumns]
+/// of them in the shares [DashboardView.columnWidths] gives, when each is
+/// wide enough. A section with a `column` stands in
+/// it, and one without goes to the shortest column (the leftmost of
+/// equals). In each column the sections stand in the view's order, each at
+/// the bottom of what is above it, a section spanning columns under the
+/// tallest of them. On a screen too narrow for the view's columns, equal
+/// columns, as many as fit, take the sections in order, each into the
+/// shortest. Each section's cards pack left to right on a 12 column grid,
+/// a new line when one does not fit. Heading rows are shorter than card
+/// rows.
+///
+/// With [keepColumns], as the editor asks, a view whose columns are set by
+/// hand (widths, or sections placed in columns) keeps them however narrow,
+/// so a settings panel beside it does not shuffle its sections.
+ViewLayout layoutView(
+  DashboardView view,
+  double width,
+  DashboardMetrics m, {
+  bool keepColumns = false,
+  double belowColumns = 0,
+  bool Function(Object? visibility)? shows,
+}) {
+  // Sections and cards whose visibility conditions are not met take no
+  // room, as in Home Assistant. Edit mode passes no [shows] and keeps them.
+  bool hidden(Object? visibility) => shows != null && !shows(visibility);
+  List<DashboardCard> shown(DashboardSection s) => [
+    for (final c in s.cards)
+      if (!hidden(c.config['visibility'])) c,
+  ];
+  // The view's own margins, or the usual room at its edges.
+  final left = m.edge(view, 'left');
+  final inner = width - left - m.edge(view, 'right');
+  final shares = view.columnWidths;
+  final byHand =
+      view.raw['column_widths'] is List ||
+      view.sections.any((s) => s.column != null);
+  final usable = inner - (shares.length - 1) * m.columnGap;
+  // Equal widths and the same widths typed in lay out alike: what counts
+  // is that the columns were asked for.
+  final narrowest =
+      view.raw['column_widths'] is List || view.raw['max_columns'] != null
+      ? minOwnColumnWidth
+      : m.minSectionWidth;
+  final own =
+      shares.length > 1 &&
+      ((keepColumns && byHand) ||
+          shares.every((share) => share * usable >= narrowest - .5));
+  final List<double> widths;
+  if (own) {
+    widths = [for (final share in shares) share * usable];
+  } else {
+    final fit = ((inner + m.columnGap) / (m.minSectionWidth + m.columnGap))
+        .floor();
+    final n = math.max(1, math.min(fit, view.maxColumns));
+    widths = List.filled(n, (inner - (n - 1) * m.columnGap) / n);
+  }
+  final columns = widths.length;
+  final lefts = <double>[];
+  var x = left;
+  for (final w in widths) {
+    lefts.add(x);
+    x += w + m.columnGap;
+  }
   final cards = <CardPlacement>[];
   final sections = <Rect>[];
+  final sectionColumns = <int>[];
+  // The header across the full width, the columns start under it.
+  Rect? headerRect;
+  final header = view.header;
+  if (header != null &&
+      !hidden(header.raw['visibility']) &&
+      shown(header).isNotEmpty) {
+    final packed = _packSection(shown(header), inner, m);
+    for (final p in packed.cards) {
+      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, 0))));
+    }
+    headerRect = Rect.fromLTWH(left, 0, inner, packed.height);
+  }
+  final top = headerRect == null ? 0.0 : headerRect.bottom;
+  final heights = List<double>.filled(columns, top);
 
   for (final section in view.sections) {
-    if (section.cards.isEmpty) continue;
+    if (hidden(section.raw['visibility'])) continue;
+    final sectionCards = shown(section);
+    if (sectionCards.isEmpty) continue;
     final span = math.min(section.columnSpan, columns);
-    // The shortest column, or for a wide section the shortest pair.
-    var target = 0;
-    var best = double.infinity;
-    for (var c = 0; c + span <= columns; c++) {
-      final top = heights.sublist(c, c + span).reduce(math.max);
-      if (top < best - 0.5) {
-        best = top;
-        target = c;
-      }
-    }
-    final sectionWidth = span * colWidth + (span - 1) * m.columnGap;
-    final x0 = m.padding + target * (colWidth + m.columnGap);
-    final y0 = best + (best > 0 ? m.sectionGap : 0);
-    final cell = (sectionWidth - 11 * m.gap) / 12;
-
-    // Rows: each track's height, heading rows shorter.
-    final tracks = <double>[];
-    var row = 0, col = 0, lineRows = 0;
-    final placed = <(DashboardCard, int, int, int, int)>[];
-    for (final card in section.cards) {
-      final heading = card.type == 'heading';
-      final g = card.grid;
-      final w = heading ? 12 : math.min(g.columns, 12);
-      final h = heading ? 1 : g.rows;
-      if (col + w > 12) {
-        row += lineRows;
-        col = 0;
-        lineRows = 0;
-      }
-      placed.add((card, row, col, w, h));
-      for (var r = row; r < row + h; r++) {
-        while (tracks.length <= r) {
-          tracks.add(m.rowHeight);
+    int target;
+    double best;
+    final pinned = own ? section.column : null;
+    if (pinned != null) {
+      target = math.min(pinned, columns - span);
+      best = heights.sublist(target, target + span).reduce(math.max);
+    } else {
+      // The shortest column, or for a wide section the shortest run.
+      target = 0;
+      best = double.infinity;
+      for (var c = 0; c + span <= columns; c++) {
+        final top = heights.sublist(c, c + span).reduce(math.max);
+        if (top < best - 0.5) {
+          best = top;
+          target = c;
         }
-        if (heading) tracks[r] = m.headingHeight;
-      }
-      col += w;
-      lineRows = math.max(lineRows, h);
-      if (col >= 12) {
-        row += lineRows;
-        col = 0;
-        lineRows = 0;
       }
     }
-    final trackTop = <double>[];
-    var acc = 0.0;
-    for (final t in tracks) {
-      trackTop.add(acc);
-      acc += t + m.gap;
+    final sectionWidth =
+        lefts[target + span - 1] + widths[target + span - 1] - lefts[target];
+    final origin = Offset(lefts[target], best + (best > 0 ? m.sectionGap : 0));
+    final packed = _packSection(sectionCards, sectionWidth, m);
+    for (final p in packed.cards) {
+      cards.add(CardPlacement(p.card, p.rect.shift(origin)));
     }
-    final sectionHeight = tracks.isEmpty ? 0.0 : acc - m.gap;
-    for (final (card, r, c, w, h) in placed) {
-      final left = x0 + c * (cell + m.gap);
-      final top = y0 + trackTop[r];
-      final bottom = y0 + trackTop[r + h - 1] + tracks[r + h - 1];
-      cards.add(
-        CardPlacement(
-          card,
-          Rect.fromLTRB(left, top, left + w * cell + (w - 1) * m.gap, bottom),
-        ),
-      );
-    }
-    sections.add(Rect.fromLTWH(x0, y0, sectionWidth, sectionHeight));
+    sections.add(
+      Rect.fromLTWH(origin.dx, origin.dy, sectionWidth, packed.height),
+    );
+    sectionColumns.add(target);
     for (var c = target; c < target + span; c++) {
-      heights[c] = y0 + sectionHeight;
+      heights[c] = origin.dy + packed.height;
     }
+  }
+  // The footer across the full width, under the tallest column and the
+  // room the caller keeps under the columns.
+  Rect? footerRect;
+  final footer = view.footer;
+  var bottom = heights.fold(0.0, math.max);
+  if (footer != null &&
+      !hidden(footer.raw['visibility']) &&
+      shown(footer).isNotEmpty) {
+    final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
+    final packed = _packSection(shown(footer), inner, m);
+    for (final p in packed.cards) {
+      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, y))));
+    }
+    footerRect = Rect.fromLTWH(left, y, inner, packed.height);
+    bottom = footerRect.bottom;
   }
   return ViewLayout(
     cards,
     sections,
-    heights.fold(0.0, math.max) + m.padding,
+    bottom + m.edge(view, 'bottom'),
     columns,
+    sectionColumns: sectionColumns,
+    columnLefts: lefts,
+    columnWidths: widths,
+    columnBottoms: heights,
+    ownColumns: own,
+    header: headerRect,
+    footer: footerRect,
   );
+}
+
+/// The height of a card sized to its content at [width]: a Button's icon
+/// and name, a Mini graph's states over a graph as tall as its `height`
+/// asks at that width, and a Clock and weather card's time over its rows.
+double cardAutoHeight(DashboardCard card, double width, DashboardMetrics m) =>
+    switch (card.type) {
+      'button' => buttonHeight(card, m),
+      'mini-graph' => miniGraphHeight(card, width, m),
+      'clock-weather' => clockWeatherHeight(card, m),
+      'picture-entity' || 'picture' => width / pictureAspectRatio(card),
+      'cover' => coverHeight(card, m),
+      'glance' => glanceHeight(card, width, m),
+      'light' => lightCardHeight(card, m),
+      'entities' => entitiesHeight(card, m),
+      'clock' => clockHeight(card, m),
+      'mini-media-player' => miniPlayerHeight(card, m),
+      'badges' => badgesHeight(card, width, m),
+      'markdown' => markdownCardHeight(card, width, m),
+      _ => m.rowHeight,
+    };
+
+/// The heights cards whose content only shows once drawn measured
+/// themselves at, by their settings and width: a Markdown card's text
+/// comes from Home Assistant, so no rule can tell how tall it is before.
+/// A card reports its height after it lays out, and the views listening
+/// lay out again only when a height really changed.
+class MeasuredHeights extends ChangeNotifier {
+  final _heights = <(int, int), double>{};
+  bool _scheduled = false;
+
+  /// [card]'s measured height at [width], or null before it reported one.
+  double? of(DashboardCard card, double width) =>
+      _heights[(measureKey(card), width.round())];
+
+  void report(DashboardCard card, double width, double height) {
+    final key = (measureKey(card), width.round());
+    final old = _heights[key];
+    if (old != null && (old - height).abs() < 1) return;
+    _heights.remove(key);
+    _heights[key] = height;
+    // The oldest go once there are many, as after editing a card's text.
+    while (_heights.length > 300) {
+      _heights.remove(_heights.keys.first);
+    }
+    if (_scheduled) return;
+    _scheduled = true;
+    // Reported while a frame lays out: the views lay out again after it.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      notifyListeners();
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+}
+
+/// The measured heights of every dashboard on the kiosk.
+final measuredCardHeights = MeasuredHeights();
+
+final _measureKeys = Expando<int>();
+
+/// A card's settings as a key: the same card measures the same after a
+/// move, and anew once its settings change.
+int measureKey(DashboardCard card) =>
+    _measureKeys[card.config] ??= jsonEncode(card.config).hashCode;
+
+/// The cards of [section] at [sectionWidth], from its top left corner, and
+/// the height they take.
+({List<CardPlacement> cards, double height}) _packSection(
+  List<DashboardCard> sectionCards,
+  double sectionWidth,
+  DashboardMetrics m,
+) {
+  final cell = (sectionWidth - 11 * m.gap) / 12;
+  // Rows: each track's height, heading rows shorter, and a row of cards
+  // sized to their content as tall as the tallest of them.
+  final tracks = <double>[];
+  final autoTall = <int, double>{};
+  final fixed = <int>{};
+  final headings = <int>{};
+  final titles = <int>{};
+  var row = 0, col = 0, lineRows = 0;
+  final placed = <(DashboardCard, int, int, int, int)>[];
+  for (final card in sectionCards) {
+    final heading = card.type == 'heading';
+    final g = card.grid;
+    final w = heading ? 12 : math.min(g.columns, 12);
+    final auto = !heading && card.autoHeight;
+    final h = heading || auto ? 1 : g.rows;
+    if (col + w > 12) {
+      row += lineRows;
+      col = 0;
+      lineRows = 0;
+    }
+    placed.add((card, row, col, w, h));
+    for (var r = row; r < row + h; r++) {
+      while (tracks.length <= r) {
+        tracks.add(m.rowHeight);
+      }
+      if (heading) {
+        headings.add(r);
+        if (card.config['heading_style'] != 'subtitle') titles.add(r);
+      } else if (auto) {
+        final width = w * cell + (w - 1) * m.gap;
+        autoTall[r] = math.max(
+          autoTall[r] ?? 0,
+          cardAutoHeight(card, width, m),
+        );
+      } else {
+        fixed.add(r);
+      }
+    }
+    col += w;
+    lineRows = math.max(lineRows, h);
+    if (col >= 12) {
+      row += lineRows;
+      col = 0;
+      lineRows = 0;
+    }
+  }
+  for (var r = 0; r < tracks.length; r++) {
+    final auto = autoTall[r];
+    if (auto != null) {
+      tracks[r] = fixed.contains(r) ? math.max(auto, m.rowHeight) : auto;
+    } else if (headings.contains(r) && !fixed.contains(r)) {
+      // A subtitle's smaller text takes a shorter row.
+      tracks[r] = titles.contains(r) ? m.headingHeight : m.headingHeight * .8;
+    }
+  }
+  final trackTop = <double>[];
+  var acc = 0.0;
+  for (final t in tracks) {
+    trackTop.add(acc);
+    acc += t + m.gap;
+  }
+  final cards = [
+    for (final (card, r, c, w, h) in placed)
+      CardPlacement(
+        card,
+        Rect.fromLTRB(
+          c * (cell + m.gap),
+          trackTop[r],
+          c * (cell + m.gap) + w * cell + (w - 1) * m.gap,
+          trackTop[r + h - 1] + tracks[r + h - 1],
+        ),
+      ),
+  ];
+  return (cards: cards, height: tracks.isEmpty ? 0.0 : acc - m.gap);
+}
+
+/// Where one dock stands: its place in the dashboard's docks, the edge it
+/// is drawn on (a phone moves left and right docks to the bottom), its
+/// band, where each of its cards goes by its place in the dock, and in
+/// edit mode the room left at its end for its own buttons.
+class DockPlacement {
+  const DockPlacement({
+    required this.index,
+    required this.dock,
+    required this.edge,
+    required this.rect,
+    required this.cards,
+    this.end,
+    this.more,
+  });
+
+  final int index;
+  final DashboardDock dock;
+  final String edge;
+  final Rect rect;
+  final List<({int card, Rect rect})> cards;
+  final Rect? end;
+
+  /// On the last dock when others do not fit: the More button's place.
+  final Rect? more;
+
+  bool get vertical => edge == 'left' || edge == 'right';
+
+  /// This placement moved by [by].
+  DockPlacement shifted(Offset by) => DockPlacement(
+    index: index,
+    dock: dock,
+    edge: edge,
+    rect: rect.shift(by),
+    cards: [for (final c in cards) (card: c.card, rect: c.rect.shift(by))],
+    end: end?.shift(by),
+    more: more?.shift(by),
+  );
+}
+
+/// The docks laid out on a screen of [size], and the room left for the
+/// view.
+class DocksLayout {
+  const DocksLayout(this.docks, this.free, {this.folded = const []});
+  final List<DockPlacement> docks;
+  final Rect free;
+
+  /// The docks that pass the 40% cap, by their place in the dashboard's
+  /// docks, folded into the More button on the last dock.
+  final List<int> folded;
+
+  /// These docks under a view drawn [extra] taller than the screen, as the
+  /// remote admin's picture of a whole view is: the bottom docks move to
+  /// its foot, the side docks keep a screen's length from the top.
+  DocksLayout taller(double extra) => extra <= 0
+      ? this
+      : DocksLayout(
+          [
+            for (final d in docks)
+              d.edge == 'bottom' ? d.shifted(Offset(0, extra)) : d,
+          ],
+          Rect.fromLTRB(free.left, free.top, free.right, free.bottom + extra),
+          folded: folded,
+        );
+}
+
+/// The usual size of a dock across its edge: a rail of buttons on the
+/// side, a bar along the top or bottom.
+double defaultDockSize(String edge, ScreenClass screen) {
+  final side = edge == 'left' || edge == 'right';
+  final compact = screen != ScreenClass.regular;
+  return side ? (compact ? 80 : 100) : (compact ? 66 : 80);
+}
+
+/// The room between a dock's cards and its edges.
+double dockPadding(DashboardMetrics m) => m.gap * 1.5;
+
+/// How long each of [cards] is along a dock with [room] for them and [gap]
+/// between them. A card takes its own length from its size: its rows down
+/// a side dock, its share of 12 columns along a top or bottom one. A
+/// Navigation card with no size of its own takes the room the others
+/// leave, shared with any other such card. When they do not all fit, they
+/// all shrink by the same share.
+List<double> dockCardLengths(
+  List<DashboardCard> cards,
+  double room,
+  double gap, {
+  required bool side,
+  required DashboardMetrics m,
+}) {
+  if (cards.isEmpty) return const [];
+  final usable = math.max(0.0, room - gap * (cards.length - 1));
+  bool flexible(DashboardCard c) =>
+      c.type == 'navigation' && c.config['grid_options'] == null;
+  double own(DashboardCard c) {
+    final grid = c.grid;
+    return side
+        ? grid.rows * m.rowHeight + (grid.rows - 1) * m.gap
+        : usable * grid.columns / 12;
+  }
+
+  final fixed = [for (final c in cards) flexible(c) ? 0.0 : own(c)];
+  final taken = fixed.fold(0.0, (a, b) => a + b);
+  final flex = cards.where(flexible).length;
+  // The flexible cards share what is left, never less than a row each.
+  final left = flex == 0 ? 0.0 : math.max(m.rowHeight, (usable - taken) / flex);
+  final lengths = [
+    for (final (i, c) in cards.indexed) flexible(c) ? left : fixed[i],
+  ];
+  final total = lengths.fold(0.0, (a, b) => a + b);
+  if (total <= usable || total == 0) return lengths;
+  final shrink = usable / total;
+  return [for (final l in lengths) l * shrink];
+}
+
+/// Lays out [docks] in their order on a screen of [size]: each takes its
+/// edge out of the room the docks before it left, so the first runs the
+/// full length of its edge and the next ones fit inside it. On a phone a
+/// left or right dock goes to the bottom. All docks together take at most
+/// 40% of the width or the height: the first dock on an axis shrinks to
+/// fit, and a later one that would pass the cap folds into a More button
+/// at the end of the last dock. A dock or card [shows] hides is left out. In edit mode ([endSlot]
+/// above zero) every dock keeps room at its end for its buttons, and its
+/// hidden cards stay.
+DocksLayout layoutDocks(
+  List<DashboardDock> docks,
+  Size size,
+  ScreenClass screen,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+  double endSlot = 0,
+}) {
+  final editing = endSlot > 0;
+  var free = Offset.zero & size;
+  var across = 0.0, down = 0.0;
+  // First where each dock stands, and which do not fit.
+  final bands = <({int index, String edge, Rect rect})>[];
+  final folded = <int>[];
+  for (final (i, dock) in docks.indexed) {
+    if (!editing && shows != null && !shows(dock.raw['visibility'])) continue;
+    final edge = screen == ScreenClass.phone && dock.vertical
+        ? 'bottom'
+        : dock.edge;
+    final side = edge == 'left' || edge == 'right';
+    final cap = (side ? size.width : size.height) * .4;
+    final used = side ? across : down;
+    var thick = dock.size ?? defaultDockSize(edge, screen);
+    if (used + thick > cap) {
+      // The first dock on an axis always shows, at most as thick as the
+      // cap. Later ones that would pass it fold into More.
+      if (used > 0) {
+        folded.add(i);
+        continue;
+      }
+      thick = cap;
+    }
+    final Rect rect;
+    switch (edge) {
+      case 'left':
+        rect = Rect.fromLTWH(free.left, free.top, thick, free.height);
+        free = Rect.fromLTRB(rect.right, free.top, free.right, free.bottom);
+      case 'right':
+        rect = Rect.fromLTWH(free.right - thick, free.top, thick, free.height);
+        free = Rect.fromLTRB(free.left, free.top, rect.left, free.bottom);
+      case 'top':
+        rect = Rect.fromLTWH(free.left, free.top, free.width, thick);
+        free = Rect.fromLTRB(free.left, rect.bottom, free.right, free.bottom);
+      default:
+        rect = Rect.fromLTWH(free.left, free.bottom - thick, free.width, thick);
+        free = Rect.fromLTRB(free.left, free.top, free.right, rect.top);
+    }
+    if (side) {
+      across += thick;
+    } else {
+      down += thick;
+    }
+    bands.add((index: i, edge: edge, rect: rect));
+  }
+  // Then their cards, the last dock keeping room for More when some fold.
+  final placed = <DockPlacement>[];
+  for (final (k, band) in bands.indexed) {
+    final dock = docks[band.index];
+    final rect = band.rect;
+    final side = band.edge == 'left' || band.edge == 'right';
+    // A flat dock's cards fill it, with no room around or between them.
+    final p = dock.flat ? 0.0 : dockPadding(m);
+    // A full room from the screen's edges, half of it from the view and
+    // from the docks around it.
+    double pad(bool atScreen) => atScreen ? p : p / 2;
+    final inner = Rect.fromLTRB(
+      rect.left + pad(rect.left <= 0),
+      rect.top + pad(rect.top <= 0),
+      rect.right - pad(rect.right >= size.width),
+      rect.bottom - pad(rect.bottom >= size.height),
+    );
+    final shown = [
+      for (final (c, card) in dock.cards.indexed)
+        if (editing || shows == null || shows(card.config['visibility'])) c,
+    ];
+    final length = side ? inner.height : inner.width;
+    final end = editing ? math.min(endSlot, length) : 0.0;
+    final hasMore = folded.isNotEmpty && k == bands.length - 1;
+    final more = hasMore ? math.min(side ? 56.0 : 72.0, length / 3) : 0.0;
+    final room =
+        length -
+        (editing ? end + p : 0) -
+        (hasMore ? more + math.max(p, 4) : 0);
+    final lengths = dockCardLengths(
+      [for (final c in shown) dock.cards[c]],
+      room,
+      p,
+      side: side,
+      m: m,
+    );
+    final cards = <({int card, Rect rect})>[];
+    var from = 0.0;
+    for (final (j, c) in shown.indexed) {
+      final each = lengths[j];
+      cards.add((
+        card: c,
+        rect: side
+            ? Rect.fromLTWH(inner.left, inner.top + from, inner.width, each)
+            : Rect.fromLTWH(inner.left + from, inner.top, each, inner.height),
+      ));
+      from += each + p;
+    }
+    // Along the dock: its cards, then More, then in edit mode its buttons.
+    final moreFrom = length - (editing ? end + p : 0) - more;
+    placed.add(
+      DockPlacement(
+        index: band.index,
+        dock: dock,
+        edge: band.edge,
+        rect: rect,
+        cards: cards,
+        more: hasMore
+            ? (side
+                  ? Rect.fromLTWH(
+                      inner.left,
+                      inner.top + moreFrom,
+                      inner.width,
+                      more,
+                    )
+                  : Rect.fromLTWH(
+                      inner.left + moreFrom,
+                      inner.top,
+                      more,
+                      inner.height,
+                    ))
+            : null,
+        end: editing
+            ? (side
+                  ? Rect.fromLTWH(
+                      inner.left,
+                      inner.bottom - end,
+                      inner.width,
+                      end,
+                    )
+                  : Rect.fromLTWH(
+                      inner.right - end,
+                      inner.top,
+                      end,
+                      inner.height,
+                    ))
+            : null,
+      ),
+    );
+  }
+  return DocksLayout(placed, free, folded: folded);
 }

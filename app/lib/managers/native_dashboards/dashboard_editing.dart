@@ -2,14 +2,30 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'dashboard_builder.dart' show dashboardSlug;
 import 'dashboard_model.dart';
+import 'plugin_cards.dart';
 
 /// Editing a native dashboard: pure operations over its document, and the
 /// editor that keeps the working copy, its history and the selection while
 /// the dashboard is in edit mode. Nothing here draws.
 
 /// Where a card sits: its view, its section and its place in the section.
+/// Section [headerSection] is the view's header and [footerSection] its
+/// footer, the bands across its full width.
 typedef CardAt = ({int view, int section, int card});
+
+const headerSection = -1;
+const footerSection = -2;
+
+/// The dashboard's docks hold cards as sections do: the cards of dock [i]
+/// are addressed as section [dockSection] of it, whatever the view.
+const _firstDock = -10;
+int dockSection(int dock) => _firstDock - dock;
+
+/// The dock a section number addresses, or null for a view's own.
+int? dockOfSection(int section) =>
+    section <= _firstDock ? _firstDock - section : null;
 
 /// A deep copy of [doc], so an edit never touches the stored document.
 Map<String, Object?> copyDashboardDoc(Map<String, Object?> doc) =>
@@ -26,8 +42,89 @@ List<Object?> _sections(Map<String, Object?> doc, int view) {
 }
 
 List<Object?> _cards(Map<String, Object?> doc, int view, int section) {
+  if (dockOfSection(section) case final dock?) {
+    final d = (_docks(doc)[dock] as Map).cast<String, Object?>();
+    return (d['cards'] ??= <Object?>[]) as List;
+  }
+  if (section < 0) {
+    final v = _view(doc, view);
+    final key = section == headerSection ? 'header' : 'footer';
+    final band = (v[key] ??= <String, Object?>{'cards': <Object?>[]}) as Map;
+    return (band['cards'] ??= <Object?>[]) as List;
+  }
   final s = (_sections(doc, view)[section] as Map).cast<String, Object?>();
   return (s['cards'] ??= <Object?>[]) as List;
+}
+
+List<Object?> _docks(Map<String, Object?> doc) =>
+    (doc['docks'] ??= <Object?>[]) as List;
+
+/// The dock at [dock], as a plain map.
+Map<String, Object?> dockAt(Map<String, Object?> doc, int dock) =>
+    (_docks(doc)[dock] as Map).cast<String, Object?>();
+
+/// [doc] with a new dock on [edge], last in the order, holding a
+/// Navigation card. And its place.
+({Map<String, Object?> doc, int dock}) addDock(
+  Map<String, Object?> doc,
+  String edge,
+) {
+  final next = copyDashboardDoc(doc);
+  final docks = _docks(next)
+    ..add({
+      'id': 'dock${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+      'edge': edge,
+      'cards': [newCard('navigation')],
+    });
+  return (doc: next, dock: docks.length - 1);
+}
+
+/// The edge a new dock takes: the first of left, bottom, top and right
+/// that no dock stands on yet, else left.
+String freeDockEdge(Map<String, Object?> doc) {
+  final taken = {
+    for (final d in (doc['docks'] as List?) ?? const [])
+      if (d is Map) d['edge'] ?? 'left',
+  };
+  return const [
+    'left',
+    'bottom',
+    'top',
+    'right',
+  ].firstWhere((e) => !taken.contains(e), orElse: () => 'left');
+}
+
+/// [doc] without the dock at [dock] and its cards.
+Map<String, Object?> removeDock(Map<String, Object?> doc, int dock) {
+  final next = copyDashboardDoc(doc);
+  _docks(next).removeAt(dock);
+  return next;
+}
+
+/// [doc] with the dock at [dock] one place earlier ([by] -1) or later (1)
+/// in the order docks are laid out in, or null when it cannot move.
+({Map<String, Object?> doc, int dock})? moveDock(
+  Map<String, Object?> doc,
+  int dock,
+  int by,
+) {
+  final next = copyDashboardDoc(doc);
+  final docks = _docks(next);
+  final target = dock + by;
+  if (target < 0 || target >= docks.length) return null;
+  docks.insert(target, docks.removeAt(dock));
+  return (doc: next, dock: target);
+}
+
+/// [doc] with the dock at [dock] replaced by [value].
+Map<String, Object?> replaceDock(
+  Map<String, Object?> doc,
+  int dock,
+  Map<String, Object?> value,
+) {
+  final next = copyDashboardDoc(doc);
+  _docks(next)[dock] = copyDashboardDoc(value);
+  return next;
 }
 
 /// The card at [at], as a plain map.
@@ -87,6 +184,8 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
     cards.insert(target, card);
     return (doc: next, at: (view: at.view, section: at.section, card: target));
   }
+  // A header or footer card stays in its band.
+  if (at.section < 0) return null;
   final section = at.section + by;
   if (section < 0 || section >= sections.length) return null;
   final card = cards.removeAt(at.card);
@@ -94,6 +193,36 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
   final place = by < 0 ? into.length : 0;
   into.insert(place, card);
   return (doc: next, at: (view: at.view, section: section, card: place));
+}
+
+/// [doc] with the card at [at] dragged into [section] of its view (a
+/// section, the header or the footer), before the card that is [before]
+/// there now, or at its end when [before] is null. And where it went.
+({Map<String, Object?> doc, CardAt at}) placeCard(
+  Map<String, Object?> doc,
+  CardAt at,
+  int section,
+  int? before,
+) {
+  final next = copyDashboardDoc(doc);
+  final card = _cards(next, at.view, at.section).removeAt(at.card);
+  final into = _cards(next, at.view, section);
+  var place = before ?? into.length;
+  // The card left a place before [before] in its own section.
+  if (section == at.section && before != null && before > at.card) place--;
+  place = place.clamp(0, into.length);
+  into.insert(place, card);
+  return (doc: next, at: (view: at.view, section: section, card: place));
+}
+
+/// Where a card shown at [shown] while the card at [from] is dragged to
+/// [to] stands in the document before the drag, so it keeps its widget.
+CardAt cardBeforePlace(CardAt shown, CardAt from, CardAt to) {
+  if (shown.section == to.section && shown.card == to.card) return from;
+  var i = shown.card;
+  if (shown.section == to.section && i > to.card) i--;
+  if (shown.section == from.section && i >= from.card) i++;
+  return (view: shown.view, section: shown.section, card: i);
 }
 
 /// [doc] with [card] at the end of [section] of [view], or in a new
@@ -107,6 +236,13 @@ Map<String, Object?> removeCard(Map<String, Object?> doc, CardAt at) {
 ) {
   final next = copyDashboardDoc(doc);
   final sections = _sections(next, view);
+  if (section != null && section < 0) {
+    final cards = _cards(next, view, section)..add(copyDashboardDoc(card));
+    return (
+      doc: next,
+      at: (view: view, section: section, card: cards.length - 1),
+    );
+  }
   if (section == null || section >= sections.length) {
     sections.add({
       'cards': [copyDashboardDoc(card)],
@@ -173,6 +309,123 @@ Map<String, Object?> removeSection(
   return (doc: next, section: target);
 }
 
+/// [doc] with the section at [from] taken out and put back at [to], as a
+/// drag drops it on another section, and its new place. Null when it would
+/// not move.
+({Map<String, Object?> doc, int section})? moveSectionTo(
+  Map<String, Object?> doc,
+  int view,
+  int from,
+  int to,
+) {
+  final sections = (_view(doc, view)['sections'] as List?) ?? const [];
+  if (from == to ||
+      from < 0 ||
+      to < 0 ||
+      from >= sections.length ||
+      to >= sections.length) {
+    return null;
+  }
+  final next = copyDashboardDoc(doc);
+  final moved = _sections(next, view);
+  moved.insert(to, moved.removeAt(from));
+  return (doc: next, section: to);
+}
+
+/// [doc] with the section at [from] standing in [column], right above the
+/// section at [before] or at the bottom of the column when [before] is
+/// null, its new place, and every section's old place in the new order.
+/// [columns] holds the column each section stands in on screen (null for
+/// one not shown) and [count] how many there are: they are written into
+/// the view first, so the other sections stay where they are.
+({Map<String, Object?> doc, int section, List<int> order}) placeSection(
+  Map<String, Object?> doc,
+  int view,
+  int from,
+  int column,
+  int? before, {
+  required List<int?> columns,
+  required int count,
+}) {
+  final next = _pinColumns(copyDashboardDoc(doc), view, columns, count);
+  final sections = _sections(next, view);
+  final order = List<int>.generate(sections.length, (i) => i);
+  final moved = (sections.removeAt(from) as Map).cast<String, Object?>()
+    ..['column'] = column;
+  order.removeAt(from);
+  var at = sections.length;
+  if (before != null && before != from) {
+    at = before > from ? before - 1 : before;
+  } else {
+    // At the bottom of the column: after its last section.
+    for (var i = sections.length - 1; i >= 0; i--) {
+      if ((sections[i] as Map)['column'] == column) {
+        at = i + 1;
+        break;
+      }
+    }
+  }
+  sections.insert(at, moved);
+  order.insert(at, from);
+  return (doc: next, section: at, order: order);
+}
+
+/// [doc] with an empty section at the bottom of [column] of [view], and
+/// its place. [columns] and [count] pin the other sections, as for
+/// [placeSection].
+({Map<String, Object?> doc, int section}) addSectionTo(
+  Map<String, Object?> doc,
+  int view,
+  int column, {
+  required List<int?> columns,
+  required int count,
+}) {
+  final next = _pinColumns(copyDashboardDoc(doc), view, columns, count);
+  final sections = _sections(next, view)
+    ..add({'column': column, 'cards': <Object?>[]});
+  return (doc: next, section: sections.length - 1);
+}
+
+/// [doc] with [view] split into columns of [widths] (percentages, any
+/// positive numbers kept as weights).
+Map<String, Object?> withColumnWidths(
+  Map<String, Object?> doc,
+  int view,
+  List<num> widths,
+) {
+  final next = copyDashboardDoc(doc);
+  _view(next, view)['column_widths'] = [
+    for (final w in widths) w == w.roundToDouble() ? w.round() : w,
+  ];
+  return next;
+}
+
+/// [doc] (already a copy) with each section of [view] standing in the
+/// column [columns] gives it and the view set to [count] columns, so a
+/// view laid out by the shortest column keeps its look once sections are
+/// placed by hand.
+Map<String, Object?> _pinColumns(
+  Map<String, Object?> doc,
+  int view,
+  List<int?> columns,
+  int count,
+) {
+  final v = _view(doc, view);
+  if (v['max_columns'] != count) {
+    if (count == 4) {
+      v.remove('max_columns');
+    } else {
+      v['max_columns'] = count;
+    }
+  }
+  final sections = _sections(doc, view);
+  for (var i = 0; i < sections.length && i < columns.length; i++) {
+    final c = columns[i];
+    if (c != null) (sections[i] as Map)['column'] = c;
+  }
+  return doc;
+}
+
 /// [doc] with the section at [section] spanning [span] of the view's
 /// columns (1 to 4), or one when [span] is 1, as Home Assistant leaves it
 /// out then.
@@ -192,15 +445,185 @@ Map<String, Object?> withSectionSpan(
   return next;
 }
 
+/// [doc] with [key] of the section at [section] of [view] set to [value],
+/// or removed when [value] is null.
+Map<String, Object?> withSectionField(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+  String key,
+  Object? value,
+) {
+  final next = copyDashboardDoc(doc);
+  final sections = _sections(next, view);
+  sections[section] = withField(
+    (sections[section] as Map).cast<String, Object?>(),
+    key,
+    value,
+  );
+  return next;
+}
+
+/// [doc] with the section at [section] of [view] replaced by [map].
+Map<String, Object?> replaceSection(
+  Map<String, Object?> doc,
+  int view,
+  int section,
+  Map<String, Object?> map,
+) {
+  final next = copyDashboardDoc(doc);
+  _sections(next, view)[section] = copyDashboardDoc(map);
+  return next;
+}
+
+/// [doc] with the view at [view] replaced by [map].
+Map<String, Object?> replaceView(
+  Map<String, Object?> doc,
+  int view,
+  Map<String, Object?> map,
+) {
+  final next = copyDashboardDoc(doc);
+  _views(next)[view] = copyDashboardDoc(map);
+  return next;
+}
+
+/// [doc] with a new view after the others, named [title] and starting
+/// with its name as a Heading card, as a new dashboard does. And its path,
+/// made from the name and free among the dashboard's views.
+({Map<String, Object?> doc, String path}) addView(
+  Map<String, Object?> doc,
+  String title,
+) {
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  final taken = {
+    for (final (i, v) in views.indexed) '${(v as Map)['path'] ?? i}',
+  };
+  final base = dashboardSlug(title);
+  var path = base.isEmpty ? 'view' : base;
+  for (var i = 2; taken.contains(path); i++) {
+    path = '${base.isEmpty ? 'view' : base}-$i';
+  }
+  views.add({
+    'path': path,
+    'title': title,
+    'sections': [
+      {
+        'cards': [
+          {'type': 'heading', 'heading': title},
+        ],
+      },
+    ],
+  });
+  return (doc: next, path: path);
+}
+
+/// [doc] without the view at [view], or null for a dashboard's only view.
+Map<String, Object?>? removeView(Map<String, Object?> doc, int view) {
+  if (_views(doc).length <= 1) return null;
+  final next = copyDashboardDoc(doc);
+  _views(next).removeAt(view);
+  return next;
+}
+
+/// [doc] with the view at [view] one place earlier ([by] -1) or later (1),
+/// or null at the start or end.
+Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {
+  final target = view + by;
+  if (target < 0 || target >= _views(doc).length) return null;
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  views.insert(target, views.removeAt(view));
+  return next;
+}
+
+/// [doc] with its views in the order of [paths]. A view [paths] leaves out
+/// keeps its place after the others. A Navigation card with buttons of its
+/// own takes the new order too: its buttons for views trade places among
+/// themselves, and a button for anything else, as a link, keeps its place.
+Map<String, Object?> orderViews(Map<String, Object?> doc, List<String> paths) {
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  final order = [
+    ...paths,
+    for (final v in views)
+      if (v is Map && !paths.contains('${v['path'] ?? ''}'))
+        '${v['path'] ?? ''}',
+  ];
+  List<T> sorted<T>(List<T> items, String Function(T) path) {
+    int rank(T x) => order.indexOf(path(x));
+    final indexed = [...items.indexed]
+      ..sort((a, b) {
+        final by = rank(a.$2).compareTo(rank(b.$2));
+        return by != 0 ? by : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, x) in indexed) x];
+  }
+
+  final ordered = sorted(views, (v) => v is Map ? '${v['path'] ?? ''}' : '');
+  views
+    ..clear()
+    ..addAll(ordered);
+  void walk(Object? node) {
+    if (node is List) {
+      node.forEach(walk);
+    } else if (node is Map) {
+      final buttons = node['buttons'];
+      if (node['type'] == 'navigation' && buttons is List) {
+        String path(Object? b) => b is Map ? '${b['navigation_path']}' : '';
+        final slots = [
+          for (final (i, b) in buttons.indexed)
+            if (order.contains(path(b))) i,
+        ];
+        final moved = sorted([for (final i in slots) buttons[i]], path);
+        for (final (k, i) in slots.indexed) {
+          buttons[i] = moved[k];
+        }
+      }
+      node.values.forEach(walk);
+    }
+  }
+
+  walk(next['views']);
+  walk(next['docks']);
+  return next;
+}
+
+/// [doc] with the view at [view] holding [key] set to [value], or without
+/// it when [value] is null or empty.
+Map<String, Object?> withViewField(
+  Map<String, Object?> doc,
+  int view,
+  String key,
+  Object? value,
+) {
+  final next = copyDashboardDoc(doc);
+  final views = _views(next);
+  views[view] = withField(_view(next, view), key, value);
+  return next;
+}
+
 /// The card types the editor offers, in the order of its Add card picker.
 const editableCardTypes = [
   'tile',
+  'cover',
   'light',
   'thermostat',
   'button',
   'entities',
   'sensor',
+  'mini-graph',
+  'clock-weather',
+  'clock',
+  'mini-media-player',
+  'picture-entity',
   'heading',
+  'navigation',
+  'glance',
+  'picture',
+  'badges',
+  'markdown',
+  'template',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -208,12 +631,23 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'light' => const ['light'],
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
+  'mini-graph' => const ['sensor'],
+  'clock-weather' => const ['weather'],
+  'picture-entity' => const ['camera'],
+  'cover' => const ['cover'],
   _ => const [],
 };
 
 /// Whether a card type is about one entity, and so needs one picked.
-bool cardNeedsEntity(String type) =>
-    const {'tile', 'light', 'thermostat', 'sensor'}.contains(type);
+bool cardNeedsEntity(String type) => const {
+  'tile',
+  'light',
+  'thermostat',
+  'sensor',
+  'clock-weather',
+  'picture-entity',
+  'cover',
+}.contains(type);
 
 /// A new card of [type], before its entity is picked.
 Map<String, Object?> newCard(String type) => switch (type) {
@@ -223,10 +657,23 @@ Map<String, Object?> newCard(String type) => switch (type) {
       {'type': 'climate-hvac-modes'},
     ],
   },
-  'entities' => {'type': 'entities', 'entities': <Object?>[]},
+  'entities' ||
+  'mini-graph' ||
+  'glance' ||
+  'badges' => {'type': type, 'entities': <Object?>[]},
+  // A cover card shows its buttons to begin with.
+  'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
-  _ => {'type': type},
+  _ => _pluginCard(type) ?? {'type': type},
 };
+
+/// A plugin's card of [type] at the size it asks for, or null when no
+/// plugin brings that type or it asks for none.
+Map<String, Object?>? _pluginCard(String type) {
+  final card = dashboardPluginCards[type];
+  if (card == null || (card.columns == null && card.rows == null)) return null;
+  return withGrid({'type': type}, card.columns ?? 12, card.rows ?? 2);
+}
 
 /// The feature types a tile of [entity] offers in its settings.
 List<String> tileFeaturesFor(String? entity) =>
@@ -244,6 +691,16 @@ Map<String, Object?> withGrid(
 ) => {
   ...card,
   'grid_options': {'columns': columns.clamp(1, 12), 'rows': rows.clamp(1, 12)},
+};
+
+/// [card] [columns] wide, sized to its content: its `grid_options` without
+/// rows.
+Map<String, Object?> withContentHeight(
+  Map<String, Object?> card,
+  int columns,
+) => {
+  ...card,
+  'grid_options': {'columns': columns.clamp(1, 12)},
 };
 
 /// [card] with [key] set to [value], or without it when [value] is null or
@@ -291,6 +748,10 @@ class DashboardEditor extends ChangeNotifier {
   /// card and a section are never picked together.
   int? get selectedSection => _section;
   int? _section;
+
+  /// The dock picked, by its place in the dashboard's docks, or null.
+  int? get selectedDock => _dock;
+  int? _dock;
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -306,6 +767,7 @@ class DashboardEditor extends ChangeNotifier {
     Map<String, Object?> next, {
     CardAt? select,
     int? section,
+    int? dock,
     String? merge,
   }) {
     final before = _doc;
@@ -321,22 +783,35 @@ class DashboardEditor extends ChangeNotifier {
     _redo.clear();
     _selected = select;
     _section = select == null ? section : null;
+    _dock = select == null && section == null ? dock : null;
     notifyListeners();
   }
 
   void select(CardAt? at) {
-    if (_selected == at && _section == null) return;
+    if (_selected == at && _section == null && _dock == null) return;
     _selected = at;
     _section = null;
+    _dock = null;
     _merge = null;
     notifyListeners();
   }
 
   /// Picks the section at [section] of the view on screen, or none.
   void selectSection(int? section) {
-    if (_section == section && _selected == null) return;
+    if (_section == section && _selected == null && _dock == null) return;
     _section = section;
     _selected = null;
+    _dock = null;
+    _merge = null;
+    notifyListeners();
+  }
+
+  /// Picks the dock at [dock] of the dashboard, or none.
+  void selectDock(int? dock) {
+    if (_dock == dock && _selected == null && _section == null) return;
+    _dock = dock;
+    _selected = null;
+    _section = null;
     _merge = null;
     notifyListeners();
   }
@@ -349,6 +824,7 @@ class DashboardEditor extends ChangeNotifier {
     _parse();
     _selected = null;
     _section = null;
+    _dock = null;
     notifyListeners();
   }
 
@@ -360,6 +836,190 @@ class DashboardEditor extends ChangeNotifier {
     _parse();
     _selected = null;
     _section = null;
+    _dock = null;
     notifyListeners();
   }
+}
+
+/// One edit the remote admin's editor asks for by name, [op] with its
+/// [args], applied to [doc] by the same functions the device's editor
+/// uses. Returns the new document and where the edit landed (`at` for a
+/// card, `section`, `path` for a view), or throws a [FormatException] for
+/// an edit that does not apply.
+({Map<String, Object?> doc, Map<String, Object?> landed}) applyDashboardOp(
+  Map<String, Object?> doc,
+  String op,
+  Map<String, Object?> args,
+) {
+  int number(String key) => switch (args[key]) {
+    final int n => n,
+    final num n => n.toInt(),
+    _ => throw FormatException('$key required'),
+  };
+  CardAt at() => switch (args['at']) {
+    final Map m => (
+      view: (m['view'] as num).toInt(),
+      section: (m['section'] as num).toInt(),
+      card: (m['card'] as num).toInt(),
+    ),
+    _ => throw const FormatException('at required'),
+  };
+  // The column each section stands in on screen, as the editor drew it.
+  List<int?> pins() => [
+    if (args['columns'] case final List list)
+      for (final c in list) (c as num?)?.toInt(),
+  ];
+  Map<String, Object?> cardOf(Map<String, Object?> at) => {
+    'view': at['view'],
+    'section': at['section'],
+    'card': at['card'],
+  };
+  Map<String, Object?> where(CardAt a) =>
+      cardOf({'view': a.view, 'section': a.section, 'card': a.card});
+  try {
+    switch (op) {
+      case 'doc':
+        final next = args['doc'];
+        if (next is! Map) throw const FormatException('doc required');
+        return (doc: copyDashboardDoc(next.cast()), landed: const {});
+      case 'card.set':
+        final card = args['card'];
+        if (card is! Map) throw const FormatException('card required');
+        final a = at();
+        return (
+          doc: replaceCard(doc, a, card.cast()),
+          landed: {'at': where(a)},
+        );
+      case 'card.remove':
+        return (doc: removeCard(doc, at()), landed: const {});
+      case 'card.duplicate':
+        final r = duplicateCard(doc, at());
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'card.move':
+        final r = moveCard(doc, at(), number('by'));
+        if (r == null) throw const FormatException('cannot move further');
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'card.place':
+        final r = placeCard(
+          doc,
+          at(),
+          number('section'),
+          (args['before'] as num?)?.toInt(),
+        );
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'dock.add':
+        final r = addDock(doc, '${args['edge'] ?? freeDockEdge(doc)}');
+        return (doc: r.doc, landed: {'dock': r.dock});
+      case 'dock.remove':
+        final d = number('dock');
+        dockAt(doc, d);
+        return (doc: removeDock(doc, d), landed: const {});
+      case 'dock.move':
+        final r = moveDock(doc, number('dock'), number('by'));
+        if (r == null) throw const FormatException('cannot move further');
+        return (doc: r.doc, landed: {'dock': r.dock});
+      case 'card.add':
+        final type = '${args['type'] ?? ''}';
+        if (!editableCardTypes.contains(type) &&
+            dashboardPluginCards[type] == null) {
+          throw FormatException('unknown card type $type');
+        }
+        final r = addCard(
+          doc,
+          number('view'),
+          (args['section'] as num?)?.toInt(),
+          newCard(type),
+        );
+        return (doc: r.doc, landed: {'at': where(r.at)});
+      case 'section.add':
+        final r = addSection(doc, number('view'));
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'section.remove':
+        return (
+          doc: removeSection(doc, number('view'), number('section')),
+          landed: const {},
+        );
+      case 'section.duplicate':
+        final r = duplicateSection(doc, number('view'), number('section'));
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'section.span':
+        return (
+          doc: withSectionSpan(
+            doc,
+            number('view'),
+            number('section'),
+            number('span'),
+          ),
+          landed: {'section': number('section')},
+        );
+      case 'section.set':
+        return (
+          doc: withSectionField(
+            doc,
+            number('view'),
+            number('section'),
+            '${args['key']}',
+            args['value'],
+          ),
+          landed: {'section': number('section')},
+        );
+      case 'section.place':
+        final r = placeSection(
+          doc,
+          number('view'),
+          number('section'),
+          number('column'),
+          (args['before'] as num?)?.toInt(),
+          columns: pins(),
+          count: number('count'),
+        );
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'section.addTo':
+        final r = addSectionTo(
+          doc,
+          number('view'),
+          number('column'),
+          columns: pins(),
+          count: number('count'),
+        );
+        return (doc: r.doc, landed: {'section': r.section});
+      case 'view.columns':
+        final widths = args['widths'];
+        if (widths is! List) throw const FormatException('widths required');
+        return (
+          doc: widths.isEmpty
+              ? withViewField(doc, number('view'), 'column_widths', null)
+              : withColumnWidths(doc, number('view'), [
+                  for (final w in widths) w as num,
+                ]),
+          landed: const {},
+        );
+      case 'view.set':
+        return (
+          doc: withViewField(
+            doc,
+            number('view'),
+            '${args['key']}',
+            args['value'],
+          ),
+          landed: const {},
+        );
+      case 'view.add':
+        final r = addView(doc, '${args['title'] ?? ''}'.trim());
+        return (doc: r.doc, landed: {'path': r.path});
+      case 'view.remove':
+        final next = removeView(doc, number('view'));
+        if (next == null) throw const FormatException('the last view stays');
+        return (doc: next, landed: const {});
+      case 'view.move':
+        final next = moveView(doc, number('view'), number('by'));
+        if (next == null) throw const FormatException('cannot move further');
+        return (doc: next, landed: const {});
+    }
+  } on RangeError {
+    throw const FormatException('no such part');
+  } on TypeError {
+    throw const FormatException('bad arguments');
+  }
+  throw FormatException('unknown edit $op');
 }

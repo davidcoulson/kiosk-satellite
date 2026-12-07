@@ -1,12 +1,16 @@
-import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../../managers/calendar/calendar_model.dart' show parseRgb;
 import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
+import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import 'dashboard_skins.dart';
+import 'skin_material.dart';
+import '../resized_image.dart';
 
 /// The three screen classes layouts and conditions use, measured in logical
 /// pixels after Scale UI: a phone in portrait, a short panel like the Echo
@@ -42,6 +46,7 @@ class DashboardMetrics {
     required this.state,
     required this.ring,
     required this.big,
+    this.spread = 0,
   });
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
@@ -49,7 +54,7 @@ class DashboardMetrics {
       rowHeight: 48,
       gap: 6,
       padding: 16,
-      sectionGap: 14,
+      sectionGap: 10,
       columnGap: 12,
       headingHeight: 32,
       radius: 20,
@@ -66,7 +71,7 @@ class DashboardMetrics {
       rowHeight: 56,
       gap: 8,
       padding: 24,
-      sectionGap: 20,
+      sectionGap: 12,
       columnGap: 16,
       headingHeight: 40,
       radius: 24,
@@ -99,9 +104,92 @@ class DashboardMetrics {
   final double ring;
   final double big;
 
+  /// How much edit mode widens the room at the view's edges, so a view's
+  /// own margins keep their place inside the outlines.
+  final double spread;
+
+  /// The room [view] keeps from the screen's edge on [side], its own margin
+  /// or the usual room, with edit mode's spread.
+  double edge(DashboardView view, String side) => switch (view.margin(side)) {
+    final double v => v + spread,
+    null => side == 'top' ? gap : padding,
+  };
+
   /// A section is never narrower than this, so a view on a narrow screen
   /// takes fewer columns rather than squeezed ones.
   double get minSectionWidth => 300;
+
+  /// In edit mode, the room between a section's cards and the dashed
+  /// outline around them, and the height of the tab on the outline's top
+  /// right corner.
+  double get editInset => gap + 4;
+  double get editTab => rowHeight < 56 ? 34 : 38;
+
+  /// These metrics with their text [scale] times its size, Settings >
+  /// Native Dashboards' Text scale: the names, states, titles and large
+  /// readings. Cards that size themselves by their text grow with it.
+  DashboardMetrics withTextScale(double scale) => scale == 1
+      ? this
+      : DashboardMetrics._(
+          rowHeight: rowHeight,
+          gap: gap,
+          padding: padding,
+          sectionGap: sectionGap,
+          columnGap: columnGap,
+          headingHeight: headingHeight,
+          radius: radius,
+          disc: disc,
+          featureHeight: featureHeight,
+          inset: inset,
+          title: title * scale,
+          name: name * scale,
+          state: state * scale,
+          ring: ring,
+          big: big * scale,
+          spread: spread,
+        );
+
+  /// These metrics with cards of corner [radius], as a theme sets it.
+  DashboardMetrics withRadius(double radius) => DashboardMetrics._(
+    rowHeight: rowHeight,
+    gap: gap,
+    padding: padding,
+    sectionGap: sectionGap,
+    columnGap: columnGap,
+    headingHeight: headingHeight,
+    radius: radius,
+    disc: disc,
+    featureHeight: featureHeight,
+    inset: inset,
+    title: title,
+    name: name,
+    state: state,
+    ring: ring,
+    big: big,
+    spread: spread,
+  );
+
+  /// The grid in edit mode, as Home Assistant spreads it: the outlines
+  /// keep the usual gaps between them, and each section has room above it
+  /// for its tab.
+  DashboardMetrics get editing => DashboardMetrics._(
+    rowHeight: rowHeight,
+    gap: gap,
+    padding: padding + editInset / 2,
+    spread: spread + editInset / 2,
+    sectionGap: sectionGap + 2 * editInset + editTab,
+    columnGap: columnGap + 2 * editInset,
+    headingHeight: headingHeight,
+    radius: radius,
+    disc: disc,
+    featureHeight: featureHeight,
+    inset: inset,
+    title: title,
+    name: name,
+    state: state,
+    ring: ring,
+    big: big,
+  );
 }
 
 /// A native dashboard's look. Cards never pick their own colors, they ask
@@ -128,13 +216,93 @@ class DashboardTheme {
     this.sketch = false,
     this.fontFamily,
     this.ownControls,
+    this.inactive,
+    this.haColors = false,
+    this.cardRadius,
+    this.skin,
+    this.ownFill,
   });
+
+  /// A plugin skin [skin] in one of the app's modes: its colors over the
+  /// Default skin's of that mode, its font, corners, controls, material and
+  /// background.
+  factory DashboardTheme._fromSkin(
+    String id,
+    SkinMode skin,
+    DashboardTheme base,
+  ) {
+    Color c(String key, Color fallback) => skin.colors[key] ?? fallback;
+    final primary = c('primary', base.primary);
+    final theme = DashboardTheme._(
+      id: id,
+      dark: skin.dark,
+      background: c('background', base.background),
+      card: c('card', base.card),
+      cardBorder: c('border', base.cardBorder),
+      box: c('box', base.box),
+      text: c('text', base.text),
+      muted: c('muted', base.muted),
+      primary: primary,
+      fill: c('fill', primary),
+      inactive:
+          skin.colors['inactive'] ?? (skin.stateColors ? base.inactive : null),
+      dialog: skin.colors['dialog'],
+      haColors: skin.stateColors,
+      cardRadius: skin.radius ?? base.cardRadius,
+      fontFamily: skin.fontFamily,
+      tapSound: skin.tapSound ?? base.tapSound,
+      skin: skin,
+    );
+    final own = skin.controls;
+    if (own == null) return theme;
+    return theme._copyControls(
+      theme.controls.copyWith(
+        roundness: own.roundness,
+        maxRadius: own.maxRadius,
+        rim: own.rim,
+        rimWidth: own.rimWidth,
+      ),
+    );
+  }
+
+  DashboardTheme _copyControls(DashboardControls controls) => DashboardTheme._(
+    id: id,
+    dark: dark,
+    background: background,
+    card: card,
+    cardBorder: cardBorder,
+    box: box,
+    text: text,
+    muted: muted,
+    primary: primary,
+    fill: fill,
+    tapSound: tapSound,
+    glass: glass,
+    daylight: daylight,
+    dialog: dialog,
+    sketch: sketch,
+    fontFamily: fontFamily,
+    ownControls: controls,
+    inactive: inactive,
+    haColors: haColors,
+    cardRadius: cardRadius,
+    skin: skin,
+    ownFill: ownFill,
+  );
 
   /// The theme [id] names, in the app's light or dark: `default` or
   /// `glass`. An unknown id is the Default theme.
   factory DashboardTheme.of(BuildContext context, {String id = 'default'}) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
+    // A plugin's skin, while the plugin is on. Without it, the Default.
+    if (isPluginDashboardSkin(id)) {
+      final skin = dashboardSkins[id];
+      final base = DashboardTheme.of(context);
+      return skin == null
+          ? base
+          : DashboardTheme._fromSkin(id, skin.of(dark: dark), base);
+    }
     if (id == 'notebook') {
       // Ink on a notebook page: cream paper and deep blue ink by day, a
       // graphite page and pale ink at night.
@@ -184,7 +352,7 @@ class DashboardTheme {
         glass: true,
         // The app's light or dark picks the gradient behind the glass.
         daylight: !dark,
-        background: const Color(0xFF14204A),
+        background: const Color(0xFF1D222B),
         // The chips' tint, a little stronger when the app is dark.
         card: Color.fromRGBO(28, 28, 30, dark ? .42 : .32),
         cardBorder: white.withValues(alpha: .26),
@@ -197,16 +365,24 @@ class DashboardTheme {
         tapSound: 'tock',
       );
     }
+    // The colors of the Google Home theme for Home Assistant, light and
+    // dark: a warm grey page, plain cards with a faint border and 18 px
+    // corners, Google's text greys and blue, and controls on Home
+    // Assistant's disabled color at 20%, as its tiles draw them.
+    final p = dark ? _googleHomeDark : _googleHomeLight;
     return DashboardTheme._(
       dark: dark,
-      background: dark ? const Color(0xFF121214) : const Color(0xFFFDFDFC),
-      card: dark ? const Color(0xFF1E1F22) : const Color(0xFFF5F4F2),
-      cardBorder: dark ? const Color(0xFF26272B) : const Color(0xFFE6E3DD),
-      box: scheme.surfaceContainerHighest,
-      text: scheme.onSurface,
-      muted: scheme.onSurfaceVariant,
-      primary: dark ? const Color(0xFF8FBCBF) : const Color(0xFF3D6E70),
-      fill: const Color(0xFF488284),
+      background: p.page,
+      card: p.card,
+      cardBorder: p.border,
+      box: Color.lerp(p.card, p.disabled, .2)!,
+      text: p.text,
+      muted: p.secondary,
+      primary: p.primary,
+      fill: p.primary,
+      inactive: p.inactive,
+      haColors: true,
+      cardRadius: 18,
       tapSound: 'tock',
     );
   }
@@ -247,12 +423,45 @@ class DashboardTheme {
   /// The theme's own controls, or null for the ones its colors make.
   final DashboardControls? ownControls;
 
+  /// The color of an entity that is off, on its icon and disc, or null for
+  /// [muted] on [box]. Home Assistant's is its grey.
+  final Color? inactive;
+
+  /// Whether the theme draws as Home Assistant does (Default): states in
+  /// its state colors, controls filled solid in the color of what they
+  /// drive, discs at 20%.
+  final bool haColors;
+
+  /// The corner radius of the theme's cards, or null for the metrics' own.
+  final double? cardRadius;
+
+  /// The plugin skin this theme comes from, in the app's mode, or null for
+  /// a built-in skin.
+  final SkinMode? skin;
+
+  /// A card's own background color over a plugin skin's material fill.
+  final Color? ownFill;
+
   /// How the buttons and sliders inside cards and the more info dialog
   /// look: their corners, fill, rim and icon at rest and when on, and a
   /// slider's track, fill and knob. A theme sets its own, so a plugin theme
   /// can restyle every control without touching the cards.
   DashboardControls get controls =>
       ownControls ??
+      (haColors
+          ? DashboardControls(
+              roundness: .32,
+              maxRadius: 32,
+              fill: box,
+              icon: text,
+              mutedIcon: muted,
+              onFill: (accent) => accent,
+              onIcon: (_) => const Color(0xFFFFFFFF),
+              track: box,
+              sliderFill: (accent) => accent,
+              knob: (_) => const Color(0xFFFFFFFF),
+            )
+          : null) ??
       DashboardControls(
         roundness: .32,
         maxRadius: 32,
@@ -272,17 +481,23 @@ class DashboardTheme {
   final String tapSound;
 
   /// The shadow under text on glass, so it reads on every part of the
-  /// gradient. None on the Default theme.
+  /// gradient: the words again a pixel lower, with no blur. Impeller keeps
+  /// no picture of what it drew, so a blurred shadow goes through blur
+  /// passes of its own each time a frame is drawn, for every line of text
+  /// on screen. That made opening a dialog or switching views on Glass take
+  /// frames of 70 to 140 ms, on a Galaxy Tab S8 as on an Echo Show. At this
+  /// size the two look alike. None on the Default theme.
   List<Shadow>? get textShadows => glass
-      ? const [
-          Shadow(color: Color(0x59000000), offset: Offset(0, 1), blurRadius: 3),
-        ]
-      : null;
+      ? const [Shadow(color: Color(0x59000000), offset: Offset(0, 1))]
+      : skin?.textShadow == null
+      ? null
+      : [skin!.textShadow!];
 
   /// A card's box: the surface and its hairline, or on glass the tint with
   /// a soft sheen from the top and a white rim.
   BoxDecoration cardDecoration(double radius) => sketch
-      // Notebook cards are an ink outline drawn by [SketchBoxPainter].
+      // Notebook cards are an ink outline drawn by [SketchBoxPainter], and
+      // a card's own color is marker inside it ([SketchFillPainter]).
       ? const BoxDecoration()
       : BoxDecoration(
           color: glass ? null : card,
@@ -301,9 +516,120 @@ class DashboardTheme {
           border: Border.all(color: cardBorder),
         );
 
+  /// This theme on a card of its own [color], a card's `background_color`:
+  /// the card in that color, with dark or light text and controls as the
+  /// color is light or dark, so the card stays readable. On Glass the color
+  /// tints the glass, which keeps its light text.
+  DashboardTheme onCard(Color color) {
+    if (glass) {
+      return _copy(card: color.withValues(alpha: math.max(card.a, .55)));
+    }
+    if (sketch) {
+      // Marker on the page: the ink stays the notebook's while it reads on
+      // the color, else it takes the paper's.
+      final seen = Color.alphaBlend(
+        color.withValues(alpha: SketchFillPainter.strength),
+        background,
+      );
+      final readable =
+          (seen.computeLuminance() - text.computeLuminance()).abs() > .3;
+      final ink = readable ? text : background;
+      return _copy(
+        card: color,
+        text: ink,
+        muted: ink.withValues(alpha: .75),
+        // The outline stays the page's ink: it runs on the paper too.
+        box: Color.lerp(seen, ink, .12)!,
+      );
+    }
+    final light = color.computeLuminance() > .4;
+    final ink = light ? const Color(0xFF1F1F1F) : const Color(0xFFFFFFFF);
+    return _copy(
+      dark: !light,
+      card: color,
+      text: ink,
+      muted: ink.withValues(alpha: .72),
+      box: Color.lerp(color, ink, .14)!,
+      inactive: inactive == null ? null : ink.withValues(alpha: .5),
+      cardBorder: sketch ? ink.withValues(alpha: .85) : cardBorder,
+      // A plugin skin's material takes the color as its fill.
+      ownFill: skin?.material == null ? null : color,
+    );
+  }
+
+  DashboardTheme _copy({
+    bool? dark,
+    Color? card,
+    Color? cardBorder,
+    Color? box,
+    Color? text,
+    Color? muted,
+    Color? inactive,
+    Color? ownFill,
+  }) => DashboardTheme._(
+    id: id,
+    dark: dark ?? this.dark,
+    background: background,
+    card: card ?? this.card,
+    cardBorder: cardBorder ?? this.cardBorder,
+    box: box ?? this.box,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    primary: primary,
+    fill: fill,
+    tapSound: tapSound,
+    glass: glass,
+    daylight: daylight,
+    dialog: dialog,
+    sketch: sketch,
+    fontFamily: fontFamily,
+    ownControls: ownControls,
+    inactive: inactive ?? this.inactive,
+    haColors: haColors,
+    cardRadius: cardRadius,
+    skin: skin,
+    ownFill: ownFill ?? this.ownFill,
+  );
+
+  /// A Heading card's text: the title in the text color, a subtitle in the
+  /// muted one, as Home Assistant's heading styles.
+  Color headingColor({required bool subtitle}) => subtitle ? muted : text;
+
+  /// The color a card's `color` names, as Home Assistant's tile `color`
+  /// does: one of its named colors, `primary` or `accent`, `disabled`, or
+  /// a `#rrggbb` hex. Null for none, `state` or anything else, which leave
+  /// the state's own color.
+  Color? namedColor(Object? name) {
+    if (name is! String || name.isEmpty || name == 'state') return null;
+    if (name.startsWith('#') && name.length == 7) {
+      final n = int.tryParse(name.substring(1), radix: 16);
+      return n == null ? null : Color(0xFF000000 | n);
+    }
+    final p = dark ? _googleHomeDark : _googleHomeLight;
+    return switch (name) {
+      'primary' || 'accent' => primary,
+      'disabled' => inactive ?? muted,
+      'amber' when haColors => p.amber,
+      'blue' || 'indigo' when haColors => p.blue,
+      'red' || 'deep-orange' when haColors => p.red,
+      'green' when haColors => p.green,
+      'orange' when haColors => p.orange,
+      'cyan' when haColors => p.cyan,
+      'light-blue' when haColors => p.lightBlue,
+      'teal' when haColors => p.teal,
+      _ => namedCardColors[name],
+    };
+  }
+
   /// The color a domain lights up in, by the entity's state where it matters.
   Color domainColor(EntityState? s) {
     final domain = s?.domain ?? '';
+    if (haColors) {
+      return _googleHomeStateColor(
+        s,
+        dark ? _googleHomeDark : _googleHomeLight,
+      );
+    }
     return switch (domain) {
       'light' => dark ? const Color(0xFFF2C14E) : const Color(0xFFB87D00),
       'climate' when s?.state == 'heat' =>
@@ -319,7 +645,7 @@ class DashboardTheme {
   /// [color] at a soft strength over the card, for icon discs and fills.
   /// On glass it is the color itself, see-through, as the chips' discs are.
   Color soft(Color color, [double? strength]) {
-    final k = strength ?? (dark ? .26 : .16);
+    final k = strength ?? (haColors ? .2 : (dark ? .26 : .16));
     if (glass) return color.withValues(alpha: (k * 1.7 + .08).clamp(0, .72));
     return Color.lerp(card, color, k)!;
   }
@@ -415,6 +741,28 @@ class DashboardControls {
   }
 
   Color fillFor(bool on, Color accent) => on ? onFill(accent) : fill;
+
+  /// These controls with a skin's corners and rim.
+  DashboardControls copyWith({
+    double? roundness,
+    double? maxRadius,
+    Color? rim,
+    double? rimWidth,
+  }) => DashboardControls(
+    roundness: roundness ?? this.roundness,
+    maxRadius: maxRadius ?? this.maxRadius,
+    fill: fill,
+    icon: icon,
+    mutedIcon: mutedIcon,
+    onFill: onFill,
+    onIcon: onIcon,
+    track: track,
+    sliderFill: sliderFill,
+    knob: knob,
+    rim: rim ?? this.rim,
+    onRim: onRim,
+    rimWidth: rimWidth ?? this.rimWidth,
+  );
 }
 
 /// What lies behind the cards: the person's own color or image when one
@@ -431,7 +779,10 @@ class DashboardBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = theme.glass
+    final skinned = theme.skin?.background;
+    final fallback = skinned != null
+        ? SkinBackdrop(background: skinned)
+        : theme.glass
         ? GlassBackground(daylight: theme.daylight)
         : theme.sketch
         ? NotebookBackground(paper: theme.background, dark: theme.dark)
@@ -444,19 +795,20 @@ class DashboardBackdrop extends StatelessWidget {
           ? fallback
           : ColoredBox(color: Color.fromARGB(255, rgb.$1, rgb.$2, rgb.$3));
     }
-    final size = MediaQuery.sizeOf(context);
-    final px = (size.longestSide * MediaQuery.devicePixelRatioOf(context))
-        .round();
+    // Decoded to cover the screen and no larger.
+    final size =
+        MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
+    final width = size.width.ceil(), height = size.height.ceil();
     final ImageProvider source = isClockBackgroundUrl(o.value)
-        ? NetworkImage(o.value)
-        : FileImage(File(o.value));
+        ? SizedImage.network(o.value, width: width, height: height)
+        : SizedImage.file(o.value, width: width, height: height);
     return RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,
         children: [
           fallback,
           Image(
-            image: ResizeImage(source, width: px),
+            image: source,
             fit: BoxFit.cover,
             gaplessPlayback: true,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -467,19 +819,76 @@ class DashboardBackdrop extends StatelessWidget {
   }
 }
 
-/// The Glass theme's own background, so the glass has color to sit on.
-/// At night, under the app's dark theme, a deep blue to teal gradient with
-/// soft violet, cyan and pink glows. By day a brighter sky blue to aqua
-/// with lilac, coral and pale sky glows, still deep enough for white text. It
-/// is drawn once and kept, so it costs nothing while the cards change.
-class GlassBackground extends StatelessWidget {
+/// The Glass theme's own background, so the glass has color to sit on and
+/// edges to bend. It is graphite: a cool gray with barely any color of its
+/// own, so the color on screen comes from the cards. At night, under the
+/// app's dark theme, a near black gradient with two faint slate glows and
+/// three ribbons of silk in lighter grays across it. By day a mid gray with
+/// paler ribbons, still deep enough for white text. It is drawn once into a
+/// picture at the screen's own
+/// pixels and that picture is shown, so it costs one image to draw however
+/// many layers the ribbons take.
+class GlassBackground extends StatefulWidget {
   const GlassBackground({super.key, this.daylight = false});
 
   final bool daylight;
 
   @override
-  Widget build(BuildContext context) =>
-      RepaintBoundary(child: CustomPaint(painter: _GlassPainter(daylight)));
+  State<GlassBackground> createState() => _GlassBackgroundState();
+}
+
+class _GlassBackgroundState extends State<GlassBackground> {
+  ui.Image? _image;
+  (Size, double, bool)? _of;
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  ui.Image _bake(Size size, double ratio, bool daylight) {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(ratio);
+    _GlassPainter(daylight).paint(canvas, size);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(
+      math.max(1, (size.width * ratio).ceil()),
+      math.max(1, (size.height * ratio).ceil()),
+    );
+    picture.dispose();
+    return image;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Sharper than two pixels a point shows nothing more of soft silk.
+    final ratio = math.min(MediaQuery.devicePixelRatioOf(context), 2.0);
+    // No taller than the screen: the remote admin's editor preview lays a
+    // view out many screens tall to measure it, and silk drawn that tall
+    // costs a slow GPU most of a second. The picture stretches to fill.
+    final screen = MediaQuery.sizeOf(context).height;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.biggest;
+        if (room.isEmpty || !room.isFinite) return const SizedBox.expand();
+        final size = Size(room.width, math.min(room.height, screen));
+        final of = (size, ratio, widget.daylight);
+        if (_of != of) {
+          _image?.dispose();
+          _image = _bake(size, ratio, widget.daylight);
+          _of = of;
+        }
+        return RepaintBoundary(
+          child: RawImage(
+            image: _image,
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.low,
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _GlassPainter extends CustomPainter {
@@ -498,16 +907,16 @@ class _GlassPainter extends CustomPainter {
           end: Alignment.bottomRight,
           colors: daylight
               ? const [
-                  Color(0xFF2F5FA8),
-                  Color(0xFF3A82C9),
-                  Color(0xFF2E9FB4),
-                  Color(0xFF2D8A8C),
+                  Color(0xFF5B6676),
+                  Color(0xFF6A7687),
+                  Color(0xFF77849A),
+                  Color(0xFF606C7D),
                 ]
               : const [
-                  Color(0xFF141E4A),
-                  Color(0xFF1E3A8A),
-                  Color(0xFF0F6A82),
-                  Color(0xFF0B4A57),
+                  Color(0xFF15181E),
+                  Color(0xFF1D222B),
+                  Color(0xFF232A35),
+                  Color(0xFF1A1F27),
                 ],
           stops: const [0, .4, .75, 1],
         ).createShader(rect),
@@ -527,21 +936,216 @@ class _GlassPainter extends CustomPainter {
     }
 
     if (daylight) {
-      glow(const Alignment(.85, -.8), .55, const Color(0x80A78BFA));
-      glow(const Alignment(-.9, .9), .6, const Color(0x6622D3EE));
-      glow(const Alignment(.3, .4), .35, const Color(0x4DFB7185));
-      glow(const Alignment(-.55, -.85), .45, const Color(0x59BAE6FD));
+      glow(const Alignment(.85, -.8), .55, const Color(0x40C3CCD8));
+      glow(const Alignment(-.9, .9), .6, const Color(0x33A9B4C2));
     } else {
-      glow(const Alignment(.85, -.8), .55, const Color(0x8C8B5CF6));
-      glow(const Alignment(-.9, .9), .6, const Color(0x7314B8A6));
-      glow(const Alignment(.25, .35), .35, const Color(0x38EC4899));
-      glow(const Alignment(-.6, -.9), .4, const Color(0x403B82F6));
+      glow(const Alignment(.85, -.8), .55, const Color(0x3864748B));
+      glow(const Alignment(-.9, .9), .6, const Color(0x33475569));
     }
+    if (daylight) {
+      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x66B4BECC, .24);
+      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x5CA2ADBD, .2);
+      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x5290A0B2, .17);
+    } else {
+      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x4D7C8AA0, .16);
+      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x475F6E85, .14);
+      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x424B586C, .11);
+    }
+  }
+
+  /// A ribbon of silk across the screen: its upper edge runs through the
+  /// heights [ys], as shares of the screen's, and it is [thick] at most
+  /// below that. It is its own shape drawn in layers, each thinner than the
+  /// last, so the [color] is strongest along the edge and fades away under
+  /// it, and a line of [light] runs along the edge itself.
+  void _ribbon(
+    Canvas canvas,
+    Size size,
+    List<double> ys,
+    double thick,
+    int color,
+    double light,
+  ) {
+    final w = size.width, h = size.height;
+    // From past the left edge to past the right one.
+    const from = -.1, to = 1.1, layers = 14;
+    final span = (to - from) / (ys.length - 1);
+    // The curve through [at], left to right, on a path that is already at
+    // its first point.
+    void along(Path path, List<double> at) {
+      for (var k = 1; k < at.length; k++) {
+        final x0 = from + span * (k - 1), x1 = from + span * k;
+        path.cubicTo(
+          (x0 + span * .5) * w,
+          at[k - 1] * h,
+          (x1 - span * .5) * w,
+          at[k] * h,
+          x1 * w,
+          at[k] * h,
+        );
+      }
+    }
+
+    final tint = Color(color);
+    final paint = Paint()
+      ..color = tint.withValues(alpha: tint.a / layers * 1.6);
+    for (var i = 0; i < layers; i++) {
+      final t = thick * (1 - i / layers);
+      // The lower edge wanders a little from the upper one.
+      final low = [
+        for (var k = 0; k < ys.length; k++)
+          ys[k] + t * (1 + .35 * math.sin(k * 1.7 + ys[0] * 9)),
+      ];
+      final path = Path()..moveTo(from * w, ys[0] * h);
+      along(path, ys);
+      path.lineTo(to * w, low.last * h);
+      for (var k = ys.length - 2; k >= 0; k--) {
+        final x0 = from + span * (k + 1), x1 = from + span * k;
+        path.cubicTo(
+          (x0 - span * .5) * w,
+          low[k + 1] * h,
+          (x1 + span * .5) * w,
+          low[k] * h,
+          x1 * w,
+          low[k] * h,
+        );
+      }
+      canvas.drawPath(path..close(), paint);
+    }
+    final edge = Path()..moveTo(from * w, ys[0] * h);
+    along(edge, ys);
+    canvas.drawPath(
+      edge,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = Color.fromRGBO(255, 255, 255, light),
+    );
   }
 
   @override
   bool shouldRepaint(_GlassPainter old) => old.daylight != daylight;
 }
+
+/// The Google Home theme's colors in one mode.
+typedef _Palette = ({
+  Color page,
+  Color card,
+  Color border,
+  Color disabled,
+  Color text,
+  Color secondary,
+  Color primary,
+  Color icon,
+  Color inactive,
+  Color amber,
+  Color blue,
+  Color red,
+  Color green,
+  Color orange,
+  Color cyan,
+  Color lightBlue,
+  Color teal,
+});
+
+const _Palette _googleHomeLight = (
+  page: Color(0xFFF5F4F2),
+  card: Color(0xFFFFFFFF),
+  border: Color(0x0F000000),
+  disabled: Color(0xFFBDBDBD),
+  text: Color(0xFF202124),
+  secondary: Color(0xFF5F6368),
+  primary: Color(0xFF4285F4),
+  icon: Color(0xFF44739E),
+  inactive: Color(0xFF9AA0A6),
+  amber: Color(0xFFF9AB00),
+  blue: Color(0xFF4285F4),
+  red: Color(0xFFEA4335),
+  green: Color(0xFF34A853),
+  orange: Color(0xFFF4960B),
+  cyan: Color(0xFF00BCD4),
+  lightBlue: Color(0xFF4FC3F7),
+  teal: Color(0xFF009688),
+);
+
+const _Palette _googleHomeDark = (
+  page: Color(0xFF151517),
+  card: Color(0xFF202124),
+  border: Color(0x0FFFFFFF),
+  disabled: Color(0xFF464646),
+  text: Color(0xFFE8EAED),
+  secondary: Color(0xFF9AA0A6),
+  primary: Color(0xFF8AB4F8),
+  icon: Color(0xFF6FA3D4),
+  inactive: Color(0xFF9AA0A6),
+  amber: Color(0xFFFCC934),
+  blue: Color(0xFF8AB4F8),
+  red: Color(0xFFF28B82),
+  green: Color(0xFF81C995),
+  orange: Color(0xFFF7A940),
+  cyan: Color(0xFF80DEEA),
+  lightBlue: Color(0xFF81D4FA),
+  teal: Color(0xFF80CBC4),
+);
+
+/// The color [s]'s state takes in the Google Home theme, by Home
+/// Assistant's state color for its domain and state, or the state icon
+/// color for a domain without one.
+Color _googleHomeStateColor(EntityState? s, _Palette p) {
+  final state = s?.state ?? '';
+  return switch (s?.domain) {
+    'light' || 'switch' || 'input_boolean' || 'binary_sensor' => p.amber,
+    'climate' => switch (state) {
+      'cool' => p.blue,
+      'auto' => p.green,
+      'dry' => p.orange,
+      'fan_only' => p.cyan,
+      'heat_cool' => p.amber,
+      _ => p.red,
+    },
+    'cover' || 'valve' || 'humidifier' => p.blue,
+    'fan' => p.cyan,
+    'lock' => switch (state) {
+      'locked' => p.green,
+      'locking' || 'unlocking' || 'opening' => p.orange,
+      _ => p.red,
+    },
+    'media_player' => p.lightBlue,
+    'vacuum' || 'lawn_mower' => p.teal,
+    'person' || 'device_tracker' => state == 'home' ? p.green : p.blue,
+    'siren' => p.red,
+    'update' => p.orange,
+    _ => p.icon,
+  };
+}
+
+/// Home Assistant's named colors, as a tile's `color` takes them, in the
+/// order its color picker lists them.
+const namedCardColors = <String, Color>{
+  'red': Color(0xFFF44336),
+  'pink': Color(0xFFE91E63),
+  'purple': Color(0xFF926BC7),
+  'deep-purple': Color(0xFF6E41AB),
+  'indigo': Color(0xFF3F51B5),
+  'blue': Color(0xFF2196F3),
+  'light-blue': Color(0xFF03A9F4),
+  'cyan': Color(0xFF00BCD4),
+  'teal': Color(0xFF009688),
+  'green': Color(0xFF4CAF50),
+  'light-green': Color(0xFF8BC34A),
+  'lime': Color(0xFFCDDC39),
+  'yellow': Color(0xFFFFEB3B),
+  'amber': Color(0xFFFFC107),
+  'orange': Color(0xFFFF9800),
+  'deep-orange': Color(0xFFFF6F22),
+  'brown': Color(0xFF795548),
+  'light-grey': Color(0xFFBDBDBD),
+  'grey': Color(0xFF9E9E9E),
+  'dark-grey': Color(0xFF606060),
+  'blue-grey': Color(0xFF607D8B),
+  'black': Color(0xFF000000),
+  'white': Color(0xFFFFFFFF),
+};
 
 /// Whether an entity counts as on: lit, open, running, unlocked.
 bool entityIsActive(EntityState? s) {
@@ -572,9 +1176,45 @@ String domainIcon(EntityState? s, {String? fallbackDomain}) {
     'media_player' => 'mdi:speaker',
     'camera' => 'mdi:cctv',
     'person' => 'mdi:account',
-    'binary_sensor' =>
-      active ? 'mdi:checkbox-marked-circle' : 'mdi:radiobox-blank',
+    // A binary sensor by what it senses, as Home Assistant draws it.
+    'binary_sensor' => switch (s?.attributes['device_class']) {
+      'door' => active ? 'mdi:door-open' : 'mdi:door-closed',
+      'garage_door' => active ? 'mdi:garage-open' : 'mdi:garage',
+      'window' => active ? 'mdi:window-open' : 'mdi:window-closed',
+      'opening' => active ? 'mdi:square-outline' : 'mdi:square',
+      'motion' => active ? 'mdi:motion-sensor' : 'mdi:motion-sensor-off',
+      'occupancy' || 'presence' => active ? 'mdi:home' : 'mdi:home-outline',
+      'moisture' => active ? 'mdi:water' : 'mdi:water-off',
+      'smoke' =>
+        active
+            ? 'mdi:smoke-detector-variant-alert'
+            : 'mdi:smoke-detector-variant',
+      'connectivity' =>
+        active ? 'mdi:check-network-outline' : 'mdi:close-network-outline',
+      _ => active ? 'mdi:checkbox-marked-circle' : 'mdi:radiobox-blank',
+    },
     'button' || 'input_button' => 'mdi:gesture-tap-button',
+    'weather' => 'mdi:weather-partly-cloudy',
+    // A sensor by what it measures, as Home Assistant's device classes.
+    'sensor' => switch (s?.attributes['device_class']) {
+      'temperature' => 'mdi:thermometer',
+      'humidity' => 'mdi:water-percent',
+      'power' => 'mdi:flash',
+      'energy' => 'mdi:lightning-bolt',
+      'battery' => 'mdi:battery',
+      'illuminance' => 'mdi:brightness-5',
+      'pressure' || 'atmospheric_pressure' => 'mdi:gauge',
+      'voltage' => 'mdi:sine-wave',
+      'current' => 'mdi:current-ac',
+      'carbon_dioxide' => 'mdi:molecule-co2',
+      'pm25' || 'pm10' => 'mdi:blur',
+      'wind_speed' => 'mdi:weather-windy',
+      'precipitation' => 'mdi:weather-rainy',
+      'signal_strength' => 'mdi:wifi',
+      'duration' => 'mdi:progress-clock',
+      'timestamp' => 'mdi:clock-outline',
+      _ => 'mdi:eye',
+    },
     _ => 'mdi:eye',
   };
 }
@@ -656,6 +1296,71 @@ class _NotebookPainter extends CustomPainter {
 /// A box drawn by hand in ink: each side a slightly bowed stroke, drawn
 /// twice and running a little past its corners, as a pen would. The wobble
 /// is seeded by the box's size, so a card keeps its outline frame to frame.
+/// A Notebook card's own color, as if colored in with a marker: a wash in
+/// the shape of the hand-drawn outline, a little off it, multiplied onto
+/// the page so the ruled lines show through, with the streaks a marker
+/// leaves. Seeded by the box's size, so it keeps its shape.
+class SketchFillPainter extends CustomPainter {
+  const SketchFillPainter({required this.color, required this.paperIsLight});
+
+  /// How strongly the marker covers the page.
+  static const strength = .62;
+
+  final Color color;
+  final bool paperIsLight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final random = math.Random((size.width * 23 + size.height * 41).round());
+    double jitter(double by) => (random.nextDouble() * 2 - 1) * by;
+    const inset = 4.0;
+    final corners = [
+      Offset(inset + jitter(2), inset + jitter(2)),
+      Offset(size.width - inset + jitter(2), inset + jitter(2)),
+      Offset(size.width - inset + jitter(2), size.height - inset + jitter(2)),
+      Offset(inset + jitter(2), size.height - inset + jitter(2)),
+    ];
+    final shape = Path()..moveTo(corners[0].dx, corners[0].dy);
+    for (var i = 0; i < 4; i++) {
+      final a = corners[i], b = corners[(i + 1) % 4];
+      final along = (b - a) / (b - a).distance;
+      final normal = Offset(-along.dy, along.dx);
+      final bow = (a + b) / 2 + normal * jitter((b - a).distance * .008 + 1.5);
+      shape.quadraticBezierTo(bow.dx, bow.dy, b.dx, b.dy);
+    }
+    shape.close();
+    // On a light page the marker darkens it, as ink on paper does.
+    final blend = paperIsLight ? BlendMode.multiply : BlendMode.srcOver;
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..color = color.withValues(alpha: strength)
+        ..blendMode = blend,
+    );
+    // The streaks: overlapping diagonal strokes, a little darker.
+    canvas.save();
+    canvas.clipPath(shape);
+    final streak = Paint()
+      ..color = color.withValues(alpha: .16)
+      ..blendMode = blend
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
+    final reach = size.width + size.height;
+    for (var x = -size.height; x < reach; x += 11 + jitter(3)) {
+      canvas.drawLine(
+        Offset(x, size.height + 4),
+        Offset(x + size.height * .9 + jitter(6), -4),
+        streak,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(SketchFillPainter old) =>
+      old.color != color || old.paperIsLight != paperIsLight;
+}
+
 class SketchBoxPainter extends CustomPainter {
   const SketchBoxPainter({required this.color, this.width = 1.4});
 

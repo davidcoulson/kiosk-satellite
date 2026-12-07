@@ -78,6 +78,15 @@ android {
     packaging.jniLibs.pickFirsts.add("**/arm64-v8a/libonnxruntime.so")
     packaging.jniLibs.pickFirsts.add("**/armeabi-v7a/libonnxruntime.so")
     packaging.jniLibs.excludes.add("**/libonnxruntime4j_jni.so")
+    // LiteRT's GPU delegate comes in with tflite_flutter, which opens it
+    // only when a GpuDelegateV2 is made. Nothing here makes one: the wake
+    // word runs on XNNPACK and face detection on the CPU, and MediaPipe
+    // carries its own GPU code. That is 1.6 to 2.7 MB per ABI nobody loads.
+    packaging.jniLibs.excludes.add("**/libtensorflowlite_gpu_jni.so")
+    // BouncyCastle's tables for the Picnic signature scheme, 1.2 MB of
+    // resources R8 cannot strip. The app uses X25519 and ChaCha20-Poly1305
+    // (btproxy) and X.509 certificates (TlsMaterial), never Picnic.
+    packaging.resources.excludes.add("org/bouncycastle/pqc/crypto/picnic/**")
 
     // Flutter narrows its own engine to --target-platform, but dependencies
     // still ship every ABI they have: an arm64 build carried 42 MB of 32-bit

@@ -79,7 +79,9 @@ function buildTiles() {
       + '<span class="s-name"></span><span class="s-sub"></span></span>';
     overviewLabel(b.querySelector('.s-name'), name);
     overviewLabel(b.querySelector('.s-sub'), 'Checking…');
-    b.addEventListener('click', () => showTab(tab));
+    // Home Assistant opens Native Dashboards when a native dashboard is
+    // on screen in place of the dashboard page, the page that sets it up.
+    b.addEventListener('click', () => showTab(id === 'ha' && health.native?.home?.path ? 'nativedashboards' : tab));
     grid.insertBefore(b, grid.querySelector('.status.plugin'));
   }
 }
@@ -392,7 +394,11 @@ function openButton(btn, label, tab) {
 const health = { ha: null, wake: null, voice: null, companion: null, esp: null, media: null, svc: null,
   upd: null, sys: null, perms: null, guard: null, buttons: null, fleet: null, tiles: null, plugins: null };
 const SOURCES = {
-  ha: { topics: ['ha'], read: async () => { health.ha = await ask('haStatus'); } },
+  ha: { topics: ['ha'], read: async () => {
+    // A native start dashboard says how it connects, in place of the
+    // dashboard WebView's update filter it does not have.
+    [health.ha, health.native] = await Promise.all([ask('haStatus'), ask('nativeDashboardStatus')]);
+  } },
   // Wake word pushes arrive as their own message (ks-wakeword below).
   wake: { topics: [], read: async () => { health.wake = await ask('getWakeWordState'); } },
   // The native satellite: added to Home Assistant, listening or mid-turn.
@@ -479,6 +485,17 @@ async function paintHaStatus(ha, { filter = true } = {}) {
   // does not have.
   else if (isHeadless()) {
     paintTile('ha', 'on', overviewText('Headless mode'));
+    return;
+  } else if (health.native?.home) {
+    // No dashboard page: native dashboards are what watch Home Assistant,
+    // the start dashboard or Compass views. With none on screen there is
+    // nothing to watch and the validation stands.
+    const home = health.native.home;
+    if (!home.path && !home.entities) paintTile('ha', 'on', overviewText('Validated'));
+    else paintTile('ha', home.connected ? 'on' : 'warn', !home.connected
+      ? t('overviewConnecting')
+      : home.entities === 1 ? overviewText('Watching 1 entity')
+      : overviewStatus(`Watching ${home.entities} entities`));
     return;
   }
   else paintTile('ha', filtering && cachedFilterStatus?.unfiltered ? 'warn' : 'on', filtering

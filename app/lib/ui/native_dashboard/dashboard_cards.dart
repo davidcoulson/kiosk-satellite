@@ -1,20 +1,114 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
+import '../compass/compass_touch_claims.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
+import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
+import 'camera_card.dart';
+import 'clock_card.dart';
+import 'cover_card.dart';
 import 'dashboard_theme.dart';
+import 'graph_cards.dart';
+import 'more_info.dart';
+import 'navigation_card.dart';
 import 'dial_cards.dart';
+import 'extra_cards.dart';
+import 'glass_material.dart';
+import 'light_card.dart';
+import 'media_card.dart';
+import 'skin_material.dart';
+import 'template_cards.dart';
+import 'template_view.dart';
 
 /// What a card needs from around it.
 class CardScope {
-  const CardScope(this.manager, this.theme, this.metrics);
+  const CardScope(
+    this.manager,
+    this.theme,
+    this.metrics, {
+    this.preview = false,
+    this.dashboard,
+    this.viewPath,
+  });
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final DashboardMetrics metrics;
+
+  /// This scope with [theme] in place of its own, as for a card of its own
+  /// background color.
+  CardScope withTheme(DashboardTheme theme) => CardScope(
+    manager,
+    theme,
+    metrics,
+    preview: preview,
+    dashboard: dashboard,
+    viewPath: viewPath,
+  );
+
+  /// The dashboard the cards are on, and its view on screen, for the
+  /// Navigation card.
+  final NativeDashboard? dashboard;
+  final ValueListenable<String?>? viewPath;
+
+  /// The type scale every card draws its words in, so a name or a state
+  /// reads alike from card to card: [titleText] for a card's name or
+  /// title, [bodyText] for an entity's name in a list, [captionText] for
+  /// small labels such as chips, badges and dropdowns, [secondaryText] for
+  /// states and second lines, and [valueText] for a reading shown large.
+  TextStyle get titleText => TextStyle(
+    fontSize: metrics.name,
+    fontWeight: FontWeight.w600,
+    color: theme.text,
+  );
+  TextStyle get bodyText => TextStyle(
+    fontSize: metrics.name,
+    fontWeight: FontWeight.w500,
+    color: theme.text,
+  );
+  TextStyle get captionText => TextStyle(
+    fontSize: metrics.state,
+    fontWeight: FontWeight.w600,
+    color: theme.text,
+  );
+  TextStyle get secondaryText =>
+      TextStyle(fontSize: metrics.state, color: theme.muted);
+  TextStyle get valueText => TextStyle(
+    fontSize: metrics.title * 1.3,
+    fontWeight: FontWeight.w500,
+    color: theme.text,
+  );
+
+  /// This scope with square cards, for a flat dock.
+  CardScope get square => CardScope(
+    manager,
+    theme,
+    metrics.withRadius(0),
+    preview: preview,
+    dashboard: dashboard,
+    viewPath: viewPath,
+  );
+
+  /// This scope on [dashboard], showing the view at [viewPath].
+  CardScope on(NativeDashboard dashboard, ValueListenable<String?> viewPath) =>
+      CardScope(
+        manager,
+        theme,
+        metrics,
+        preview: preview,
+        dashboard: dashboard,
+        viewPath: viewPath,
+      );
+
+  /// Drawn offscreen for the remote admin's editor: a still picture, no
+  /// video and nothing that runs.
+  final bool preview;
 
   /// The haptics and the theme's sound for a touch, as Settings > Native
   /// Dashboards asks.
@@ -71,33 +165,120 @@ class DashboardCardView extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: switch (card.type) {
-      'heading' => _HeadingCard(card, scope),
-      'button' => _ButtonCard(card, scope),
-      'sensor' => _SensorCard(card, scope),
-      'entities' => _EntitiesCard(card, scope),
-      'tile' => _TileCard(card, scope),
-      'light' => LightDialCard(card: card, scope: scope),
-      'thermostat' => ThermostatCard(card: card, scope: scope),
-      _ => CardShell(
-        scope: scope,
-        child: Center(
-          child: Text(card.type, style: TextStyle(color: scope.theme.muted)),
-        ),
+  Widget build(BuildContext context) {
+    // A card of its own background color draws on a theme made for it.
+    final color = scope.theme.namedColor(card.config['background_color']);
+    return RepaintBoundary(
+      child: _byType(
+        color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
       ),
-    },
-  );
+    );
+  }
+
+  Widget _byType(CardScope scope) {
+    // A plugin skin's own look for this type of card, drawn from its
+    // template with the card's tap and hold kept.
+    final skin = scope.theme.skin;
+    final template = skin?.cards[card.type];
+    if (template != null) {
+      return TemplateCardView(
+        template: template,
+        card: card,
+        scope: scope,
+        asset: skin!.asset,
+        plugin: skin.plugin,
+      );
+    }
+    // A card a plugin brings, drawn from its template.
+    if (isPluginCardType(card.type)) {
+      final plugin = dashboardPluginCards[card.type];
+      if (plugin != null) {
+        return TemplateCardView(
+          template: plugin.template,
+          card: card,
+          scope: scope,
+          asset: plugin.asset,
+          config: plugin.withDefaults(card.config),
+          plugin: pluginOf(card.type),
+        );
+      }
+    }
+    return _builtIn(scope);
+  }
+
+  Widget _builtIn(CardScope scope) => switch (card.type) {
+    'heading' => _HeadingCard(card, scope),
+    'button' => _ButtonCard(card, scope),
+    'sensor' => _SensorCard(card, scope),
+    'entities' => _EntitiesCard(card, scope),
+    'tile' => _TileCard(card, scope),
+    'light' => LightCard(card: card, scope: scope),
+    'thermostat' => ThermostatCard(card: card, scope: scope),
+    'mini-graph' => MiniGraphCard(card: card, scope: scope),
+    'clock-weather' => ClockWeatherCard(card: card, scope: scope),
+    'picture-entity' => CameraCard(card: card, scope: scope),
+    'cover' => CoverCard(card: card, scope: scope),
+    'navigation' => NavigationCard(card: card, scope: scope),
+    'glance' => GlanceCard(card: card, scope: scope),
+    'picture' => PictureCard(card: card, scope: scope),
+    'badges' => BadgesCard(card: card, scope: scope),
+    'clock' => DigitalClockCard(card: card, scope: scope),
+    'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
+    'markdown' => MarkdownCard(card: card, scope: scope),
+    'template' => TemplateCard(card: card, scope: scope),
+    _ => CardShell(
+      scope: scope,
+      child: Center(
+        child: Text(card.type, style: TextStyle(color: scope.theme.muted)),
+      ),
+    ),
+  };
 }
 
 /// The card's box: the theme's surface, hairline and corners.
 class CardShell extends StatelessWidget {
-  const CardShell({super.key, required this.scope, required this.child});
+  const CardShell({
+    super.key,
+    required this.scope,
+    required this.child,
+    this.on = false,
+    this.unavailable = false,
+  });
   final CardScope scope;
   final Widget child;
 
+  /// What the card is about is on, or cannot be reached: a plugin skin's
+  /// material can look different then.
+  final bool on;
+  final bool unavailable;
+
   @override
   Widget build(BuildContext context) {
+    // A plugin skin draws the card in its own material.
+    final material = scope.theme.skin?.material;
+    if (material != null) {
+      SkinMaterialPainter.small = scope.manager.smallDevice;
+      return SkinCardShell(
+        material: material,
+        radius: scope.metrics.radius,
+        on: on,
+        unavailable: unavailable,
+        blur: !scope.manager.smallDevice,
+        smooth: !scope.manager.smallDevice,
+        fill: scope.theme.ownFill,
+        child: child,
+      );
+    }
+    // Glass cards bend and frost what lies behind them. Where they cannot,
+    // they are the tinted card below.
+    if (scope.theme.glass) {
+      return GlassBody(
+        radius: BorderRadius.circular(scope.metrics.radius),
+        tint: scope.theme.card,
+        fallback: scope.theme.cardDecoration(scope.metrics.radius),
+        child: child,
+      );
+    }
     final box = DecoratedBox(
       decoration: scope.theme.cardDecoration(scope.metrics.radius),
       child: ClipRRect(
@@ -105,10 +286,18 @@ class CardShell extends StatelessWidget {
         child: child,
       ),
     );
-    // Notebook cards are drawn by hand in ink over the page.
-    return scope.theme.sketch
+    // Notebook cards are drawn by hand in ink over the page, and a card's
+    // own color is marker inside the ink.
+    final t = scope.theme;
+    return t.sketch
         ? CustomPaint(
-            foregroundPainter: SketchBoxPainter(color: scope.theme.cardBorder),
+            painter: t.card.a == 0
+                ? null
+                : SketchFillPainter(
+                    color: t.card,
+                    paperIsLight: t.background.computeLuminance() > .4,
+                  ),
+            foregroundPainter: SketchBoxPainter(color: t.cardBorder),
             child: box,
           )
         : box;
@@ -153,8 +342,30 @@ String stateText(CardScope scope, EntityState? s) {
       s.state == 'open') {
     return '$word, ${s.attributes['current_position']}%';
   }
-  if (unit is String && unit.isNotEmpty) return '${s.state} $unit';
+  if (unit is String && unit.isNotEmpty) {
+    return '${stateNumber(scope, s)} $unit';
+  }
   return word;
+}
+
+/// A numeric state as Home Assistant shows it: with the entity's display
+/// precision when it has one, else as many decimals as it came with, in
+/// the app's number format. A state that is not a number comes back as
+/// it is.
+String stateNumber(CardScope scope, EntityState s, {int? decimals}) {
+  final v = double.tryParse(s.state);
+  if (v == null || !v.isFinite) return s.state;
+  final digits = decimals ?? scope.manager.precisions.value[s.entityId];
+  if (digits != null) {
+    return NumberFormat.decimalPatternDigits(
+      decimalDigits: digits.clamp(0, 10),
+    ).format(v);
+  }
+  final dot = s.state.indexOf('.');
+  final given = dot < 0 ? 0 : s.state.length - dot - 1;
+  return NumberFormat.decimalPatternDigits(
+    decimalDigits: given.clamp(0, 10),
+  ).format(v);
 }
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what
@@ -162,22 +373,12 @@ String stateText(CardScope scope, EntityState? s) {
 Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   final own = card.config['tap_action'];
   if (own is Map) return own.cast<String, Object?>();
-  final domain = entity?.split('.').first;
-  const toggles = {
-    'light',
-    'switch',
-    'input_boolean',
-    'fan',
-    'cover',
-    'lock',
-    'script',
-    'scene',
-    'button',
-    'input_button',
-    'automation',
+  return switch (defaultTapKind(card.type, entity)) {
+    null => null,
+    'more-info' => const {'action': 'more-info'},
+    // A script or scene runs and a button is pressed through the toggle.
+    _ => const {'action': 'toggle'},
   };
-  if (toggles.contains(domain)) return const {'action': 'toggle'};
-  return entity == null ? null : const {'action': 'more-info'};
 }
 
 /// The action a hold runs: the card's `hold_action`, else more info, as in
@@ -185,7 +386,9 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
 Map<String, Object?>? holdAction(DashboardCard card, String? entity) {
   final own = card.config['hold_action'];
   if (own is Map) return own.cast<String, Object?>();
-  return entity == null ? null : const {'action': 'more-info'};
+  return defaultHoldKind(card.type, entity) == null
+      ? null
+      : const {'action': 'more-info'};
 }
 
 /// [action] as a gesture callback, or null when there is none to run.
@@ -229,6 +432,8 @@ class CardDisc extends StatelessWidget {
             ? (active ? ctl.onFill(color) : null)
             : active
             ? t.soft(color)
+            : t.inactive != null
+            ? t.soft(t.inactive!)
             : t.box,
         // Glass discs wear a white rim, brighter when lit, as the chips do.
         border: t.glass
@@ -247,7 +452,7 @@ class CardDisc extends StatelessWidget {
             ? t.text
             : active
             ? color
-            : t.muted,
+            : t.inactive ?? t.muted,
         fallback: Icons.circle_outlined,
       ),
     );
@@ -260,106 +465,150 @@ class _TileCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) =>
-      _Watch(scope, card.entity, (context, s) {
-        final m = scope.metrics, t = scope.theme;
-        final color = t.domainColor(s);
-        final active = entityIsActive(s);
-        final features = card.features.where(_drawn.contains).take(2).toList();
-        final top = Row(
-          children: [
-            CardDisc(
-              scope: scope,
-              icon:
-                  card.icon ??
-                  s?.icon ??
-                  domainIcon(s, fallbackDomain: card.entity?.split('.').first),
-              color: color,
-              active: active,
+  Widget build(BuildContext context) => _Watch(scope, card.entity, (
+    context,
+    s,
+  ) {
+    final m = scope.metrics, t = scope.theme;
+    final own = t.namedColor(card.config['color']);
+    final color = own ?? t.domainColor(s);
+    // A script, scene or button runs rather than stays on: with a color
+    // of its own its icon wears it, as a Mushroom template card's does,
+    // and it shows no state.
+    final runs = const {
+      'script',
+      'scene',
+      'button',
+      'input_button',
+    }.contains(card.entity?.split('.').first);
+    // A lock wears its state's color, locked or not: green locked, red
+    // unlocked, as Home Assistant's tile.
+    final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
+    final active = entityIsActive(s) || (runs && own != null) || locked;
+    final features = card.features.where(_drawn.contains).take(2).toList();
+    // What shows under the name, as Home Assistant's tile `hide_state`
+    // and `state_content`: the state, when it last changed, or nothing.
+    final secondary = runs || card.config['hide_state'] == true
+        ? null
+        : card.config['state_content'] == 'last_changed'
+        ? (s?.lastChanged == null ? '' : changedAgo(context, s!.lastChanged!))
+        : stateText(scope, s);
+    final disc = CardDisc(
+      scope: scope,
+      icon:
+          card.icon ??
+          s?.icon ??
+          domainIcon(s, fallbackDomain: card.entity?.split('.').first),
+      color: color,
+      active: active,
+    );
+    final name = Text(
+      card.name ?? s?.friendlyName ?? card.entity ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: scope.titleText,
+    );
+    final info = secondary == null
+        ? null
+        : Text(
+            secondary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: scope.secondaryText,
+          );
+    // A vertical tile stacks its icon over its name, centered across
+    // the card, as Home Assistant's tile with `vertical`.
+    final Widget top = card.config['vertical'] == true
+        ? SizedBox(
+            width: double.infinity,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                disc,
+                SizedBox(height: m.gap),
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: name,
+                ),
+                if (info != null)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: info,
+                  ),
+              ],
             ),
-            SizedBox(width: m.inset - 2),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+          )
+        : Row(
+            children: [
+              disc,
+              SizedBox(width: m.inset - 2),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [name, ?info],
+                ),
+              ),
+            ],
+          );
+    return CardShell(
+      scope: scope,
+      on: active,
+      unavailable: s?.unavailable ?? false,
+      child: Opacity(
+        opacity: s == null || s.unavailable ? .5 : 1,
+        child: Material(
+          type: MaterialType.transparency,
+          // The ink lies under the whole card, so a press lights the
+          // card behind its feature rows too. The rows sit above it and
+          // take their own taps, and the name lets taps through.
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InkWell(
+                  onTap: runCardAction(
+                    scope,
+                    tapAction(card, card.entity),
+                    card.entity,
+                  ),
+                  onLongPress: runCardAction(
+                    scope,
+                    holdAction(card, card.entity),
+                    card.entity,
+                  ),
+                ),
+              ),
+              Column(
                 children: [
-                  Text(
-                    card.name ?? s?.friendlyName ?? card.entity ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: m.name,
-                      fontWeight: FontWeight.w600,
-                      color: t.text,
+                  Expanded(
+                    child: IgnorePointer(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: m.inset),
+                        child: top,
+                      ),
                     ),
                   ),
-                  Text(
-                    stateText(scope, s),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: m.state, color: t.muted),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-        return CardShell(
-          scope: scope,
-          child: Opacity(
-            opacity: s == null || s.unavailable ? .5 : 1,
-            child: Material(
-              type: MaterialType.transparency,
-              // The ink lies under the whole card, so a press lights the
-              // card behind its feature rows too. The rows sit above it and
-              // take their own taps, and the name lets taps through.
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: InkWell(
-                      onTap: runCardAction(
-                        scope,
-                        tapAction(card, card.entity),
-                        card.entity,
+                  for (final f in features)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        m.inset,
+                        0,
+                        m.inset,
+                        m.inset - 4,
                       ),
-                      onLongPress: runCardAction(
-                        scope,
-                        holdAction(card, card.entity),
-                        card.entity,
+                      child: SizedBox(
+                        height: m.featureHeight,
+                        child: _feature(f, s, color),
                       ),
                     ),
-                  ),
-                  Column(
-                    children: [
-                      Expanded(
-                        child: IgnorePointer(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: m.inset),
-                            child: top,
-                          ),
-                        ),
-                      ),
-                      for (final f in features)
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            m.inset,
-                            0,
-                            m.inset,
-                            m.inset - 4,
-                          ),
-                          child: SizedBox(
-                            height: m.featureHeight,
-                            child: _feature(f, s, color),
-                          ),
-                        ),
-                    ],
-                  ),
                 ],
               ),
-            ),
+            ],
           ),
-        );
-      });
+        ),
+      ),
+    );
+  });
 
   static const _drawn = {'light-brightness', 'cover-open-close'};
 
@@ -379,9 +628,9 @@ class _TileCard extends StatelessWidget {
   };
 }
 
-/// Light brightness: drag or tap along the bar. The bar follows the finger
-/// and the light gets one call when the finger lifts.
-class _BrightnessFeature extends StatefulWidget {
+/// Light brightness: drag or tap along the bar, the light getting one call
+/// when the finger lifts.
+class _BrightnessFeature extends StatelessWidget {
   const _BrightnessFeature({
     required this.scope,
     required this.entity,
@@ -393,11 +642,58 @@ class _BrightnessFeature extends StatefulWidget {
   final EntityState? state;
   final Color color;
 
+  double get _value {
+    final s = state;
+    if (s == null || s.state != 'on') return 0;
+    final b = s.attributes['brightness'];
+    return b is num ? (b / 255).clamp(0, 1).toDouble() : 1;
+  }
+
   @override
-  State<_BrightnessFeature> createState() => _BrightnessFeatureState();
+  Widget build(BuildContext context) => FeatureSlider(
+    scope: scope,
+    value: _value,
+    color: color,
+    onSet: (fraction) {
+      final id = entity;
+      if (id == null) return;
+      final pct = (fraction * 100).round().clamp(0, 100);
+      unawaited(
+        scope.manager.runAction({
+          'action': 'perform-action',
+          'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
+          'target': {'entity_id': id},
+          if (pct > 0) 'data': {'brightness_pct': pct},
+        }),
+      );
+    },
+  );
 }
 
-class _BrightnessFeatureState extends State<_BrightnessFeature> {
+/// A bar a card's control sets by a drag or a tap, in the theme's control
+/// look: a track, a fill in the color of what it drives and a knob. The
+/// bar follows the finger, with a tick each tenth, and [onSet] gets the
+/// fraction once when the finger lifts.
+class FeatureSlider extends StatefulWidget {
+  const FeatureSlider({
+    super.key,
+    required this.scope,
+    required this.value,
+    required this.color,
+    required this.onSet,
+  });
+  final CardScope scope;
+
+  /// From 0 to 1.
+  final double value;
+  final Color color;
+  final ValueChanged<double> onSet;
+
+  @override
+  State<FeatureSlider> createState() => _FeatureSliderState();
+}
+
+class _FeatureSliderState extends State<FeatureSlider> {
   double? _dragging;
   late final _ticks = StepTicks(
     () => widget.scope.feedback(TouchFeedback.tick),
@@ -408,92 +704,78 @@ class _BrightnessFeatureState extends State<_BrightnessFeature> {
     setState(() => _dragging = v);
   }
 
-  double get _value {
-    final s = widget.state;
-    if (s == null || s.state != 'on') return 0;
-    final b = s.attributes['brightness'];
-    return b is num ? (b / 255).clamp(0, 1).toDouble() : 1;
-  }
-
   void _set(double fraction) {
-    final id = widget.entity;
     setState(() => _dragging = null);
-    if (id == null) return;
-    final pct = (fraction * 100).round().clamp(0, 100);
-    unawaited(
-      widget.scope.manager.runAction({
-        'action': 'perform-action',
-        'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
-        'target': {'entity_id': id},
-        if (pct > 0) 'data': {'brightness_pct': pct},
-      }),
-    );
+    widget.onSet(fraction);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
-    final value = _dragging ?? _value;
-    return LayoutBuilder(
-      builder: (context, box) {
-        double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
-        return Semantics(
-          slider: true,
-          value: '${(value * 100).round()}%',
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
-            onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
-            onHorizontalDragEnd: (_) {
-              _ticks.end();
-              _set(_dragging ?? value);
-            },
-            onTapUp: (d) {
-              widget.scope.feedback(TouchFeedback.tap);
-              _set(at(d.localPosition));
-            },
-            child: ClipRRect(
-              borderRadius: ctl.corners(box.biggest),
-              child: Stack(
-                children: [
-                  Positioned.fill(child: ColoredBox(color: ctl.track)),
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: box.maxWidth * value,
-                    child: ColoredBox(color: ctl.sliderFill(widget.color)),
-                  ),
-                  Positioned(
-                    left: (box.maxWidth * value - 10).clamp(
-                      6,
-                      box.maxWidth - 10,
+    final value = _dragging ?? widget.value;
+    // A drag on the slider moves it, never a Compass swipe.
+    return CompassClaimTouches(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
+          return Semantics(
+            slider: true,
+            value: '${(value * 100).round()}%',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
+              onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
+              onHorizontalDragEnd: (_) {
+                _ticks.end();
+                _set(_dragging ?? value);
+              },
+              onTapUp: (d) {
+                widget.scope.feedback(TouchFeedback.tap);
+                _set(at(d.localPosition));
+              },
+              child: ClipRRect(
+                borderRadius: ctl.corners(box.biggest),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: ColoredBox(color: ctl.track)),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: box.maxWidth * value,
+                      child: ColoredBox(color: ctl.sliderFill(widget.color)),
                     ),
-                    top: 9,
-                    bottom: 9,
-                    width: 4,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: ctl.knob(widget.color),
-                        borderRadius: BorderRadius.circular(2),
+                    Positioned(
+                      left: (box.maxWidth * value - 10).clamp(
+                        6,
+                        box.maxWidth - 10,
                       ),
-                    ),
-                  ),
-                  // The rim on top, so the fill stays inside it.
-                  if (ctl.rim != null)
-                    Positioned.fill(
+                      top: 9,
+                      bottom: 9,
+                      width: 4,
                       child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          shape: ctl.shape(box.biggest),
+                        decoration: BoxDecoration(
+                          color: ctl.knob(widget.color),
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
-                ],
+                    // The rim on top, so the fill stays inside it.
+                    if (ctl.rim != null)
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            shape: ctl.shape(box.biggest),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -561,6 +843,18 @@ class _CoverFeature extends StatelessWidget {
   }
 }
 
+/// The height of a Button card sized to its content: its icon over its
+/// name with room around them, as a Mushroom template card stands, a line
+/// more with its state, or one row for the horizontal layout.
+double buttonHeight(DashboardCard card, DashboardMetrics m) {
+  if (card.config['layout'] == 'horizontal') return m.rowHeight;
+  final base = m.rowHeight < 56 ? 72.0 : 84.0;
+  final state = card.config['show_state'] == true ? m.state * 1.5 : 0;
+  final icon = card.config['show_icon'] == false ? m.disc * .7 + m.gap : 0;
+  final name = card.config['show_name'] == false ? m.name * 1.3 : 0;
+  return math.max(m.rowHeight, base + state - icon - name);
+}
+
 class _ButtonCard extends StatelessWidget {
   const _ButtonCard(this.card, this.scope);
   final DashboardCard card;
@@ -572,9 +866,42 @@ class _ButtonCard extends StatelessWidget {
     s,
   ) {
     final m = scope.metrics, t = scope.theme;
-    final color = card.config['color'] is String ? t.primary : t.domainColor(s);
+    final color = t.namedColor(card.config['color']) ?? t.domainColor(s);
+    // Home Assistant's button `show_icon`, `show_name` and
+    // `show_state`, and a Mushroom template card's `layout`.
+    final horizontal = card.config['layout'] == 'horizontal';
+    final iconWidget = card.config['show_icon'] == false
+        ? null
+        : MdiIcon(
+            name:
+                card.icon ??
+                s?.icon ??
+                domainIcon(s, fallbackDomain: card.entity?.split('.').first),
+            size: m.disc * .7,
+            color: color,
+            fallback: Icons.touch_app_outlined,
+          );
+    final nameWidget = card.config['show_name'] == false
+        ? null
+        : Text(
+            card.name ?? s?.friendlyName ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: horizontal ? TextAlign.start : TextAlign.center,
+            style: scope.titleText,
+          );
+    final stateWidget = card.config['show_state'] == true && s != null
+        ? Text(
+            stateText(scope, s),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: scope.secondaryText,
+          )
+        : null;
     return CardShell(
       scope: scope,
+      on: entityIsActive(s),
+      unavailable: s?.unavailable ?? false,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -589,36 +916,36 @@ class _ButtonCard extends StatelessWidget {
             card.entity,
           ),
           child: Padding(
-            padding: EdgeInsets.all(m.inset - 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                MdiIcon(
-                  name:
-                      card.icon ??
-                      s?.icon ??
-                      domainIcon(
-                        s,
-                        fallbackDomain: card.entity?.split('.').first,
-                      ),
-                  size: m.disc * .95,
-                  color: color,
-                  fallback: Icons.touch_app_outlined,
-                ),
-                SizedBox(height: m.gap),
-                Text(
-                  card.name ?? s?.friendlyName ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: m.name,
-                    fontWeight: FontWeight.w600,
-                    color: t.text,
-                  ),
-                ),
-              ],
+            padding: EdgeInsets.symmetric(
+              horizontal: m.inset,
+              vertical: m.inset - 6,
             ),
+            child: horizontal
+                ? Row(
+                    children: [
+                      ?iconWidget,
+                      if (iconWidget != null &&
+                          (nameWidget != null || stateWidget != null))
+                        SizedBox(width: m.inset - 2),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [?nameWidget, ?stateWidget],
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ?iconWidget,
+                      if (iconWidget != null && nameWidget != null)
+                        SizedBox(height: m.gap + 4),
+                      ?nameWidget,
+                      ?stateWidget,
+                    ],
+                  ),
           ),
         ),
       ),
@@ -632,22 +959,32 @@ class _HeadingCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        '${card.config['heading'] ?? ''}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: scope.metrics.title,
-          fontWeight: FontWeight.w600,
-          color: scope.theme.text,
+  Widget build(BuildContext context) {
+    // Home Assistant's heading_style: a subtitle is smaller, medium weight
+    // and in the secondary text color.
+    final subtitle = card.config['heading_style'] == 'subtitle';
+    final align = card.config['alignment'];
+    return Align(
+      alignment: align == 'center'
+          ? Alignment.center
+          : align == 'end'
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          '${card.config['heading'] ?? ''}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: scope.metrics.title * (subtitle ? .8 : 1),
+            fontWeight: subtitle ? FontWeight.w500 : FontWeight.w600,
+            color: scope.theme.headingColor(subtitle: subtitle),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SensorCard extends StatelessWidget {
@@ -687,14 +1024,14 @@ class _SensorCard extends StatelessWidget {
                   card.name ?? s?.friendlyName ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: m.state, color: t.muted),
+                  style: scope.secondaryText,
                 ),
                 const SizedBox(height: 4),
                 Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: s?.state ?? '',
+                        text: s == null ? '' : stateNumber(scope, s),
                         style: TextStyle(
                           fontSize: m.title * 1.3,
                           fontWeight: FontWeight.w500,
@@ -702,10 +1039,7 @@ class _SensorCard extends StatelessWidget {
                         ),
                       ),
                       if (unit is String)
-                        TextSpan(
-                          text: ' $unit',
-                          style: TextStyle(fontSize: m.name, color: t.muted),
-                        ),
+                        TextSpan(text: ' $unit', style: scope.secondaryText),
                     ],
                   ),
                   maxLines: 1,
@@ -718,6 +1052,18 @@ class _SensorCard extends StatelessWidget {
     );
   });
 }
+
+/// An Entities card's height with no rows of its own: its title, if it
+/// has one, over a line for each entity, as Home Assistant sizes it.
+double entitiesHeight(DashboardCard card, DashboardMetrics m) {
+  final title = card.config['title'];
+  return 2 * (m.inset - 6) +
+      (title is String && title.trim().isNotEmpty ? m.rowHeight - m.gap : 0) +
+      math.max(1, card.entityRows.length) * entityLineHeight(m);
+}
+
+/// One entity's line in an Entities card.
+double entityLineHeight(DashboardMetrics m) => m.rowHeight * .9;
 
 class _EntitiesCard extends StatelessWidget {
   const _EntitiesCard(this.card, this.scope);
@@ -742,14 +1088,7 @@ class _EntitiesCard extends StatelessWidget {
                 height: m.rowHeight - m.gap,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: m.name,
-                      fontWeight: FontWeight.w600,
-                      color: t.text,
-                    ),
-                  ),
+                  child: Text(title, style: scope.titleText),
                 ),
               ),
             for (final row in card.entityRows)
@@ -795,10 +1134,7 @@ class _EntitiesCard extends StatelessWidget {
                                         '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: m.name,
-                                      color: t.text,
-                                    ),
+                                    style: scope.bodyText,
                                   ),
                                 ),
                               ],
@@ -807,7 +1143,8 @@ class _EntitiesCard extends StatelessWidget {
                         ),
                       ),
                       if (toggle)
-                        Switch(
+                        DashboardSwitch(
+                          scope: scope,
                           value: entityIsActive(s),
                           onChanged: s == null || s.unavailable
                               ? null
@@ -821,10 +1158,7 @@ class _EntitiesCard extends StatelessWidget {
                                 },
                         )
                       else
-                        Text(
-                          stateText(scope, s),
-                          style: TextStyle(fontSize: m.name, color: t.muted),
-                        ),
+                        Text(stateText(scope, s), style: scope.secondaryText),
                     ],
                   );
                 }),
@@ -838,3 +1172,135 @@ class _EntitiesCard extends StatelessWidget {
 
 @visibleForTesting
 const drawnCardTypes = nativeCardTypes;
+
+/// A switch drawn in the dashboard theme's own way, never the app's: Home
+/// Assistant's slim switch (a thin track with a round knob over it) in the
+/// Default theme, a frosted one on Glass and an ink one on Notebook, with a
+/// highlighter stroke in its track when on.
+class DashboardSwitch extends StatelessWidget {
+  const DashboardSwitch({
+    super.key,
+    required this.scope,
+    required this.value,
+    required this.onChanged,
+    this.accent,
+  });
+
+  final CardScope scope;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// The color it lights up in, the theme's primary color by default.
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme;
+    final on = onChanged;
+    return Semantics(
+      toggled: value,
+      enabled: on != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: on == null ? null : () => on(!value),
+        child: Opacity(
+          opacity: on == null ? .4 : 1,
+          child: SizedBox(
+            width: 48,
+            height: 40,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: value ? 1 : 0),
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              builder: (context, at, _) => CustomPaint(
+                painter: _SwitchPainter(
+                  at: at,
+                  theme: t,
+                  accent: accent ?? t.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchPainter extends CustomPainter {
+  const _SwitchPainter({
+    required this.at,
+    required this.theme,
+    required this.accent,
+  });
+
+  /// Where the knob is: 0 off, 1 on.
+  final double at;
+  final DashboardTheme theme;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = theme, c = size.center(Offset.zero);
+    if (t.sketch) {
+      // Notebook: an ink outline, a highlighter stroke in it when on, and
+      // an ink knob, hollow when off.
+      final track = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: 38, height: 18),
+        const Radius.circular(9),
+      );
+      if (at > 0) {
+        canvas.drawRRect(
+          track,
+          Paint()
+            ..color = Color.lerp(
+              const Color(0x00000000),
+              t.controls.onFill(accent),
+              at,
+            )!,
+        );
+      }
+      final ink = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = t.text;
+      canvas.drawRRect(track, ink);
+      final x = c.dx - 10 + 20 * at;
+      final knob = Offset(x, c.dy);
+      canvas.drawCircle(knob, 5.5, Paint()..color = t.background);
+      if (at > .5) canvas.drawCircle(knob, 5.5, Paint()..color = t.text);
+      canvas.drawCircle(knob, 5.5, ink);
+      return;
+    }
+    // Home Assistant's slim switch, frosted on Glass.
+    final off = t.glass
+        ? Colors.white.withValues(alpha: .28)
+        : t.muted.withValues(alpha: .38);
+    final onTrack = accent.withValues(alpha: t.glass ? .6 : .5);
+    final track = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: c, width: 34, height: 14),
+      const Radius.circular(7),
+    );
+    canvas.drawRRect(track, Paint()..color = Color.lerp(off, onTrack, at)!);
+    final knob = Offset(c.dx - 10 + 20 * at, c.dy);
+    final rest = t.glass
+        ? Colors.white
+        : (t.dark ? const Color(0xFFBDBDBD) : const Color(0xFFFAFAFA));
+    canvas.drawCircle(
+      knob.translate(0, 1),
+      10,
+      Paint()
+        ..color = Colors.black.withValues(alpha: .28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+    );
+    canvas.drawCircle(
+      knob,
+      10,
+      Paint()..color = Color.lerp(rest, t.glass ? Colors.white : accent, at)!,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SwitchPainter old) =>
+      old.at != at || old.accent != accent || old.theme != theme;
+}

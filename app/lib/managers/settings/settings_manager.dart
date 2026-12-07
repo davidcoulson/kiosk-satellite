@@ -60,6 +60,9 @@ class SettingsManager extends Manager {
   /// Installed plugins that offer a voice skin: `plugin:ID` to the plugin's
   /// name. Supplied by the plugin runtime.
   Map<String, String> Function() pluginVoiceSkins = () => const {};
+
+  /// The native dashboard skins plugins bring, by the Skin setting's value.
+  Map<String, String> Function() pluginDashboardSkins = () => const {};
   List<String>? _cameraStreamResolutions;
   List<String>? get cameraStreamResolutions => _cameraStreamResolutions;
   CameraStreamingCapabilities? _cameraStreamingCapabilities;
@@ -184,6 +187,10 @@ class SettingsManager extends Manager {
                 ...pluginVoiceSkins().keys,
                 if (isPluginVoiceSkin(get(def))) get(def) as String,
               },
+              if (def.key == nativeDashboardsTheme.key) ...{
+                ...pluginDashboardSkins().keys,
+                if (isPluginDashboardSkin(get(def))) get(def) as String,
+              },
               if (def.key == librarySource.key) ...{
                 ...pluginLibraries().keys,
                 if (PluginPlayers.isPick(get(def) as String))
@@ -216,6 +223,11 @@ class SettingsManager extends Manager {
                 : isVoiceSkinSetting(def.key)
                 ? pluginVoiceSkins()[value] ??
                       (isPluginVoiceSkin(value)
+                          ? 'Unavailable plugin skin'
+                          : null)
+                : def.key == nativeDashboardsTheme.key
+                ? pluginDashboardSkins()[value] ??
+                      (isPluginDashboardSkin(value)
                           ? 'Unavailable plugin skin'
                           : null)
                 : def.key == librarySource.key
@@ -832,6 +844,17 @@ class SettingsManager extends Manager {
       await _prefs.remove(fullScreenKey);
       log.info(name, 'migrated screen.full_screen ($fullScreen)');
     }
+    // Prefer MSE over WebRTC merged into Prefer HLS over WebRTC: the camera
+    // view plays a Go2RTC camera over Go2RTC's HLS where the WebView player
+    // used MSE. A kiosk that preferred MSE keeps its Go2RTC cameras on HLS
+    // first.
+    final preferMseKey = '${_prefix}camera.prefer_mse';
+    final preferMse = _prefs.get(preferMseKey);
+    if (preferMse is bool) {
+      if (preferMse) await _prefs.setBool(_prefix + cameraPreferHls.key, true);
+      await _prefs.remove(preferMseKey);
+      log.info(name, 'migrated camera.prefer_mse ($preferMse)');
+    }
     // Assistant 2 got its own skin (issue #1121). Its turns keep the skin
     // they wore before.
     const skin2Migration = 'voice.skin_2.migrated';
@@ -1162,6 +1185,20 @@ class SettingsManager extends Manager {
       key = sendspinFullscreenLayout.key;
       value = sendspinLayoutFromSwitch(value);
     }
+    // A backup, a fleet leader or an API caller from before Prefer MSE over
+    // WebRTC merged into Prefer HLS over WebRTC still sends it. On, it puts
+    // HLS first, as the stored setting's migration does. Off says nothing
+    // about Home Assistant cameras, and it wins over an off Prefer HLS in
+    // the same batch whatever the order.
+    if (key == 'camera.prefer_mse' && value is bool) {
+      if (!value) return true;
+      key = cameraPreferHls.key;
+    }
+    if (key == cameraPreferHls.key &&
+        value == false &&
+        batch['camera.prefer_mse'] == true) {
+      return true;
+    }
     // A backup, a fleet leader or an API caller from before Full screen
     // became a switch per bar still sends it; it sets both.
     if (key == 'screen.full_screen' && value is bool) {
@@ -1215,6 +1252,8 @@ class SettingsManager extends Manager {
                   (def.key == screensaverMode.key &&
                       isPluginScreensaver(value)) ||
                   (isVoiceSkinSetting(def.key) && isPluginVoiceSkin(value)) ||
+                  (def.key == nativeDashboardsTheme.key &&
+                      isPluginDashboardSkin(value)) ||
                   (def.key == librarySource.key &&
                       PluginPlayers.isPick(value))):
         await set(def, value, source: source);
@@ -1302,6 +1341,7 @@ class SettingsManager extends Manager {
                 !pluginScreensavers().containsKey(get(def)))
               get(def) as String: 'Unavailable plugin screensaver',
             if (isVoiceSkinSetting(def.key)) ...pluginVoiceSkins(),
+            if (def.key == nativeDashboardsTheme.key) ...pluginDashboardSkins(),
             if (def.key == librarySource.key) ...pluginLibraries(),
             if (def.key == voiceAmazonLocale.key)
               for (final locale in PryonCatalog.locales)
@@ -1309,6 +1349,10 @@ class SettingsManager extends Manager {
             if (isVoiceSkinSetting(def.key) &&
                 isPluginVoiceSkin(get(def)) &&
                 !pluginVoiceSkins().containsKey(get(def)))
+              get(def) as String: 'Unavailable plugin skin',
+            if (def.key == nativeDashboardsTheme.key &&
+                isPluginDashboardSkin(get(def)) &&
+                !pluginDashboardSkins().containsKey(get(def)))
               get(def) as String: 'Unavailable plugin skin',
           },
         // Number ranges: with min+max present the remote renders a

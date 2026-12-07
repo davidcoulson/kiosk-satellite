@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+
+void main() {
+  Future<BuildContext> contextOf(WidgetTester tester) async {
+    late BuildContext captured;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            captured = context;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    return captured;
+  }
+
+  SettingRow row(List<SettingGroup> groups, String id) =>
+      groups.expand((g) => g.rows).firstWhere((r) => r.id == id);
+
+  testWidgets('a tile describes its settings and applies them', (tester) async {
+    final context = await contextOf(tester);
+    final card = {'type': 'tile', 'entity': 'light.desk', 'name': 'Desk'};
+    final groups = cardSettings(context, card, h24: false);
+    expect(groups.map((g) => g.key), [
+      'general',
+      'appearance',
+      'features',
+      'actions',
+      'visibility',
+      'size',
+    ]);
+    // The tile's hide_state and state_content behind one dropdown.
+    final none = row(groups, 'secondary_info').apply!('none');
+    expect(none['hide_state'], true);
+    final changed = row(groups, 'secondary_info').apply!('last_changed');
+    expect(changed['state_content'], 'last_changed');
+    expect(changed.containsKey('hide_state'), isFalse);
+    // A new entity drops the features it does not offer.
+    final withFeature = {
+      ...card,
+      'features': [
+        {'type': 'light-brightness'},
+      ],
+    };
+    final cover = row(
+      cardSettings(context, withFeature, h24: false),
+      'entity',
+    ).apply!('cover.blind');
+    expect(cover['features'], isNull);
+    // The size as grid_options.
+    final wide = row(groups, 'columns').apply!(12);
+    expect((wide['grid_options'] as Map)['columns'], 12);
+    expect(groups.first.toJson()['rows'], isA<List<Object?>>());
+  });
+
+  testWidgets('a card that fits its content keeps doing so until told', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = {'type': 'mini-media-player'};
+    var groups = cardSettings(context, card, h24: false);
+    expect(row(groups, 'fit').value, isTrue);
+    expect(groups.expand((g) => g.rows).any((r) => r.id == 'rows'), isFalse);
+    // Width keeps the height its content's.
+    final wide = row(groups, 'columns').apply!(6);
+    expect(wide['grid_options'], {'columns': 6});
+    // Off, Rows sets the height, under the switch.
+    final fixed = row(groups, 'fit').apply!(false);
+    expect((fixed['grid_options'] as Map)['rows'], 3);
+    groups = cardSettings(context, fixed, h24: false);
+    expect(row(groups, 'rows').parent, 'fit');
+    final taller = row(groups, 'rows').apply!(4);
+    // On again, the rows go.
+    final back = row(cardSettings(context, taller, h24: false), 'fit').apply!(
+      true,
+    );
+    expect(back['grid_options'], {'columns': 12});
+    // A tile has no switch: its height is its rows.
+    final tile = cardSettings(context, {'type': 'tile'}, h24: false);
+    expect(tile.expand((g) => g.rows).any((r) => r.id == 'fit'), isFalse);
+    expect(row(tile, 'rows').parent, isNull);
+  });
+
+  testWidgets('a clock follows its format and a view its margins', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    var groups = cardSettings(context, {'type': 'clock-weather'}, h24: false);
+    expect(row(groups, 'hide_am_pm').value, true);
+    final on24 = row(groups, 'time_format').apply!(true);
+    expect(on24['time_format'], '24');
+    groups = cardSettings(context, on24, h24: false);
+    expect(
+      groups.expand((g) => g.rows).any((r) => r.id == 'hide_am_pm'),
+      isFalse,
+    );
+    final view = DashboardView.fromJson({
+      'path': 'home',
+      'max_columns': 2,
+      'sections': <Object?>[],
+    }, 0);
+    final viewGroups = viewSettings(context, view, edges: (_) => 16);
+    final margin = row(viewGroups, 'margin:left').apply!(40);
+    expect(margin['margins'], {'left': 40});
+    final widths = row(viewGroups, 'column_widths').apply!([30, 70]);
+    expect(widths['column_widths'], [30, 70]);
+    expect(
+      row(viewGroups, 'column_widths').apply!(<int>[])['column_widths'],
+      isNull,
+    );
+    // One view has no order to set. Beside others, View order lists them
+    // with this one marked, and sets their order in the dashboard.
+    expect(viewGroups.any((g) => g.key == 'order'), isFalse);
+    final views = [
+      view,
+      DashboardView.fromJson({'path': 'lights', 'title': 'Lights'}, 1),
+      DashboardView.fromJson({'path': 'climate', 'title': 'Climate'}, 2),
+    ];
+    final ordered = viewSettings(
+      context,
+      views[1],
+      edges: (_) => 16,
+      views: views,
+    );
+    final order = row(ordered, 'view_order');
+    expect(order.shown, 'lights');
+    expect(
+      [for (final v in order.value as List) (v as Map)['path']],
+      ['home', 'lights', 'climate'],
+    );
+    final doc = order.applyDoc!(
+      {
+        'views': [
+          for (final v in views) {'path': v.path},
+        ],
+        'docks': [
+          {
+            'edge': 'left',
+            'cards': [
+              {
+                'type': 'navigation',
+                'buttons': [
+                  {'navigation_path': 'home'},
+                  {'navigation_path': 'ks://calendar'},
+                  {'navigation_path': 'lights'},
+                  {'navigation_path': 'climate'},
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      [
+        {'path': 'climate'},
+        {'path': 'home'},
+        {'path': 'lights'},
+      ],
+    );
+    expect(
+      [for (final v in doc['views'] as List) (v as Map)['path']],
+      ['climate', 'home', 'lights'],
+    );
+    // A Navigation card's own buttons for views follow, and its link keeps
+    // its place.
+    final nav = ((doc['docks'] as List).single as Map)['cards'] as List;
+    expect(
+      [
+        for (final b in (nav.single as Map)['buttons'] as List)
+          (b as Map)['navigation_path'],
+      ],
+      ['climate', 'ks://calendar', 'home', 'lights'],
+    );
+  });
+
+  testWidgets('a dock and a Navigation card describe their settings', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final dock = <String, Object?>{'edge': 'left'};
+    final groups = dockSettings(context, dock, ScreenClass.regular);
+    expect(row(groups, 'style').value, 'floating');
+    expect(row(groups, 'style').apply!('flat')['style'], 'flat');
+    expect(row(groups, 'size').value, 100);
+    // A new edge starts at its own usual size.
+    final bottom = row(groups, 'edge').apply!('bottom');
+    expect(bottom, {'edge': 'bottom'});
+    final d = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'home',
+      'path': 'home',
+      'views': [
+        {'path': 'main', 'title': 'Main'},
+      ],
+    });
+    final nav = row(
+      cardSettings(context, {'type': 'navigation'}, h24: false, views: d.views),
+      'buttons',
+    );
+    expect(nav.value, [
+      {
+        'icon': 'mdi:view-dashboard-outline',
+        'name': 'Main',
+        'navigation_path': 'main',
+      },
+    ]);
+    expect(nav.allowClear, isFalse);
+    final own = nav.apply!([
+      {
+        'icon': 'mdi:calendar',
+        'name': 'Calendar',
+        'navigation_path': 'ks://calendar',
+      },
+    ]);
+    expect((own['buttons'] as List).length, 1);
+    expect(nav.apply!(null).containsKey('buttons'), isFalse);
+  });
+
+  testWidgets('an action shows what it performs and where it goes', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final card = <String, Object?>{
+      'type': 'button',
+      'entity': 'script.scene_lights_max',
+      'tap_action': {
+        'action': 'perform-action',
+        'perform_action': 'script.scene_lights_max',
+      },
+    };
+    final views = [
+      DashboardView.fromJson({'title': 'Home', 'path': 'home'}, 0),
+      DashboardView.fromJson({'title': 'Lights', 'path': 'lights'}, 1),
+    ];
+    var groups = cardSettings(context, card, h24: false, views: views);
+    expect(row(groups, 'tap_action').value, 'perform-action');
+    expect(row(groups, 'tap_action:action').value, 'script.scene_lights_max');
+    expect(row(groups, 'tap_action:action').parent, 'tap_action');
+    // Data: an object, or none.
+    var next = row(groups, 'tap_action:data').apply!({'brightness_pct': 60});
+    expect((next['tap_action'] as Map)['data'], {'brightness_pct': 60});
+    next = row(
+      cardSettings(context, next, h24: false, views: views),
+      'tap_action:data',
+    ).apply!(null);
+    expect((next['tap_action'] as Map).containsKey('data'), false);
+    // An entity to act on, cleared again.
+    next = row(groups, 'tap_action:entity').apply!('light.desk');
+    expect((next['tap_action'] as Map)['target'], {'entity_id': 'light.desk'});
+    next = row(
+      cardSettings(context, next, h24: false, views: views),
+      'tap_action:entity',
+    ).apply!(null);
+    expect((next['tap_action'] as Map).containsKey('target'), false);
+    // The old call-service shape reads as Perform action.
+    groups = cardSettings(context, {
+      'type': 'button',
+      'tap_action': {'action': 'call-service', 'service': 'light.turn_on'},
+    }, h24: false);
+    expect(row(groups, 'tap_action').value, 'perform-action');
+    expect(row(groups, 'tap_action:action').value, 'light.turn_on');
+    // Navigate starts at the first view, then takes a link.
+    next = row(
+      cardSettings(context, card, h24: false, views: views),
+      'tap_action',
+    ).apply!('navigate');
+    expect(next['tap_action'], {
+      'action': 'navigate',
+      'navigation_path': 'home',
+    });
+    groups = cardSettings(context, next, h24: false, views: views);
+    expect(row(groups, 'tap_action:goto').value, 'home');
+    expect(
+      groups.expand((g) => g.rows).any((r) => r.id == 'tap_action:link'),
+      false,
+    );
+    next = row(groups, 'tap_action:goto').apply!('\u0000link');
+    groups = cardSettings(context, next, h24: false, views: views);
+    next = row(groups, 'tap_action:link').apply!(' ks://calendar ');
+    expect((next['tap_action'] as Map)['navigation_path'], 'ks://calendar');
+    // An action the editor does not build stays as it was.
+    groups = cardSettings(context, {
+      'type': 'button',
+      'tap_action': {'action': 'url', 'url_path': 'https://example.com'},
+    }, h24: false);
+    expect(row(groups, 'tap_action').value, 'custom');
+  });
+}
