@@ -2174,6 +2174,21 @@ void main() {
         tester.getTopLeft(find.text('School')).dy,
         lessThan(tester.getTopLeft(find.text('Swim').first).dy),
       );
+      // The family's bar lines its time and title up with the other rows:
+      // Pizza night and Swim both start at midnight.
+      expect(
+        tester.getTopLeft(find.text('Pizza night')).dx,
+        tester.getTopLeft(find.text('Swim').first).dx,
+      );
+      final midnight = find.descendant(
+        of: find.byType(CalendarCard).first,
+        matching: find.text(DateFormat.jm().format(today)),
+      );
+      expect(midnight, findsNWidgets(2));
+      expect(
+        tester.getTopLeft(midnight.first).dx,
+        tester.getTopLeft(midnight.last).dx,
+      );
       // Now and next: the family's banner, what each person is doing.
       expect(find.textContaining('Pizza night'), findsNWidgets(2));
       expect(find.text('Michelle'), findsOneWidget);

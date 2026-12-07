@@ -710,18 +710,11 @@ class _CalendarCardState extends State<CalendarCard> {
           ),
         ),
     ];
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: shared ? 2 : 0),
-      padding: EdgeInsets.symmetric(
-        horizontal: shared ? m.gap * .75 : 0,
-        vertical: m.gap * .4,
-      ),
-      decoration: shared
-          ? BoxDecoration(
-              color: bar,
-              borderRadius: BorderRadius.circular(m.radius * .5),
-            )
-          : null,
+    // The family's bar is drawn behind the row, out past its edges, so its
+    // time and title line up with every other row's.
+    final bleed = math.min(m.gap * .75, m.inset);
+    final row = Padding(
+      padding: EdgeInsets.symmetric(vertical: m.gap * .4),
       child: Row(
         children: [
           SizedBox(
@@ -745,6 +738,25 @@ class _CalendarCardState extends State<CalendarCard> {
           ...dots,
         ],
       ),
+    );
+    if (bar == null) return row;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -bleed,
+          right: -bleed,
+          top: 1,
+          bottom: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: bar,
+              borderRadius: BorderRadius.circular(m.radius * .5),
+            ),
+          ),
+        ),
+        row,
+      ],
     );
   }
 
