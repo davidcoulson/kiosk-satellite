@@ -111,15 +111,6 @@ class DashboardHaSocket {
   int? _registrySub;
   Timer? _precisionsSoon;
   Set<String> _subscribed = const {};
-
-  /// What this connection last told Strimmer it shows, null when nothing.
-  Set<String>? _scoped;
-
-  /// Home Assistant answered the scope itself: no Strimmer in front.
-  bool _scopeRefused = false;
-
-  /// Asks running in [unscoped], which see every entity meanwhile.
-  int _unscopedAsks = 0;
   bool _running = false;
   Timer? _retry;
   int _retrySeconds = 1;
@@ -408,60 +399,7 @@ class DashboardHaSocket {
     }
   }
 
-  /// Tells Strimmer, the proxy that trims what Home Assistant sends a
-  /// dashboard, which entities this connection shows, so the states and
-  /// registries it asks for are cut to those rather than to the Home
-  /// Assistant dashboards Strimmer knows. Sent before what it trims.
-  void _scope() {
-    if (_scopeRefused || _unscopedAsks > 0) return;
-    if (_scoped != null && setEquals(_scoped, _wanted)) return;
-    // The first scope goes before the precisions are fetched. A later one
-    // fetches them again, since the last answer held only the old entities.
-    final changed = _scoped != null;
-    _scoped = _wanted;
-    _sendScope({
-      'entity_ids': _wanted.toList()..sort(),
-    }, refetch: changed && onPrecisions != null);
-  }
-
-  void _sendScope(Map<String, Object?> scope, {bool refetch = false}) {
-    if (_scopeRefused) return;
-    final generation = _generation;
-    unawaited(
-      call({'type': 'strimmer/scope', ...scope}).then((r) {
-        if (generation != _generation || r == null) return;
-        if (r['success'] == true) {
-          if (refetch) unawaited(_fetchPrecisions());
-          return;
-        }
-        final error = r['error'];
-        if (error is Map && error['code'] == 'unknown_command') {
-          // Home Assistant itself answered: no Strimmer in front.
-          _scopeRefused = true;
-        } else {
-          // Refused for now, as when rate limited: the next change tries again.
-          _scoped = null;
-        }
-      }),
-    );
-  }
-
-  /// Runs [ask] with every entity in reach, as the entity picker needs,
-  /// and puts this connection's scope back afterwards.
-  Future<T> unscoped<T>(Future<T> Function() ask) async {
-    if (_unscopedAsks++ == 0) _sendScope(const {'all': true});
-    try {
-      return await ask();
-    } finally {
-      if (--_unscopedAsks == 0 && connected.value) {
-        _scoped = null;
-        _scope();
-      }
-    }
-  }
-
   void _subscribe() {
-    _scope();
     // No entities wanted, as while a template is read: no subscription,
     // since an empty list would ask Home Assistant for every entity.
     if (_wanted.isEmpty) return;
@@ -625,8 +563,6 @@ class DashboardHaSocket {
     _entitySub = null;
     _subIds.clear();
     _subscribed = const {};
-    _scoped = null;
-    _scopeRefused = false;
     connected.value = false;
     for (final p in _pending.values) {
       if (!p.isCompleted) {
