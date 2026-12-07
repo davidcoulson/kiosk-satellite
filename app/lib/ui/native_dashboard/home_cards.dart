@@ -495,8 +495,7 @@ class _CalendarCardState extends State<CalendarCard> {
     final now = DateTime.now();
     final places = {
       for (final e in _events ?? const <CalendarEvent>[])
-        if (showsTravel(e, now) && looksLikeAddress(e.location))
-          e.location.trim(),
+        if (showsTravel(e, now) && isDrivable(e.location)) e.location.trim(),
     };
     for (final place in places) {
       final m = await widget.scope.manager.driveTimes.minutes(
@@ -539,7 +538,7 @@ class _CalendarCardState extends State<CalendarCard> {
             ),
           ],
         );
-    if (!looksLikeAddress(place)) {
+    if (!isDrivable(place)) {
       return [
         isOnlineMeeting(place)
             ? line('mdi:video-outline', Icons.videocam_outlined, place, muted)
@@ -564,7 +563,7 @@ class _CalendarCardState extends State<CalendarCard> {
       line(
         'mdi:map-marker-outline',
         Icons.place_outlined,
-        shortAddress(place),
+        looksLikeAddress(place) ? shortAddress(place) : place,
         muted,
       ),
       if (leave != null)
@@ -1044,7 +1043,8 @@ class _CalendarCardState extends State<CalendarCard> {
     // Nobody is called free before the events are read.
     final read = _events != null;
 
-    Widget tile(String calendar) {
+    // Null for someone with nothing left today: a free day is not shown.
+    Widget? tile(String calendar) {
       final color = _color(calendar);
       final fill = Color.alphaBlend(
         color.withValues(alpha: t.dark ? .22 : .14),
@@ -1086,7 +1086,6 @@ class _CalendarCardState extends State<CalendarCard> {
         ),
       );
 
-      final family = calendar == shared;
       final mine = [
         for (final e in todays)
           if (e.calendars.contains(calendar)) e,
@@ -1098,6 +1097,9 @@ class _CalendarCardState extends State<CalendarCard> {
       final next = mine
           .where((e) => !e.allDay && e.start.isAfter(now))
           .firstOrNull;
+      if (read && allDay.isEmpty && current == null && next == null) {
+        return null;
+      }
       // Nothing more today: the next event after it, with its day.
       final later = next != null || current != null
           ? null
@@ -1137,22 +1139,7 @@ class _CalendarCardState extends State<CalendarCard> {
             if (read) ...[
               for (final e in allDay) slot(l.calendarAllDay, e),
               if (current != null)
-                slot(l.calendarNowUntil(_clock(current.end)), current)
-              else if (!family)
-                Padding(
-                  padding: EdgeInsets.only(top: m.gap * .4),
-                  child: Text(
-                    next == null
-                        ? l.calendarFreeNow
-                        : l.calendarFreeUntil(_clock(next.start)),
-                    style: strong,
-                  ),
-                )
-              else if (next == null && allDay.isEmpty)
-                Padding(
-                  padding: EdgeInsets.only(top: m.gap * .4),
-                  child: Text(l.calendarNothingElseToday, style: small),
-                ),
+                slot(l.calendarNowUntil(_clock(current.end)), current),
               if (next != null) slot(_clock(next.start), next),
               if (later != null)
                 slot(
@@ -1174,10 +1161,10 @@ class _CalendarCardState extends State<CalendarCard> {
     final top = _top(now, clock: true);
     final rows = <Widget>[
       ...top,
-      if (shared != null) tile(shared),
+      if (shared != null) ?tile(shared),
       for (final row in widget.card.entityRows)
         if (row['entity'] case final String calendar when calendar != shared)
-          tile(calendar),
+          ?tile(calendar),
     ];
     final headings = <int>{};
     _days(events, today, 1, rows, headings);

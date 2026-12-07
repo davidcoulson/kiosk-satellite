@@ -35,6 +35,23 @@ void main() {
     }
   });
 
+  test('a named place can be driven to, a code or a call cannot', () {
+    expect(isDrivable('North Royalton High School'), isTrue);
+    expect(isDrivable('22 Silver Tree Trl'), isTrue);
+    for (final no in [
+      'RM CAE 0120',
+      'Room 101',
+      'Zoom',
+      'Microsoft Teams Meeting',
+      'Remote',
+      'TBD',
+      'Gym',
+      '',
+    ]) {
+      expect(isDrivable(no), isFalse, reason: no);
+    }
+  });
+
   test('online meetings are told from places', () {
     expect(isOnlineMeeting('https://zoom.us/j/1'), isTrue);
     expect(isOnlineMeeting('Microsoft Teams Meeting'), isTrue);

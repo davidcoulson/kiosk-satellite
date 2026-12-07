@@ -30,6 +30,20 @@ bool looksLikeAddress(String location) {
           ).hasMatch(text));
 }
 
+/// Whether a drive to [location] can be looked up: a street address, or a
+/// named place such as "North Royalton High School" (two words or more),
+/// not a call, a room code or a placeholder.
+bool isDrivable(String location) {
+  final text = location.trim();
+  if (looksLikeAddress(text)) return true;
+  return !isOnlineMeeting(text) &&
+      !RegExp(
+        r'remote|\btbd\b|phone|^(rm|room)\b|^[a-z]?\d',
+        caseSensitive: false,
+      ).hasMatch(text) &&
+      RegExp(r'[a-z]{2,}\s+[a-z]{2,}', caseSensitive: false).hasMatch(text);
+}
+
 /// Whether [location] is a video call: a link or a meeting service's name.
 bool isOnlineMeeting(String location) => RegExp(
   r'://|www\.|zoom|teams|meet\.|webex|online|virtual',
@@ -141,6 +155,9 @@ class DriveTimes {
               // Prefers matches near home, for an address without a city.
               if (home() case final h?)
                 'viewbox': '${h.$2 - 1},${h.$1 + 1},${h.$2 + 1},${h.$1 - 1}',
+              // A place name only counts near home: a school or a store has
+              // namesakes across the country.
+              if (home() != null && !looksLikeAddress(location)) 'bounded': '1',
             }),
             headers: {'User-Agent': 'Kiosk Satellite'},
           )

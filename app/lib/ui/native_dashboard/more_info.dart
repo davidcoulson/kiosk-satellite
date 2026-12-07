@@ -103,8 +103,12 @@ class NativeDialogFrame extends StatelessWidget {
     final screen = screenClassOf(size);
     final t = DashboardTheme.of(context, id: m.themeId.value);
     // The dialog is a card of the theme: its surface and its colors.
-    final panelColor = t.dialog ?? t.card;
     final phone = screen == ScreenClass.phone;
+    // Off center the dashboard beside it is not dimmed, so the panel stands
+    // apart by itself: a shade lifted toward the text, a rim and a shadow.
+    final floating = !phone && alignment != Alignment.center;
+    final surface = t.dialog ?? t.card;
+    final panelColor = floating ? Color.lerp(surface, t.text, .07)! : surface;
     // A notebook dialog is a sheet of paper, nearly square.
     final round = t.sketch ? 6.0 : 28.0;
     final radius = phone
@@ -113,7 +117,12 @@ class NativeDialogFrame extends StatelessWidget {
     Widget panel = Material(
       // On glass the pane under it carries the color and the rim.
       color: t.glass ? Colors.transparent : panelColor,
-      shape: RoundedRectangleBorder(borderRadius: radius),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: floating
+            ? BorderSide(color: t.primary.withValues(alpha: .6), width: 1.5)
+            : BorderSide.none,
+      ),
       textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: t.text,
         shadows: t.textShadows,
@@ -173,6 +182,22 @@ class NativeDialogFrame extends StatelessWidget {
     if (t.sketch) {
       panel = CustomPaint(
         foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: panel,
+      );
+    }
+    if (floating) {
+      panel = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x99000000),
+              blurRadius: 32,
+              spreadRadius: 2,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
         child: panel,
       );
     }

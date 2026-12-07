@@ -2202,8 +2202,10 @@ void main() {
       );
       // Now and next: the family's tile, what each person is doing.
       expect(find.text('Pizza night'), findsNWidgets(2));
-      expect(find.text('Michelle'), findsOneWidget);
-      expect(find.text('Free now'), findsNWidgets(2));
+      // Michelle has nothing today, so she has no tile, and nobody is
+      // called free.
+      expect(find.text('Michelle'), findsNothing);
+      expect(find.textContaining('Free'), findsNothing);
       expect(find.text('Swim'), findsNWidgets(2));
       expect(
         find.text(
@@ -2258,8 +2260,17 @@ void main() {
 
     testWidgets('a Calendar card says when its events were read once a '
         'refresh fails', (tester) async {
+      final now = DateTime.now();
       socket.calendarEvents = {
-        'calendar.david': {'events': []},
+        'calendar.david': {
+          'events': [
+            {
+              'summary': 'Dentist',
+              'start': now.add(const Duration(minutes: 1)).toIso8601String(),
+              'end': now.add(const Duration(minutes: 2)).toIso8601String(),
+            },
+          ],
+        },
       };
       const card = {
         'type': 'calendar',
@@ -2268,13 +2279,13 @@ void main() {
       };
       await showCards(tester, [sized(card, 8)]);
       await tester.pump();
-      expect(find.text('Free now'), findsOneWidget);
+      expect(find.text('Dentist'), findsWidgets);
       expect(find.textContaining('Updated'), findsNothing);
       socket.calendarFails = true;
       await tester.pump(const Duration(minutes: 5));
       await tester.pump();
       // The last events stay, said to be from then.
-      expect(find.text('Free now'), findsOneWidget);
+      expect(find.text('Dentist'), findsWidgets);
       expect(find.textContaining('Updated'), findsOneWidget);
       socket.calendarFails = false;
     });
