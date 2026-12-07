@@ -35,6 +35,12 @@ void main() {
     }
   });
 
+  test('online meetings are told from places', () {
+    expect(isOnlineMeeting('https://zoom.us/j/1'), isTrue);
+    expect(isOnlineMeeting('Microsoft Teams Meeting'), isTrue);
+    expect(isOnlineMeeting('RM CAE 0120'), isFalse);
+  });
+
   test('the short address is street and city', () {
     expect(
       shortAddress('1234 Main St, Cleveland, OH 44114, United States'),

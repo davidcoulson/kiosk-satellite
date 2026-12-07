@@ -516,9 +516,39 @@ class _CalendarCardState extends State<CalendarCard> {
     final scope = widget.scope, t = scope.theme;
     final base = style ?? scope.secondaryText;
     final place = e.location.trim();
+    final muted = base.copyWith(color: t.muted);
+    final size = (base.fontSize ?? 14) * 1.1;
+    // An icon, then one line of text, both in the line's color.
+    Widget line(String icon, IconData fallback, String text, TextStyle style) =>
+        Row(
+          children: [
+            MdiIcon(
+              name: icon,
+              size: size,
+              color: style.color ?? t.text,
+              fallback: fallback,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+          ],
+        );
     if (!looksLikeAddress(place)) {
       return [
-        Text(place, maxLines: 1, overflow: TextOverflow.ellipsis, style: base),
+        isOnlineMeeting(place)
+            ? line('mdi:video-outline', Icons.videocam_outlined, place, muted)
+            : line(
+                'mdi:map-marker-outline',
+                Icons.place_outlined,
+                place,
+                muted,
+              ),
       ];
     }
     final minutes = _showDrive ? _drive[place] : null;
@@ -531,36 +561,21 @@ class _CalendarCardState extends State<CalendarCard> {
             LeaveUrgency.calm => base.color,
           };
     return [
-      Text(
+      line(
+        'mdi:map-marker-outline',
+        Icons.place_outlined,
         shortAddress(place),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: base,
+        muted,
       ),
       if (leave != null)
-        Row(
-          children: [
-            MdiIcon(
-              name: 'mdi:car',
-              size: (base.fontSize ?? 14) * 1.1,
-              color: color ?? t.text,
-              fallback: Icons.directions_car,
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                l10n(
-                  context,
-                ).calendarLeaveBy('${minutes!.ceil()}', _clock(leave)),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: base.copyWith(
-                  color: color,
-                  fontWeight: color == base.color ? null : FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+        line(
+          'mdi:car',
+          Icons.directions_car,
+          l10n(context).calendarLeaveBy('${minutes!.ceil()}', _clock(leave)),
+          base.copyWith(
+            color: color,
+            fontWeight: color == base.color ? null : FontWeight.w700,
+          ),
         ),
     ];
   }

@@ -30,6 +30,12 @@ bool looksLikeAddress(String location) {
           ).hasMatch(text));
 }
 
+/// Whether [location] is a video call: a link or a meeting service's name.
+bool isOnlineMeeting(String location) => RegExp(
+  r'://|www\.|zoom|teams|meet\.|webex|online|virtual',
+  caseSensitive: false,
+).hasMatch(location);
+
 /// The street and the city: no zip, state or country.
 String shortAddress(String location) {
   final parts = [
