@@ -51,7 +51,10 @@ class FloorPlanCard extends StatelessWidget {
             floor: floors[at],
             marks: marks[at],
             scope: scope,
-            title: card.config['title'] as String?,
+            title: switch (card.config['title']) {
+              final String t => t,
+              _ => null,
+            },
             floorLabel: floors.length > 1 ? floors[at].name : '',
           );
         },
@@ -140,8 +143,11 @@ class _FloorPlanViewState extends State<_FloorPlanView> {
     if (provider == null) return;
     final stream = provider.resolve(createLocalImageConfiguration(context));
     final listener = ImageStreamListener((info, _) {
+      final aspect = info.image.width / info.image.height;
+      // Only its size is wanted; a GIF keeps sending frames.
+      info.dispose();
       if (!mounted) return;
-      setState(() => _aspect = info.image.width / info.image.height);
+      setState(() => _aspect = aspect);
     }, onError: (_, _) {});
     stream.addListener(listener);
     _stream = stream;

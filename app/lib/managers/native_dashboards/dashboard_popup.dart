@@ -54,13 +54,44 @@ List<Map<String, Object?>> parsePopupCards(String text) {
     raw = jsonDecode(text);
   } on FormatException {
     try {
-      // Only plain data: jsonEncode rejects what YAML tags would build.
-      raw = jsonDecode(jsonEncode(loadYaml(text)));
+      raw = _plain(loadYaml(text), _Budget());
+    } on FormatException {
+      rethrow;
     } on Object {
       throw const FormatException('cards are neither JSON nor YAML');
     }
   }
   return normalizePopupCards(raw);
+}
+
+/// Nodes a payload may hold once YAML aliases are expanded, and how deep.
+/// An alias that points at itself many times would otherwise grow a small
+/// text into gigabytes.
+const _maxNodes = 5000;
+const _maxDepth = 12;
+
+class _Budget {
+  int nodes = 0;
+}
+
+/// [v] from the YAML parser as plain maps, lists and scalars, or a
+/// [FormatException] when it holds more than [_maxNodes] nodes, nests
+/// deeper than [_maxDepth] or has a value JSON cannot hold.
+Object? _plain(Object? v, _Budget b, [int depth = 0]) {
+  if (++b.nodes > _maxNodes || depth > _maxDepth) {
+    throw const FormatException('cards too large');
+  }
+  if (v is Map) {
+    final out = <String, Object?>{};
+    for (final e in v.entries) {
+      if (e.key is! String) throw const FormatException('keys must be text');
+      out[e.key as String] = _plain(e.value, b, depth + 1);
+    }
+    return out;
+  }
+  if (v is List) return [for (final e in v) _plain(e, b, depth + 1)];
+  if (v == null || v is String || v is num || v is bool) return v;
+  throw const FormatException('cards are neither JSON nor YAML');
 }
 
 /// [raw] (a list of cards, `{cards: [...]}` or one card) as a checked list

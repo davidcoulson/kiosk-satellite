@@ -65,6 +65,13 @@ void main() {
       refused('["markdown"]');
       refused('[${List.filled(maxPopupCards + 1, _markdown).join(',')}]');
       refused('[$_markdown]${' ' * maxPopupBytes}');
+      // A small text whose aliases expand into millions of nodes.
+      refused(
+        'a: &a [x, x, x, x, x, x, x, x, x, x]\n'
+        'b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]\n'
+        'c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\n'
+        'd: [*c, *c, *c, *c, *c, *c, *c, *c, *c, *c]',
+      );
       // YAML that would build an object is plain data or nothing.
       refused('- !!python/object:os.system x');
     });

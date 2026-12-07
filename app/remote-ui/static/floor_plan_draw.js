@@ -27,7 +27,9 @@ export async function pictureUrl(src) {
 export async function drawRooms({ image, rooms }) {
   const url = await pictureUrl(image || '');
   return new Promise((resolve) => {
-    const next = { ...rooms };
+    // Points may be [x, y] or {x, y}; the editor works with pairs.
+    const next = Object.fromEntries(Object.entries(rooms || {}).map(([k, v]) => [k,
+      (Array.isArray(v) ? v : []).map((q) => (Array.isArray(q) ? [q[0], q[1]] : [q?.x, q?.y]))]));
     let points = [];
     let editing = '';
     const done = (v) => { modal.close(); resolve(v); };
@@ -63,7 +65,7 @@ export async function drawRooms({ image, rooms }) {
       return p;
     };
     const paint = () => {
-      svg.replaceChildren(...Object.entries(next).map(([k, v]) => poly(v, k === editing)));
+      svg.replaceChildren(...Object.entries(next).filter(([k]) => k !== editing).map(([k, v]) => poly(v, false)));
       if (points.length) {
         svg.appendChild(poly(points, true));
         points.forEach(([x, y]) => {
@@ -76,7 +78,7 @@ export async function drawRooms({ image, rooms }) {
       list.replaceChildren(...Object.keys(next).map((k) => {
         const row = el('div');
         const edit = el('button', 'btn-text', k);
-        edit.addEventListener('click', () => { editing = k; name.value = k; points = next[k].map((q) => [...q]); delete next[k]; paint(); });
+        edit.addEventListener('click', () => { editing = k; name.value = k; points = next[k].map((q) => [...q]); paint(); });
         const rm = el('button', 'btn-text', '×');
         rm.title = t('commonRemove');
         rm.addEventListener('click', () => { delete next[k]; paint(); });
@@ -97,20 +99,22 @@ export async function drawRooms({ image, rooms }) {
       b.addEventListener('click', fn);
       return b;
     };
-    const finish = button(t('nativeDashboardsFloorPlanFinishRoom'), () => {
+    const keep = () => {
       const key = name.value.trim();
-      if (!key || points.length < 3) return;
+      if (!key || points.length < 3) return false;
+      if (editing && editing !== key) delete next[editing];
       next[key] = points;
       points = []; editing = ''; name.value = '';
-      paint();
-    });
+      return true;
+    };
+    const finish = button(t('nativeDashboardsFloorPlanFinishRoom'), () => { if (keep()) paint(); });
     const undo = button(t('nativeDashboardsFloorPlanUndo'), () => { points.pop(); paint(); });
     const tools = el('div');
     tools.append(name, finish, undo);
     modal.body.append(el('p', null, t('nativeDashboardsFloorPlanDrawHelp')), stage, tools, list);
     modal.foot.append(
       button(t('commonCancel'), () => done(null)),
-      button(t('commonSave'), () => done(next), 'btn'),
+      button(t('commonSave'), () => { keep(); done(next); }, 'btn'),
     );
     paint();
   });

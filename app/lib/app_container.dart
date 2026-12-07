@@ -688,7 +688,10 @@ class AppContainer {
     final dir = Directory('${docs.path}/dashboard_images');
     await dir.create(recursive: true);
     final file = File('${dir.path}/$name');
-    final sink = file.openWrite();
+    // Written aside and moved in, so a dropped upload never leaves a
+    // picture other cards use cut short.
+    final temp = File('${file.path}.part');
+    final sink = temp.openWrite();
     var written = 0;
     try {
       await for (final chunk in body) {
@@ -697,9 +700,10 @@ class AppContainer {
         sink.add(chunk);
       }
       await sink.close();
+      await temp.rename(file.path);
     } catch (e) {
-      await sink.close();
-      if (await file.exists()) await file.delete();
+      await sink.close().catchError((_) {});
+      if (await temp.exists()) await temp.delete();
       return CommandResult.fail(e is FileSystemException ? 'too large' : '$e');
     }
     return CommandResult.ok({'name': name, 'image': 'ks-image:$name'});
