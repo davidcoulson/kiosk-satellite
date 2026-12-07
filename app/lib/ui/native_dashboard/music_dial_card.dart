@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -8,7 +10,6 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../dominant_color.dart';
 import '../mdi_icon.dart';
-import '../resized_image.dart';
 import 'card_picture.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart' show measuredCardHeights;
@@ -88,6 +89,7 @@ class _MusicDialCardState extends State<MusicDialCard> {
   /// The album art the rings take their color from, and that color.
   String? _artKey;
   Color? _artColor;
+  Uint8List? _artBytes;
   Timer? _overT, _tick;
   var _sentAt = DateTime(0);
   int? _sent;
@@ -182,24 +184,30 @@ class _MusicDialCardState extends State<MusicDialCard> {
     _artKey = key;
     if (art == null) {
       _artColor = null;
+      _artBytes = null;
       return;
     }
     unawaited(() async {
       Color? color;
+      Uint8List? bytes;
       try {
         final r = await http
             .get(art.uri, headers: art.headers)
             .timeout(const Duration(seconds: 10));
-        if (r.statusCode == 200) color = await dominantColorOf(r.bodyBytes);
+        if (r.statusCode == 200) {
+          bytes = r.bodyBytes;
+          color = await dominantColorOf(bytes);
+        }
       } catch (_) {}
       if (!mounted || _artKey != key) return;
-      setState(
-        () => _artColor = color == null
+      setState(() {
+        _artBytes = bytes;
+        _artColor = color == null
             ? null
             : (HSLColor.fromColor(color).withLightness(
                 math.max(.62, HSLColor.fromColor(color).lightness),
-              )).toColor(),
-      );
+              )).toColor();
+      });
     }());
   }
 
@@ -553,29 +561,32 @@ class _MusicDialCardState extends State<MusicDialCard> {
         children: [
           // The cover, decoded tiny and stretched, as a soft wash behind
           // everything, with the card's own color over it to keep it calm.
-          if (at != null && !na)
+          // The bytes the ring's color came from, so no second fetch.
+          if (_artBytes case final bytes? when !na)
             Positioned.fill(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 600),
-                child: Image(
-                  key: ValueKey(at.uri),
-                  image: SizedImage.network(
-                    at.uri.toString(),
-                    headers: at.headers,
-                    width: 12,
-                    height: 12,
+                child: ImageFiltered(
+                  key: ValueKey(_artKey),
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: 24,
+                    sigmaY: 24,
+                    tileMode: TileMode.clamp,
                   ),
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.medium,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  child: Image.memory(
+                    bytes,
+                    cacheWidth: 32,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
-          if (at != null && !na)
+          if (_artBytes != null && !na)
             Positioned.fill(
               child: ColoredBox(
-                color: _scope.theme.card.withValues(alpha: .72),
+                color: _scope.theme.card.withValues(alpha: .55),
               ),
             ),
           Padding(
