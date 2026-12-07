@@ -54,6 +54,26 @@ Widget _weatherGlyph(
         dark: t.dark,
       );
 
+/// The sky's color for [condition], washed faintly over a Weather card:
+/// warm for sun, slate for cloud, blue for rain, indigo for a clear night.
+Color? weatherSkyTint(String? condition, {required bool night}) =>
+    switch (condition) {
+      'sunny' ||
+      'clear-night' ||
+      'partlycloudy' when night => const Color(0xFF3F51B5),
+      'sunny' => const Color(0xFFFFA726),
+      'partlycloudy' => const Color(0xFFFFCA6B),
+      'cloudy' ||
+      'fog' ||
+      'windy' ||
+      'windy-variant' => const Color(0xFF90A4AE),
+      'rainy' || 'pouring' => const Color(0xFF4F83CC),
+      'lightning' || 'lightning-rainy' => const Color(0xFF7E57C2),
+      'snowy' || 'snowy-rainy' || 'hail' => const Color(0xFFB3E5FC),
+      'exceptional' => const Color(0xFFE57373),
+      _ => null,
+    };
+
 /// Home Assistant's Weather forecast card (`weather-forecast`): the
 /// condition and temperature on a small card, the day's high and low,
 /// humidity and wind under them on a medium one, and the hourly or daily
@@ -142,29 +162,52 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       builder: (context, _) {
         final s = entity == null ? null : store[entity];
         final night = store['sun.sun']?.state == 'below_horizon';
+        final sky = weatherSkyTint(s?.state, night: night);
         return CardShell(
           scope: scope,
           unavailable: s?.unavailable ?? true,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: runCardAction(scope, tapAction(card, entity), entity),
-              onLongPress: runCardAction(
-                scope,
-                holdAction(card, entity),
-                entity,
-              ),
-              child: LayoutBuilder(
-                builder: (context, box) => _content(
-                  context,
-                  box,
-                  s?.state,
-                  s?.attributes ?? const {},
-                  s?.friendlyName,
-                  night,
+          child: Stack(
+            children: [
+              // A faint wash of the sky from the top left corner.
+              if (sky != null)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(-1, -1),
+                          radius: 1.6,
+                          colors: [
+                            sky.withValues(alpha: scope.theme.dark ? .2 : .16),
+                            sky.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: runCardAction(scope, tapAction(card, entity), entity),
+                  onLongPress: runCardAction(
+                    scope,
+                    holdAction(card, entity),
+                    entity,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, box) => _content(
+                      context,
+                      box,
+                      s?.state,
+                      s?.attributes ?? const {},
+                      s?.friendlyName,
+                      night,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -889,7 +932,7 @@ class _CalendarCardState extends State<CalendarCard> {
             fontSize: m.title * 3.2,
             height: 1,
             fontWeight: FontWeight.w600,
-            color: t.text,
+            color: t.primary,
           ),
         ),
         SizedBox(width: m.gap),
@@ -914,12 +957,71 @@ class _CalendarCardState extends State<CalendarCard> {
             ],
           ),
         ),
+        // The arc as wide as the clock over it.
         if (clock)
-          Text(
-            _clock(now),
-            style: scope.valueText.copyWith(fontSize: m.title * 2.8, height: 1),
+          IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _clock(now),
+                  style: scope.valueText.copyWith(
+                    fontSize: m.title * 2.8,
+                    height: 1,
+                  ),
+                ),
+                ?_sunArc(now),
+              ],
+            ),
           ),
       ],
+    );
+  }
+
+  /// Today's sunrise and sunset at either end of a low arc, the sun on it
+  /// where it is now; at night the arc dims and the sun is left off.
+  Widget? _sunArc(DateTime now) {
+    final scope = widget.scope, t = scope.theme;
+    final sun = scope.manager.entities['sun.sun'];
+    DateTime? today(Object? v) {
+      final at = DateTime.tryParse('${v ?? ''}')?.toLocal();
+      if (at == null) return null;
+      // The next one is tomorrow's once today's has passed; a day back is
+      // within a minute or two of today's.
+      return DateUtils.isSameDay(at, now)
+          ? at
+          : at.subtract(const Duration(days: 1));
+    }
+
+    final rise = today(sun?.attributes['next_rising']);
+    final set = today(sun?.attributes['next_setting']);
+    if (rise == null || set == null || !set.isAfter(rise)) return null;
+    final up = !now.isBefore(rise) && now.isBefore(set);
+    final f = now.difference(rise).inSeconds / set.difference(rise).inSeconds;
+    final small = scope.captionText.copyWith(color: t.muted);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Text(_clock(rise), style: small),
+          const SizedBox(width: 6),
+          Expanded(
+            child: SizedBox(
+              height: 16,
+              child: CustomPaint(
+                painter: SunArcPainter(
+                  up ? f.clamp(0, 1).toDouble() : null,
+                  track: t.muted.withValues(alpha: up ? .55 : .3),
+                  sun: const Color(0xFFFFB300),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(_clock(set), style: small),
+        ],
+      ),
     );
   }
 
@@ -1182,33 +1284,52 @@ class _CalendarCardState extends State<CalendarCard> {
 
       // An event on two lines: [label], then the title, with the discs of
       // the other calendars it is on.
-      Widget slot(String label, CalendarEvent e) => Padding(
-        padding: EdgeInsets.only(top: m.gap * .4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: small),
-                  Text(
-                    e.summary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: strong,
+      Widget slot(String label, CalendarEvent e, {bool live = false}) =>
+          Padding(
+            padding: EdgeInsets.only(top: m.gap * .4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: small),
+                      Text(
+                        e.summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: strong,
+                      ),
+                      ..._travel(e, style: small),
+                      // How far through it is, for the one happening now.
+                      if (live && e.end.isAfter(e.start))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: LinearProgressIndicator(
+                              value:
+                                  (now.difference(e.start).inSeconds /
+                                          e.end.difference(e.start).inSeconds)
+                                      .clamp(0, 1)
+                                      .toDouble(),
+                              minHeight: 3,
+                              color: ink,
+                              backgroundColor: ink.withValues(alpha: .2),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  ..._travel(e, style: small),
-                ],
-              ),
+                ),
+                ..._discs([
+                  for (final c in e.calendars)
+                    if (c != calendar) c,
+                ]),
+              ],
             ),
-            ..._discs([
-              for (final c in e.calendars)
-                if (c != calendar) c,
-            ]),
-          ],
-        ),
-      );
+          );
 
       final mine = [
         for (final e in todays)
@@ -1263,7 +1384,11 @@ class _CalendarCardState extends State<CalendarCard> {
             if (read) ...[
               for (final e in allDay) slot(l.calendarAllDay, e),
               if (current != null)
-                slot(l.calendarNowUntil(_clock(current.end)), current),
+                slot(
+                  l.calendarNowUntil(_clock(current.end)),
+                  current,
+                  live: true,
+                ),
               if (next != null) slot(_clock(next.start), next),
               if (later != null)
                 slot(
@@ -1862,4 +1987,48 @@ class _TodoListCardState extends State<TodoListCard> {
       },
     );
   }
+}
+
+/// A shallow arc from sunrise on the left to sunset on the right, with the
+/// sun as a dot at [at] (0 to 1) along it, or none at night.
+class SunArcPainter extends CustomPainter {
+  const SunArcPainter(this.at, {required this.track, required this.sun});
+  final double? at;
+  final Color track, sun;
+
+  Offset _point(Size size, double f) => Offset(
+    size.width * f,
+    size.height - 2 - (size.height - 6) * math.sin(math.pi * f),
+  );
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..moveTo(0, size.height - 2);
+    for (var i = 1; i <= 40; i++) {
+      final p = _point(size, i / 40);
+      path.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = track,
+    );
+    if (at case final f?) {
+      final p = _point(size, f);
+      canvas.drawCircle(
+        p,
+        6,
+        Paint()
+          ..color = sun.withValues(alpha: .35)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+      canvas.drawCircle(p, 3.5, Paint()..color = sun);
+    }
+  }
+
+  @override
+  bool shouldRepaint(SunArcPainter old) =>
+      old.at != at || old.track != track || old.sun != sun;
 }

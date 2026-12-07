@@ -291,7 +291,8 @@ void main() {
             {'entity': 'calendar.work', 'color': 'red'},
           ],
         }).entityIds,
-        {'calendar.family', 'calendar.work'},
+        // The sun draws the date's sunrise-sunset arc.
+        {'calendar.family', 'calendar.work', 'sun.sun'},
       );
       // A Calendar and a Shopping list are touched row by row.
       expect(defaultTapKind('calendar', null), isNull);

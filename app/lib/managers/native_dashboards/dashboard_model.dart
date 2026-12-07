@@ -536,6 +536,8 @@ class DashboardCard {
     ],
     // A Map card says how far from home.
     if (type == 'map') 'zone.home',
+    // A Calendar card's clock has the sun's arc under it.
+    if (type == 'calendar') 'sun.sun',
     if (type == 'clock-weather') ...[
       ?_string(config['temperature_sensor']),
       'sun.sun',

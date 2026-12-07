@@ -2214,11 +2214,39 @@ void main() {
           {'entity': 'calendar.jack', 'color': 'green', 'name': 'Jack'},
         ],
       };
+      // The sun rose an hour ago and sets in an hour.
+      manager.entities.applyCompressed({
+        'a': {
+          'sun.sun': {
+            's': 'above_horizon',
+            'a': {
+              'next_rising': now
+                  .subtract(const Duration(hours: 1))
+                  .add(const Duration(days: 1))
+                  .toUtc()
+                  .toIso8601String(),
+              'next_setting': now
+                  .add(const Duration(hours: 1))
+                  .toUtc()
+                  .toIso8601String(),
+            },
+          },
+        },
+      });
       await showCards(tester, [
         sized(calendar('agenda'), 10),
         sized(calendar('now_next'), 10),
       ], size: const Size(1280, 2400));
       await tester.pump();
+      // Now and next: the sun halfway along its arc under the clock, and
+      // a bar under each event on now.
+      final arc = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<SunArcPainter>()
+          .single;
+      expect(arc.at, closeTo(.5, .02));
+      expect(find.byType(LinearProgressIndicator), findsWidgets);
       // The date on both.
       expect(find.text(DateFormat.EEEE().format(now)), findsNWidgets(2));
       expect(find.text(DateFormat.MMMM().format(now)), findsNWidgets(2));
