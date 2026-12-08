@@ -74,7 +74,7 @@ class _TopStripState extends State<TopStrip> {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
     final height = topStripHeight(MediaQuery.sizeOf(context));
     final big = TextStyle(
-      fontSize: height * .5,
+      fontSize: height * .62,
       height: 1,
       fontWeight: FontWeight.w500,
       color: t.text,
@@ -95,7 +95,14 @@ class _TopStripState extends State<TopStrip> {
           children: [
             Text(time.format(now), style: big),
             SizedBox(width: m.inset),
-            Text(DateFormat.MMMEd().format(now), style: small),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(DateFormat.EEEE().format(now), style: small),
+                Text(DateFormat.MMMMd().format(now), style: small),
+              ],
+            ),
             const Spacer(),
             if (entity != null)
               ListenableBuilder(

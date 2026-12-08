@@ -416,7 +416,10 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
       padding: EdgeInsets.all(m.inset),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        // Without the row now, the rest keeps together in the middle.
+        mainAxisAlignment: widget.card.config['show_current'] == false
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceAround,
         children: [
           // `show_current: false` leaves the row out, for a dashboard
           // whose top strip already says it.
@@ -1242,10 +1245,11 @@ class _CalendarCardState extends State<CalendarCard> {
           final size = style.fontSize!;
           final height = size * 2.8;
           final icon = (v['banner_icon'] ?? '').trim();
+          final flush = config['show_header'] == false;
           final row = Row(
             children: [
               if (image != null)
-                SizedBox(width: height * 1.1)
+                SizedBox(width: height * 1.35)
               else if (icon.isNotEmpty) ...[
                 MdiIcon(
                   name: icon,
@@ -1272,12 +1276,15 @@ class _CalendarCardState extends State<CalendarCard> {
                 : SizedBox(
                     height: height,
                     child: Stack(
+                      clipBehavior: Clip.none,
                       children: [
+                        // First in the card, it reaches into the card's
+                        // corner, whose rounding the card's clip gives it.
                         Positioned(
-                          left: 0,
-                          top: 0,
+                          left: flush ? -m.inset : 0,
+                          top: flush ? -(m.inset + m.gap) : 0,
                           bottom: 0,
-                          width: height * 1.5,
+                          width: height * 1.5 + (flush ? m.inset : 0),
                           child: ShaderMask(
                             blendMode: BlendMode.dstIn,
                             shaderCallback: (r) => const LinearGradient(

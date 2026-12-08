@@ -858,69 +858,73 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                   ),
                   child: Stack(
                     children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: font * .9,
-                          vertical: font * .4,
-                        ),
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 400),
-                          transitionBuilder: (child, a) => FadeTransition(
-                            opacity: a,
-                            child: SlideTransition(
-                              position: Tween(
-                                begin: const Offset(.15, 0),
-                                end: Offset.zero,
-                              ).animate(a),
-                              child: child,
-                            ),
+                      Positioned.fill(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: font * .9,
+                            vertical: font * .4,
                           ),
-                          child: Row(
-                            key: ValueKey(note.id),
-                            children: [
-                              note.icon == null
-                                  ? Icon(icon, size: font * 1.3, color: ink)
-                                  : MdiIcon(
-                                      name: note.icon!,
-                                      size: font * 1.3,
-                                      color: ink,
-                                      fallback: icon,
-                                    ),
-                              SizedBox(width: font * .6),
-                              Expanded(
-                                child: Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      if (note.title != null)
-                                        TextSpan(
-                                          text: '${note.title}  ',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      TextSpan(text: plain),
-                                    ],
-                                  ),
-                                  maxLines: t > .5 ? 3 : 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: font,
-                                    height: 1.2,
-                                    color: ink,
-                                  ),
+                          child: Center(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 400),
+                              transitionBuilder: (child, a) => FadeTransition(
+                                opacity: a,
+                                child: SlideTransition(
+                                  position: Tween(
+                                    begin: const Offset(.15, 0),
+                                    end: Offset.zero,
+                                  ).animate(a),
+                                  child: child,
                                 ),
                               ),
-                              if (notes.length > 1) ...[
-                                SizedBox(width: font * .5),
-                                Text(
-                                  '${_index + 1} of ${notes.length}',
-                                  style: TextStyle(
-                                    fontSize: font * .6,
-                                    color: ink.withValues(alpha: .7),
+                              child: Row(
+                                key: ValueKey(note.id),
+                                children: [
+                                  note.icon == null
+                                      ? Icon(icon, size: font * 1.3, color: ink)
+                                      : MdiIcon(
+                                          name: note.icon!,
+                                          size: font * 1.3,
+                                          color: ink,
+                                          fallback: icon,
+                                        ),
+                                  SizedBox(width: font * .6),
+                                  Expanded(
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          if (note.title != null)
+                                            TextSpan(
+                                              text: '${note.title}  ',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          TextSpan(text: plain),
+                                        ],
+                                      ),
+                                      maxLines: t > .5 ? 3 : 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: font,
+                                        height: 1.2,
+                                        color: ink,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ],
+                                  if (notes.length > 1) ...[
+                                    SizedBox(width: font * .5),
+                                    Text(
+                                      '${_index + 1} of ${notes.length}',
+                                      style: TextStyle(
+                                        fontSize: font * .6,
+                                        color: ink.withValues(alpha: .7),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
