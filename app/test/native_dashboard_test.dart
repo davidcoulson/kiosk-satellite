@@ -2419,7 +2419,12 @@ void main() {
       await showCards(tester, [
         sized(weather, 1),
         sized(weather, 2),
-        sized({...weather, 'forecast_type': 'hourly'}, 4),
+        sized({
+          ...weather,
+          'forecast_type': 'hourly',
+          'forecast_slots': 3,
+          'temperature_scale': 1.5,
+        }, 4),
       ]);
       manager.entities.applyCompressed({
         'a': {
@@ -2468,6 +2473,15 @@ void main() {
       // The large card's hours along its bottom, and its high over them.
       expect(find.text(DateFormat.j().format(hour)), findsOneWidget);
       expect(find.text('41°C'), findsWidgets);
+      // `forecast_slots` stops it at three hours.
+      final fourth = hour.add(const Duration(hours: 3));
+      expect(find.text(DateFormat.j().format(fourth)), findsNothing);
+      // `temperature_scale` draws its temperature half as big again.
+      final sizes = {
+        for (final e in find.text('21°C').evaluate())
+          (e.widget as Text).style!.fontSize,
+      };
+      expect(sizes.length, 2);
       expect(tester.takeException(), isNull);
 
       // Air quality and UV take humidity's place when the card names them.

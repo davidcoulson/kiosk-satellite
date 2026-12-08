@@ -82,7 +82,7 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Swipe, Tabs and Popup |
 
-Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed.
+Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed. `forecast_slots` shows at most that many days or hours, as in Home Assistant, and `temperature_scale` (such as 1.5) makes the current temperature bigger.
 
 A dashboard's cards can also be shown in a small [answer popup](answer-popup.md) over the screen, for a voice answer.
 

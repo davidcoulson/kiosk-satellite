@@ -259,7 +259,16 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
         Text(
           deg(a['temperature']),
           maxLines: 1,
-          style: scope.valueText.copyWith(height: 1),
+          // `temperature_scale` makes it bigger, as a wall panel read from
+          // across the room wants.
+          style: scope.valueText.copyWith(
+            height: 1,
+            fontSize: switch (widget.card.config['temperature_scale']) {
+              final num k when k > 0 =>
+                (scope.valueText.fontSize ?? 24) * k.clamp(.5, 3),
+              _ => null,
+            },
+          ),
         ),
         SizedBox(width: m.gap),
         Expanded(
@@ -392,7 +401,14 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
         ? forecast
               .skip(skipToday ? 1 : 0)
               .take(
-                math.max(1, ((box.maxWidth - 2 * m.inset) / column).floor()),
+                math.min(
+                  // Home Assistant's `forecast_slots`: at most this many.
+                  switch (widget.card.config['forecast_slots']) {
+                    final num n when n >= 1 => n.toInt(),
+                    _ => 1 << 30,
+                  },
+                  math.max(1, ((box.maxWidth - 2 * m.inset) / column).floor()),
+                ),
               )
               .toList()
         : const <Never>[];
