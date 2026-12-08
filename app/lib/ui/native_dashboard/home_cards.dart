@@ -412,6 +412,10 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
               .toList()
         : const <Never>[];
     final label = hourly ? DateFormat.j() : null;
+    // Without the row now, the forecast grows into the room it left.
+    final grow = widget.card.config['show_current'] == false;
+    Widget fill(Widget row) =>
+        grow ? Expanded(child: FittedBox(child: row)) : row;
     return Padding(
       padding: EdgeInsets.all(m.inset),
       child: Column(
@@ -432,48 +436,50 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
             SizedBox(height: m.gap),
             Container(height: 1, color: t.cardBorder),
             SizedBox(height: m.gap),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final f in strip)
-                  SizedBox(
-                    width: column,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          label?.format(f.at) ?? shortWeekdayName(f.at),
-                          maxLines: 1,
-                          style: scope.secondaryText,
-                        ),
-                        const SizedBox(height: 4),
-                        weatherGlyph(
-                          t,
-                          f.condition,
-                          m.name * 1.8,
-                          night: f.day == false,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          deg(f.high),
-                          maxLines: 1,
-                          style: scope.bodyText.copyWith(
-                            fontSize: m.name * 1.25,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (f.low != null)
+            fill(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final f in strip)
+                    SizedBox(
+                      width: column,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           Text(
-                            deg(f.low),
+                            label?.format(f.at) ?? shortWeekdayName(f.at),
                             maxLines: 1,
-                            style: scope.secondaryText.copyWith(
-                              fontSize: m.name * 1.05,
+                            style: scope.secondaryText,
+                          ),
+                          const SizedBox(height: 4),
+                          weatherGlyph(
+                            t,
+                            f.condition,
+                            m.name * 1.8,
+                            night: f.day == false,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            deg(f.high),
+                            maxLines: 1,
+                            style: scope.bodyText.copyWith(
+                              fontSize: m.name * 1.25,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                      ],
+                          if (f.low != null)
+                            Text(
+                              deg(f.low),
+                              maxLines: 1,
+                              style: scope.secondaryText.copyWith(
+                                fontSize: m.name * 1.05,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ],
         ],
