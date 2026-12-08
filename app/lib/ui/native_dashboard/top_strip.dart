@@ -26,6 +26,7 @@ class TopStrip extends StatefulWidget {
     this.weather,
     this.alarm,
     this.alarmSize = .65,
+    this.feelsLike,
   });
 
   final CardScope scope;
@@ -37,6 +38,10 @@ class TopStrip extends StatefulWidget {
   /// The alarm badge's height as a share of the strip's (`alarm_size`).
   final double alarmSize;
 
+  /// A sensor with the feels-like temperature (`feels_like`), for a
+  /// weather entity without `apparent_temperature`.
+  final String? feelsLike;
+
   @override
   State<TopStrip> createState() => _TopStripState();
 }
@@ -45,10 +50,19 @@ class _TopStripState extends State<TopStrip> {
   Timer? _minute;
   bool _counted = false;
 
+  /// Turns between the temperature and the feels-like one, every
+  /// [_turn], while they differ.
+  static const _turn = Duration(seconds: 5);
+  Timer? _flip;
+  bool _feels = false;
+
   @override
   void initState() {
     super.initState();
     _tick();
+    _flip = Timer.periodic(_turn, (_) {
+      if (mounted) setState(() => _feels = !_feels);
+    });
   }
 
   void _tick() {
@@ -78,6 +92,7 @@ class _TopStripState extends State<TopStrip> {
   @override
   void dispose() {
     _minute?.cancel();
+    _flip?.cancel();
     if (_counted) topStripsShown.value -= 1;
     super.dispose();
   }
@@ -122,6 +137,7 @@ class _TopStripState extends State<TopStrip> {
                 listenable: Listenable.merge([
                   store.watch(entity),
                   store.watch('sun.sun'),
+                  if (widget.feelsLike case final f?) store.watch(f),
                 ]),
                 builder: (context, _) {
                   final s = store[entity];
@@ -129,6 +145,19 @@ class _TopStripState extends State<TopStrip> {
                     return const SizedBox.shrink();
                   }
                   final temp = s.attributes['temperature'];
+                  final feels = switch (widget.feelsLike) {
+                    final String f => num.tryParse('${store[f]?.state}'),
+                    null => switch (s.attributes['apparent_temperature']) {
+                      final num v => v,
+                      _ => null,
+                    },
+                  };
+                  // Feels like only while it rounds to another number.
+                  final showFeels =
+                      _feels &&
+                      temp is num &&
+                      feels != null &&
+                      feels.round() != temp.round();
                   // The glyph says the conditions: no word beside it.
                   return Row(
                     children: [
@@ -139,7 +168,28 @@ class _TopStripState extends State<TopStrip> {
                         night: store['sun.sun']?.state == 'below_horizon',
                       ),
                       SizedBox(width: m.gap),
-                      if (temp is num) Text('${temp.round()}°', style: big),
+                      if (temp is num)
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 400),
+                          child: Row(
+                            key: ValueKey(showFeels),
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (showFeels) ...[
+                                Text(
+                                  'Feels\nlike',
+                                  textAlign: TextAlign.right,
+                                  style: small.copyWith(height: 1.05),
+                                ),
+                                SizedBox(width: m.gap),
+                              ],
+                              Text(
+                                '${(showFeels ? feels : temp).round()}°',
+                                style: big,
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   );
                 },

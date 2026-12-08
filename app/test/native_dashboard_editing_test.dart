@@ -121,9 +121,13 @@ void main() {
     expect(
       NativeDashboard.fromJson({
         ...doc(),
-        'top_strip': {'weather': 'weather.home', 'alarm': 'alarm.house'},
+        'top_strip': {
+          'weather': 'weather.home',
+          'alarm': 'alarm.house',
+          'feels_like': 'sensor.feels',
+        },
       }).dockEntityIds,
-      containsAll(['weather.home', 'alarm.house']),
+      containsAll(['weather.home', 'alarm.house', 'sensor.feels']),
     );
     final narrow = withSectionSpan(wide, 0, 0, 1);
     expect(
