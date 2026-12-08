@@ -45,6 +45,11 @@ const nativeCardTypes = {
   'weather-forecast',
   'gauge',
   'floor-plan',
+  'separator',
+  'pill',
+  'popup',
+  'swipe',
+  'tabs',
   'map',
 };
 
@@ -116,6 +121,13 @@ class NativeDashboard {
       for (final card in dock.cards)
         ...conditionEntities(card.config['visibility']),
     ],
+  };
+
+  /// Every entity the views' own conditions read, whichever view is on
+  /// screen: they decide the view the dashboard opens on and the views a
+  /// Navigation card offers.
+  Set<String> get viewVisibilityEntityIds => {
+    for (final view in views) ...conditionEntities(view.raw['visibility']),
   };
 
   /// The `visibility` lists of the docks and their cards.
@@ -361,25 +373,44 @@ class DashboardCard {
   /// the other or side by side, as one card.
   bool get isStack => type == 'vertical-stack' || type == 'horizontal-stack';
 
-  /// The cards of a stack, in order. None for another card. A stack in a
-  /// stack is kept, as a poster beside a title over its text needs, but
-  /// the stacks inside that one are left out: one level, no deeper.
+  /// A popup: its cards show in a sheet over the dashboard when a
+  /// `navigate` action goes to `#` and its [popupHash]. It takes no room
+  /// in its section.
+  bool get isPopup => type == 'popup';
+
+  /// What opens a popup, without the `#`: its `hash`, else its name.
+  String get popupHash {
+    final own = _string(config['hash'])?.trim() ?? name ?? '';
+    return own.startsWith('#') ? own.substring(1) : own;
+  }
+
+  /// Whether the card holds cards of its own under `cards`: a stack, a
+  /// popup, a Swipe or a Tabs card.
+  bool get holds => holderCardTypes.contains(type);
+
+  /// The cards a stack, a popup, a Swipe or a Tabs card holds, in order.
+  /// None for another card. A card that may not go inside this one
+  /// ([fitsInside]) is left out, except that a stack may hold one stack,
+  /// as a poster beside a title over its text needs, with the stacks
+  /// inside that one left out: one level, no deeper.
   late final List<DashboardCard> stackCards = [
-    if (isStack)
+    if (holds)
       if (config['cards'] case final List list)
         for (final (i, c) in list.indexed)
           if (c is Map)
-            if (!_isStackType(c['type']))
+            if (fitsInside(type, '${c['type'] ?? 'tile'}'))
               DashboardCard.fromJson(c.cast<String, Object?>(), '$id-$i')
-            else if ([
-              if (c['cards'] case final List inner)
-                for (final x in inner)
-                  if (x is Map && !_isStackType(x['type'])) x,
-            ] case final inner when inner.isNotEmpty)
-              DashboardCard.fromJson({
-                ...c.cast<String, Object?>(),
-                'cards': inner,
-              }, '$id-$i'),
+            else if (isStack && _isStackType(c['type']))
+              if ([
+                    if (c['cards'] case final List inner)
+                      for (final x in inner)
+                        if (x is Map && !holderCardTypes.contains(x['type'])) x,
+                  ]
+                  case final inner when inner.isNotEmpty)
+                DashboardCard.fromJson({
+                  ...c.cast<String, Object?>(),
+                  'cards': inner,
+                }, '$id-$i'),
   ];
 
   static bool _isStackType(Object? t) =>
@@ -424,6 +455,9 @@ class DashboardCard {
 
   /// The card types sized to their content unless they set their rows.
   static const contentHeightTypes = {
+    'separator',
+    'swipe',
+    'tabs',
     'vertical-stack',
     'horizontal-stack',
     'button',
@@ -463,9 +497,19 @@ class DashboardCard {
     'vertical-stack' || 'horizontal-stack' => (12, 2),
     'button' => (3, 2),
     'sensor' => (6, 2),
+    // A line across the section, as tall as it draws.
+    'separator' => (12, 1),
+    // A pill, one row.
+    'pill' => (6, 1),
+    // Only its place in the editor: a dashboard never draws it there.
+    'popup' => (12, 1),
+    // Their pages and tabs across the section, as tall as the tallest.
+    'swipe' || 'tabs' => (12, 2),
     // Half a section, as Home Assistant's gauge, and a bar as tall as a
     // sensor's card.
     'gauge' => (6, config['gauge_style'] == 'bar' ? 2 : 3),
+    // A map across the section, as Home Assistant's.
+    'map' => (12, 4),
     'entities' => (12, 1 + _entityRows.length),
     // A light's card across the section, sized to its rows, and a
     // thermostat's ring with a row under it for each feature, such as its
@@ -508,7 +552,6 @@ class DashboardCard {
     'weather-forecast' => (6, 2),
     // A house plan across the section, tall enough to read its rooms.
     'floor-plan' => (12, 6),
-    'map' => (12, 6),
     // A tile is one row, plus one for each feature row it shows, none
     // when its feature sits beside the name. A vertical tile takes a
     // second row for its icon over its name.
@@ -546,7 +589,8 @@ class DashboardCard {
       ?_string(config['uv_entity']),
       ?_string(config['gust_entity']),
     ],
-    // A Map card says how far from home.
+    // A Map card says how far from home, or centers on it with nothing
+    // to show.
     if (type == 'map') 'zone.home',
     // A Calendar card's clock has the sun's arc under it.
     if (type == 'calendar') 'sun.sun',
@@ -562,10 +606,32 @@ class DashboardCard {
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
     for (final c in stackCards) ...c.entityIds,
+    // A Pill card's sub-buttons.
+    if (config['sub_button'] case final List list)
+      for (final b in list)
+        if (b is Map && b['entity'] is String) b['entity'] as String,
   };
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// The card types that hold cards of their own under `cards`.
+const holderCardTypes = {
+  'vertical-stack',
+  'horizontal-stack',
+  'popup',
+  'swipe',
+  'tabs',
+};
+
+/// Whether a card of [type] may go inside a card of [holder]. A stack
+/// holds plain cards only, as its cards stand side by side or one under
+/// the other. A popup, a Swipe or a Tabs card holds any card but a popup,
+/// so a tab or a page can be a stack of several.
+bool fitsInside(String holder, String type) => switch (holder) {
+  'vertical-stack' || 'horizontal-stack' => !holderCardTypes.contains(type),
+  _ => type != 'popup',
+};
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
 /// (a script or scene), `press` (a button), `more-info`, or null for

@@ -29,7 +29,7 @@ class _Socket extends DashboardHaSocket {
     : super(baseUrl: () => '', token: () => '', log: log, onEntities: (_) {});
 
   @override
-  void watch(Set<String> ids) {}
+  void watch(Set<String> ids, {bool keepOpen = false}) {}
 }
 
 const _markdown = '{"type": "markdown", "content": "Dune, 2021"}';
@@ -281,7 +281,7 @@ void main() {
                 const ColoredBox(color: Colors.white),
                 DashboardUiScale(
                   manager: manager,
-                  child: NativePopupLayer(manager: manager),
+                  child: AnswerPopupLayer(manager: manager),
                 ),
               ],
             ),

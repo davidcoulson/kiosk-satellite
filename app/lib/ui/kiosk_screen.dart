@@ -21,6 +21,7 @@ import 'native_dashboard/native_dashboard_overlay.dart';
 import 'plugin_list_setting.dart' show PluginActionField;
 import 'native_dashboard/more_info.dart';
 import 'native_dashboard/native_popup.dart';
+import 'native_dashboard/popup_card.dart';
 import 'music_library_overlay.dart';
 import '../core/permissions.dart';
 
@@ -340,6 +341,11 @@ class _KioskScreenState extends State<KioskScreen>
     // A native dashboard's more info dialog closes before the dashboard.
     if (!c.screensaver.isActive && c.nativeDashboards.moreInfo.value != null) {
       c.nativeDashboards.closeMoreInfo();
+      return;
+    }
+    // Then its Popup card.
+    if (!c.screensaver.isActive && c.nativeDashboards.cardPopup.value != null) {
+      c.nativeDashboards.closeCardPopup();
       return;
     }
     // The views layer draws over every page and view, so one of its
@@ -2322,6 +2328,21 @@ class _KioskScreenState extends State<KioskScreen>
                       manager: c.nativeDashboards,
                       commands: c.commands,
                     ),
+                    // A native dashboard's popup, over the opened dashboard
+                    // or the start one, and under its more info dialog so a
+                    // hold on one of its cards opens over it.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: DashboardUiScale(
+                        manager: c.nativeDashboards,
+                        child: NativePopupLayer(manager: c.nativeDashboards),
+                      ),
+                    ),
                     // A native dashboard's more info dialog, over the opened
                     // dashboard or the start one.
                     _HiddenUnder(
@@ -2465,7 +2486,7 @@ class _KioskScreenState extends State<KioskScreen>
                       container: c,
                       child: DashboardUiScale(
                         manager: c.nativeDashboards,
-                        child: NativePopupLayer(manager: c.nativeDashboards),
+                        child: AnswerPopupLayer(manager: c.nativeDashboards),
                       ),
                     ),
                     // Native Voice Satellite: the assist overlay, in the same

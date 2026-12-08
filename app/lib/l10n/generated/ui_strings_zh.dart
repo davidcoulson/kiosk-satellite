@@ -862,6 +862,9 @@ class UiStringsZh extends UiStrings {
   String get commonColorRecent => '最近使用';
 
   @override
+  String get commonColorOpacity => '不透明度';
+
+  @override
   String get commonColorAmber => '琥珀色';
 
   @override
@@ -2812,6 +2815,9 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get intercomDidNotAnswer => '未接听';
+
+  @override
+  String get intercomConnectionLost => '连接已断开';
 
   @override
   String get intercomVoiceFailed => '语音连接失败';
@@ -6481,10 +6487,11 @@ class UiStringsZh extends UiStrings {
   String get deviceExportConfig => '导出配置';
 
   @override
-  String get deviceExportConfigHelp => '将所有设置和网页的本地存储数据导出到文件。';
+  String get deviceExportConfigDashboardsHelp => '将所有设置、网页的本地存储数据和原生仪表盘导出到文件。';
 
   @override
-  String get deviceExportConfigRemoteHelp => '下载所有设置和网页的本地存储数据。';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      '下载所有设置、网页的本地存储数据和原生仪表盘。';
 
   @override
   String get deviceImportConfig => '导入配置';
@@ -6538,6 +6545,13 @@ class UiStringsZh extends UiStrings {
   @override
   String get deviceRestoreStorageHelp =>
       '包含 Home Assistant 登录会话和 Voice Satellite 的 assist_satellite 选择。两台设备不得共用同一个 assist_satellite 实体。';
+
+  @override
+  String get deviceImportDashboards => '导入原生仪表盘';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      '替换此设备上 ID 相同的仪表盘。如果此设备所在的设备群共享原生仪表盘，它们会保存到设备群的主设备，并替换设备群中每台设备上的相应仪表盘。';
 
   @override
   String get deviceDownload => '下载';
@@ -11309,6 +11323,13 @@ class UiStringsZh extends UiStrings {
   String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle => '刷新图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      '重新下载图片的间隔，单位为分钟。设为 0 时，只在保存地址时下载。';
+
+  @override
   String get nativeDashboardsNew => '新建仪表盘';
 
   @override
@@ -11432,6 +11453,51 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsGauge => '仪表';
 
   @override
+  String get nativeDashboardsMap => '地图';
+
+  @override
+  String get nativeDashboardsMapHint => '在街道地图上显示人员、追踪器和区域。';
+
+  @override
+  String get nativeDashboardsMapStyle => '地图样式';
+
+  @override
+  String get nativeDashboardsMapTileUrl => '瓦片 URL';
+
+  @override
+  String get nativeDashboardsMapGray => '灰色';
+
+  @override
+  String get nativeDashboardsMapMuted => '柔和';
+
+  @override
+  String get nativeDashboardsMapMarkers => '标记';
+
+  @override
+  String get nativeDashboardsMapPin => '图钉';
+
+  @override
+  String get nativeDashboardsMapDot => '圆点';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS 精度';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => '默认缩放';
+
+  @override
+  String get nativeDashboardsMapFollow => '跟随实体';
+
+  @override
+  String get nativeDashboardsMapFitZones => '适配区域';
+
+  @override
+  String get nativeDashboardsMapPanZoom => '平移和缩放';
+
+  @override
+  String get nativeDashboardsMapRecenter => '重新居中';
+
+  @override
   String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
 
   @override
@@ -11448,6 +11514,87 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsUnit => '单位';
+
+  @override
+  String get nativeDashboardsSeparator => '分隔线';
+
+  @override
+  String get nativeDashboardsSeparatorHint => '卡片之间的一条线、带标题的线或空白。';
+
+  @override
+  String get nativeDashboardsPill => '胶囊按钮';
+
+  @override
+  String get nativeDashboardsPillHint => '可开关或滑动调节数值的圆角按钮，带子按钮。';
+
+  @override
+  String get nativeDashboardsPopup => '弹出窗口';
+
+  @override
+  String get nativeDashboardsPopupHint => '由按钮或链接打开后从底部滑出的卡片面板。';
+
+  @override
+  String get nativeDashboardsSeparatorLine => '线条';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => '空白';
+
+  @override
+  String get nativeDashboardsLineStyle => '线条样式';
+
+  @override
+  String get nativeDashboardsLineSolid => '实线';
+
+  @override
+  String get nativeDashboardsLineDashed => '虚线';
+
+  @override
+  String get nativeDashboardsLineDotted => '点线';
+
+  @override
+  String get nativeDashboardsThickness => '粗细';
+
+  @override
+  String get nativeDashboardsSpacing => '间距';
+
+  @override
+  String get nativeDashboardsPillSwitch => '开关';
+
+  @override
+  String get nativeDashboardsPillSlider => '滑块';
+
+  @override
+  String get nativeDashboardsSlideToOff => '滑到底关闭';
+
+  @override
+  String get nativeDashboardsSubButtons => '子按钮';
+
+  @override
+  String get nativeDashboardsCloseAfter => '自动关闭';
+
+  @override
+  String get nativeDashboardsSwipe => '滑动';
+
+  @override
+  String get nativeDashboardsSwipeHint => '多张卡片放在同一位置，左右滑动逐张查看。';
+
+  @override
+  String get nativeDashboardsTabs => '标签页';
+
+  @override
+  String get nativeDashboardsTabsHint => '一排标签页下的卡片，一次显示一个标签页。';
+
+  @override
+  String get nativeDashboardsAutoAdvance => '自动翻页';
+
+  @override
+  String get nativeDashboardsPageDots => '页面圆点';
+
+  @override
+  String get nativeDashboardsDefaultTab => '默认标签页';
+
+  @override
+  String get nativeDashboardsTab => '标签页';
 
   @override
   String get nativeDashboardsGraphMin => '最低';
@@ -11630,6 +11777,9 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff => '关闭时显示图标颜色';
 
   @override
   String get nativeDashboardsColumnWidths => '列宽';
@@ -12154,6 +12304,14 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
+
+  @override
+  String get nativeDashboardsSizeHint => '尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return '此 Kiosk 设备为 $size（$pixels）。';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => '要放弃更改吗？';
@@ -19474,6 +19632,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get commonColorRecent => '最近使用';
 
   @override
+  String get commonColorOpacity => '不透明度';
+
+  @override
   String get commonColorAmber => '琥珀色';
 
   @override
@@ -21424,6 +21585,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get intercomDidNotAnswer => '未接听';
+
+  @override
+  String get intercomConnectionLost => '连接已断开';
 
   @override
   String get intercomVoiceFailed => '语音连接失败';
@@ -25093,10 +25257,11 @@ class UiStringsZhCn extends UiStringsZh {
   String get deviceExportConfig => '导出配置';
 
   @override
-  String get deviceExportConfigHelp => '将所有设置和网页的本地存储数据导出到文件。';
+  String get deviceExportConfigDashboardsHelp => '将所有设置、网页的本地存储数据和原生仪表盘导出到文件。';
 
   @override
-  String get deviceExportConfigRemoteHelp => '下载所有设置和网页的本地存储数据。';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      '下载所有设置、网页的本地存储数据和原生仪表盘。';
 
   @override
   String get deviceImportConfig => '导入配置';
@@ -25150,6 +25315,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get deviceRestoreStorageHelp =>
       '包含 Home Assistant 登录会话和 Voice Satellite 的 assist_satellite 选择。两台设备不得共用同一个 assist_satellite 实体。';
+
+  @override
+  String get deviceImportDashboards => '导入原生仪表盘';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      '替换此设备上 ID 相同的仪表盘。如果此设备所在的设备群共享原生仪表盘，它们会保存到设备群的主设备，并替换设备群中每台设备上的相应仪表盘。';
 
   @override
   String get deviceDownload => '下载';
@@ -29921,6 +30093,13 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingNativeDashboardsBackgroundUrlDescription => '设备获取的图片地址。';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle => '刷新图片';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      '重新下载图片的间隔，单位为分钟。设为 0 时，只在保存地址时下载。';
+
+  @override
   String get nativeDashboardsNew => '新建仪表盘';
 
   @override
@@ -30044,6 +30223,51 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsGauge => '仪表';
 
   @override
+  String get nativeDashboardsMap => '地图';
+
+  @override
+  String get nativeDashboardsMapHint => '在街道地图上显示人员、追踪器和区域。';
+
+  @override
+  String get nativeDashboardsMapStyle => '地图样式';
+
+  @override
+  String get nativeDashboardsMapTileUrl => '瓦片 URL';
+
+  @override
+  String get nativeDashboardsMapGray => '灰色';
+
+  @override
+  String get nativeDashboardsMapMuted => '柔和';
+
+  @override
+  String get nativeDashboardsMapMarkers => '标记';
+
+  @override
+  String get nativeDashboardsMapPin => '图钉';
+
+  @override
+  String get nativeDashboardsMapDot => '圆点';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS 精度';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => '默认缩放';
+
+  @override
+  String get nativeDashboardsMapFollow => '跟随实体';
+
+  @override
+  String get nativeDashboardsMapFitZones => '适配区域';
+
+  @override
+  String get nativeDashboardsMapPanZoom => '平移和缩放';
+
+  @override
+  String get nativeDashboardsMapRecenter => '重新居中';
+
+  @override
   String get nativeDashboardsGaugeHint => '以表盘或条形显示传感器的数值。';
 
   @override
@@ -30060,6 +30284,87 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsUnit => '单位';
+
+  @override
+  String get nativeDashboardsSeparator => '分隔线';
+
+  @override
+  String get nativeDashboardsSeparatorHint => '卡片之间的一条线、带标题的线或空白。';
+
+  @override
+  String get nativeDashboardsPill => '胶囊按钮';
+
+  @override
+  String get nativeDashboardsPillHint => '可开关或滑动调节数值的圆角按钮，带子按钮。';
+
+  @override
+  String get nativeDashboardsPopup => '弹出窗口';
+
+  @override
+  String get nativeDashboardsPopupHint => '由按钮或链接打开后从底部滑出的卡片面板。';
+
+  @override
+  String get nativeDashboardsSeparatorLine => '线条';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => '空白';
+
+  @override
+  String get nativeDashboardsLineStyle => '线条样式';
+
+  @override
+  String get nativeDashboardsLineSolid => '实线';
+
+  @override
+  String get nativeDashboardsLineDashed => '虚线';
+
+  @override
+  String get nativeDashboardsLineDotted => '点线';
+
+  @override
+  String get nativeDashboardsThickness => '粗细';
+
+  @override
+  String get nativeDashboardsSpacing => '间距';
+
+  @override
+  String get nativeDashboardsPillSwitch => '开关';
+
+  @override
+  String get nativeDashboardsPillSlider => '滑块';
+
+  @override
+  String get nativeDashboardsSlideToOff => '滑到底关闭';
+
+  @override
+  String get nativeDashboardsSubButtons => '子按钮';
+
+  @override
+  String get nativeDashboardsCloseAfter => '自动关闭';
+
+  @override
+  String get nativeDashboardsSwipe => '滑动';
+
+  @override
+  String get nativeDashboardsSwipeHint => '多张卡片放在同一位置，左右滑动逐张查看。';
+
+  @override
+  String get nativeDashboardsTabs => '标签页';
+
+  @override
+  String get nativeDashboardsTabsHint => '一排标签页下的卡片，一次显示一个标签页。';
+
+  @override
+  String get nativeDashboardsAutoAdvance => '自动翻页';
+
+  @override
+  String get nativeDashboardsPageDots => '页面圆点';
+
+  @override
+  String get nativeDashboardsDefaultTab => '默认标签页';
+
+  @override
+  String get nativeDashboardsTab => '标签页';
 
   @override
   String get nativeDashboardsGraphMin => '最低';
@@ -30242,6 +30547,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsIconColor => '图标颜色';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff => '关闭时显示图标颜色';
 
   @override
   String get nativeDashboardsColumnWidths => '列宽';
@@ -30766,6 +31074,14 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsCreatedOn => '创建时的尺寸';
+
+  @override
+  String get nativeDashboardsSizeHint => '尺寸以逻辑像素为单位，即屏幕像素除以其缩放比例。';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return '此 Kiosk 设备为 $size（$pixels）。';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => '要放弃更改吗？';

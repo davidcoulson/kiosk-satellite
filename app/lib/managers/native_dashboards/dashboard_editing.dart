@@ -634,6 +634,12 @@ const editableCardTypes = [
   'horizontal-stack',
   'gauge',
   'floor-plan',
+  'separator',
+  'pill',
+  'popup',
+  'swipe',
+  'tabs',
+  'map',
 ];
 
 /// The entity domains a card type takes, empty for any.
@@ -663,6 +669,7 @@ bool cardNeedsEntity(String type) => const {
   'thermostat',
   'sensor',
   'gauge',
+  'pill',
   'clock-weather',
   'picture-entity',
   'cover',
@@ -683,6 +690,7 @@ Map<String, Object?> newCard(String type) => switch (type) {
   'calendar' ||
   'mini-graph' ||
   'glance' ||
+  'map' ||
   'badges' => {'type': type, 'entities': <Object?>[]},
   'floor-plan' => {
     'type': 'floor-plan',
@@ -693,7 +701,10 @@ Map<String, Object?> newCard(String type) => switch (type) {
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
   'vertical-stack' ||
-  'horizontal-stack' => {'type': type, 'cards': <Object?>[]},
+  'horizontal-stack' ||
+  'popup' ||
+  'swipe' ||
+  'tabs' => {'type': type, 'cards': <Object?>[]},
   _ => _pluginCard(type) ?? {'type': type},
 };
 
@@ -1052,4 +1063,36 @@ class DashboardEditor extends ChangeNotifier {
     throw const FormatException('bad arguments');
   }
   throw FormatException('unknown edit $op');
+}
+
+/// The card at [path] inside [card], each step a place in a holder's
+/// `cards`: a stack's card, or a card in a stack on a Tabs card's tab.
+/// Null when the path leads nowhere, as after an Undo took a card away.
+Map<String, Object?>? cardInside(Map<String, Object?> card, List<int> path) {
+  var at = card;
+  for (final i in path) {
+    final list = at['cards'];
+    if (list is! List || i < 0 || i >= list.length || list[i] is! Map) {
+      return null;
+    }
+    at = (list[i] as Map).cast<String, Object?>();
+  }
+  return at;
+}
+
+/// [card] with the card at [path] inside it replaced by [next].
+Map<String, Object?> withCardInside(
+  Map<String, Object?> card,
+  List<int> path,
+  Map<String, Object?> next,
+) {
+  if (path.isEmpty) return next;
+  final list = card['cards'];
+  if (list is! List || path.first >= list.length) return card;
+  final i = path.first;
+  final inner = (list[i] as Map).cast<String, Object?>();
+  return withField(card, 'cards', [
+    for (final (j, c) in list.indexed)
+      j == i ? withCardInside(inner, path.sublist(1), next) : c,
+  ]);
 }

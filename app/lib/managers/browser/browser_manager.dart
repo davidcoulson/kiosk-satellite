@@ -1486,6 +1486,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     'calendar',
     'music library',
     'compass menu',
+    'native dashboard',
   };
 
   bool _covers(String reason) =>

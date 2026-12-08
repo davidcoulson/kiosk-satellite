@@ -17,6 +17,8 @@ import 'light_studio_card.dart';
 import 'music_dial_card.dart';
 import 'media_card.dart';
 import 'graph_cards.dart';
+import 'holder_cards.dart';
+import 'separator_card.dart';
 import 'template_cards.dart';
 
 /// Where one card sits, in its view's coordinates.
@@ -245,6 +247,9 @@ double cardAutoHeight(
 }) => switch (card.type) {
   'vertical-stack' ||
   'horizontal-stack' => stackLayout(card, width, m, shows: shows).height,
+  'separator' => separatorHeight(card, m),
+  'swipe' => swipeHeight(card, width, m, shows: shows),
+  'tabs' => tabsHeight(card, width, m, shows: shows),
   'button' => buttonHeight(card, m),
   'mini-graph' => miniGraphHeight(card, width, m),
   'clock-weather' => clockWeatherHeight(card, m),
@@ -264,7 +269,7 @@ double cardAutoHeight(
 
 /// A card's height at [width] as it stands in a stack: its content's, a
 /// heading's row, or the rows it sets.
-double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
+double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   if (card.type == 'heading') {
     return card.config['heading_style'] == 'subtitle'
         ? m.headingHeight * .8
@@ -312,7 +317,7 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
     final room = width - gap * (cards.length - 1);
     final widths = [for (final s in shares) room * s / total];
     final tall = [
-      for (final (i, c) in cards.indexed) _stackedHeight(c, widths[i], m),
+      for (final (i, c) in cards.indexed) stackedHeight(c, widths[i], m),
     ].reduce(math.max);
     var x = 0.0;
     for (final (i, c) in cards.indexed) {
@@ -323,7 +328,7 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   }
   var y = 0.0;
   for (final c in cards) {
-    final h = _stackedHeight(c, width, m);
+    final h = stackedHeight(c, width, m);
     out.add((c, Rect.fromLTWH(0, y, width, h)));
     y += h + gap;
   }
@@ -374,12 +379,22 @@ final _measureKeys = Expando<int>();
 int measureKey(DashboardCard card) =>
     _measureKeys[card.config] ??= jsonEncode(card.config).hashCode;
 
-/// The cards laid out at [width] on the section grid, as a popup draws them.
+/// Where [cards] stand on a 12 column grid [width] wide, as a section
+/// lays them out, and their height: a popup's cards in its sheet.
 ({List<CardPlacement> cards, double height}) packCards(
   List<DashboardCard> cards,
   double width,
-  DashboardMetrics m,
-) => _packSection(cards, width, m);
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) => _packSection(
+  [
+    for (final c in cards)
+      if (shows == null || shows(c.config['visibility'])) c,
+  ],
+  width,
+  m,
+  shows: shows,
+);
 
 /// The cards of [section] at [sectionWidth], from its top left corner, and
 /// the height they take.
@@ -400,6 +415,9 @@ int measureKey(DashboardCard card) =>
   var row = 0, col = 0, lineRows = 0;
   final placed = <(DashboardCard, int, int, int, int)>[];
   for (final card in sectionCards) {
+    // A popup shows over the dashboard when opened, not in its section:
+    // only the editor, which shows every card ([shows] null), places it.
+    if (card.isPopup && shows != null) continue;
     final heading = card.type == 'heading';
     final g = card.grid;
     final w = heading ? 12 : math.min(g.columns, 12);

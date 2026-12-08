@@ -2085,12 +2085,14 @@ class _CategoryContentState extends State<_CategoryContent> {
       backupDeviceName: config is Map && config['settings'] is Map
           ? '${config['settings']['device.name'] ?? ''}'
           : null,
+      dashboards: backupDashboardCount(config),
     );
     if (options == null) return;
     final result = await widget.container.commands.execute('importConfig', {
       'config': config,
       'adoptIdentity': options.adoptIdentity,
       'importLocalStorage': options.importLocalStorage,
+      'importDashboards': options.importDashboards,
     });
     if (result.ok) {
       _toast(
@@ -3040,8 +3042,8 @@ class _CategoryContentState extends State<_CategoryContent> {
                   subtitle: Text(
                     deviceText(
                       context,
-                      "Save every setting and the page's local storage to a "
-                      'file.',
+                      "Save every setting, the page's local storage and the "
+                      'native dashboards to a file.',
                     ),
                   ),
                   trailing: Icon(Icons.download_outlined),

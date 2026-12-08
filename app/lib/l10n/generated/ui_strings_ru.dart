@@ -879,6 +879,9 @@ class UiStringsRu extends UiStrings {
   String get commonColorRecent => 'Недавние';
 
   @override
+  String get commonColorOpacity => 'Непрозрачность';
+
+  @override
   String get commonColorAmber => 'Янтарный';
 
   @override
@@ -2887,6 +2890,9 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get intercomDidNotAnswer => 'Не ответил';
+
+  @override
+  String get intercomConnectionLost => 'Соединение потеряно';
 
   @override
   String get intercomVoiceFailed => 'Не удалось установить голосовую связь';
@@ -6745,12 +6751,12 @@ class UiStringsRu extends UiStrings {
   String get deviceExportConfig => 'Экспортировать конфигурацию';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Сохранить все настройки и локальное хранилище страницы в файл.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Сохранить все настройки, локальное хранилище страницы и нативные панели в файл.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Скачать все настройки и локальное хранилище страницы.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Скачать все настройки, локальное хранилище страницы и нативные панели.';
 
   @override
   String get deviceImportConfig => 'Импортировать конфигурацию';
@@ -6808,6 +6814,13 @@ class UiStringsRu extends UiStrings {
   @override
   String get deviceRestoreStorageHelp =>
       'Включает сеанс входа в Home Assistant и выбор assist_satellite для Voice Satellite: два устройства не должны использовать один спутник.';
+
+  @override
+  String get deviceImportDashboards => 'Импортировать нативные панели';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Заменяет панели с тем же ID на этом киоске. Если киоск входит в группу, которая делится нативными панелями, они сохраняются на ведущем устройстве группы и заменяют его панели на каждом киоске группы.';
 
   @override
   String get deviceDownload => 'Скачать';
@@ -11915,6 +11928,14 @@ class UiStringsRu extends UiStrings {
       'Адрес изображения, которое загружает устройство.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Обновлять изображение';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Минуты между загрузками изображения. 0: загружать только при сохранении адреса.';
+
+  @override
   String get nativeDashboardsNew => 'Новая панель';
 
   @override
@@ -12040,6 +12061,51 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsGauge => 'Шкала';
 
   @override
+  String get nativeDashboardsMap => 'Карта';
+
+  @override
+  String get nativeDashboardsMapHint => 'Люди, трекеры и зоны на карте улиц.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Стиль карты';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL тайлов';
+
+  @override
+  String get nativeDashboardsMapGray => 'Серый';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Приглушённый';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Метки';
+
+  @override
+  String get nativeDashboardsMapPin => 'Булавка';
+
+  @override
+  String get nativeDashboardsMapDot => 'Точка';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Точность GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Масштаб по умолчанию';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Следить за сущностями';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Вписать зоны';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Перемещение и масштаб';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Центрировать';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'Значение датчика на шкале или полосе.';
 
@@ -12057,6 +12123,92 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsUnit => 'Единица';
+
+  @override
+  String get nativeDashboardsSeparator => 'Разделитель';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Линия, линия с заголовком или пустое место между карточками.';
+
+  @override
+  String get nativeDashboardsPill => 'Пилюля';
+
+  @override
+  String get nativeDashboardsPillHint =>
+      'Скруглённая кнопка, которая включает и выключает или задаёт уровень ползунком, с дополнительными кнопками.';
+
+  @override
+  String get nativeDashboardsPopup => 'Всплывающее окно';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Карточки на панели, которая выезжает снизу, когда её открывает кнопка или ссылка.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Линия';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Пространство';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Стиль линии';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Сплошная';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Штриховая';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Пунктирная';
+
+  @override
+  String get nativeDashboardsThickness => 'Толщина';
+
+  @override
+  String get nativeDashboardsSpacing => 'Отступы';
+
+  @override
+  String get nativeDashboardsPillSwitch => 'Переключатель';
+
+  @override
+  String get nativeDashboardsPillSlider => 'Ползунок';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Выключать ползунком';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Дополнительные кнопки';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Закрыть через';
+
+  @override
+  String get nativeDashboardsSwipe => 'Листание';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Несколько карточек в одном месте, которые листаются по одной.';
+
+  @override
+  String get nativeDashboardsTabs => 'Вкладки';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Карточки под рядом вкладок, по одной вкладке за раз.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Автолистание';
+
+  @override
+  String get nativeDashboardsPageDots => 'Точки страниц';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Вкладка по умолчанию';
+
+  @override
+  String get nativeDashboardsTab => 'Вкладка';
 
   @override
   String get nativeDashboardsGraphMin => 'Мин';
@@ -12243,6 +12395,10 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Цвет значка';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Цвета значков в выключенном состоянии';
 
   @override
   String get nativeDashboardsColumnWidths => 'Ширина столбцов';
@@ -12786,6 +12942,15 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsCreatedOn => 'Создано на';
+
+  @override
+  String get nativeDashboardsSizeHint =>
+      'Размеры указаны в логических пикселях, то есть в пикселях экрана, делённых на его масштаб.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'Размер этого киоска $size ($pixels).';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => 'Сбросить изменения?';

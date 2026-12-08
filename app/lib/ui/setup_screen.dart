@@ -372,6 +372,7 @@ class _SetupScreenState extends State<SetupScreen> {
       backupDeviceName: config is Map
           ? '${(config['settings'] as Map?)?['device.name'] ?? ''}'
           : null,
+      dashboards: backupDashboardCount(config),
     );
     if (options == null) return;
     setState(() => _busy = true);
@@ -379,6 +380,7 @@ class _SetupScreenState extends State<SetupScreen> {
       'config': config,
       'adoptIdentity': options.adoptIdentity,
       'importLocalStorage': options.importLocalStorage,
+      'importDashboards': options.importDashboards,
     });
     if (!mounted) return;
     setState(() => _busy = false);

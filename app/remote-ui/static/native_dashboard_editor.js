@@ -35,9 +35,9 @@ const ICONS = {
 // The card types by kind, as the kiosk's Add card picker groups them, with
 // their names, what they show and their icons.
 const CARD_GROUPS = [
-  ['controls', 'nativeDashboardsControls', ['tile', 'light', 'light-studio', 'thermostat', 'cover', 'button', 'media-control', 'mini-media-player', 'music-dial', 'todo-list']],
-  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'weather-forecast', 'clock-weather', 'calendar', 'clock', 'picture-entity', 'glance', 'badges', 'template', 'floor-plan']],
-  ['layout', 'nativeDashboardsLayout', ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack']],
+  ['controls', 'nativeDashboardsControls', ['tile', 'pill', 'light', 'light-studio', 'thermostat', 'cover', 'button', 'media-control', 'mini-media-player', 'music-dial', 'todo-list']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'weather-forecast', 'clock-weather', 'calendar', 'clock', 'picture-entity', 'glance', 'badges', 'map', 'template', 'floor-plan']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'separator', 'navigation', 'picture', 'markdown', 'vertical-stack', 'swipe', 'tabs', 'popup']],
 ];
 const CARD_TEXT = {
   'vertical-stack': ['nativeDashboardsStack', 'nativeDashboardsStackHint'],
@@ -50,6 +50,12 @@ const CARD_TEXT = {
   button: ['gestureButton', 'nativeDashboardsButtonHint'],
   sensor: ['esphomeTypeSensorGroup', 'nativeDashboardsSensorHint'],
   gauge: ['nativeDashboardsGauge', 'nativeDashboardsGaugeHint'],
+  map: ['nativeDashboardsMap', 'nativeDashboardsMapHint'],
+  separator: ['nativeDashboardsSeparator', 'nativeDashboardsSeparatorHint'],
+  pill: ['nativeDashboardsPill', 'nativeDashboardsPillHint'],
+  popup: ['nativeDashboardsPopup', 'nativeDashboardsPopupHint'],
+  swipe: ['nativeDashboardsSwipe', 'nativeDashboardsSwipeHint'],
+  tabs: ['nativeDashboardsTabs', 'nativeDashboardsTabsHint'],
   entities: ['settingScreensaverGlanceEntitiesTitle', 'nativeDashboardsEntitiesHint'],
   'mini-graph': ['nativeDashboardsMiniGraph', 'nativeDashboardsMiniGraphHint'],
   'clock-weather': ['nativeDashboardsClockWeather', 'nativeDashboardsClockWeatherHint'],
@@ -75,6 +81,12 @@ const CARD_ICONS = {
   'calendar': 'M9,10V12H7V10H9M13,10V12H11V10H13M17,10V12H15V10H17M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H6V1H8V3H16V1H18V3H19M19,19V8H5V19H19M9,14V16H7V14H9M13,14V16H11V14H13M17,14V16H15V14H17Z',
   'todo-list': 'M17,18A2,2 0 0,1 19,20A2,2 0 0,1 17,22C15.89,22 15,21.1 15,20C15,18.89 15.89,18 17,18M1,2H4.27L5.21,4H20A1,1 0 0,1 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2M7,18A2,2 0 0,1 9,20A2,2 0 0,1 7,22C5.89,22 5,21.1 5,20C5,18.89 5.89,18 7,18M16,11L18.78,6H6.14L8.5,11H16Z',
   'weather-forecast': 'M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z',
+  map: 'M20.5,3L20.34,3.03L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21L3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19.03 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3M10,5.47L14,6.87V18.53L10,17.13V5.47M5,6.46L8,5.45V17.15L5,18.31V6.46M19,17.54L16,18.55V6.86L19,5.7V17.54Z',
+  separator: 'M19,13H5V11H19V13Z',
+  pill: 'M4.22,11.29L11.29,4.22C13.64,1.88 17.43,1.88 19.78,4.22C22.12,6.56 22.12,10.36 19.78,12.71L12.71,19.78C10.36,22.12 6.56,22.12 4.22,19.78C1.88,17.43 1.88,13.64 4.22,11.29M5.64,12.71C4.59,13.75 4.24,15.24 4.6,16.57L10.59,10.59L14.83,14.83L18.36,11.29C19.93,9.73 19.93,7.2 18.36,5.64C16.8,4.07 14.27,4.07 12.71,5.64L5.64,12.71Z',
+  popup: 'M18 18V20H4A2 2 0 0 1 2 18V8H4V18M22 6V14A2 2 0 0 1 20 16H8A2 2 0 0 1 6 14V6A2 2 0 0 1 8 4H20A2 2 0 0 1 22 6M20 6H8V14H20Z',
+  swipe: 'M6,1L3,4L6,7V5H9V7L12,4L9,1V3H6V1M11,8A1,1 0 0,0 10,9V19L6.8,17.28H6.58C6.3,17.28 6.03,17.39 5.84,17.6L5.1,18.37L10,22.57C10.26,22.85 10.62,23 11,23H17.5A1.5,1.5 0 0,0 19,21.5V17.14C19,16.56 18.68,16.03 18.15,15.79L13.21,13.6L12,13.47V9A1,1 0 0,0 11,8Z',
+  tabs: 'M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5A2,2 0 0,0 21,3M21,19H3V5H13V9H21V19Z',
   gauge: 'M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.4 19,16.5 17.3,18C15.9,16.7 14,16 12,16C10,16 8.2,16.7 6.7,18C5,16.5 4,14.4 4,12A8,8 0 0,1 12,4M14,5.89C13.62,5.9 13.26,6.15 13.1,6.54L11.81,9.77L11.71,10C11,10.13 10.41,10.6 10.14,11.26C9.73,12.29 10.23,13.45 11.26,13.86C12.29,14.27 13.45,13.77 13.86,12.74C14.12,12.08 14,11.32 13.57,10.76L13.67,10.5L14.96,7.29L14.97,7.26C15.17,6.75 14.92,6.17 14.41,5.96C14.28,5.91 14.15,5.89 14,5.89M10,6A1,1 0 0,0 9,7A1,1 0 0,0 10,8A1,1 0 0,0 11,7A1,1 0 0,0 10,6M7,9A1,1 0 0,0 6,10A1,1 0 0,0 7,11A1,1 0 0,0 8,10A1,1 0 0,0 7,9M17,9A1,1 0 0,0 16,10A1,1 0 0,0 17,11A1,1 0 0,0 18,10A1,1 0 0,0 17,9Z',
   'vertical-stack': 'M21 13H3A1 1 0 0 0 2 14V20A1 1 0 0 0 3 21H21A1 1 0 0 0 22 20V14A1 1 0 0 0 21 13M20 19H4V15H20M21 3H3A1 1 0 0 0 2 4V10A1 1 0 0 0 3 11H21A1 1 0 0 0 22 10V4A1 1 0 0 0 21 3M20 9H4V5H20Z',
   'tile': 'M20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20M4,6V18H20V6H4Z',
@@ -284,6 +296,18 @@ function askSize(w, h) {
     };
     const width = field(t('nativeDashboardsWidth'), w);
     const height = field(t('nativeDashboardsHeight'), h);
+    // Sizes are logical, which a screen's pixel count is not: the kiosk's
+    // own size in both, so a Smart Clock's 800 × 480 reads as 533 × 320.
+    const note = el('p', 'nde-size-note', t('nativeDashboardsSizeHint'));
+    shell.body.appendChild(note);
+    cmd('getDeviceDetails').then((r) => {
+      const sc = r?.data?.screen;
+      if (!(sc?.width > 0 && sc?.height > 0 && sc?.density > 0)) return;
+      note.textContent += ` ${t('nativeDashboardsSizeThisKiosk', {
+        size: `${Math.round(sc.width / sc.density)} × ${Math.round(sc.height / sc.density)}`,
+        pixels: `${sc.width} × ${sc.height} px @${+sc.density.toFixed(2)}x`,
+      })}`;
+    }).catch(() => {});
     const done = (v) => { shell.close(); resolve(v); };
     const cancel = el('button', 'btn-text', t('commonCancel'));
     cancel.type = 'button';
@@ -302,8 +326,14 @@ function askSize(w, h) {
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card and a tile for each
 /// type. The type, or null when dismissed.
-// [inStack] leaves out the Stack, as a stack holds no stack.
-export async function pickCardType({ inStack = false } = {}) {
+// [inside] is the type of the card a new card goes into: the picker then
+// leaves out what may not go inside it, as the kiosk's fitsInside does.
+const HOLDERS = ['vertical-stack', 'horizontal-stack', 'popup', 'swipe', 'tabs'];
+function fitsInside(holder, type) {
+  if (holder === 'vertical-stack' || holder === 'horizontal-stack') return !HOLDERS.includes(type);
+  return type !== 'popup';
+}
+export async function pickCardType({ inside = null } = {}) {
   // The cards the kiosk's plugins bring join their kinds, after the app's.
   const r = await cmd('dashboardPluginCards').catch(() => null);
   const plugin = r?.ok && Array.isArray(r.data) ? r.data : [];
@@ -348,7 +378,7 @@ export async function pickCardType({ inStack = false } = {}) {
       for (const [group, , types] of CARD_GROUPS) {
         if (st.group && st.group !== group) continue;
         for (const type of [...types, ...plugin.filter((c) => c.group === group).map((c) => c.type)]) {
-          if (inStack && type === 'vertical-stack') continue;
+          if (inside && !fitsInside(inside, type)) continue;
           const mine = own.get(type);
           const [nameId, hintId] = CARD_TEXT[type] || [];
           const name = mine ? mine.name : t(nameId), hint = mine ? mine.description || '' : t(hintId);
@@ -1059,10 +1089,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       change: (row, value) => setting(p, row, value),
       onClose: closePanel,
       actions: panelActions(p),
-      // A stack's cards open in the same panel, with a way back to it.
-      onOpenCard: (i) => openPanel({ ...p, child: i }),
-      onBack: p.child != null ? () => openPanel({ ...p, child: null, open: 'cards' }) : null,
-      pickCard: () => pickCardType({ inStack: true }),
+      // The cards a card holds open in the same panel, one level further
+      // down each time, with a way back up.
+      onOpenCard: (i) => openPanel({ ...p, child: [...(p.child || []), i] }),
+      onBack: p.child?.length
+        ? () => openPanel({ ...p, child: p.child.length > 1 ? p.child.slice(0, -1) : null, open: 'cards' })
+        : null,
+      pickCard: (holder) => pickCardType({ inside: holder }),
       open: p.open ?? null,
     });
     s.panel = { ...p, root: panel.root, refresh: panel.refresh, flush: panel.flush };

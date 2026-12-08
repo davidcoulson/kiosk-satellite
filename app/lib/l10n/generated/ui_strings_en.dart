@@ -874,6 +874,9 @@ class UiStringsEn extends UiStrings {
   String get commonColorRecent => 'Recent';
 
   @override
+  String get commonColorOpacity => 'Opacity';
+
+  @override
   String get commonColorAmber => 'Amber';
 
   @override
@@ -2879,6 +2882,9 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get intercomDidNotAnswer => 'Did not answer';
+
+  @override
+  String get intercomConnectionLost => 'The connection was lost';
 
   @override
   String get intercomVoiceFailed => 'The voice link failed';
@@ -6707,12 +6713,12 @@ class UiStringsEn extends UiStrings {
   String get deviceExportConfig => 'Export configuration';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Save every setting and the page\'s local storage to a file.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Save every setting, the page\'s local storage and the native dashboards to a file.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Download every setting and the page\'s local storage.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Download every setting, the page\'s local storage and the native dashboards.';
 
   @override
   String get deviceImportConfig => 'Import configuration';
@@ -6770,6 +6776,13 @@ class UiStringsEn extends UiStrings {
   @override
   String get deviceRestoreStorageHelp =>
       'Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.';
+
+  @override
+  String get deviceImportDashboards => 'Import native dashboards';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Replaces the dashboards with the same ID on this kiosk. If this kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet.';
 
   @override
   String get deviceDownload => 'Download';
@@ -11813,6 +11826,13 @@ class UiStringsEn extends UiStrings {
       'The address of an image the device fetches.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle => 'Refresh image';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minutes between fetches of the image. 0 fetches it only when the address is saved.';
+
+  @override
   String get nativeDashboardsNew => 'New dashboard';
 
   @override
@@ -11938,6 +11958,52 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsGauge => 'Gauge';
 
   @override
+  String get nativeDashboardsMap => 'Map';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'People, trackers and zones on a street map.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Map style';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'Tile URL';
+
+  @override
+  String get nativeDashboardsMapGray => 'Gray';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Muted';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Markers';
+
+  @override
+  String get nativeDashboardsMapPin => 'Pin';
+
+  @override
+  String get nativeDashboardsMapDot => 'Dot';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS accuracy';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Default zoom';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Follow entities';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Fit zones';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Pan and zoom';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Recenter';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'A sensor\'s value on a dial or a bar.';
 
@@ -11955,6 +12021,92 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsUnit => 'Unit';
+
+  @override
+  String get nativeDashboardsSeparator => 'Separator';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'A line, a line with a title or an empty space between cards.';
+
+  @override
+  String get nativeDashboardsPill => 'Pill';
+
+  @override
+  String get nativeDashboardsPillHint =>
+      'A rounded button that turns things on and off or slides to set a level, with sub-buttons.';
+
+  @override
+  String get nativeDashboardsPopup => 'Popup';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Cards in a sheet that slides up when a button or link opens it.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Line';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Space';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Line style';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Solid';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Dashed';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Dotted';
+
+  @override
+  String get nativeDashboardsThickness => 'Thickness';
+
+  @override
+  String get nativeDashboardsSpacing => 'Spacing';
+
+  @override
+  String get nativeDashboardsPillSwitch => 'Switch';
+
+  @override
+  String get nativeDashboardsPillSlider => 'Slider';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Slide to turn off';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Sub-buttons';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Close after';
+
+  @override
+  String get nativeDashboardsSwipe => 'Swipe';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Several cards in one place, swiped through one at a time.';
+
+  @override
+  String get nativeDashboardsTabs => 'Tabs';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Cards under a row of tabs, one tab at a time.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Auto advance';
+
+  @override
+  String get nativeDashboardsPageDots => 'Page dots';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Default tab';
+
+  @override
+  String get nativeDashboardsTab => 'Tab';
 
   @override
   String get nativeDashboardsGraphMin => 'Min';
@@ -12140,6 +12292,9 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Icon color';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff => 'Icon colors when off';
 
   @override
   String get nativeDashboardsColumnWidths => 'Column widths';
@@ -12679,6 +12834,15 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsCreatedOn => 'Created on';
+
+  @override
+  String get nativeDashboardsSizeHint =>
+      'Sizes are in logical pixels, the screen\'s pixels divided by its scale.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'This kiosk is $size ($pixels).';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => 'Discard changes?';

@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -32,7 +34,12 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/glass_material.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dial_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/pill_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/separator_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/gauge_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/map_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/holder_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/graph_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/home_cards.dart';
 import 'package:kiosk_satellite/ui/mdi_icon.dart';
@@ -133,6 +140,73 @@ Map<String, Object?> dialsDoc() => {
   ],
 };
 
+/// Map tiles a test lands or fails by hand, named `z/x/y`.
+class _FakeTiles {
+  /// Every tile asked for, in order.
+  final asked = <String>[];
+  final _loads = <String, _FakeTileLoad>{};
+
+  ImageProvider? source(int z, int x, int y) => _FakeTile('$z/$x/$y', this);
+
+  /// The tiles asked for that have not landed or failed.
+  List<String> get waiting => [
+    for (final e in _loads.entries)
+      if (!e.value.over) e.key,
+  ];
+
+  void land(String name, ui.Image image) =>
+      _loads[name]!.land(ImageInfo(image: image.clone()));
+
+  /// Fails [name] and forgets it, as a network image does: with a network
+  /// error, or with the server's 404 when it is [missing] there.
+  void fail(String name, {bool missing = false}) {
+    _loads[name]!.fail(
+      missing
+          ? NetworkImageLoadException(statusCode: 404, uri: Uri.parse(name))
+          : 'no route',
+    );
+    PaintingBinding.instance.imageCache.evict(_FakeTile(name, this));
+  }
+}
+
+class _FakeTile extends ImageProvider<_FakeTile> {
+  const _FakeTile(this.name, this.tiles);
+
+  final String name;
+  final _FakeTiles tiles;
+
+  @override
+  Future<_FakeTile> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_FakeTile key, ImageDecoderCallback decode) {
+    tiles.asked.add(name);
+    return tiles._loads[name] = _FakeTileLoad();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _FakeTile && other.name == name && other.tiles == tiles;
+
+  @override
+  int get hashCode => Object.hash(name, tiles);
+}
+
+class _FakeTileLoad extends ImageStreamCompleter {
+  bool over = false;
+
+  void land(ImageInfo info) {
+    over = true;
+    setImage(info);
+  }
+
+  void fail(Object error) {
+    over = true;
+    reportError(exception: error, silent: true);
+  }
+}
+
 class _FakeSocket extends DashboardHaSocket {
   _FakeSocket(Logger log)
     : super(baseUrl: () => '', token: () => '', log: log, onEntities: (_) {});
@@ -144,7 +218,13 @@ class _FakeSocket extends DashboardHaSocket {
   bool reachable = true;
 
   @override
-  void watch(Set<String> ids) => watched = ids;
+  void watch(Set<String> ids, {bool keepOpen = false}) {
+    watched = ids;
+    keptOpen = keepOpen;
+  }
+
+  /// Whether the last watch kept the connection open with no entity.
+  bool keptOpen = false;
 
   @override
   Future<Map?> call(
@@ -665,6 +745,337 @@ void main() {
     expect(t.namedColor('primary'), t.primary);
   });
 
+  test('a map places, fits and names its tiles as web maps do', () {
+    // The world's middle and corners.
+    expect(mapWorld(0, 0).dx, closeTo(.5, 1e-9));
+    expect(mapWorld(0, 0).dy, closeTo(.5, 1e-9));
+    expect(mapWorld(85.0511, -180).dx, closeTo(0, 1e-9));
+    expect(mapWorld(85.0511, -180).dy, closeTo(0, 1e-4));
+    // A kilometer at the equator is 1/40075 of the world.
+    expect(mapMetersToWorld(1000, 0), closeTo(1 / 40075.016686, 1e-9));
+    expect(mapMetersToWorld(1000, 60), closeTo(2 / 40075.016686, 1e-6));
+
+    // One place shows at the default zoom, never closer.
+    final one = mapFit([Rect.fromLTWH(.3, .4, 0, 0)], const Size(400, 300));
+    expect(one.zoom, mapDefaultZoom);
+    expect(one.center, const Offset(.3, .4));
+    // Two places far apart: a zoom that holds both inside the padding.
+    final a = mapWorld(-0.18, -78.47), b = mapWorld(-2.17, -79.92);
+    final two = mapFit([
+      Rect.fromLTWH(a.dx, a.dy, 0, 0),
+      Rect.fromLTWH(b.dx, b.dy, 0, 0),
+    ], const Size(400, 300));
+    final scale = mapTileSize * math.pow(2, two.zoom);
+    expect((a.dx - b.dx).abs() * scale, lessThanOrEqualTo(400 - 112 + .01));
+    expect((a.dy - b.dy).abs() * scale, lessThanOrEqualTo(300 - 112 + .01));
+    expect(two.zoom, lessThan(mapDefaultZoom));
+
+    String url(Map<String, Object?> c, {bool dark = false}) =>
+        mapTileUrl(c, dark: dark, retina: false, z: 3, x: 4, y: 2);
+    // Home Assistant's own OpenStreetMap tiles, whatever the style.
+    expect(url({}), '/api/map_tiles/raster/3/4/2.png');
+    expect(url({'theme_mode': 'dark'}), '/api/map_tiles/raster/3/4/2.png');
+    // Light and dark as the skin, or as set. Gray and muted recolor them.
+    expect(mapStyle(const {}, dark: true), 'dark');
+    expect(mapStyle(const {'theme_mode': 'light'}, dark: true), 'light');
+    expect(mapStyle(const {'dark_mode': true}, dark: false), 'dark');
+    expect(mapStyleMatrix('light'), isNull);
+    for (final style in ['dark', 'gray', 'muted']) {
+      expect(mapStyleMatrix(style), hasLength(20), reason: style);
+    }
+    // Dark turns white paper near black and keeps it gray.
+    final dark = mapStyleMatrix('dark')!;
+    double channel(int row) =>
+        dark[row * 5] * 255 +
+        dark[row * 5 + 1] * 255 +
+        dark[row * 5 + 2] * 255 +
+        dark[row * 5 + 4];
+    for (final row in [0, 1, 2]) {
+      expect(channel(row), closeTo(0, 1));
+    }
+    // Gray leaves no color.
+    final gray = mapStyleMatrix('gray')!;
+    expect(gray[0], closeTo(gray[5], 1e-9));
+    expect(gray[1], closeTo(gray[11], 1e-9));
+    expect(
+      url({
+        'theme_mode': 'custom',
+        'tile_url': 'https://{s}.tiles.local/{z}/{x}/{y}{r}.png',
+      }),
+      'https://a.tiles.local/3/4/2.png',
+    );
+    // A custom style without an address keeps Home Assistant's map.
+    expect(url({'theme_mode': 'custom'}), '/api/map_tiles/raster/3/4/2.png');
+
+    expect(mapInitials('Xavier Larrea'), 'XL');
+    expect(mapInitials('  car  '), 'C');
+    expect(mapInitials('one two three four'), 'OTT');
+  });
+
+  test('a map places its entities, zones with their circles', () {
+    final states = {
+      'person.ana': const EntityState(
+        entityId: 'person.ana',
+        state: 'home',
+        attributes: {
+          'friendly_name': 'Ana Ruiz',
+          'latitude': -0.18,
+          'longitude': -78.47,
+          'gps_accuracy': 20,
+        },
+      ),
+      'device_tracker.car': const EntityState(
+        entityId: 'device_tracker.car',
+        state: 'not_home',
+        attributes: {'latitude': '-0.2', 'longitude': '-78.5'},
+      ),
+      'zone.home': const EntityState(
+        entityId: 'zone.home',
+        state: '1',
+        attributes: {
+          'friendly_name': 'Home',
+          'latitude': -0.18,
+          'longitude': -78.47,
+          'radius': 100,
+          'icon': 'mdi:home',
+        },
+      ),
+      // No position: left off the map.
+      'person.leo': const EntityState(entityId: 'person.leo', state: 'away'),
+    };
+    final places = mapPlaces([
+      {'entity': 'person.ana'},
+      {
+        'entity': 'device_tracker.car',
+        'name': 'Car',
+        'icon': 'mdi:car',
+        'color': '#ff0000',
+        'focus': false,
+      },
+      {'entity': 'zone.home'},
+      {'entity': 'person.leo'},
+      {'entity': 'person.nobody'},
+    ], (id) => states[id]);
+    expect(places.map((p) => p.id), [
+      'person.ana',
+      'device_tracker.car',
+      'zone.home',
+    ]);
+    final ana = places[0], car = places[1], home = places[2];
+    expect(ana.label, 'AR');
+    expect(ana.color, mapMarkerColor);
+    expect(ana.accuracy, 20);
+    expect(ana.box.isEmpty, isTrue);
+    expect(car.name, 'Car');
+    expect(car.icon, 'mdi:car');
+    expect(car.color, const Color(0xFFFF0000));
+    expect(car.focus, isFalse);
+    expect(home.zone, isTrue);
+    expect(home.color, mapZoneColor);
+    expect(home.icon, 'mdi:home');
+    expect(home.box.width, closeTo(2 * mapMetersToWorld(100, -0.18), 1e-12));
+  });
+
+  test('a map takes the tiles of the level nearest its zoom', () {
+    expect(mapTileLevel(14.4), 14);
+    expect(mapTileLevel(14.5), 15);
+    expect(mapTileLevel(0), 1);
+    expect(mapTileLevel(25), 19);
+    // The middle of the world at zoom 3, on a screen four tiles wide and
+    // three tall: five columns and four rows around it.
+    const size = Size(1024, 768);
+    final own = mapTileRange(const Offset(.5, .5), 3, size, 3);
+    expect((own.x0, own.x1, own.y0, own.y1), (2, 6, 2, 5));
+    // The level above covers it with three columns and two rows.
+    final above = mapTileRange(const Offset(.5, .5), 3, size, 2);
+    expect((above.x0, above.x1, above.y0, above.y1), (1, 3, 1, 2));
+    // Columns run past the edge of the world. Rows stop at it.
+    final edge = mapTileRange(const Offset(0, 0), 3, size, 3);
+    expect((edge.x0, edge.x1, edge.y0, edge.y1), (-2, 2, 0, 1));
+  });
+
+  testWidgets('a map loads a few tiles at a time, the nearest first', (
+    tester,
+  ) async {
+    final image = (await tester.runAsync(
+      () => createTestImage(width: 1, height: 1),
+    ))!;
+    addTearDown(image.dispose);
+    final fake = _FakeTiles();
+    final tiles = MapTiles(source: fake.source, parallel: 4);
+    addTearDown(tiles.dispose);
+    var told = 0;
+    tiles.addListener(() => told++);
+    const size = Size(1024, 768);
+    tiles.show(const Offset(.5, .5), 3, size);
+    // 20 tiles of its level and 6 of the level above are in view. Four
+    // are asked for, of the level above, which covers the map soonest.
+    expect(tiles.held, 26);
+    expect(tiles.loading, 4);
+    expect(fake.asked, hasLength(4));
+    expect(fake.asked.every((t) => t.startsWith('2/')), isTrue);
+    // Each one that lands lets the next go, and tells the map to draw.
+    final first = fake.asked.first.split('/').map(int.parse).toList();
+    expect(tiles.image(first[0], first[1], first[2]), isNull);
+    fake.land(fake.asked.first, image);
+    expect(told, 1);
+    expect(tiles.loading, 4);
+    expect(fake.asked, hasLength(5));
+    expect(tiles.image(first[0], first[1], first[2]), isNotNull);
+    while (fake.waiting.any((t) => t.startsWith('2/'))) {
+      fake.land(fake.waiting.firstWhere((t) => t.startsWith('2/')), image);
+    }
+    // Then its own level, from the middle out.
+    final own = fake.asked.where((t) => t.startsWith('3/')).toList();
+    expect(own, hasLength(4));
+    expect(own.toSet(), {'3/3/3', '3/4/3', '3/3/4', '3/4/4'});
+
+    // The map moves two tiles east before the rest load. The column that
+    // left the view is never asked for.
+    tiles.show(const Offset(.75, .5), 3, size);
+    while (fake.waiting.isNotEmpty) {
+      fake.land(fake.waiting.first, image);
+    }
+    expect(tiles.loading, 0);
+    expect(fake.asked.where((t) => t.startsWith('3/2/')), isEmpty);
+    expect(fake.asked.toSet(), hasLength(fake.asked.length));
+    // What landed after it left is let go: the map holds its view alone.
+    expect(tiles.image(3, 3, 3), isNull);
+    expect(tiles.image(3, 6, 3), isNotNull);
+    expect(tiles.held, 26);
+
+    // Another map of the same place takes them from the image cache at
+    // once, with nothing asked for again.
+    final again = MapTiles(source: fake.source, parallel: 4);
+    addTearDown(again.dispose);
+    final before = fake.asked.length;
+    again.show(const Offset(.75, .5), 3, size);
+    expect(again.loading, 0);
+    expect(again.image(3, 6, 3), isNotNull);
+    expect(fake.asked, hasLength(before));
+  });
+
+  testWidgets('a map asks again for a tile that failed', (tester) async {
+    final image = (await tester.runAsync(
+      () => createTestImage(width: 1, height: 1),
+    ))!;
+    addTearDown(image.dispose);
+    final fake = _FakeTiles();
+    final tiles = MapTiles(source: fake.source, parallel: 2);
+    var told = 0;
+    tiles.addListener(() => told++);
+    // One tile of level 1 covers a small map of the far north west.
+    const size = Size(64, 64);
+    tiles.show(const Offset(.1, .1), 1, size);
+    expect(fake.asked, ['1/0/0']);
+    fake.fail('1/0/0');
+    expect(tiles.loading, 0);
+    expect(tiles.image(1, 0, 0), isNull);
+    await tester.pump(const Duration(seconds: 4));
+    expect(fake.asked, ['1/0/0', '1/0/0']);
+    fake.land('1/0/0', image);
+    expect(tiles.image(1, 0, 0), isNotNull);
+    expect(told, greaterThan(0));
+    // Three failures in a row and it is left out while it stays in view.
+    tiles.show(const Offset(.9, .9), 1, size);
+    for (var i = 0; i < 3; i++) {
+      expect(fake.asked.where((t) => t == '1/1/1'), hasLength(i + 1));
+      fake.fail('1/1/1');
+      await tester.pump(const Duration(seconds: 4));
+    }
+    expect(fake.asked.where((t) => t == '1/1/1'), hasLength(3));
+    // A tile the server does not have is not asked for again.
+    tiles.show(const Offset(.1, .9), 1, size);
+    fake.fail('1/0/1', missing: true);
+    await tester.pump(const Duration(seconds: 4));
+    expect(fake.asked.where((t) => t == '1/0/1'), hasLength(1));
+    tiles.dispose();
+  });
+
+  test('a card color can carry its opacity', () {
+    final half = hexCardColor('#1e88e580')!;
+    expect(half.r * 255, closeTo(0x1e, .5));
+    expect(half.b * 255, closeTo(0xe5, .5));
+    expect(half.a * 255, closeTo(0x80, .5));
+    expect(hexCardColor('#1e88e5'), const Color(0xFF1E88E5));
+    expect(hexCardColor('#1e88e'), isNull);
+    expect(hexCardColor('red'), isNull);
+    // Written back as it was read, solid colors without their alpha.
+    expect(hexOfCardColor(half), '#1e88e580');
+    expect(hexOfCardColor(const Color(0xFF1E88E5)), '#1e88e5');
+    expect(settingColor('#1e88e580'), half);
+  });
+
+  testWidgets('a see-through card color keeps the card readable', (
+    tester,
+  ) async {
+    late DashboardTheme light;
+    late DashboardTheme glass;
+    late DashboardTheme notebook;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Builder(
+          builder: (context) {
+            light = DashboardTheme.of(context);
+            glass = DashboardTheme.of(context, id: 'glass');
+            notebook = DashboardTheme.of(context, id: 'notebook');
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(light.namedColor('#00000040')!.a, closeTo(.25, .01));
+    expect(cardColor(light, 'rgba(0, 0, 0, 0.5)')!.a, closeTo(.5, .01));
+    expect(cardColor(light, '10,20,30,0.25')!.a, closeTo(.25, .01));
+    expect(cardColor(light, 'rgb(10, 20, 30)')!.a, 1);
+    // Black at 10% over the light page still reads as light: dark text.
+    final faint = light.onCard(const Color(0x1A000000));
+    expect(faint.card.a, closeTo(.1, .01));
+    expect(faint.dark, isFalse);
+    // Solid black takes light text.
+    expect(light.onCard(const Color(0xFF000000)).dark, isTrue);
+    // On Glass the opacity scales the tint a color has always had.
+    final solid = glass.onCard(const Color(0xFF1E88E5)).card.a;
+    expect(solid, closeTo(.55, .01));
+    expect(
+      glass.onCard(const Color(0x801E88E5)).card.a,
+      closeTo(solid * .5, .01),
+    );
+    expect(glass.onCard(const Color(0x801E88E5)).text, glass.text);
+    // On Notebook it is how strongly the marker covers the paper.
+    expect(notebook.onCard(const Color(0x801E88E5)).card.a, closeTo(.5, .01));
+  });
+
+  testWidgets('a row icon color can stay while its entity is off', (
+    tester,
+  ) async {
+    late DashboardTheme t;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            t = DashboardTheme.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    const on = EntityState(entityId: 'light.desk', state: 'on');
+    const off = EntityState(entityId: 'light.desk', state: 'off');
+    const row = {'entity': 'light.desk', 'color': '#ff0000'};
+    const red = Color(0xFFFF0000);
+    expect(rowIconColor(t, const {}, row, on), red);
+    expect(rowIconColor(t, const {}, row, off), t.muted);
+    expect(rowIconColor(t, const {'color_when_off': true}, row, off), red);
+    // A row without a color of its own: the state's.
+    expect(
+      rowIconColor(t, const {'color_when_off': true}, const {}, off),
+      t.muted,
+    );
+    expect(rowIconColor(t, const {}, const {}, on), t.domainColor(on));
+  });
+
   testWidgets('the Default controls keep their corners', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(
@@ -897,6 +1308,19 @@ void main() {
       manager.setHomeLink('https://ha.example/lovelace/0');
       expect(manager.homeLinked, isFalse);
       expect(socket.watched, isEmpty);
+    });
+
+    test('deleting the start dashboard hands the start URL back', () async {
+      var gone = 0;
+      manager.onHomeGone = () async => gone++;
+      manager.setHomeLink('ks://dashboard/office/main');
+      await manager.put({...officeDoc(), 'id': 'other', 'path': 'other'});
+      // Another dashboard going leaves the start dashboard in place.
+      expect(await manager.delete('other'), isTrue);
+      expect(gone, 0);
+      expect(await manager.delete('office'), isTrue);
+      expect(gone, 1);
+      manager.setHomeLink('');
     });
 
     testWidgets('the start dashboard opens and edits where it is', (
@@ -3343,6 +3767,445 @@ void main() {
           expect(find.byType(LinearProgressIndicator), findsNothing);
         },
       );
+    });
+
+    testWidgets('a map opens full screen and closes at the tap', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'person.ana': {
+            's': 'home',
+            'a': {
+              'friendly_name': 'Ana Ruiz',
+              'latitude': -0.18,
+              'longitude': -78.47,
+            },
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'map',
+        'entities': ['person.ana'],
+      });
+      expect(find.text('AR'), findsOneWidget);
+      // One frame after the tap the full screen map is there: nothing
+      // waits to see whether a second tap makes it a double tap.
+      await tester.tap(find.byIcon(Icons.fullscreen));
+      await tester.pump();
+      expect(find.byType(MapView, skipOffstage: false), findsNWidgets(2));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.close), findsOneWidget);
+      // It covers the dashboard, which is no longer drawn under it.
+      expect(find.byIcon(Icons.fullscreen), findsNothing);
+      expect(find.text('AR'), findsOneWidget);
+      expect(tester.getSize(find.byType(MapView)), const Size(800, 600));
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.close), findsNothing);
+      expect(find.byIcon(Icons.fullscreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a map zooms on a double tap and pans with a finger', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'person.ana': {
+            's': 'home',
+            'a': {
+              'friendly_name': 'Ana Ruiz',
+              'latitude': -0.18,
+              'longitude': -78.47,
+            },
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'map',
+        'entities': ['person.ana'],
+      });
+      final middle = tester.getCenter(find.byType(MapView));
+      Offset marker() => tester.getCenter(find.text('AR'));
+      expect(marker().dx, closeTo(middle.dx, .01));
+      expect(marker().dy, closeTo(middle.dy, .01));
+      // One tap moves nothing, however long it is left.
+      final spot = middle + const Offset(60, 40);
+      await tester.tapAt(spot);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(marker().dx, closeTo(middle.dx, .01));
+      expect(find.byIcon(Icons.my_location), findsNothing);
+      // Two in a row bring the map one step closer around the spot: the
+      // marker ends twice as far from it.
+      await tester.tapAt(spot);
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.tapAt(spot);
+      await tester.pump();
+      expect(marker().dx, closeTo(middle.dx - 60, .01));
+      expect(marker().dy, closeTo(middle.dy - 40, .01));
+      expect(find.byIcon(Icons.my_location), findsOneWidget);
+      // A drag carries the map, and its marker, with the finger.
+      final from = marker();
+      await tester.dragFrom(
+        middle + const Offset(100, 60),
+        const Offset(-80, 30),
+      );
+      await tester.pump();
+      expect(marker().dx, lessThan(from.dx - 40));
+      expect(marker().dy, greaterThan(from.dy + 5));
+      // Recenter puts the marker back in the middle.
+      await tester.tap(find.byIcon(Icons.my_location));
+      await tester.pump();
+      expect(marker().dx, closeTo(middle.dx, .01));
+      expect(marker().dy, closeTo(middle.dy, .01));
+      expect(find.byIcon(Icons.my_location), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('a configuration backup carries the dashboards back', () async {
+      final docs = manager.backup();
+      expect(docs.map((d) => d['id']), contains('office'));
+      final office = docs.firstWhere((d) => d['id'] == 'office');
+      // The same id is replaced, and a path another dashboard holds is
+      // left out and named.
+      final r = await manager.restore([
+        {...office, 'title': 'Office again'},
+        {...office, 'id': 'other', 'title': 'Clash'},
+        'not a dashboard',
+      ]);
+      expect(r.restored, 1);
+      expect(r.skipped, ['Clash']);
+      expect(manager.dashboards.value['office']!.title, 'Office again');
+      expect(manager.dashboards.value.containsKey('other'), isFalse);
+    });
+
+    testWidgets('an Image URL background is fetched again on its interval', (
+      tester,
+    ) async {
+      var seen = false;
+      manager.refreshBackgroundEvery(5, seen: () => seen);
+      addTearDown(() => manager.refreshBackgroundEvery(0, seen: () => false));
+      // Nobody sees the background: nothing is downloaded.
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 0);
+      // The refresh missed runs once a dashboard opens, and only once.
+      seen = true;
+      expect(manager.open('office'), isTrue);
+      expect(manager.backgroundFetch.value, 1);
+      manager.backgroundShown();
+      expect(manager.backgroundFetch.value, 1);
+      await tester.pump(const Duration(minutes: 5));
+      expect(manager.backgroundFetch.value, 2);
+      // 0 stops it.
+      manager.refreshBackgroundEvery(0, seen: () => true);
+      await tester.pump(const Duration(minutes: 15));
+      manager.backgroundShown();
+      expect(manager.backgroundFetch.value, 2);
+      manager.close();
+
+      // Each fetch asks for the address again, under a new cache key.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (context) => DashboardBackdrop(
+              theme: DashboardTheme.of(context),
+              own: (kind: 'image', value: 'https://picsum.photos/1280/800'),
+              fetch: 3,
+            ),
+          ),
+        ),
+      );
+      final image = tester.widget<Image>(find.byType(Image)).image;
+      expect(image, isA<SizedImage>());
+      expect((image as SizedImage).fetchCount, 3);
+      expect(image.source, 'https://picsum.photos/1280/800');
+    });
+
+    test('cards go inside holders by their rules, at any depth', () {
+      expect(fitsInside('vertical-stack', 'tile'), isTrue);
+      expect(fitsInside('vertical-stack', 'tabs'), isFalse);
+      expect(fitsInside('tabs', 'vertical-stack'), isTrue);
+      expect(fitsInside('swipe', 'popup'), isFalse);
+      final tabs = <String, Object?>{
+        'type': 'tabs',
+        'cards': [
+          {
+            'type': 'vertical-stack',
+            'cards': [
+              {'type': 'tile', 'entity': 'light.a'},
+              {'type': 'tile', 'entity': 'light.b'},
+            ],
+          },
+          {'type': 'popup', 'cards': <Object?>[]},
+        ],
+      };
+      // A stack on a tab counts, a popup inside does not.
+      final card = DashboardCard.fromJson(tabs, 't');
+      expect(card.stackCards.map((c) => c.type), ['vertical-stack']);
+      expect(card.entityIds, containsAll(['light.a', 'light.b']));
+      expect(cardInside(tabs, [0, 1])?['entity'], 'light.b');
+      expect(cardInside(tabs, [0, 5]), isNull);
+      final next = withCardInside(
+        tabs,
+        [0, 1],
+        {'type': 'tile', 'entity': 'light.c'},
+      );
+      expect(cardInside(next, [0, 1])?['entity'], 'light.c');
+      expect(cardInside(next, [0, 0])?['entity'], 'light.a');
+    });
+
+    testWidgets('a Swipe card turns its pages and a Tabs card its tabs', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+          'light.b': {
+            's': 'off',
+            'a': {'friendly_name': 'Lamp B'},
+          },
+        },
+      });
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      final swipe = {
+        'type': 'swipe',
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a', 'name': 'First'},
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Second'},
+        ],
+      };
+      // As tall as its tallest page, with the dots under it.
+      final swipeCard = DashboardCard.fromJson(swipe, 's');
+      expect(swipeCard.autoHeight, isTrue);
+      expect(
+        swipeHeight(swipeCard, 600, m),
+        greaterThan(stackedHeight(swipeCard.stackCards.first, 600, m)),
+      );
+      await pumpCard(tester, swipe);
+      expect(find.text('First'), findsOneWidget);
+      await tester.drag(find.text('First'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Second'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final tabs = {
+        'type': 'tabs',
+        'default_tab': 1,
+        'cards': [
+          {
+            'type': 'vertical-stack',
+            'tab_name': 'Living',
+            'tab_icon': 'mdi:sofa',
+            'cards': [
+              {'type': 'tile', 'entity': 'light.a', 'name': 'Sofa lamp'},
+            ],
+          },
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Desk lamp'},
+        ],
+      };
+      final tabsCard = DashboardCard.fromJson(tabs, 't');
+      expect(
+        tabsHeight(tabsCard, 600, m),
+        greaterThanOrEqualTo(tabBarHeight(m)),
+      );
+      await pumpCard(tester, tabs);
+      // It opens on its default tab, named by its card when it sets none.
+      expect(find.text('Living'), findsOneWidget);
+      expect(find.text('Desk lamp'), findsWidgets);
+      expect(find.text('Sofa lamp'), findsNothing);
+      await tester.tap(find.text('Living'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sofa lamp'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a separator draws a line, a titled line or a space', (
+      tester,
+    ) async {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      DashboardCard sep(Map<String, Object?> c) =>
+          DashboardCard.fromJson({'type': 'separator', ...c}, 's');
+      // Sized to what it draws, with its spacing above and under it.
+      expect(separatorHeight(sep({}), m), 8 * 2 + 1);
+      expect(separatorHeight(sep({'thickness': 4, 'spacing': 0}), m), 4);
+      expect(separatorHeight(sep({'separator_style': 'space'}), m), 24);
+      expect(sep({}).autoHeight, isTrue);
+      SeparatorLinePainter? line() => tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<SeparatorLinePainter>()
+          .firstOrNull;
+      await pumpCard(tester, {
+        'type': 'separator',
+        'name': 'Lights',
+        'icon': 'mdi:lightbulb',
+        'line_style': 'dashed',
+        'alignment': 'center',
+      });
+      expect(find.text('Lights'), findsOneWidget);
+      expect(line()?.style, 'dashed');
+      await pumpCard(tester, {'type': 'separator', 'orientation': 'vertical'});
+      expect(line()?.vertical, isTrue);
+      await pumpCard(tester, {'type': 'separator', 'separator_style': 'space'});
+      expect(line(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Pill slider sets a light by a drag across the card', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.office_cove_lights': {
+            's': 'on',
+            'a': {'brightness': 128, 'friendly_name': 'Cove'},
+          },
+          'fan.desk': {
+            's': 'off',
+            'a': {'friendly_name': 'Desk fan'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'pill',
+        'entity': 'light.office_cove_lights',
+        'button_type': 'slider',
+        'sub_button': [
+          {'entity': 'fan.desk', 'icon': 'mdi:fan', 'show_name': true},
+        ],
+      });
+      expect(find.text('Cove'), findsOneWidget);
+      expect(find.text('Desk fan'), findsOneWidget);
+      final level = PillLevel.of(
+        manager.entities['light.office_cove_lights'],
+        const {},
+      );
+      expect(level.fraction, closeTo(128 / 255, 1e-9));
+      // Dragged across, the light gets one call when the finger lifts.
+      final box = tester.getRect(find.byType(PillCard));
+      await tester.dragFrom(
+        box.centerLeft + const Offset(40, -60),
+        const Offset(200, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        socket.calls.single,
+        startsWith('light.turn_on light.office_cove_lights {brightness_pct:'),
+      );
+      // A sub-button runs its own entity's toggle.
+      await tester.tap(find.text('Desk fan'));
+      await tester.pumpAndSettle();
+      expect(socket.calls.last, contains('fan.desk'));
+      // A number is read only unless the slider can set it.
+      expect(
+        PillLevel.of(manager.entities['fan.desk'], const {
+          'read_only_slider': true,
+        }).readOnly,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a popup opens over the dashboard from a # link', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      manager.entities.applyCompressed({
+        'a': {
+          'light.hall': {
+            's': 'on',
+            'a': {'friendly_name': 'Hall'},
+          },
+        },
+      });
+      // A real file write, outside the test's fake clock.
+      await tester.runAsync(
+        () => manager.put({
+          'schema': 1,
+          'id': 'pop',
+          'path': 'pop',
+          'title': 'Pop',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [
+                    {'type': 'heading', 'heading': 'Top'},
+                    {
+                      'type': 'popup',
+                      'name': 'Lights',
+                      'hash': 'lights',
+                      'cards': [
+                        {
+                          'type': 'tile',
+                          'entity': 'light.hall',
+                          'name': 'Inside',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {'path': 'other', 'title': 'Other'},
+          ],
+        }),
+      );
+      final d = manager.dashboards.value['pop']!;
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      // The dashboard leaves it out of its section; the editor shows it.
+      expect(
+        layoutView(
+          d.views.first,
+          800,
+          m,
+          shows: (_) => true,
+        ).cards.where((p) => p.card.isPopup),
+        isEmpty,
+      );
+      expect(
+        layoutView(d.views.first, 800, m).cards.where((p) => p.card.isPopup),
+        hasLength(1),
+      );
+      expect(manager.open('pop'), isTrue);
+      await manager.runAction(const {
+        'action': 'navigate',
+        'navigation_path': '#lights',
+      });
+      expect(manager.cardPopup.value?.popupHash, 'lights');
+      // Its cards' entities are watched while it is open.
+      expect(socket.watched, contains('light.hall'));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(body: NativePopupLayer(manager: manager)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Inside'), findsOneWidget);
+      expect(find.text('Lights'), findsOneWidget);
+      // The close button closes it.
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(manager.cardPopup.value, isNull);
+      expect(find.text('Inside'), findsNothing);
+      // An unknown name opens nothing, and another view closes it.
+      expect(manager.openCardPopup('#nowhere'), isFalse);
+      expect(manager.openCardPopup('lights'), isTrue);
+      manager.viewPath.value = 'other';
+      expect(manager.cardPopup.value, isNull);
+      manager.close();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a gauge draws its value in each style', (tester) async {

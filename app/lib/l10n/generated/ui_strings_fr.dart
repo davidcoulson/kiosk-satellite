@@ -880,6 +880,9 @@ class UiStringsFr extends UiStrings {
   String get commonColorRecent => 'Récentes';
 
   @override
+  String get commonColorOpacity => 'Opacité';
+
+  @override
   String get commonColorAmber => 'Ambre';
 
   @override
@@ -2902,6 +2905,9 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get intercomDidNotAnswer => 'N\'a pas répondu';
+
+  @override
+  String get intercomConnectionLost => 'La connexion a été perdue';
 
   @override
   String get intercomVoiceFailed => 'La liaison vocale a échoué';
@@ -6806,12 +6812,12 @@ class UiStringsFr extends UiStrings {
   String get deviceExportConfig => 'Exporter la configuration';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Enregistrer tous les paramètres et le stockage local de la page dans un fichier.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Enregistrer tous les paramètres, le stockage local de la page et les tableaux de bord natifs dans un fichier.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Télécharger tous les paramètres et le stockage local de la page.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Télécharger tous les paramètres, le stockage local de la page et les tableaux de bord natifs.';
 
   @override
   String get deviceImportConfig => 'Importer une configuration';
@@ -6870,6 +6876,13 @@ class UiStringsFr extends UiStrings {
   @override
   String get deviceRestoreStorageHelp =>
       'Inclut la session Home Assistant connectée et la sélection assist_satellite de Voice Satellite : deux appareils ne doivent pas partager le même satellite.';
+
+  @override
+  String get deviceImportDashboards => 'Importer les tableaux de bord natifs';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Remplace les tableaux de bord de même ID sur ce kiosque. Si ce kiosque fait partie d\'une flotte qui partage les tableaux de bord natifs, ils sont enregistrés sur le leader de la flotte et remplacent ses tableaux de bord sur chaque kiosque de la flotte.';
 
   @override
   String get deviceDownload => 'Télécharger';
@@ -12023,6 +12036,14 @@ class UiStringsFr extends UiStrings {
       'L\'adresse d\'une image que l\'appareil télécharge.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Actualiser l\'image';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Minutes entre deux récupérations de l\'image. 0 ne la récupère qu\'à l\'enregistrement de l\'adresse.';
+
+  @override
   String get nativeDashboardsNew => 'Nouveau tableau de bord';
 
   @override
@@ -12150,6 +12171,52 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsGauge => 'Jauge';
 
   @override
+  String get nativeDashboardsMap => 'Carte';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Personnes, traceurs et zones sur un plan des rues.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Style de carte';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'URL des tuiles';
+
+  @override
+  String get nativeDashboardsMapGray => 'Gris';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Atténué';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Marqueurs';
+
+  @override
+  String get nativeDashboardsMapPin => 'Épingle';
+
+  @override
+  String get nativeDashboardsMapDot => 'Point';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'Précision GPS';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Zoom par défaut';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Suivre les entités';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Ajuster aux zones';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Déplacer et zoomer';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Recentrer';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'La valeur d\'un capteur sur un cadran ou une barre.';
 
@@ -12167,6 +12234,92 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsUnit => 'Unité';
+
+  @override
+  String get nativeDashboardsSeparator => 'Séparateur';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Une ligne, une ligne avec un titre ou un espace vide entre les cartes.';
+
+  @override
+  String get nativeDashboardsPill => 'Pilule';
+
+  @override
+  String get nativeDashboardsPillHint =>
+      'Un bouton arrondi qui allume et éteint ou glisse pour régler un niveau, avec des sous-boutons.';
+
+  @override
+  String get nativeDashboardsPopup => 'Fenêtre contextuelle';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Des cartes dans un panneau qui glisse vers le haut quand un bouton ou un lien l\'ouvre.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Ligne';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Espace';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Style de ligne';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Continue';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Tirets';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Pointillés';
+
+  @override
+  String get nativeDashboardsThickness => 'Épaisseur';
+
+  @override
+  String get nativeDashboardsSpacing => 'Espacement';
+
+  @override
+  String get nativeDashboardsPillSwitch => 'Interrupteur';
+
+  @override
+  String get nativeDashboardsPillSlider => 'Curseur';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Glisser pour éteindre';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Sous-boutons';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Fermer après';
+
+  @override
+  String get nativeDashboardsSwipe => 'Balayage';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Plusieurs cartes au même endroit, parcourues une à une d\'un balayage.';
+
+  @override
+  String get nativeDashboardsTabs => 'Onglets';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Des cartes sous une rangée d\'onglets, un onglet à la fois.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Défilement automatique';
+
+  @override
+  String get nativeDashboardsPageDots => 'Points de page';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Onglet par défaut';
+
+  @override
+  String get nativeDashboardsTab => 'Onglet';
 
   @override
   String get nativeDashboardsGraphMin => 'Min';
@@ -12353,6 +12506,10 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Couleur de l\'icône';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Couleurs des icônes à l\'arrêt';
 
   @override
   String get nativeDashboardsColumnWidths => 'Largeurs des colonnes';
@@ -12900,6 +13057,15 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsCreatedOn => 'Créé sur';
+
+  @override
+  String get nativeDashboardsSizeHint =>
+      'Les tailles sont en pixels logiques, soit les pixels de l\'écran divisés par son échelle.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'Ce kiosque mesure $size ($pixels).';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => 'Abandonner les modifications ?';

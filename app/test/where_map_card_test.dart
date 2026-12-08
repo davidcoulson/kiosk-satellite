@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosk_satellite/ui/native_dashboard/map_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/where_map_card.dart';
 
 void main() {
   test('a point falls on its web map tile', () {

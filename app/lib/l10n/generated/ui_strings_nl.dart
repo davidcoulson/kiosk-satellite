@@ -875,6 +875,9 @@ class UiStringsNl extends UiStrings {
   String get commonColorRecent => 'Recent';
 
   @override
+  String get commonColorOpacity => 'Dekking';
+
+  @override
   String get commonColorAmber => 'Amber';
 
   @override
@@ -2893,6 +2896,9 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get intercomDidNotAnswer => 'Niet opgenomen';
+
+  @override
+  String get intercomConnectionLost => 'De verbinding is verbroken';
 
   @override
   String get intercomVoiceFailed => 'De spraakverbinding is mislukt';
@@ -6782,12 +6788,12 @@ class UiStringsNl extends UiStrings {
   String get deviceExportConfig => 'Configuratie exporteren';
 
   @override
-  String get deviceExportConfigHelp =>
-      'Sla elke instelling en de lokale opslag van de pagina op in een bestand.';
+  String get deviceExportConfigDashboardsHelp =>
+      'Sla elke instelling, de lokale opslag van de pagina en de native dashboards op in een bestand.';
 
   @override
-  String get deviceExportConfigRemoteHelp =>
-      'Download elke instelling en de lokale opslag van de pagina.';
+  String get deviceExportConfigDashboardsRemoteHelp =>
+      'Download elke instelling, de lokale opslag van de pagina en de native dashboards.';
 
   @override
   String get deviceImportConfig => 'Configuratie importeren';
@@ -6845,6 +6851,13 @@ class UiStringsNl extends UiStrings {
   @override
   String get deviceRestoreStorageHelp =>
       'Bevat de aangemelde Home Assistant-sessie en de selectie van de assist_satellite voor Voice Satellite. Twee apparaten mogen niet dezelfde satelliet delen.';
+
+  @override
+  String get deviceImportDashboards => 'Native dashboards importeren';
+
+  @override
+  String get deviceImportDashboardsWarning =>
+      'Vervangt de dashboards met dezelfde ID op deze kiosk. Als deze kiosk in een vloot zit die native dashboards deelt, worden ze op de leider van de vloot opgeslagen en vervangen ze zijn dashboards op elke kiosk in de vloot.';
 
   @override
   String get deviceDownload => 'Download';
@@ -11951,6 +11964,14 @@ class UiStringsNl extends UiStrings {
       'Het adres van een afbeelding die het apparaat ophaalt.';
 
   @override
+  String get settingNativeDashboardsBackgroundRefreshTitle =>
+      'Afbeelding vernieuwen';
+
+  @override
+  String get settingNativeDashboardsBackgroundRefreshDescription =>
+      'Aantal minuten tussen het ophalen van de afbeelding. Bij 0 wordt deze alleen opgehaald wanneer het adres wordt opgeslagen.';
+
+  @override
   String get nativeDashboardsNew => 'Nieuw dashboard';
 
   @override
@@ -12077,6 +12098,52 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsGauge => 'Meter';
 
   @override
+  String get nativeDashboardsMap => 'Kaart';
+
+  @override
+  String get nativeDashboardsMapHint =>
+      'Personen, trackers en zones op een stratenkaart.';
+
+  @override
+  String get nativeDashboardsMapStyle => 'Kaartstijl';
+
+  @override
+  String get nativeDashboardsMapTileUrl => 'Tegel-URL';
+
+  @override
+  String get nativeDashboardsMapGray => 'Grijs';
+
+  @override
+  String get nativeDashboardsMapMuted => 'Gedempt';
+
+  @override
+  String get nativeDashboardsMapMarkers => 'Markeringen';
+
+  @override
+  String get nativeDashboardsMapPin => 'Speld';
+
+  @override
+  String get nativeDashboardsMapDot => 'Stip';
+
+  @override
+  String get nativeDashboardsMapAccuracy => 'GPS-nauwkeurigheid';
+
+  @override
+  String get nativeDashboardsMapDefaultZoom => 'Standaardzoom';
+
+  @override
+  String get nativeDashboardsMapFollow => 'Entiteiten volgen';
+
+  @override
+  String get nativeDashboardsMapFitZones => 'Zones passend maken';
+
+  @override
+  String get nativeDashboardsMapPanZoom => 'Verschuiven en zoomen';
+
+  @override
+  String get nativeDashboardsMapRecenter => 'Opnieuw centreren';
+
+  @override
   String get nativeDashboardsGaugeHint =>
       'De waarde van een sensor op een wijzerplaat of balk.';
 
@@ -12094,6 +12161,92 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsUnit => 'Eenheid';
+
+  @override
+  String get nativeDashboardsSeparator => 'Scheidingslijn';
+
+  @override
+  String get nativeDashboardsSeparatorHint =>
+      'Een lijn, een lijn met een titel of een lege ruimte tussen kaarten.';
+
+  @override
+  String get nativeDashboardsPill => 'Pil';
+
+  @override
+  String get nativeDashboardsPillHint =>
+      'Een afgeronde knop die aan- en uitzet of schuift om een niveau in te stellen, met subknoppen.';
+
+  @override
+  String get nativeDashboardsPopup => 'Pop-up';
+
+  @override
+  String get nativeDashboardsPopupHint =>
+      'Kaarten in een paneel dat omhoog schuift wanneer een knop of link het opent.';
+
+  @override
+  String get nativeDashboardsSeparatorLine => 'Lijn';
+
+  @override
+  String get nativeDashboardsSeparatorSpace => 'Ruimte';
+
+  @override
+  String get nativeDashboardsLineStyle => 'Lijnstijl';
+
+  @override
+  String get nativeDashboardsLineSolid => 'Doorgetrokken';
+
+  @override
+  String get nativeDashboardsLineDashed => 'Gestreept';
+
+  @override
+  String get nativeDashboardsLineDotted => 'Gestippeld';
+
+  @override
+  String get nativeDashboardsThickness => 'Dikte';
+
+  @override
+  String get nativeDashboardsSpacing => 'Afstand';
+
+  @override
+  String get nativeDashboardsPillSwitch => 'Schakelaar';
+
+  @override
+  String get nativeDashboardsPillSlider => 'Schuifregelaar';
+
+  @override
+  String get nativeDashboardsSlideToOff => 'Schuiven om uit te zetten';
+
+  @override
+  String get nativeDashboardsSubButtons => 'Subknoppen';
+
+  @override
+  String get nativeDashboardsCloseAfter => 'Sluiten na';
+
+  @override
+  String get nativeDashboardsSwipe => 'Swipen';
+
+  @override
+  String get nativeDashboardsSwipeHint =>
+      'Meerdere kaarten op één plek, één voor één door te swipen.';
+
+  @override
+  String get nativeDashboardsTabs => 'Tabbladen';
+
+  @override
+  String get nativeDashboardsTabsHint =>
+      'Kaarten onder een rij tabbladen, één tabblad tegelijk.';
+
+  @override
+  String get nativeDashboardsAutoAdvance => 'Automatisch verder';
+
+  @override
+  String get nativeDashboardsPageDots => 'Paginapunten';
+
+  @override
+  String get nativeDashboardsDefaultTab => 'Standaardtabblad';
+
+  @override
+  String get nativeDashboardsTab => 'Tabblad';
 
   @override
   String get nativeDashboardsGraphMin => 'Min';
@@ -12280,6 +12433,10 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsIconColor => 'Pictogramkleur';
+
+  @override
+  String get nativeDashboardsIconColorsWhenOff =>
+      'Pictogramkleuren in uit-stand';
 
   @override
   String get nativeDashboardsColumnWidths => 'Kolombreedtes';
@@ -12827,6 +12984,15 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsCreatedOn => 'Gemaakt op';
+
+  @override
+  String get nativeDashboardsSizeHint =>
+      'Formaten zijn in logische pixels, de pixels van het scherm gedeeld door de schaal.';
+
+  @override
+  String nativeDashboardsSizeThisKiosk(String size, String pixels) {
+    return 'Deze kiosk is $size ($pixels).';
+  }
 
   @override
   String get nativeDashboardsDiscardTitle => 'Wijzigingen negeren?';

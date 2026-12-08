@@ -45,6 +45,12 @@ String cardTypeName(BuildContext context, String type) {
     'entities' => l.settingScreensaverGlanceEntitiesTitle,
     'sensor' => l.esphomeTypeSensorGroup,
     'gauge' => l.nativeDashboardsGauge,
+    'map' => l.nativeDashboardsMap,
+    'separator' => l.nativeDashboardsSeparator,
+    'pill' => l.nativeDashboardsPill,
+    'popup' => l.nativeDashboardsPopup,
+    'swipe' => l.nativeDashboardsSwipe,
+    'tabs' => l.nativeDashboardsTabs,
     'heading' => l.nativeDashboardsHeading,
     'mini-graph' => l.nativeDashboardsMiniGraph,
     'clock-weather' => l.nativeDashboardsClockWeather,
@@ -81,6 +87,12 @@ String _cardTypeHint(BuildContext context, String type) {
     'entities' => l.nativeDashboardsEntitiesHint,
     'sensor' => l.nativeDashboardsSensorHint,
     'gauge' => l.nativeDashboardsGaugeHint,
+    'map' => l.nativeDashboardsMapHint,
+    'separator' => l.nativeDashboardsSeparatorHint,
+    'pill' => l.nativeDashboardsPillHint,
+    'popup' => l.nativeDashboardsPopupHint,
+    'swipe' => l.nativeDashboardsSwipeHint,
+    'tabs' => l.nativeDashboardsTabsHint,
     'heading' => l.nativeDashboardsHeadingHint,
     'mini-graph' => l.nativeDashboardsMiniGraphHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
@@ -121,6 +133,12 @@ const _cardTypeIcons = {
   'entities': 'mdi:format-list-bulleted',
   'sensor': 'mdi:eye',
   'gauge': 'mdi:gauge',
+  'map': 'mdi:map-outline',
+  'separator': 'mdi:minus',
+  'pill': 'mdi:pill',
+  'popup': 'mdi:dock-window',
+  'swipe': 'mdi:gesture-swipe-horizontal',
+  'tabs': 'mdi:tab',
   'heading': 'mdi:format-header-1',
   'mini-graph': 'mdi:chart-bell-curve-cumulative',
   'clock-weather': 'mdi:weather-partly-cloudy',
@@ -145,6 +163,7 @@ const _cardTypeIcons = {
 const cardTypeGroups = {
   'controls': [
     'tile',
+    'pill',
     'light',
     'light-studio',
     'thermostat',
@@ -167,32 +186,44 @@ const cardTypeGroups = {
     'picture-entity',
     'glance',
     'badges',
+    'map',
     'template',
     'floor-plan',
   ],
-  'layout': ['heading', 'navigation', 'picture', 'markdown', 'vertical-stack'],
+  'layout': [
+    'heading',
+    'separator',
+    'navigation',
+    'picture',
+    'markdown',
+    'vertical-stack',
+    'swipe',
+    'tabs',
+    'popup',
+  ],
 };
 
 /// The Add card picker, in the frame and look of the entity and dashboard
 /// pickers: a search, chips for each kind of card, and a tile for each
 /// type with its icon, name and what it shows. The type, or null when
 /// dismissed.
-/// [inStack] leaves out the Stack, as a stack holds no stack.
-Future<String?> showCardPicker(BuildContext context, {bool inStack = false}) =>
+/// [inside] is the type of the card a new card goes into: the picker then
+/// leaves out what may not go inside it ([fitsInside]).
+Future<String?> showCardPicker(BuildContext context, {String? inside}) =>
     showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (context) => PickerDialog<String>(
         title: l10n(context).nativeDashboardsAddCard,
-        builder: (close) => _CardPicker(onPick: close, inStack: inStack),
+        builder: (close) => _CardPicker(onPick: close, inside: inside),
       ),
     );
 
 class _CardPicker extends StatefulWidget {
-  const _CardPicker({required this.onPick, this.inStack = false});
+  const _CardPicker({required this.onPick, this.inside});
 
   final void Function(String?) onPick;
-  final bool inStack;
+  final String? inside;
 
   @override
   State<_CardPicker> createState() => _CardPickerState();
@@ -278,7 +309,7 @@ class _CardPickerState extends State<_CardPicker> {
             for (final card in dashboardPluginCards.all)
               if (card.group == group) card.type,
           ])
-            if (!(widget.inStack && type == 'vertical-stack') &&
+            if ((widget.inside == null || fitsInside(widget.inside!, type)) &&
                 (_query.isEmpty ||
                     cardTypeName(
                       context,
@@ -2785,40 +2816,32 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   /// The open group.
   String _open = 'general';
 
-  /// The card of a stack whose settings show, by its place in the stack,
-  /// or null for the card itself.
-  int? _child;
+  /// The card inside this one whose settings show, by its place in each
+  /// holder on the way down: a stack's card, or a card in a stack on a
+  /// tab. Empty for the card itself.
+  List<int> _path = const [];
 
   DashboardEditor get editor => widget.editor;
   Map<String, Object?> get _picked => cardAt(editor.doc, widget.at);
 
-  List<Object?> get _children => switch (_picked['cards']) {
-    final List list => list,
-    _ => const [],
-  };
+  Map<String, Object?> get _card => cardInside(_picked, _path) ?? _picked;
 
-  Map<String, Object?> get _card {
-    final child = _child;
-    if (child != null && child < _children.length) {
-      final c = _children[child];
-      if (c is Map) return c.cast<String, Object?>();
-    }
-    return _picked;
-  }
+  /// The type of the card that holds the one shown, null for the card
+  /// itself.
+  String? get _holder => _path.isEmpty
+      ? null
+      : '${cardInside(_picked, _path.sublist(0, _path.length - 1))?['type']}';
 
   String get _type => '${_card['type'] ?? 'tile'}';
 
   void _set(Map<String, Object?> next, {String? merge}) {
-    final child = _child;
-    final whole = child == null || child >= _children.length
+    final whole = cardInside(_picked, _path) == null
         ? next
-        : withField(_picked, 'cards', [
-            for (final (i, c) in _children.indexed) i == child ? next : c,
-          ]);
+        : withCardInside(_picked, _path, next);
     editor.apply(
       replaceCard(editor.doc, widget.at, whole),
       select: widget.at,
-      merge: merge == null ? null : '${widget.at}:$_child:$merge',
+      merge: merge == null ? null : '${widget.at}:${_path.join('.')}:$merge',
     );
   }
 
@@ -2826,24 +2849,25 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
   Widget build(BuildContext context) => _PanelShell(
     title: cardTypeName(context, _type),
     onClose: widget.onClose,
-    // Back from one of a stack's cards to the stack.
-    onBack: _child == null
+    // Back from a card inside to the card that holds it.
+    onBack: _path.isEmpty
         ? null
         : () => setState(() {
-            _child = null;
+            _path = _path.sublist(0, _path.length - 1);
             _open = 'cards';
           }),
     child: ListenableBuilder(
       listenable: editor,
       builder: (context, _) {
-        // The stack's card was removed meanwhile, as by Undo.
-        if (_child != null && _child! >= _children.length) _child = null;
+        // The card inside was removed meanwhile, as by Undo.
+        if (cardInside(_picked, _path) == null) _path = const [];
         final groups = cardSettings(
           context,
           _card,
           h24: MediaQuery.alwaysUse24HourFormatOf(context),
           views: editor.dashboard.views,
           manager: widget.scope.manager,
+          holder: _holder,
         );
         // A card with no General group opens on its first.
         final open = _open == 'general' && groups.first.key != 'general'
@@ -2857,7 +2881,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
           onChanged: (row, value, merge) =>
               _set(row.apply!(value), merge: merge ? row.id : null),
           onOpenCard: (i) => setState(() {
-            _child = i;
+            _path = [..._path, i];
             _open = 'general';
           }),
         );
@@ -3063,6 +3087,23 @@ class _SchemaRowState extends State<_SchemaRow> {
     return picked.id ?? '';
   }
 
+  /// Several entities at once for a list such as a Glance card's: the
+  /// picks in the order they were checked.
+  Future<List<String>> _pickMany() async {
+    final row = widget.row;
+    final picked = await showItemMultiPicker(
+      context,
+      title: row.title,
+      spec: entitySpec(
+        context,
+        widget.manager.commands,
+        domains: row.domains ?? const [],
+      ),
+    );
+    if (picked == null || !mounted) return const [];
+    return picked;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
@@ -3200,7 +3241,11 @@ class _SchemaRowState extends State<_SchemaRow> {
           onChanged: changed,
         );
       case 'color':
-        return IconColorField(value: row.value as String?, onChanged: changed);
+        return IconColorField(
+          value: row.value as String?,
+          title: row.title,
+          onChanged: changed,
+        );
       case 'chips':
         final on = {...(row.value as List? ?? const []).map((e) => '$e')};
         return _Row(
@@ -3325,12 +3370,19 @@ class _SchemaRowState extends State<_SchemaRow> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
+                // Several at once, added in the order they were checked.
+                // Those already in the list keep their place and their
+                // own name, icon and color.
                 onPressed: () async {
-                  final id = await _pick();
-                  if (id != null && id.isNotEmpty) {
+                  final have = {for (final e in list) e['entity']};
+                  final ids = [
+                    for (final id in await _pickMany())
+                      if (id.isNotEmpty && !have.contains(id)) id,
+                  ];
+                  if (ids.isNotEmpty) {
                     changed([
                       ...list,
-                      {'entity': id},
+                      for (final id in ids) {'entity': id},
                     ]);
                   }
                 },
@@ -4095,7 +4147,7 @@ class _StackCards extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () async {
-              final type = await showCardPicker(context, inStack: true);
+              final type = await showCardPicker(context, inside: row.holder);
               if (type == null) return;
               onChanged([...list, newCard(type)]);
             },
@@ -4612,41 +4664,48 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
 /// An icon's color, as Home Assistant's tile `color` and Mushroom's
 /// `icon_color`: one swatch that opens the app's color picker, and a clear
 /// button back to Default, the state's own color. A picked color is written
-/// as `#rrggbb`. A named color a card already has shows as it draws.
+/// as `#rrggbb`, or `#rrggbbaa` with the opacity the picker sets. A named
+/// color a card already has shows as it draws.
 class IconColorField extends StatelessWidget {
   const IconColorField({
     super.key,
     required this.value,
     required this.onChanged,
+    this.title,
   });
 
   final String? value;
   final ValueChanged<String?> onChanged;
 
+  /// The row's title, Icon color when not set.
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
+    final title = this.title ?? l.nativeDashboardsIconColor;
     final set = value != null && value!.isNotEmpty && value != 'state';
-    final shown = !set
-        ? null
-        : value!.startsWith('#') && value!.length == 7
-        ? Color(
-            0xFF000000 | (int.tryParse(value!.substring(1), radix: 16) ?? 0),
-          )
-        : namedCardColors[value];
-    String rgb(Color c) =>
-        '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
+    final shown = set ? settingColor(value) : null;
+    String rgba(Color c) {
+      final alpha = (c.a * 255).round();
+      return '${(c.r * 255).round()},${(c.g * 255).round()},'
+          '${(c.b * 255).round()}${alpha == 255 ? '' : ',$alpha'}';
+    }
+
     Future<void> pick() async {
       final picked = await pickColor(
         context,
-        initial: rgb(shown ?? const Color(0xFF9E9E9E)),
-        title: l.nativeDashboardsIconColor,
+        initial: rgba(shown ?? const Color(0xFF9E9E9E)),
+        title: title,
+        offerOpacity: true,
       );
-      if (picked == null) return;
-      final parts = picked.split(',').map(int.parse);
+      if (picked == null || picked.isEmpty) return;
+      final p = picked.split(',').map(int.parse).toList();
       onChanged(
-        '#${parts.map((p) => p.toRadixString(16).padLeft(2, '0')).join()}',
+        hexOfCardColor(
+          Color.fromARGB(p.length > 3 ? p[3] : 255, p[0], p[1], p[2]),
+        ),
       );
     }
 
@@ -4695,7 +4754,7 @@ class IconColorField extends StatelessWidget {
     );
 
     return _Row(
-      title: l.nativeDashboardsIconColor,
+      title: title,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -4709,7 +4768,7 @@ class IconColorField extends StatelessWidget {
           const SizedBox(width: 8),
           circle(
             picked: set,
-            tooltip: l.nativeDashboardsIconColor,
+            tooltip: title,
             onTap: () => unawaited(pick()),
             fill: shown ?? scheme.surfaceContainerHighest,
             child: shown == null
@@ -4812,11 +4871,7 @@ class _RowColor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = l10n(context);
     final scheme = Theme.of(context).colorScheme;
-    final shown = value != null && value!.startsWith('#') && value!.length == 7
-        ? Color(
-            0xFF000000 | (int.tryParse(value!.substring(1), radix: 16) ?? 0),
-          )
-        : namedCardColors[value];
+    final shown = settingColor(value);
     return Tooltip(
       message: l.calendarEditColor,
       child: InkResponse(

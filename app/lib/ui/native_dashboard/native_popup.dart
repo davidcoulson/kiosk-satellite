@@ -12,8 +12,8 @@ import 'more_info.dart';
 /// The answer popup in [NativeDashboardManager.popup], over whatever is on
 /// screen: a few cards in the more info dialog's frame, closed by a tap
 /// outside, its close button, its timeout or the end of the voice session.
-class NativePopupLayer extends StatelessWidget {
-  const NativePopupLayer({super.key, required this.manager});
+class AnswerPopupLayer extends StatelessWidget {
+  const AnswerPopupLayer({super.key, required this.manager});
 
   final NativeDashboardManager manager;
 

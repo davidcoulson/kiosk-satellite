@@ -17,7 +17,12 @@ import 'clock_card.dart';
 import 'cover_card.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'pill_card.dart';
 import 'gauge_card.dart';
+import 'map_card.dart';
+import 'holder_cards.dart';
+import 'popup_card.dart';
+import 'separator_card.dart';
 import 'graph_cards.dart';
 import 'home_cards.dart';
 import 'more_info.dart';
@@ -25,7 +30,6 @@ import 'navigation_card.dart';
 import 'dial_cards.dart';
 import 'extra_cards.dart';
 import 'floor_plan_card.dart';
-import 'map_card.dart';
 import 'glass_material.dart';
 import 'light_card.dart';
 import 'light_studio_card.dart';
@@ -33,6 +37,7 @@ import 'media_card.dart';
 import 'music_dial_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
+import 'where_map_card.dart';
 import 'template_view.dart';
 
 /// What a card needs from around it.
@@ -221,6 +226,16 @@ class DashboardCardView extends StatelessWidget {
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
     'gauge' => GaugeCard(card: card, scope: scope),
+    // The fork's map of where one entity is and how far from home, which
+    // answer popups send with `entity`; Home Assistant's takes `entities`.
+    'map' when card.entity != null && card.config['entities'] == null =>
+      WhereMapCard(card: card, scope: scope),
+    'map' => MapCard(card: card, scope: scope),
+    'separator' => SeparatorCard(card: card, scope: scope),
+    'pill' => PillCard(card: card, scope: scope),
+    'popup' => PopupPlaceholder(card: card, scope: scope),
+    'swipe' => SwipeCard(card: card, scope: scope),
+    'tabs' => TabsCard(card: card, scope: scope),
     'entities' => _EntitiesCard(card, scope),
     'tile' => _TileCard(card, scope),
     'light' => LightCard(card: card, scope: scope),
@@ -239,7 +254,6 @@ class DashboardCardView extends StatelessWidget {
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'floor-plan' => FloorPlanCard(card: card, scope: scope),
-    'map' => MapCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
     'media-control' => MiniMediaPlayerCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
@@ -1235,9 +1249,7 @@ class _EntitiesCard extends StatelessWidget {
                                       s?.icon ??
                                       domainIcon(s),
                                   size: 24,
-                                  color: entityIsActive(s)
-                                      ? t.domainColor(s)
-                                      : t.muted,
+                                  color: rowIconColor(t, card.config, row, s),
                                   fallback: Icons.circle_outlined,
                                 ),
                                 SizedBox(width: m.inset - 2),

@@ -1626,6 +1626,12 @@ abstract class UiStrings {
   /// **'Recent'**
   String get commonColorRecent;
 
+  /// Label of the color picker's slider for how see-through the color is, in percent. Shown when picking a native dashboard card color.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get commonColorOpacity;
+
   /// Shared dialog action, time picker label or color preset.
   ///
   /// In en, this message translates to:
@@ -5094,6 +5100,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Did not answer'**
   String get intercomDidNotAnswer;
+
+  /// Why a call ended: the other side changed network during the call and did not come back in time.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost'**
+  String get intercomConnectionLost;
 
   /// Label or guidance in this section.
   ///
@@ -11768,17 +11780,17 @@ abstract class UiStrings {
   /// **'Export configuration'**
   String get deviceExportConfig;
 
-  /// Label or explanation on this Device settings page.
+  /// Second line of the Export configuration row on the kiosk: what the exported file holds.
   ///
   /// In en, this message translates to:
-  /// **'Save every setting and the page\'s local storage to a file.'**
-  String get deviceExportConfigHelp;
+  /// **'Save every setting, the page\'s local storage and the native dashboards to a file.'**
+  String get deviceExportConfigDashboardsHelp;
 
-  /// Label or explanation on this Device settings page.
+  /// Second line of the Export configuration row in the remote admin: what the downloaded file holds.
   ///
   /// In en, this message translates to:
-  /// **'Download every setting and the page\'s local storage.'**
-  String get deviceExportConfigRemoteHelp;
+  /// **'Download every setting, the page\'s local storage and the native dashboards.'**
+  String get deviceExportConfigDashboardsRemoteHelp;
 
   /// Label or explanation on this Device settings page.
   ///
@@ -11875,6 +11887,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Includes the Home Assistant signed in session and the Voice Satellite assist_satellite selection - two devices must not share one satellite.'**
   String get deviceRestoreStorageHelp;
+
+  /// Checkbox in the Import configuration dialog, shown when the file holds native dashboards: also import those dashboards. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Import native dashboards'**
+  String get deviceImportDashboards;
+
+  /// Warning under the Import native dashboards checkbox: dashboards with the same ID are replaced, and on a kiosk in a fleet that shares native dashboards the change reaches the fleet leader and every kiosk of the fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the dashboards with the same ID on this kiosk. If this kiosk is in a fleet that shares native dashboards, they are saved on the fleet leader and replace its dashboards on every kiosk in the fleet.'**
+  String get deviceImportDashboardsWarning;
 
   /// Label or explanation on this Device settings page.
   ///
@@ -20679,6 +20703,18 @@ abstract class UiStrings {
   /// **'The address of an image the device fetches.'**
   String get settingNativeDashboardsBackgroundUrlDescription;
 
+  /// Setting under Image URL for the native dashboards' background: how often, in minutes, the image at the address is downloaded again, for services such as Picsum that return a new picture each time.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh image'**
+  String get settingNativeDashboardsBackgroundRefreshTitle;
+
+  /// Help below the Refresh image setting of native dashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes between fetches of the image. 0 fetches it only when the address is saved.'**
+  String get settingNativeDashboardsBackgroundRefreshDescription;
+
   /// Button that makes a new native dashboard, and the title of its dialog.
   ///
   /// In en, this message translates to:
@@ -20919,6 +20955,96 @@ abstract class UiStrings {
   /// **'Gauge'**
   String get nativeDashboardsGauge;
 
+  /// The Map card in Add card, as Home Assistant's map card: people, trackers and zones on a street map. Also the title of the map's settings group.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get nativeDashboardsMap;
+
+  /// What the Map card shows, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'People, trackers and zones on a street map.'**
+  String get nativeDashboardsMapHint;
+
+  /// Map card setting: how the street map looks, Auto (light or dark as the dashboard skin), Light, Dark, Gray, Muted (softer colors) or Custom (the user's own tile server).
+  ///
+  /// In en, this message translates to:
+  /// **'Map style'**
+  String get nativeDashboardsMapStyle;
+
+  /// Map card setting under Map style Custom: the address of the user's own map tile server, with {z}, {x} and {y} in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile URL'**
+  String get nativeDashboardsMapTileUrl;
+
+  /// Map card style: the street map in shades of gray.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray'**
+  String get nativeDashboardsMapGray;
+
+  /// Map card style: the street map in soft, pale colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get nativeDashboardsMapMuted;
+
+  /// Map card setting: how each person or tracker shows on the map, as its Picture, a Pin with its icon or a Dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get nativeDashboardsMapMarkers;
+
+  /// Map card marker style: a map pin in the entity's color with its icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get nativeDashboardsMapPin;
+
+  /// Map card marker style: a small round dot in the entity's color.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot'**
+  String get nativeDashboardsMapDot;
+
+  /// Map card switch: whether a circle around each tracker shows how far off its GPS position may be.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS accuracy'**
+  String get nativeDashboardsMapAccuracy;
+
+  /// Map card setting: how close the map shows a single place, and the closest it zooms to fit several, from 1 (the world) to 19 (a street).
+  ///
+  /// In en, this message translates to:
+  /// **'Default zoom'**
+  String get nativeDashboardsMapDefaultZoom;
+
+  /// Map card switch: the map moves to keep the people and trackers in view as they move.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow entities'**
+  String get nativeDashboardsMapFollow;
+
+  /// Map card switch: the zones on the map are kept in view along with the people and trackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit zones'**
+  String get nativeDashboardsMapFitZones;
+
+  /// Map card switch: whether a finger can move and zoom the map on the card. Off, the map stays where it fits.
+  ///
+  /// In en, this message translates to:
+  /// **'Pan and zoom'**
+  String get nativeDashboardsMapPanZoom;
+
+  /// Accessibility label of the button on a map that moved by hand, which brings it back to show its people, trackers and zones.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter'**
+  String get nativeDashboardsMapRecenter;
+
   /// What the Gauge card does, under its name in Add card.
   ///
   /// In en, this message translates to:
@@ -20954,6 +21080,168 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Unit'**
   String get nativeDashboardsUnit;
+
+  /// The Separator card in Add card: a line, a titled line or an empty space that sets cards apart.
+  ///
+  /// In en, this message translates to:
+  /// **'Separator'**
+  String get nativeDashboardsSeparator;
+
+  /// What the Separator card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'A line, a line with a title or an empty space between cards.'**
+  String get nativeDashboardsSeparatorHint;
+
+  /// The Pill card in Add card: a rounded, pill shaped button.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get nativeDashboardsPill;
+
+  /// What the Pill card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'A rounded button that turns things on and off or slides to set a level, with sub-buttons.'**
+  String get nativeDashboardsPillHint;
+
+  /// The Popup card in Add card and its label in the editor: cards shown in a sheet over the dashboard when a button or link opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Popup'**
+  String get nativeDashboardsPopup;
+
+  /// What the Popup card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards in a sheet that slides up when a button or link opens it.'**
+  String get nativeDashboardsPopupHint;
+
+  /// Separator card Style choice: a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get nativeDashboardsSeparatorLine;
+
+  /// Separator card Style choice: an empty space with no line.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get nativeDashboardsSeparatorSpace;
+
+  /// Separator card setting: how the line is drawn, solid, dashed or dotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Line style'**
+  String get nativeDashboardsLineStyle;
+
+  /// Line style choice: a continuous line.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get nativeDashboardsLineSolid;
+
+  /// Line style choice: a line of short dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get nativeDashboardsLineDashed;
+
+  /// Line style choice: a line of dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get nativeDashboardsLineDotted;
+
+  /// Separator card setting: how thick the line is, in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Thickness'**
+  String get nativeDashboardsThickness;
+
+  /// Separator card setting: the room above and under the line, in pixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacing'**
+  String get nativeDashboardsSpacing;
+
+  /// Pill card Type choice: the button turns its entity on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get nativeDashboardsPillSwitch;
+
+  /// Pill card Type choice: the button sets a level, such as brightness, by dragging across it. A noun.
+  ///
+  /// In en, this message translates to:
+  /// **'Slider'**
+  String get nativeDashboardsPillSlider;
+
+  /// Pill card setting for a light: dragging the slider all the way down turns the light off. Without it the slider stops at 1%.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to turn off'**
+  String get nativeDashboardsSlideToOff;
+
+  /// Pill card settings group and list: the small extra buttons inside the card, each for an entity of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-buttons'**
+  String get nativeDashboardsSubButtons;
+
+  /// Popup card setting: the popup closes on its own after this many seconds with no touch. Never keeps it open.
+  ///
+  /// In en, this message translates to:
+  /// **'Close after'**
+  String get nativeDashboardsCloseAfter;
+
+  /// The Swipe card in Add card: several cards in one place, shown one at a time and swiped through sideways. A verb used as a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe'**
+  String get nativeDashboardsSwipe;
+
+  /// What the Swipe card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Several cards in one place, swiped through one at a time.'**
+  String get nativeDashboardsSwipeHint;
+
+  /// The Tabs card in Add card, and the group and list of its tabs in its settings: cards under a row of tabs, one tab showing at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get nativeDashboardsTabs;
+
+  /// What the Tabs card does, under its name in Add card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards under a row of tabs, one tab at a time.'**
+  String get nativeDashboardsTabsHint;
+
+  /// Swipe card setting: moves to the next page on its own every so many seconds. Off keeps it still.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto advance'**
+  String get nativeDashboardsAutoAdvance;
+
+  /// Swipe card setting: shows a row of small dots under the pages, one per page, the current one highlighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Page dots'**
+  String get nativeDashboardsPageDots;
+
+  /// Tabs card setting: the tab shown when the dashboard opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Default tab'**
+  String get nativeDashboardsDefaultTab;
+
+  /// Settings group of a card that sits on a Tabs card: the name and icon of its tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get nativeDashboardsTab;
 
   /// Mini graph card: label over the lowest reading of the hours shown, as mini-graph-card's extrema. Keep it short, an abbreviation is fine.
   ///
@@ -21314,6 +21602,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Icon color'**
   String get nativeDashboardsIconColor;
+
+  /// Switch on an Entities, Glance or Badges card. On, each entity's own icon color also shows while the entity is off. Off, the icon is gray while the entity is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon colors when off'**
+  String get nativeDashboardsIconColorsWhenOff;
 
   /// View setting listing each column of the view with its width in percent.
   ///
@@ -22340,6 +22634,18 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Created on'**
   String get nativeDashboardsCreatedOn;
+
+  /// Under the Width and Height fields of the remote editor's Custom viewport size.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes are in logical pixels, the screen\'s pixels divided by its scale.'**
+  String get nativeDashboardsSizeHint;
+
+  /// Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk is {size} ({pixels}).'**
+  String nativeDashboardsSizeThisKiosk(String size, String pixels);
 
   /// Title of the dialog that confirms discarding every change made in the native dashboard editor.
   ///

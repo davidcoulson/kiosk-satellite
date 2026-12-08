@@ -2762,7 +2762,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
     };
 
     mkRow(deviceText('Export configuration'),
-      deviceText("Download every setting and the page's local storage."),
+      deviceText("Download every setting, the page's local storage and the native dashboards."),
       deviceText('Download'), async () => {
         const res = await api('/api/config/export');
         if (!res.ok) return;
@@ -2800,10 +2800,11 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
         imp.desc.textContent = deviceText('That file is not valid JSON.'); return;
       }
       const opts = await askImportOptions(
-        String(config?.settings?.['device.name'] ?? ''));
+        String(config?.settings?.['device.name'] ?? ''),
+        Array.isArray(config?.nativeDashboards) ? config.nativeDashboards.length : 0);
       if (!opts) return;
       const res = await api(
-        `/api/config/import?adoptIdentity=${opts.adopt ? 1 : 0}&importLocalStorage=${opts.local ? 1 : 0}`,
+        `/api/config/import?adoptIdentity=${opts.adopt ? 1 : 0}&importLocalStorage=${opts.local ? 1 : 0}&importDashboards=${opts.dashboards ? 1 : 0}`,
         { method: 'POST', body: JSON.stringify(config) });
       const out = await res.json().catch(() => ({}));
       imp.desc.textContent = res.ok

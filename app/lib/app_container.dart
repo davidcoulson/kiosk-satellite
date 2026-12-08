@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skin_material.dart';
 import 'dart:io';
@@ -639,6 +640,21 @@ class AppContainer {
     );
   }
 
+  /// Fetches an Image URL background again every Refresh image minutes,
+  /// while a native dashboard is on screen with no screensaver over it.
+  /// Nothing with 0, another kind of background or no address.
+  void _armDashboardBackgroundRefresh() {
+    final minutes = settings.get(nativeDashboardsBackgroundRefresh).round();
+    final on =
+        settings.get(nativeDashboardsBackground) == 'image_url' &&
+        settings.get(nativeDashboardsBackgroundUrl).trim().isNotEmpty;
+    nativeDashboards.refreshBackgroundEvery(
+      on ? minutes : 0,
+      seen: () =>
+          nativeDashboards.current.value != null && !screensaver.isActive,
+    );
+  }
+
   void _followDashboardBackground() {
     final image = settings.get(nativeDashboardsBackgroundImage).trim();
     final url = settings.get(nativeDashboardsBackgroundUrl).trim();
@@ -1142,6 +1158,14 @@ class AppContainer {
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
     nativeDashboards.setHomeLink(settings.get(startUrl));
+    // A start dashboard that is gone gives way to Home Assistant's default
+    // dashboard, the page a native start URL keeps under it.
+    nativeDashboards.onHomeGone = () async {
+      final page = browser.pageStartUrl;
+      if (page.isNotEmpty) {
+        await settings.set(startUrl, page, source: 'native_dashboards');
+      }
+    };
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     // Followed rather than read once: the platform seeds it after start,
     // and a kiosk that starts with no network hears no change of it.
@@ -1165,6 +1189,11 @@ class AppContainer {
       }
     });
     _followDashboardBackground();
+    _armDashboardBackgroundRefresh();
+    // A refresh missed under the screensaver happens once it ends.
+    bus.on<ScreensaverStateChanged>().listen((e) {
+      if (!e.active) nativeDashboards.backgroundShown();
+    });
     _followDashboardConditions();
     _holdScreensaverWhileEditing();
     commands.register(
@@ -1196,6 +1225,55 @@ class AppContainer {
         params: const {'name': 'the file name', 'stream': 'the body'},
         quiet: true,
         handler: _receiveDashboardBackground,
+      ),
+    );
+    // The gallery image behind the native dashboards travels with a
+    // configuration backup: the setting alone names a file this kiosk
+    // keeps, which a new device would not have.
+    commands.register(
+      Command(
+        name: 'dashboardBackgroundBackup',
+        description:
+            "The native dashboards' background image from the gallery, as "
+            'base64, for a configuration backup.',
+        quiet: true,
+        handler: (_) async {
+          final path = settings.get(nativeDashboardsBackgroundImage).trim();
+          final file = File(path);
+          if (path.isEmpty || !await file.exists()) {
+            return const CommandResult.fail('no background image');
+          }
+          if (await file.length() > 25 * 1024 * 1024) {
+            return const CommandResult.fail('too large');
+          }
+          return CommandResult.ok({
+            'name': path.split('/').last,
+            'data': base64Encode(await file.readAsBytes()),
+          });
+        },
+      ),
+    );
+    commands.register(
+      Command(
+        name: 'dashboardBackgroundRestore',
+        description:
+            "Keep the background image of a configuration backup as the "
+            "native dashboards' background image.",
+        params: const {'name': 'the file name', 'data': 'the image, base64'},
+        secretParams: const {'data'},
+        handler: (p) async {
+          final List<int> bytes;
+          try {
+            bytes = base64Decode('${p['data'] ?? ''}');
+          } on FormatException {
+            return const CommandResult.fail('not base64');
+          }
+          return _receiveDashboardBackground({
+            'name': p['name'],
+            'stream': Stream<List<int>>.value(bytes),
+            'length': bytes.length,
+          });
+        },
       ),
     );
     // The color picker's last colors, which the remote admin's picker
@@ -1310,6 +1388,13 @@ class AppContainer {
       }
       if (e.key.startsWith('dashboards.background')) {
         _followDashboardBackground();
+        // Writing the address fetches it again, the same address included,
+        // as the clock screensaver's URL background: how Home Assistant
+        // asks for a new picture.
+        if (e.key == nativeDashboardsBackgroundUrl.key) {
+          nativeDashboards.backgroundFetch.value++;
+        }
+        _armDashboardBackgroundRefresh();
       }
       // Home Assistant's words on the native dashboards follow the app's
       // language.
