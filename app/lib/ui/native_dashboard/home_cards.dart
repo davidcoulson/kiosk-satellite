@@ -17,7 +17,9 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
+import 'card_picture.dart';
 import 'graph_cards.dart';
+import 'template_cards.dart' show TemplatedBuilder, cardColor;
 import 'weather_glyphs.dart';
 
 /// How much room a card has, by the rows of the section grid it spans:
@@ -35,7 +37,7 @@ CardRoom cardRoom(double height, DashboardMetrics m) {
 
 /// A weather glyph as the Clock and weather card draws it: Notebook keeps
 /// its ink icons.
-Widget _weatherGlyph(
+Widget weatherGlyph(
   DashboardTheme t,
   String? condition,
   double size, {
@@ -254,7 +256,7 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
         : m.rowHeight;
     final now = Row(
       children: [
-        _weatherGlyph(t, condition, glyphSize, night: night),
+        weatherGlyph(t, condition, glyphSize, night: night),
         SizedBox(width: m.gap),
         Text(
           deg(a['temperature']),
@@ -416,8 +418,12 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          now,
-          SizedBox(height: m.gap),
+          // `show_current: false` leaves the row out, for a dashboard
+          // whose top strip already says it.
+          if (widget.card.config['show_current'] != false) ...[
+            now,
+            SizedBox(height: m.gap),
+          ],
           details,
           if (strip.isNotEmpty) ...[
             SizedBox(height: m.gap),
@@ -438,7 +444,7 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
                           style: scope.secondaryText,
                         ),
                         const SizedBox(height: 4),
-                        _weatherGlyph(
+                        weatherGlyph(
                           t,
                           f.condition,
                           m.name * 1.8,
@@ -1196,13 +1202,109 @@ class _CalendarCardState extends State<CalendarCard> {
   /// The date at the top of both layouts, and under it when the last
   /// refresh failed, when the events were read.
   List<Widget> _top(DateTime now, {bool clock = false}) => [
-    _date(now, clock: clock),
+    // `show_header: false` leaves the date and clock to a top strip.
+    if (widget.card.config['show_header'] != false) _date(now, clock: clock),
+    ?_banner(),
     if (_stale && _updated != null)
       Text(
         l10n(context).calendarUpdatedAt(_clock(_updated!)),
         style: widget.scope.secondaryText,
       ),
   ];
+
+  /// The card's own line over today's events (`banner`, a template, such
+  /// as a countdown), with `banner_icon` and `banner_icon_color` before
+  /// it, or `banner_image`, a picture as tall as the line that fades into
+  /// the card under the words.
+  Widget? _banner() {
+    final config = widget.card.config;
+    if (config['banner'] case final String text when text.trim().isNotEmpty) {
+      final scope = widget.scope, m = scope.metrics, t = scope.theme;
+      final image = switch (config['banner_image']) {
+        final String u when u.trim().isNotEmpty => u.trim(),
+        _ => null,
+      };
+      return TemplatedBuilder(
+        manager: scope.manager,
+        fields: {
+          'banner': text,
+          for (final k in const ['banner_icon', 'banner_icon_color'])
+            if (config[k] case final String v when v.isNotEmpty) k: v,
+        },
+        variables: {'config': config},
+        builder: (context, v, _) {
+          final words = (v['banner'] ?? '').trim();
+          if (words.isEmpty) return const SizedBox.shrink();
+          final style = scope.bodyText.copyWith(
+            fontSize: m.name * 1.5,
+            fontWeight: FontWeight.w600,
+          );
+          final size = style.fontSize!;
+          final height = size * 2.8;
+          final icon = (v['banner_icon'] ?? '').trim();
+          final row = Row(
+            children: [
+              if (image != null)
+                SizedBox(width: height * 1.1)
+              else if (icon.isNotEmpty) ...[
+                MdiIcon(
+                  name: icon,
+                  size: size * 1.2,
+                  color: cardColor(t, v['banner_icon_color']) ?? t.text,
+                  fallback: Icons.event,
+                ),
+                SizedBox(width: m.gap),
+              ],
+              Expanded(
+                child: Text(
+                  words,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+            ],
+          );
+          return Padding(
+            padding: EdgeInsets.only(top: m.gap),
+            child: image == null
+                ? row
+                : SizedBox(
+                    height: height,
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: height * 1.5,
+                          child: ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (r) => const LinearGradient(
+                              colors: [
+                                Colors.white,
+                                Colors.white,
+                                Colors.transparent,
+                              ],
+                              stops: [0, .5, 1],
+                            ).createShader(r),
+                            child: CardPicture(
+                              url: image,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(child: row),
+                      ],
+                    ),
+                  ),
+          );
+        },
+      );
+    }
+    return null;
+  }
 
   /// Rows that fit whole, with the count of the rest under them; the first
   /// [lead] (the date) are not counted.
@@ -1850,12 +1952,18 @@ class _TodoListCardState extends State<TodoListCard> {
                 ?.friendlyName ??
             '';
 
+        // `dense: true` sizes a row to its words and circle rather than
+        // to an entity row, for a long list such as shopping.
+        final line = widget.card.config['dense'] == true
+            ? m.name * 2.1
+            : entityLineHeight(m);
+
         Widget row(Map item) {
           final on = done(item);
           return InkWell(
             onTap: scope.tapped(() => _tick(item, !on)),
             child: SizedBox(
-              height: entityLineHeight(m),
+              height: line,
               child: Row(
                 children: [
                   Icon(
@@ -1925,7 +2033,6 @@ class _TodoListCardState extends State<TodoListCard> {
                               builder: (context, list) {
                                 // Whole rows only, the count of the rest
                                 // under them; the list still scrolls.
-                                final line = entityLineHeight(m);
                                 var fit = (list.maxHeight / line).floor();
                                 // The count only where a row stays beside it.
                                 final withCue =

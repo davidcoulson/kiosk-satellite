@@ -82,7 +82,7 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 | Information | Sensor, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Swipe, Tabs and Popup |
 
-Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed. `forecast_slots` shows at most that many days or hours, as in Home Assistant, and `temperature_scale` (such as 1.5) makes the current temperature bigger.
+Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed. `forecast_slots` shows at most that many days or hours, as in Home Assistant, and `temperature_scale` (such as 1.5) makes the current temperature bigger. `show_current: false` leaves out the big temperature and conditions row and keeps the high, low, UV, air quality and wind line and the forecast. In the Agenda and Now and next layouts, a Calendar card's `show_header: false` leaves out its own date and clock. A To-do list card's `dense: true` sets its items closer together. `banner` adds a line of its own above today's events, a template such as a countdown, in larger type. `banner_icon` and `banner_icon_color` (templates too) put an icon before it, or `banner_image` (a picture's URL) fills the line's height on the left and fades into the card under the words.
 
 A dashboard's cards can also be shown in a small [answer popup](answer-popup.md) over the screen, for a voice answer.
 
@@ -219,6 +219,16 @@ A view takes the same conditions in **View settings**. While they are not met, N
 ### Docks
 
 A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge.
+
+### Top strip
+
+A dashboard can have a strip across the top of the screen, about an eighth of its height, above the cards. It shows the time and date on the left and the weather now on the right, as plain text on the background. There is no setting for it in the editor yet: add it to the dashboard's document, with the weather entity to read:
+
+```json
+"top_strip": {"weather": "weather.home"}
+```
+
+While the strip is on screen, notifications hang from the top edge into its middle instead of showing as cards. A new one drops down large over the cards for 3 seconds, with a grab handle, and then shrinks into the strip. A tap or a swipe up on the large tab shrinks it at once; the notification stays. In the strip a tap dismisses it. With several up, the tab shows the newest first and moves to the next every 7 seconds, with a count such as "1 of 3". Notifications sent with `dim` or `renotify` are critical and keep their cards. With a top strip, a Weather forecast card's `show_current: false` and a Calendar card's `show_header: false` avoid showing the same things twice.
 
 ## Sharing a dashboard
 

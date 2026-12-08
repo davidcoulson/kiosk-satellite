@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/top_strip.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/events.dart';
@@ -441,10 +442,10 @@ void main() {
         'error tinted tag:door_open',
       );
       expect(again, first);
-      expect([for (final n in notifications.current.value) n.message], [
-        'Cat shut in',
-        'Door open 10 min',
-      ]);
+      expect(
+        [for (final n in notifications.current.value) n.message],
+        ['Cat shut in', 'Door open 10 min'],
+      );
       expect(notifications.current.value.last.level, NotificationLevel.error);
       expect(notifications.current.value.last.tag, 'door_open');
       await surface.handleService('notification_dismiss_tag', {'tag': 'nope'});
@@ -453,9 +454,10 @@ void main() {
       await surface.handleService('notification_dismiss_tag', {
         'tag': 'door_open',
       });
-      expect([for (final n in notifications.current.value) n.message], [
-        'Cat shut in',
-      ]);
+      expect(
+        [for (final n in notifications.current.value) n.message],
+        ['Cat shut in'],
+      );
       await surface.handleService('notification_dismiss', {'id': 0});
       // The button entity is the same blanket clear.
       await surface.handleService('notification', {
@@ -571,6 +573,40 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('with a top strip, notices hang in a tab; critical ones keep '
+      'their cards', (tester) async {
+    topStripsShown.value = 1;
+    addTearDown(() => topStripsShown.value = 0);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(body: NotificationOverlay(notifications: notifications)),
+      ),
+    );
+    final id = await show({'message': 'Dryer done', 'duration': 0});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Dryer done', findRichText: true), findsOneWidget);
+    // A tab, not a card: no close button.
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
+    // Large first: a tap shrinks it into the strip and keeps it.
+    await tester.tap(find.text('Dryer done', findRichText: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(notifications.current.value, hasLength(1));
+    // Settled, a tap dismisses it.
+    await tester.tap(find.text('Dryer done', findRichText: true));
+    await tester.pump();
+    expect(notifications.current.value, isEmpty);
+    await show({'message': 'Water leak', 'type': 'error dim', 'duration': 0});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    expect(id, greaterThan(0));
+    notifications.dismiss();
+    await tester.pump(const Duration(milliseconds: 400));
   });
 
   test('the sound setting takes the name of an audio file only', () async {

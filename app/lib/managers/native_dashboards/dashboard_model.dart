@@ -113,8 +113,19 @@ class NativeDashboard {
   /// every view, in the order they are laid out.
   final List<DashboardDock> docks;
 
-  /// Every entity the docks' cards and conditions read.
+  /// The weather entity of the dashboard's top strip, a band above the
+  /// cards with the time and the weather that notices hang into
+  /// (`top_strip: {weather: weather.home}`), or null without a strip.
+  Map<String, Object?>? get topStrip => switch (raw['top_strip']) {
+    final Map m => m.cast<String, Object?>(),
+    true => const {},
+    _ => null,
+  };
+
+  /// Every entity the docks' cards and conditions read, and the top
+  /// strip's weather.
   Set<String> get dockEntityIds => {
+    if (topStrip?['weather'] case final String w) w,
     for (final dock in docks) ...[
       for (final card in dock.cards) ...card.entityIds,
       ...conditionEntities(dock.raw['visibility']),

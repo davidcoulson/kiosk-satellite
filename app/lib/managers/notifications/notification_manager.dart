@@ -34,6 +34,7 @@ class KioskNotification {
     this.image,
     this.tinted = false,
     this.dim = false,
+    this.renotify = false,
     this.tag,
     List<MarkupBlock>? body,
     List<MarkupRun>? heading,
@@ -84,6 +85,13 @@ class KioskNotification {
   /// reach it (`type: "warning dim"`).
   final bool dim;
 
+  /// Sent with `renotify`: chimes again on an update. With [dim], what
+  /// makes a notice critical, which keeps its card on a dashboard with a
+  /// top strip instead of going into the strip.
+  final bool renotify;
+
+  bool get critical => dim || renotify;
+
   /// The caller's name for this card (`type: "warning tag:door_open"`):
   /// sending the same tag again replaces it in place, and
   /// dismissNotification takes it down by that name.
@@ -100,6 +108,7 @@ class KioskNotification {
     image: bytes,
     tinted: tinted,
     dim: dim,
+    renotify: renotify,
     tag: tag,
     body: body,
     heading: heading,
@@ -267,6 +276,7 @@ class NotificationManager extends Manager {
               level: _level(type),
               tinted: type.contains('tinted'),
               dim: type.contains('dim'),
+              renotify: type.contains('renotify'),
               tag: tag,
               scale: _scale(p['scale']),
               icon: _icon(p['icon']),

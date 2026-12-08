@@ -2599,6 +2599,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Calendar card can drop its header and carry a banner', (
+      tester,
+    ) async {
+      socket.calendarEvents = {
+        'calendar.family': {'events': <Object>[]},
+      };
+      await showCards(tester, [
+        sized({
+          'type': 'calendar',
+          'layout': 'now_next',
+          'entities': ['calendar.family'],
+          'show_header': false,
+          'banner': '17 days until Christmas',
+          'banner_icon': 'mdi:pine-tree',
+        }, 6),
+      ], size: const Size(1280, 1400));
+      await tester.pump();
+      expect(find.text('17 days until Christmas'), findsOneWidget);
+      expect(find.text(DateFormat.EEEE().format(DateTime.now())), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a Calendar card lays out an Agenda and Now and next', (
       tester,
     ) async {

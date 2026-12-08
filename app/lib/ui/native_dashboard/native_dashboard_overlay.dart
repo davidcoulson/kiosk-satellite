@@ -18,6 +18,7 @@ import 'dashboard_layout.dart';
 import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'top_strip.dart';
 
 /// Whether the screensaver's view [view] covers a native dashboard, which
 /// then stops drawing and animating until it ends. Dim only lowers the
@@ -340,6 +341,14 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                     final column = Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (dashboard.topStrip case final strip?)
+                          TopStrip(
+                            scope: scope,
+                            weather: switch (strip['weather']) {
+                              final String w => w,
+                              _ => null,
+                            },
+                          ),
                         Expanded(
                           child: editor != null
                               ? DashboardEditCanvas(
