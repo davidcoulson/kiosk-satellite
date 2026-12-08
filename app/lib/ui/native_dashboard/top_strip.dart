@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'home_cards.dart';
 
@@ -19,10 +20,13 @@ double topStripHeight(Size size) => size.height * .12;
 /// date on the left and the weather now on the right, as plain text on
 /// the panel's background, with the middle left for notices.
 class TopStrip extends StatefulWidget {
-  const TopStrip({super.key, required this.scope, this.weather});
+  const TopStrip({super.key, required this.scope, this.weather, this.alarm});
 
   final CardScope scope;
   final String? weather;
+
+  /// An alarm panel whose state shows as a shield at the far right.
+  final String? alarm;
 
   @override
   State<TopStrip> createState() => _TopStripState();
@@ -116,13 +120,9 @@ class _TopStripState extends State<TopStrip> {
                     return const SizedBox.shrink();
                   }
                   final temp = s.attributes['temperature'];
+                  // The glyph says the conditions: no word beside it.
                   return Row(
                     children: [
-                      Text(
-                        scope.manager.stateWord('weather', s.state),
-                        style: small,
-                      ),
-                      SizedBox(width: m.inset),
                       weatherGlyph(
                         t,
                         s.state,
@@ -135,9 +135,113 @@ class _TopStripState extends State<TopStrip> {
                   );
                 },
               ),
+            if (widget.alarm case final alarm?) ...[
+              SizedBox(width: m.inset * 1.5),
+              _AlarmShield(scope: scope, entity: alarm, size: height * .5),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The alarm panel's state icon, display only: steady green glow while
+/// disarmed, a red glow pulsing every 2 s while armed or on its way to
+/// it, and faster once triggered.
+class _AlarmShield extends StatefulWidget {
+  const _AlarmShield({
+    required this.scope,
+    required this.entity,
+    required this.size,
+  });
+
+  final CardScope scope;
+  final String entity;
+  final double size;
+
+  @override
+  State<_AlarmShield> createState() => _AlarmShieldState();
+}
+
+class _AlarmShieldState extends State<_AlarmShield>
+    with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(vsync: this);
+
+  static const _green = Color(0xFF7CFC00), _red = Color(0xFFDC143C);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  /// Home Assistant's icon for each state.
+  static String _icon(String state) => switch (state) {
+    'disarmed' => 'mdi:shield-off',
+    'armed_away' => 'mdi:shield-lock',
+    'armed_home' => 'mdi:shield-home',
+    'armed_night' => 'mdi:shield-moon',
+    'armed_vacation' => 'mdi:shield-airplane',
+    'armed_custom_bypass' => 'mdi:security',
+    'triggered' => 'mdi:bell-ring',
+    _ => 'mdi:shield-outline',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.scope.manager.entities;
+    return ListenableBuilder(
+      listenable: store.watch(widget.entity),
+      builder: (context, _) {
+        final s = store[widget.entity];
+        if (s == null || s.unavailable) {
+          _pulse.stop();
+          return const SizedBox.shrink();
+        }
+        final calm = s.state == 'disarmed';
+        final period = Duration(
+          milliseconds: s.state == 'triggered' ? 600 : 1000,
+        );
+        if (calm) {
+          _pulse.stop();
+        } else if (!_pulse.isAnimating || _pulse.duration != period) {
+          _pulse
+            ..duration = period
+            ..repeat(reverse: true);
+        }
+        final icon = s.icon ?? _icon(s.state);
+        if (calm) {
+          return MdiIcon(
+            name: icon,
+            size: widget.size,
+            color: _green,
+            fallback: Icons.shield_outlined,
+            shadows: const [Shadow(color: _green, blurRadius: 4)],
+          );
+        }
+        return AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, _) {
+            final k = Curves.easeInOut.transform(_pulse.value);
+            return Opacity(
+              opacity: 1 - .4 * k,
+              child: MdiIcon(
+                name: icon,
+                size: widget.size,
+                color: _red,
+                fallback: Icons.shield_outlined,
+                shadows: [
+                  Shadow(
+                    color: _red.withValues(alpha: .5 + .4 * k),
+                    blurRadius: 4 + 6 * k,
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

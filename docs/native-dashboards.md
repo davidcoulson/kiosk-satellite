@@ -238,11 +238,13 @@ A dock holds cards on an edge of the screen, the same on every view, such as a n
 
 ### Top strip
 
-A dashboard can have a strip across the top of the screen, about an eighth of its height, above the cards. It shows the time and date on the left and the weather now on the right, as plain text on the background. There is no setting for it in the editor yet: add it to the dashboard's document, with the weather entity to read:
+A dashboard can have a strip across the top of the screen, about an eighth of its height, above the cards. It shows the time and date on the left and the weather icon and temperature on the right, as plain text on the background. There is no setting for it in the editor yet: add it to the dashboard's document, with the weather entity to read:
 
 ```json
-"top_strip": {"weather": "weather.home"}
+"top_strip": {"weather": "weather.home", "alarm": "alarm_control_panel.house"}
 ```
+
+With `alarm`, the alarm panel's state icon shows at the far right: green with a steady glow while disarmed, red with a pulsing glow while armed or arming, pulsing faster when triggered. It only shows the state; a tap does nothing.
 
 While the strip is on screen, notifications hang from the top edge into its middle instead of showing as cards. A new one drops down large over the cards for 3 seconds, with a grab handle, and then shrinks into the strip. A tap or a swipe up on the large tab shrinks it at once; the notification stays. In the strip a tap dismisses it. With several up, the tab shows the newest first and moves to the next every 7 seconds, with a count such as "1 of 3". Notifications sent with `dim` or `renotify` are critical and keep their cards. With a top strip, a Weather forecast card's `show_current: false` and a Calendar card's `show_header: false` avoid showing the same things twice.
 

@@ -348,6 +348,10 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                               final String w => w,
                               _ => null,
                             },
+                            alarm: switch (strip['alarm']) {
+                              final String a => a,
+                              _ => null,
+                            },
                           ),
                         Expanded(
                           child: editor != null
