@@ -2611,7 +2611,7 @@ void main() {
           'layout': 'now_next',
           'entities': ['calendar.family'],
           'show_header': false,
-          'banner': '17 days until Christmas',
+          'banner': "17 days until Christmas\n5 days until Jack's birthday",
           'banner_icon': 'mdi:pine-tree',
         }, 6),
       ], size: const Size(1280, 1400));
@@ -2619,6 +2619,12 @@ void main() {
       // The leading number on its own, much larger.
       expect(find.text('17'), findsOneWidget);
       expect(find.text('days until Christmas'), findsOneWidget);
+      // Several lines take turns, the next after 20 seconds.
+      expect(find.text("days until Jack's birthday"), findsNothing);
+      await tester.pump(const Duration(seconds: 20));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text("days until Jack's birthday"), findsOneWidget);
+      expect(find.text('days until Christmas'), findsNothing);
       expect(find.text(DateFormat.EEEE().format(DateTime.now())), findsNothing);
       expect(tester.takeException(), isNull);
     });

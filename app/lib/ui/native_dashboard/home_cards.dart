@@ -564,6 +564,47 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
   }
 }
 
+/// [builder]'s lines one at a time, the next every [every] with a fade,
+/// while there are more than one.
+class _BannerTurns extends StatefulWidget {
+  const _BannerTurns({required this.count, required this.builder});
+
+  static const every = Duration(seconds: 20);
+  final int count;
+  final Widget Function(int index) builder;
+
+  @override
+  State<_BannerTurns> createState() => _BannerTurnsState();
+}
+
+class _BannerTurnsState extends State<_BannerTurns> {
+  int _turn = 0;
+  late final Timer _timer = Timer.periodic(_BannerTurns.every, (_) {
+    if (mounted && widget.count > 1) setState(() => _turn++);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = _turn % widget.count;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 600),
+      child: KeyedSubtree(key: ValueKey(i), child: widget.builder(i)),
+    );
+  }
+}
+
 /// Home Assistant's Calendar card (`calendar`) over the calendars in
 /// `entities`: the next event on a small card, today's events and the ones
 /// after on a medium one, and the week ahead day by day on a large one.
@@ -1274,113 +1315,129 @@ class _CalendarCardState extends State<CalendarCard> {
         },
         variables: {'config': config},
         builder: (context, v, _) {
-          final words = (v['banner'] ?? '').trim();
-          if (words.isEmpty) return const SizedBox.shrink();
-          final style = scope.bodyText.copyWith(
-            fontSize: m.name * 1.5,
-            fontWeight: FontWeight.w600,
-          );
-          final size = style.fontSize!;
-          final image = switch ((v['banner_image'] ?? '').trim()) {
-            '' => null,
-            final u => u,
-          };
-          // The number as large as a top strip's temperature.
-          final number = topStripHeight(MediaQuery.sizeOf(context)) * .62;
-          final height = math.max(size * 2.8, number * 1.25);
-          final icon = (v['banner_icon'] ?? '').trim();
-          final flush = config['show_header'] == false;
-          final row = Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              if (image != null)
-                SizedBox(width: height * .95)
-              else if (icon.isNotEmpty) ...[
-                MdiIcon(
-                  name: icon,
-                  size: size * 1.2,
-                  color: cardColor(t, v['banner_icon_color']) ?? t.text,
-                  fallback: Icons.event,
-                ),
-                SizedBox(width: m.gap),
-              ],
-              // A leading number ("17 days until Christmas") reads from
-              // across the room much larger than the words after it.
-              if (RegExp(r'^(\d+)\s+(.*)$').firstMatch(words)
-                  case final n?) ...[
-                Text(
-                  n[1]!,
-                  style: style.copyWith(
-                    fontSize: number,
-                    height: 1,
-                    fontWeight: FontWeight.w500,
+          // One occasion a line; several take turns.
+          final lines = [
+            for (final l in (v['banner'] ?? '').split('\n'))
+              if (l.trim().isNotEmpty) l.trim(),
+          ];
+          if (lines.isEmpty) return const SizedBox.shrink();
+          // A line's own picture, or the one picture for all of them.
+          final images = (v['banner_image'] ?? '').split('\n');
+          Widget one(int i) {
+            final words = lines[i];
+            final style = scope.bodyText.copyWith(
+              fontSize: m.name * 1.5,
+              fontWeight: FontWeight.w600,
+            );
+            final size = style.fontSize!;
+            final image = switch ((images.length == 1
+                    ? images.first
+                    : i < images.length
+                    ? images[i]
+                    : '')
+                .trim()) {
+              '' => null,
+              final u => u,
+            };
+            // The number as large as a top strip's temperature.
+            final number = topStripHeight(MediaQuery.sizeOf(context)) * .62;
+            final height = math.max(size * 2.8, number * 1.25);
+            final icon = (v['banner_icon'] ?? '').trim();
+            final flush = config['show_header'] == false;
+            final row = Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                if (image != null)
+                  SizedBox(width: height * .95)
+                else if (icon.isNotEmpty) ...[
+                  MdiIcon(
+                    name: icon,
+                    size: size * 1.2,
+                    color: cardColor(t, v['banner_icon_color']) ?? t.text,
+                    fallback: Icons.event,
                   ),
-                ),
-                SizedBox(width: size * .35),
-                Expanded(
-                  child: Text(
-                    n[2]!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: style.copyWith(height: 1),
-                  ),
-                ),
-              ] else
-                Expanded(
-                  child: Text(
-                    words,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: style.copyWith(height: 1),
-                  ),
-                ),
-            ],
-          );
-          return Padding(
-            padding: EdgeInsets.only(top: m.gap),
-            child: image == null
-                ? row
-                : SizedBox(
-                    height: height,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        // First in the card, it reaches into the card's
-                        // corner, whose rounding the card's clip gives it.
-                        Positioned(
-                          left: flush ? -m.inset : 0,
-                          top: flush ? -(m.inset + m.gap) : 0,
-                          bottom: 0,
-                          // Square, so a square picture shows whole.
-                          width: height + (flush ? m.inset : 0),
-                          child: ShaderMask(
-                            blendMode: BlendMode.dstIn,
-                            shaderCallback: (r) => const LinearGradient(
-                              colors: [
-                                Colors.white,
-                                Colors.white,
-                                Colors.transparent,
-                              ],
-                              stops: [0, .5, 1],
-                            ).createShader(r),
-                            child: CardPicture(
-                              url: image,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
-                            ),
-                          ),
-                        ),
-                        Positioned.fill(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: row,
-                          ),
-                        ),
-                      ],
+                  SizedBox(width: m.gap),
+                ],
+                // A leading number ("17 days until Christmas") reads from
+                // across the room much larger than the words after it.
+                if (RegExp(r'^(\d+)\s+(.*)$').firstMatch(words)
+                    case final n?) ...[
+                  Text(
+                    n[1]!,
+                    style: style.copyWith(
+                      fontSize: number,
+                      height: 1,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-          );
+                  SizedBox(width: size * .35),
+                  Expanded(
+                    child: Text(
+                      n[2]!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style.copyWith(height: 1),
+                    ),
+                  ),
+                ] else
+                  Expanded(
+                    child: Text(
+                      words,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style.copyWith(height: 1),
+                    ),
+                  ),
+              ],
+            );
+            return Padding(
+              padding: EdgeInsets.only(top: m.gap),
+              child: image == null
+                  ? row
+                  : SizedBox(
+                      height: height,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // First in the card, it reaches into the card's
+                          // corner, whose rounding the card's clip gives it.
+                          Positioned(
+                            left: flush ? -m.inset : 0,
+                            top: flush ? -(m.inset + m.gap) : 0,
+                            bottom: 0,
+                            // Square, so a square picture shows whole.
+                            width: height + (flush ? m.inset : 0),
+                            child: ShaderMask(
+                              blendMode: BlendMode.dstIn,
+                              shaderCallback: (r) => const LinearGradient(
+                                colors: [
+                                  Colors.white,
+                                  Colors.white,
+                                  Colors.transparent,
+                                ],
+                                stops: [0, .5, 1],
+                              ).createShader(r),
+                              child: CardPicture(
+                                url: image,
+                                errorBuilder: (_, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: row,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            );
+          }
+
+          return _BannerTurns(count: lines.length, builder: one);
         },
       );
     }
