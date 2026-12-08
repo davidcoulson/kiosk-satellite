@@ -2507,7 +2507,7 @@ void main() {
       expect(find.text('Humidity 55%'), findsNothing);
       expect(socket.watched, containsAll(['sensor.aqi', 'sensor.uv']));
 
-      // After noon the days start tomorrow, since today's are above them.
+      // The days start tomorrow, since today's are above them.
       // A fresh entity, so the card opens its own forecast subscription.
       manager.entities.applyCompressed({
         'a': {
@@ -2538,10 +2538,8 @@ void main() {
         ],
       });
       await tester.pump();
-      expect(
-        find.text('50°C'),
-        now.hour >= 12 ? findsOneWidget : findsNWidgets(2),
-      );
+      expect(find.text('50°C'), findsOneWidget);
+      expect(find.text('51°C'), findsOneWidget);
     });
 
     testWidgets('a Calendar card shows the next event, today or the week', (

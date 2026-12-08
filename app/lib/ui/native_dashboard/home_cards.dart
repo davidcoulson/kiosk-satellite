@@ -389,14 +389,11 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
 
     // As many hours or days as fit across the card.
     final column = m.name * 3.4;
-    // After noon today's numbers are the ones above, so the days start
-    // tomorrow.
-    final clock = DateTime.now();
+    // Today's numbers are the ones above, so the days start tomorrow.
     final skipToday =
         !hourly &&
-        clock.hour >= 12 &&
         forecast.isNotEmpty &&
-        DateUtils.isSameDay(forecast.first.at, clock);
+        DateUtils.isSameDay(forecast.first.at, DateTime.now());
     final strip = room == CardRoom.large && forecast.isNotEmpty
         ? forecast
               .skip(skipToday ? 1 : 0)
