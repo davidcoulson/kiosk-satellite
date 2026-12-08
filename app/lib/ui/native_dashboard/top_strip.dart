@@ -20,13 +20,22 @@ double topStripHeight(Size size) => size.height * .12;
 /// date on the left and the weather now on the right, as plain text on
 /// the panel's background, with the middle left for notices.
 class TopStrip extends StatefulWidget {
-  const TopStrip({super.key, required this.scope, this.weather, this.alarm});
+  const TopStrip({
+    super.key,
+    required this.scope,
+    this.weather,
+    this.alarm,
+    this.alarmSize = .65,
+  });
 
   final CardScope scope;
   final String? weather;
 
   /// An alarm panel whose state shows as a shield at the far right.
   final String? alarm;
+
+  /// The alarm badge's height as a share of the strip's (`alarm_size`).
+  final double alarmSize;
 
   @override
   State<TopStrip> createState() => _TopStripState();
@@ -136,8 +145,12 @@ class _TopStripState extends State<TopStrip> {
                 },
               ),
             if (widget.alarm case final alarm?) ...[
-              SizedBox(width: m.inset * 1.5),
-              _AlarmShield(scope: scope, entity: alarm, size: height * .5),
+              SizedBox(width: m.inset * 2),
+              _AlarmShield(
+                scope: scope,
+                entity: alarm,
+                size: height * widget.alarmSize,
+              ),
             ],
           ],
         ),

@@ -352,6 +352,10 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                               final String a => a,
                               _ => null,
                             },
+                            alarmSize: switch (strip['alarm_size']) {
+                              final num k => k.toDouble().clamp(.3, .9),
+                              _ => .65,
+                            },
                           ),
                         Expanded(
                           child: editor != null
