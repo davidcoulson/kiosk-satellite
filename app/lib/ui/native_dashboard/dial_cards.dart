@@ -431,7 +431,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
         if (modes.isEmpty) continue;
         if (!buttons) {
           rows.add(
-            _ModeDropdown(
+            ModeDropdown(
               scope: scope,
               modes: modes,
               current: s?.state,
@@ -485,7 +485,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
       // A dropdown, or past six modes buttons would not fit.
       if (!buttons || modes.length > 6) {
         rows.add(
-          _ModeDropdown(
+          ModeDropdown(
             scope: scope,
             modes: modes,
             current: current is String ? current : null,
@@ -953,8 +953,11 @@ String? _swingIcon(String m) => switch (m.toLowerCase()) {
 
 /// A climate mode feature as a dropdown, as Home Assistant's select: the
 /// feature's name over the mode now, which opens the list of the others.
-class _ModeDropdown extends StatelessWidget {
-  const _ModeDropdown({
+/// With no [title], the mode alone in a row as tall as a feature's, as a
+/// tile's Select options feature shows an input select's option.
+class ModeDropdown extends StatelessWidget {
+  const ModeDropdown({
+    super.key,
     required this.scope,
     required this.modes,
     required this.current,
@@ -971,7 +974,7 @@ class _ModeDropdown extends StatelessWidget {
 
   /// The feature's name, such as "Swing mode", and its icon, shown while
   /// the mode now has none of its own.
-  final String title;
+  final String? title;
   final String featureIcon;
 
   final CardScope scope;
@@ -985,36 +988,30 @@ class _ModeDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = scope.theme, ctl = t.controls, m = scope.metrics;
     // Taller than a row of buttons, for the feature's name over its mode.
-    final size = Size(double.infinity, m.featureHeight * 1.3);
+    final size = Size(
+      double.infinity,
+      m.featureHeight * (title == null ? 1 : 1.3),
+    );
     return SizedBox(
       height: size.height,
-      child: PopupMenuButton<String>(
-        enabled: enabled,
-        onSelected: onPick,
-        itemBuilder: (context) => [
-          for (final mode in modes)
-            CheckedPopupMenuItem(
-              value: mode,
-              checked: mode == current,
-              child: Row(
-                children: [
-                  if (icon?.call(mode) case final name?) ...[
-                    MdiIcon(
-                      name: name,
-                      size: 20,
-                      color: t.muted,
-                      fallback: Icons.circle_outlined,
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                  Flexible(child: Text(label(mode))),
-                ],
-              ),
-            ),
-        ],
-        child: Material(
-          color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
-          shape: ctl.shape(Size(200, size.height)),
+      child: Material(
+        color: ctl.fill == const Color(0x00000000) ? t.box : ctl.fill,
+        shape: ctl.shape(Size(200, size.height)),
+        child: InkWell(
+          customBorder: ctl.shape(Size(200, size.height)),
+          onTap: enabled
+              ? () async {
+                  final picked = await showSkinMenu(
+                    context,
+                    scope,
+                    options: modes,
+                    current: current,
+                    label: label,
+                    icon: icon,
+                  );
+                  if (picked != null) onPick(picked);
+                }
+              : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
@@ -1033,13 +1030,15 @@ class _ModeDropdown extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: scope.secondaryText.copyWith(height: 1.2),
-                      ),
-                      const SizedBox(height: 3),
+                      if (title case final title?) ...[
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: scope.secondaryText.copyWith(height: 1.2),
+                        ),
+                        const SizedBox(height: 3),
+                      ],
                       Text(
                         current == null ? '' : label(current!),
                         maxLines: 1,

@@ -44884,6 +44884,76 @@
       ]
     }
   },
+  "nativeDashboardsReplaceFromFile": "Reemplazar desde un archivo",
+  "@nativeDashboardsReplaceFromFile": {
+    "context": "Settings:Native Dashboards",
+    "description": "Menu item of a dashboard: replaces its views, cards and docks with a file Export as file wrote, keeping its name and link.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsReplaceTitle": "¿Reemplazar {name}?",
+  "@nativeDashboardsReplaceTitle": {
+    "context": "Settings:Native Dashboards",
+    "description": "Title of the confirmation before a file replaces a dashboard. {name} is its name.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsReplaceText": "Las vistas, tarjetas y docks del archivo reemplazan los de este panel. Su nombre y su enlace se mantienen, así que conserva su lugar como panel de inicio, en la rotación de vistas y en Compass.",
+  "@nativeDashboardsReplaceText": {
+    "context": "Settings:Native Dashboards",
+    "description": "Text of the confirmation before a file replaces a dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsReplace": "Reemplazar",
+  "@nativeDashboardsReplace": {
+    "context": "Settings:Native Dashboards",
+    "description": "Button of the confirmation that replaces a dashboard with a file.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsReplaced": "Panel reemplazado",
+  "@nativeDashboardsReplaced": {
+    "context": "Settings:Native Dashboards",
+    "description": "Message after a file replaced a native dashboard.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsDeleteTitle": "¿Eliminar {name}?",
   "@nativeDashboardsDeleteTitle": {
     "context": "Settings:Native Dashboards",
@@ -46773,6 +46843,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowEntityPicture": "Mostrar imagen de la entidad",
+  "@nativeDashboardsShowEntityPicture": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Tile card, a Badges card and one badge: shows the entity's picture, such as a person's photo, in place of its icon, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsShowState": "Mostrar estado",
   "@nativeDashboardsShowState": {
     "context": "Native Dashboards:Editor",
@@ -47532,6 +47615,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsSelectOptions": "Opciones de selección",
+  "@nativeDashboardsSelectOptions": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a dropdown that picks one of an input select's options, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsHvacModes": "Modos de climatización",
   "@nativeDashboardsHvacModes": {
     "context": "Native Dashboards:Editor",
@@ -47818,6 +47914,19 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsBadge": "Insignia",
+  "@nativeDashboardsBadge": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the settings of one badge of a Badges card, opened from the card's Entities list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsColumns": "Columnas",
   "@nativeDashboardsColumns": {
     "context": "Native Dashboards:Editor",
@@ -48005,18 +48114,18 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsViewport": "Área de visualización",
+  "nativeDashboardsViewport": "Viewport",
   "@nativeDashboardsViewport": {
     "context": "Native Dashboards:Editor",
     "description": "Name before the remote admin editor's screen size dropdown, such as Viewport: This kiosk or Viewport: Echo Show 5. The dashboard is drawn at that size.",
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowClock": "Mostrar reloj",
+  "nativeDashboardsShowClock": "Show clock",
   "@nativeDashboardsShowClock": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.",
@@ -48025,11 +48134,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowWeather": "Mostrar tiempo",
+  "nativeDashboardsShowWeather": "Show weather",
   "@nativeDashboardsShowWeather": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows the weather now, its icon beside the time.",
@@ -48038,11 +48147,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowForecast": "Mostrar pronóstico",
+  "nativeDashboardsShowForecast": "Show forecast",
   "@nativeDashboardsShowForecast": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows a row for each day ahead.",
@@ -48051,11 +48160,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsDigitalClock": "Reloj digital",
+  "nativeDashboardsDigitalClock": "Digital clock",
   "@nativeDashboardsDigitalClock": {
     "context": "Native Dashboards:Editor",
     "description": "Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.",
@@ -48064,11 +48173,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsDigitalClockHint": "La hora en números grandes",
+  "nativeDashboardsDigitalClockHint": "The time in large numbers",
   "@nativeDashboardsDigitalClockHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Digital clock card shows, under its name in the Add card picker.",
@@ -48077,11 +48186,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsClockSize": "Tamaño del reloj",
+  "nativeDashboardsClockSize": "Clock size",
   "@nativeDashboardsClockSize": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Digital clock card: how large the time is, Small, Medium or Large.",
@@ -48090,11 +48199,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsSmall": "Pequeño",
+  "nativeDashboardsSmall": "Small",
   "@nativeDashboardsSmall": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -48103,11 +48212,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsMedium": "Mediano",
+  "nativeDashboardsMedium": "Medium",
   "@nativeDashboardsMedium": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -48116,11 +48225,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsLarge": "Grande",
+  "nativeDashboardsLarge": "Large",
   "@nativeDashboardsLarge": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -48129,11 +48238,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsMiniMediaPlayer": "Minirreproductor multimedia",
+  "nativeDashboardsMiniMediaPlayer": "Mini media player",
   "@nativeDashboardsMiniMediaPlayer": {
     "context": "Native Dashboards:Editor",
     "description": "Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.",
@@ -48142,11 +48251,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsMiniMediaPlayerHint": "Lo que reproduce este kiosko, con sus controles",
+  "nativeDashboardsMiniMediaPlayerHint": "What this kiosk plays, with its controls",
   "@nativeDashboardsMiniMediaPlayerHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Mini media player card shows, under its name in the Add card picker.",
@@ -48155,11 +48264,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsLibraryButton": "Botón de la biblioteca musical",
+  "nativeDashboardsLibraryButton": "Music Library button",
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
@@ -48168,11 +48277,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsFitContent": "Ajustar al contenido",
+  "nativeDashboardsFitContent": "Fit to content",
   "@nativeDashboardsFitContent": {
     "context": "Native Dashboards:Editor",
     "description": "Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.",
@@ -48181,11 +48290,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsPerformAction": "Realizar acción",
+  "nativeDashboardsPerformAction": "Perform action",
   "@nativeDashboardsPerformAction": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.",
@@ -48194,11 +48303,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsNavigate": "Navegar",
+  "nativeDashboardsNavigate": "Navigate",
   "@nativeDashboardsNavigate": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.",
@@ -48207,11 +48316,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsActionData": "Datos (opcional)",
+  "nativeDashboardsActionData": "Data (optional)",
   "@nativeDashboardsActionData": {
     "context": "Native Dashboards:Editor",
     "description": "Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.",
@@ -48220,11 +48329,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsActionDataInvalid": "Los datos deben ser un objeto JSON.",
+  "nativeDashboardsActionDataInvalid": "Data must be a JSON object.",
   "@nativeDashboardsActionDataInvalid": {
     "context": "Native Dashboards:Editor",
     "description": "Error under the Data field of a card's Perform action when what is typed is not a JSON object.",
@@ -48233,11 +48342,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsFleetShared": "Compartidos con la flota. Los cambios se guardan primero en el líder de la flota.",
+  "nativeDashboardsFleetShared": "Shared with the fleet. Changes are saved on the fleet leader first.",
   "@nativeDashboardsFleetShared": {
     "context": "Settings:Native Dashboards",
     "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
@@ -48248,11 +48357,11 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsFleetUnreachable": "Los paneles de la flota no se pueden cambiar mientras no se pueda acceder a {leader}.",
+  "nativeDashboardsFleetUnreachable": "Fleet dashboards cannot be changed while {leader} cannot be reached.",
   "@nativeDashboardsFleetUnreachable": {
     "context": "Settings:Native Dashboards",
     "description": "Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.",
@@ -48263,7 +48372,7 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -48272,7 +48381,7 @@
       }
     }
   },
-  "nativeDashboardsFleetChanged": "Este panel se cambió en otro lugar mientras lo editabas. Tus cambios no se guardaron.",
+  "nativeDashboardsFleetChanged": "This dashboard was changed elsewhere while you were editing it. Your changes were not saved.",
   "@nativeDashboardsFleetChanged": {
     "context": "Settings:Native Dashboards",
     "description": "Error when a native dashboard was changed on another kiosk or in the remote admin while it was being edited.",
@@ -48283,11 +48392,11 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsFleetRefused": "Este kiosko ya no puede cambiar los paneles de la flota en {leader}.",
+  "nativeDashboardsFleetRefused": "This kiosk can no longer change the fleet's dashboards on {leader}.",
   "@nativeDashboardsFleetRefused": {
     "context": "Settings:Native Dashboards",
     "description": "Error when the fleet leader refuses a kiosk's dashboard change, as after the kiosk was removed from the fleet. {leader} is the leader's name.",
@@ -48298,7 +48407,7 @@
       ],
       "remoteAdmin": [
         "Native Dashboards",
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -48307,7 +48416,7 @@
       }
     }
   },
-  "nativeDashboardsMoveToPrevious": "Mover al anterior",
+  "nativeDashboardsMoveToPrevious": "Move to previous",
   "@nativeDashboardsMoveToPrevious": {
     "context": "Native Dashboards:Editor",
     "description": "Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.",
@@ -48316,11 +48425,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsMoveToNext": "Mover al siguiente",
+  "nativeDashboardsMoveToNext": "Move to next",
   "@nativeDashboardsMoveToNext": {
     "context": "Native Dashboards:Editor",
     "description": "Button on a picked card in edit mode: moves it after the card or slot that follows it, which may be beside it rather than below it.",
@@ -48329,11 +48438,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsKioskAction": "Acción de Kiosk Satellite",
+  "nativeDashboardsKioskAction": "Kiosk Satellite action",
   "@nativeDashboardsKioskAction": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that runs one of the actions gestures run, such as opening the calendar or starting the screensaver.",
@@ -48342,11 +48451,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsDefaultAction": "Predeterminado ({action})",
+  "nativeDashboardsDefaultAction": "Default ({action})",
   "@nativeDashboardsDefaultAction": {
     "context": "Native Dashboards:Editor",
     "description": "The Default choice of a card's Tap or Hold action, with what it does for this card and its entity, such as Default (Toggle) or Default (More info). {action} is that action's name.",
@@ -48355,7 +48464,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -48364,7 +48473,7 @@
       }
     }
   },
-  "nativeDashboardsActionRun": "Ejecutar",
+  "nativeDashboardsActionRun": "Run",
   "@nativeDashboardsActionRun": {
     "context": "Native Dashboards:Editor",
     "description": "What a tap on a card does by default for a script or a scene, shown as Default (Run).",
@@ -48373,11 +48482,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsActionPress": "Pulsar",
+  "nativeDashboardsActionPress": "Press",
   "@nativeDashboardsActionPress": {
     "context": "Native Dashboards:Editor",
     "description": "What a tap on a card does by default for a button entity, shown as Default (Press).",
@@ -48386,11 +48495,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsCardBackground": "Color de fondo",
+  "nativeDashboardsCardBackground": "Background color",
   "@nativeDashboardsCardBackground": {
     "context": "Native Dashboards:Editor",
     "description": "Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.",
@@ -48399,7 +48508,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -48481,7 +48590,7 @@
       ]
     }
   },
-  "nativeDashboardsCoverOpens": "Se abre",
+  "nativeDashboardsCoverOpens": "Opens",
   "@nativeDashboardsCoverOpens": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.",
@@ -48490,11 +48599,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsOpensLeft": "Hacia la izquierda",
+  "nativeDashboardsOpensLeft": "To the left",
   "@nativeDashboardsOpensLeft": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: one panel that gathers to the left.",
@@ -48503,11 +48612,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsOpensRight": "Hacia la derecha",
+  "nativeDashboardsOpensRight": "To the right",
   "@nativeDashboardsOpensRight": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: one panel that gathers to the right.",
@@ -48516,11 +48625,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsOpensBoth": "Hacia ambos lados",
+  "nativeDashboardsOpensBoth": "To both sides",
   "@nativeDashboardsOpensBoth": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: two panels that part in the middle, as curtains.",
@@ -48529,11 +48638,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsOpensUp": "Hacia arriba",
+  "nativeDashboardsOpensUp": "Upward",
   "@nativeDashboardsOpensUp": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: it rolls up, as a blind.",
@@ -48542,11 +48651,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsOpensDown": "Hacia abajo",
+  "nativeDashboardsOpensDown": "Downward",
   "@nativeDashboardsOpensDown": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: it goes down to open, as a top-down blind.",
@@ -48555,40 +48664,40 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsCreatedOn": "Creado en",
+  "nativeDashboardsCreatedOn": "Created on",
   "@nativeDashboardsCreatedOn": {
     "context": "Native Dashboards:Editor",
     "description": "In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.",
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsSizeHint": "Los tamaños están en píxeles lógicos, los píxeles de la pantalla divididos por su escala.",
+  "nativeDashboardsSizeHint": "Sizes are in logical pixels, the screen's pixels divided by its scale.",
   "@nativeDashboardsSizeHint": {
     "context": "Native Dashboards:Editor",
     "description": "Under the Width and Height fields of the remote editor's Custom viewport size.",
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsSizeThisKiosk": "Este kiosko mide {size} ({pixels}).",
+  "nativeDashboardsSizeThisKiosk": "This kiosk is {size} ({pixels}).",
   "@nativeDashboardsSizeThisKiosk": {
     "context": "Native Dashboards:Editor",
     "description": "Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.",
     "x-locations": {
       "device": [],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     },
     "placeholders": {
@@ -48602,7 +48711,7 @@
       }
     }
   },
-  "nativeDashboardsDiscardTitle": "¿Descartar los cambios?",
+  "nativeDashboardsDiscardTitle": "Discard changes?",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",
     "description": "Title of the dialog that confirms discarding every change made in the native dashboard editor.",
@@ -48611,11 +48720,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsDiscardRevertMessage": "Revierte todos los cambios hechos al panel en esta sesión de edición.",
+  "nativeDashboardsDiscardRevertMessage": "Reverts all changes done to the dashboard on this edit session.",
   "@nativeDashboardsDiscardRevertMessage": {
     "context": "Native Dashboards:Editor",
     "description": "Message of the dialog that confirms discarding every change made in the native dashboard editor.",
@@ -48624,11 +48733,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsDiscard": "Descartar",
+  "nativeDashboardsDiscard": "Discard",
   "@nativeDashboardsDiscard": {
     "context": "Native Dashboards:Editor",
     "description": "The confirming button of the dialog that discards every change made in the native dashboard editor.",
@@ -48637,11 +48746,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowProtocol": "Mostrar protocolo",
+  "nativeDashboardsShowProtocol": "Show protocol",
   "@nativeDashboardsShowProtocol": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.",
@@ -48650,11 +48759,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsSnapshot": "Captura",
+  "nativeDashboardsSnapshot": "Snapshot",
   "@nativeDashboardsSnapshot": {
     "context": "Native Dashboards:Editor",
     "description": "Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.",
@@ -48663,11 +48772,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowFullScreenButton": "Mostrar botón de pantalla completa",
+  "nativeDashboardsShowFullScreenButton": "Show full screen button",
   "@nativeDashboardsShowFullScreenButton": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Camera card's settings, on by default: shows a button on the card that opens the camera full screen in the camera view.",
@@ -48676,7 +48785,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -48690,17 +48799,17 @@
       ]
     }
   },
-  "nativeDashboardsDiscardChangedElsewhere": "Descartar no está disponible porque este panel también se cambió en otro lugar durante esta sesión de edición.",
+  "nativeDashboardsDiscardChangedElsewhere": "Discard is not available because this dashboard was also changed elsewhere during this edit session.",
   "@nativeDashboardsDiscardChangedElsewhere": {
     "context": "Native Dashboards:Editor",
     "description": "Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.",
     "x-locations": {
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowArtworkBackground": "Mostrar la carátula como fondo",
+  "nativeDashboardsShowArtworkBackground": "Show artwork as background",
   "@nativeDashboardsShowArtworkBackground": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.",
@@ -48709,7 +48818,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
@@ -48787,11 +48896,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsMarkdownHint": "Texto con Markdown y plantillas de Home Assistant.",
+  "nativeDashboardsMarkdownHint": "Text with Markdown and Home Assistant templates.",
   "@nativeDashboardsMarkdownHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Markdown card shows, under its name in the native dashboard card picker.",
@@ -48800,11 +48909,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsTemplateCard": "Plantilla",
+  "nativeDashboardsTemplateCard": "Template",
   "@nativeDashboardsTemplateCard": {
     "context": "Native Dashboards:Editor",
     "description": "The name of the Template card in the native dashboard card picker and its settings title: a card whose icon and lines come from Home Assistant templates, as the Mushroom template card. Use the word Home Assistant uses for templates.",
@@ -48813,11 +48922,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsTemplateCardHint": "Un icono y dos líneas a partir de plantillas de Home Assistant.",
+  "nativeDashboardsTemplateCardHint": "An icon and two lines from Home Assistant templates.",
   "@nativeDashboardsTemplateCardHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Template card shows, under its name in the native dashboard card picker.",
@@ -48826,11 +48935,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsContent": "Contenido",
+  "nativeDashboardsContent": "Content",
   "@nativeDashboardsContent": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Markdown card's settings: the text the card shows, in Markdown with Home Assistant templates.",
@@ -48839,11 +48948,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsPrimaryInfo": "Información principal",
+  "nativeDashboardsPrimaryInfo": "Primary info",
   "@nativeDashboardsPrimaryInfo": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the template for the card's first, larger line. Pairs with Secondary info.",
@@ -48852,11 +48961,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsBadgeIcon": "Icono de la insignia",
+  "nativeDashboardsBadgeIcon": "Badge icon",
   "@nativeDashboardsBadgeIcon": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the icon of the small badge on the corner of the card's icon.",
@@ -48865,11 +48974,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsBadgeColor": "Color de la insignia",
+  "nativeDashboardsBadgeColor": "Badge color",
   "@nativeDashboardsBadgeColor": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the color of the small badge on the corner of the card's icon.",
@@ -48878,11 +48987,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsShowCardBackground": "Mostrar fondo de la tarjeta",
+  "nativeDashboardsShowCardBackground": "Show card background",
   "@nativeDashboardsShowCardBackground": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in the Markdown card's settings, on by default. Off, the text shows on the dashboard with no card behind it.",
@@ -48891,11 +49000,11 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },
-  "nativeDashboardsWrapSecondaryInfo": "Ajustar la información secundaria",
+  "nativeDashboardsWrapSecondaryInfo": "Wrap secondary info",
   "@nativeDashboardsWrapSecondaryInfo": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in the Template card's settings: lets the second line run over several lines instead of being cut short.",
@@ -48904,7 +49013,7 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": [
-        "Native dashboard editor"
+        "Native Dashboards"
       ]
     }
   },

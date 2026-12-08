@@ -96,6 +96,10 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 
 **Look** is the dashboard's skin by default, or one of the cards' own: Graphite, Midnight, Paper, Ember, Ocean, Forest and High contrast; Automatic (Midnight in the dark theme, Paper in the light one); the seasonal Thanksgiving, Christmas, Winter, New Year and Birthday, with moving art behind the controls and a dressed-up dial; and US holidays, which picks the seasonal look by the date and is Automatic the rest of the year. **Birthdays** takes dates as `MM-DD` on which the card wears Birthday. The art stands still when the device asks for less motion. Birthdays stay home when a dashboard is exported without entity IDs.
 
+An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.
+
+An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
+
 ### Colors
 
 Most cards have a **Card background** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
@@ -103,6 +107,18 @@ Most cards have a **Card background** and many have an **Icon color**. Tap the c
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper.
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too.
+
+### Badges
+
+A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
+
+Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
+
+- **General** sets its entity, name, icon and icon color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own.
+- **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
+- **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
+
+The editor shows every badge, its conditions met or not.
 
 ### Gauges
 
@@ -188,7 +204,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. |
 | Toggle | Turns the entity on or off. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |
@@ -245,6 +261,18 @@ The file also names the skin the dashboard was made with and the plugins its car
 - **Pick from this home** fills its cards with your own entities, as [Start from template](#creating-a-dashboard) does: a light card gets one of your lights, a temperature card one of your temperature sensors. Two cards that showed the same entity show the same one again. Two light cards get two different lights. Cards whose kind of entity this home does not have are left out. The result is a starting point to adjust in the editor.
 
 A file without entity IDs is always filled from this home. Either way the import asks for a name. It then names any plugin the dashboard needs that is not installed. When the skin it was made with is installed and another is worn, it offers to switch.
+
+### Replacing a dashboard from a file
+
+**Replace from file** in a dashboard's menu, on the kiosk and in the remote admin, loads a file into a dashboard that already exists. Use it to keep a dashboard's file in Git or another folder, change it there and load it back. The file's views, cards and docks replace the dashboard's own. The dashboard keeps its name, its `ks://dashboard/` link and the size the editor opens at, so it stays the start dashboard and keeps its place in view rotation and Compass. It asks before replacing anything, and **Use them** and **Pick from this home** work as they do for **Import from file**.
+
+The admin API's `dashboardImport` command does the same with the dashboard's `id`:
+
+```json
+{"file": {...}, "id": "kitchen", "entityIds": true}
+```
+
+In a fleet that shares native dashboards, the new dashboard is saved on the fleet leader like any other change.
 
 ### In a configuration backup
 

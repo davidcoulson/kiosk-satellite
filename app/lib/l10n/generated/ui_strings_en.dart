@@ -11852,6 +11852,24 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsLinkCopied => 'Link copied';
 
   @override
+  String get nativeDashboardsReplaceFromFile => 'Replace from file';
+
+  @override
+  String nativeDashboardsReplaceTitle(String name) {
+    return 'Replace $name?';
+  }
+
+  @override
+  String get nativeDashboardsReplaceText =>
+      'The file\'s views, cards and docks take the place of this dashboard\'s. Its name and link stay, so it keeps its place as the start dashboard, in view rotation and in Compass.';
+
+  @override
+  String get nativeDashboardsReplace => 'Replace';
+
+  @override
+  String get nativeDashboardsReplaced => 'Dashboard replaced';
+
+  @override
   String nativeDashboardsDeleteTitle(String name) {
     return 'Delete $name?';
   }
@@ -12352,6 +12370,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsInfoLastChanged => 'Last changed';
 
   @override
+  String get nativeDashboardsShowEntityPicture => 'Show entity picture';
+
+  @override
   String get nativeDashboardsShowState => 'Show state';
 
   @override
@@ -12563,6 +12584,9 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsCoverOpenClose => 'Cover open and close';
 
   @override
+  String get nativeDashboardsSelectOptions => 'Select options';
+
+  @override
   String get nativeDashboardsHvacModes => 'HVAC modes';
 
   @override
@@ -12645,6 +12669,9 @@ class UiStringsEn extends UiStrings {
   @override
   String get nativeDashboardsBadgesHint =>
       'Small chips with entities\' icons and states, made for a header.';
+
+  @override
+  String get nativeDashboardsBadge => 'Badge';
 
   @override
   String get nativeDashboardsColumns => 'Columns';

@@ -20751,6 +20751,36 @@ abstract class UiStrings {
   /// **'Link copied'**
   String get nativeDashboardsLinkCopied;
 
+  /// Menu item of a dashboard: replaces its views, cards and docks with a file Export as file wrote, keeping its name and link.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace from file'**
+  String get nativeDashboardsReplaceFromFile;
+
+  /// Title of the confirmation before a file replaces a dashboard. {name} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {name}?'**
+  String nativeDashboardsReplaceTitle(String name);
+
+  /// Text of the confirmation before a file replaces a dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The file\'s views, cards and docks take the place of this dashboard\'s. Its name and link stay, so it keeps its place as the start dashboard, in view rotation and in Compass.'**
+  String get nativeDashboardsReplaceText;
+
+  /// Button of the confirmation that replaces a dashboard with a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get nativeDashboardsReplace;
+
+  /// Message after a file replaced a native dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard replaced'**
+  String get nativeDashboardsReplaced;
+
   /// Title of the confirmation before deleting a dashboard. {name} is its name.
   ///
   /// In en, this message translates to:
@@ -21711,6 +21741,12 @@ abstract class UiStrings {
   /// **'Last changed'**
   String get nativeDashboardsInfoLastChanged;
 
+  /// Setting of a Tile card, a Badges card and one badge: shows the entity's picture, such as a person's photo, in place of its icon, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show entity picture'**
+  String get nativeDashboardsShowEntityPicture;
+
   /// Switch of a Button or Camera card: show the entity's state.
   ///
   /// In en, this message translates to:
@@ -22125,6 +22161,12 @@ abstract class UiStrings {
   /// **'Cover open and close'**
   String get nativeDashboardsCoverOpenClose;
 
+  /// Tile feature: a dropdown that picks one of an input select's options, as Home Assistant calls it.
+  ///
+  /// In en, this message translates to:
+  /// **'Select options'**
+  String get nativeDashboardsSelectOptions;
+
   /// Thermostat feature: a button per mode, as Home Assistant calls it.
   ///
   /// In en, this message translates to:
@@ -22280,6 +22322,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Small chips with entities\' icons and states, made for a header.'**
   String get nativeDashboardsBadgesHint;
+
+  /// Title of the settings of one badge of a Badges card, opened from the card's Entities list.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get nativeDashboardsBadge;
 
   /// Setting of a Glance card: how many entities show side by side on a line.
   ///

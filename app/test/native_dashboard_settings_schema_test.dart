@@ -707,4 +707,124 @@ void main() {
     }, h24: false);
     expect(row(groups, 'tap_action').value, 'custom');
   });
+
+  testWidgets('a badge opens settings of its own', (tester) async {
+    final context = await contextOf(tester);
+    final card = {
+      'type': 'badges',
+      'show_name': true,
+      'entities': [
+        {'entity': 'cover.garage'},
+        {'entity': 'sensor.nws', 'name': 'Alerts'},
+      ],
+    };
+    // The card's entities open a badge's settings, and the card takes a
+    // tap and a hold action for all its badges.
+    var groups = cardSettings(context, card, h24: false);
+    expect(row(groups, 'entities').opens, isTrue);
+    expect(row(groups, 'entities').toJson()['opens'], isTrue);
+    expect(row(groups, 'tap_action').options.first.$2, contains('More info'));
+    expect(row(groups, 'hold_action').options.first.$2, contains('Nothing'));
+
+    groups = badgeSettings(context, card, 1);
+    expect(groups.map((g) => g.key), ['general', 'actions', 'visibility']);
+    expect(row(groups, 'name').value, 'Alerts');
+    // Each change gives the card with that badge changed.
+    var next = row(groups, 'name').apply!('NWS');
+    expect((next['entities'] as List)[1], {
+      'entity': 'sensor.nws',
+      'name': 'NWS',
+    });
+    expect((next['entities'] as List)[0], {'entity': 'cover.garage'});
+    expect(next['show_name'], isTrue);
+    // A show switch follows the card until the badge differs from it.
+    expect(row(groups, 'show_name').value, isTrue);
+    next = row(groups, 'show_name').apply!(false);
+    expect(((next['entities'] as List)[1] as Map)['show_name'], isFalse);
+    next = row(badgeSettings(context, next, 1), 'show_name').apply!(true);
+    expect(
+      ((next['entities'] as List)[1] as Map).containsKey('show_name'),
+      isFalse,
+    );
+    // Its own tap action, under Default, which runs the card's.
+    expect(row(groups, 'tap_action').options.first.$2, contains('More info'));
+    next = row(groups, 'tap_action').apply!('perform-action');
+    expect(((next['entities'] as List)[1] as Map)['tap_action'], {
+      'action': 'perform-action',
+    });
+    next = row(badgeSettings(context, next, 1), 'tap_action:action').apply!(
+      'script.open_garage',
+    );
+    expect(((next['entities'] as List)[1] as Map)['tap_action'], {
+      'action': 'perform-action',
+      'perform_action': 'script.open_garage',
+    });
+    // Its conditions.
+    final shows = [
+      {'condition': 'state', 'entity': 'cover.garage', 'state': 'open'},
+    ];
+    next = row(badgeSettings(context, card, 0), 'visibility').apply!(shows);
+    expect(((next['entities'] as List)[0] as Map)['visibility'], shows);
+    // The card's own action names Default.
+    final toggles = {
+      ...card,
+      'tap_action': {'action': 'toggle'},
+    };
+    expect(
+      row(badgeSettings(context, toggles, 0), 'tap_action').options.first.$2,
+      contains('Toggle'),
+    );
+    expect(() => badgeSettings(context, card, 2), throwsRangeError);
+  });
+
+  testWidgets('a Clock and weather card and an input select tile take '
+      'what they need', (tester) async {
+    final context = await contextOf(tester);
+    var groups = cardSettings(context, {
+      'type': 'clock-weather',
+      'entity': 'weather.home',
+    }, h24: false);
+    expect(groups.map((g) => g.key), contains('actions'));
+    expect(row(groups, 'tap_action').options.first.$2, contains('More info'));
+    final next = row(groups, 'tap_action').apply!('navigate');
+    expect((next['tap_action'] as Map)['action'], 'navigate');
+
+    groups = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'input_select.dishwasher_program',
+    }, h24: false);
+    final feature = row(groups, 'feature:select-options');
+    expect(feature.title, 'Select options');
+    expect(feature.apply!(true)['features'], [
+      {'type': 'select-options'},
+    ]);
+  });
+
+  testWidgets('a person shows their photo where asked', (tester) async {
+    final context = await contextOf(tester);
+    final badges = {
+      'type': 'badges',
+      'entities': ['person.ana'],
+    };
+    var groups = cardSettings(context, badges, h24: false);
+    expect(row(groups, 'show_entity_picture').title, 'Show entity picture');
+    final on = row(groups, 'show_entity_picture').apply!(true);
+    expect(on['show_entity_picture'], isTrue);
+    // A badge follows the card until it sets its own.
+    groups = badgeSettings(context, on, 0);
+    expect(row(groups, 'show_entity_picture').value, isTrue);
+    final off = row(groups, 'show_entity_picture').apply!(false);
+    expect(
+      ((off['entities'] as List).first as Map)['show_entity_picture'],
+      isFalse,
+    );
+    groups = cardSettings(context, {
+      'type': 'tile',
+      'entity': 'person.ana',
+    }, h24: false);
+    expect(
+      row(groups, 'show_entity_picture').apply!(true)['show_entity_picture'],
+      isTrue,
+    );
+  });
 }

@@ -721,6 +721,7 @@ List<String> tileFeaturesFor(String? entity) =>
     switch (entity?.split('.').first) {
       'light' => const ['light-brightness'],
       'cover' => const ['cover-open-close'],
+      'input_select' || 'select' => const ['select-options'],
       _ => const [],
     };
 
