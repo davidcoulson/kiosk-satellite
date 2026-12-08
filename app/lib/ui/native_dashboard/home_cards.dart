@@ -56,6 +56,60 @@ Widget weatherGlyph(
         dark: t.dark,
       );
 
+/// Today's sunrise and sunset at either end of a low arc, the sun on it
+/// where it is now; at night the arc dims and the sun is left off.
+Widget? sunArc(
+  CardScope scope,
+  DateTime now,
+  String Function(DateTime) clock, {
+  double scale = 1,
+}) {
+  final t = scope.theme;
+  final sun = scope.manager.entities['sun.sun'];
+  DateTime? today(Object? v) {
+    final at = DateTime.tryParse('${v ?? ''}')?.toLocal();
+    if (at == null) return null;
+    // The next one is tomorrow's once today's has passed; a day back is
+    // within a minute or two of today's.
+    return DateUtils.isSameDay(at, now)
+        ? at
+        : at.subtract(const Duration(days: 1));
+  }
+
+  final rise = today(sun?.attributes['next_rising']);
+  final set = today(sun?.attributes['next_setting']);
+  if (rise == null || set == null || !set.isAfter(rise)) return null;
+  final up = !now.isBefore(rise) && now.isBefore(set);
+  final f = now.difference(rise).inSeconds / set.difference(rise).inSeconds;
+  final small = scope.captionText.copyWith(
+    color: t.muted,
+    fontSize: (scope.captionText.fontSize ?? 12) * scale,
+  );
+  return Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      children: [
+        Text(clock(rise), style: small),
+        const SizedBox(width: 6),
+        Expanded(
+          child: SizedBox(
+            height: 16 * scale,
+            child: CustomPaint(
+              painter: SunArcPainter(
+                up ? f.clamp(0, 1).toDouble() : null,
+                track: t.muted.withValues(alpha: up ? .55 : .3),
+                sun: const Color(0xFFFFB300),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(clock(set), style: small),
+      ],
+    ),
+  );
+}
+
 /// The sky's color for [condition], washed faintly over a Weather card:
 /// warm for sun, slate for cloud, blue for rain, indigo for a clear night.
 Color? weatherSkyTint(String? condition, {required bool night}) =>
@@ -431,10 +485,31 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
             now,
             SizedBox(height: m.gap),
           ],
+          // `sun_arc: true`: today's sunrise and sunset over the rest.
+          if (widget.card.config['sun_arc'] == true)
+            if (sunArc(
+                  scope,
+                  DateTime.now(),
+                  (d) =>
+                      (MediaQuery.alwaysUse24HourFormatOf(context)
+                              ? DateFormat.Hm()
+                              : DateFormat.jm())
+                          .format(d),
+                  scale: 1.3,
+                )
+                case final arc?) ...[
+              arc,
+              SizedBox(height: m.gap),
+            ],
           details,
           if (strip.isNotEmpty) ...[
             SizedBox(height: m.gap),
-            Container(height: 1, color: t.cardBorder),
+            // Today above, the days ahead below; plainer on a card that
+            // already says today in a top strip.
+            Container(
+              height: 1,
+              color: grow ? t.muted.withValues(alpha: .5) : t.cardBorder,
+            ),
             SizedBox(height: m.gap),
             fill(
               Row(
@@ -999,57 +1074,11 @@ class _CalendarCardState extends State<CalendarCard> {
                     height: 1,
                   ),
                 ),
-                ?_sunArc(now),
+                ?sunArc(scope, now, _clock),
               ],
             ),
           ),
       ],
-    );
-  }
-
-  /// Today's sunrise and sunset at either end of a low arc, the sun on it
-  /// where it is now; at night the arc dims and the sun is left off.
-  Widget? _sunArc(DateTime now) {
-    final scope = widget.scope, t = scope.theme;
-    final sun = scope.manager.entities['sun.sun'];
-    DateTime? today(Object? v) {
-      final at = DateTime.tryParse('${v ?? ''}')?.toLocal();
-      if (at == null) return null;
-      // The next one is tomorrow's once today's has passed; a day back is
-      // within a minute or two of today's.
-      return DateUtils.isSameDay(at, now)
-          ? at
-          : at.subtract(const Duration(days: 1));
-    }
-
-    final rise = today(sun?.attributes['next_rising']);
-    final set = today(sun?.attributes['next_setting']);
-    if (rise == null || set == null || !set.isAfter(rise)) return null;
-    final up = !now.isBefore(rise) && now.isBefore(set);
-    final f = now.difference(rise).inSeconds / set.difference(rise).inSeconds;
-    final small = scope.captionText.copyWith(color: t.muted);
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        children: [
-          Text(_clock(rise), style: small),
-          const SizedBox(width: 6),
-          Expanded(
-            child: SizedBox(
-              height: 16,
-              child: CustomPaint(
-                painter: SunArcPainter(
-                  up ? f.clamp(0, 1).toDouble() : null,
-                  track: t.muted.withValues(alpha: up ? .55 : .3),
-                  sun: const Color(0xFFFFB300),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(_clock(set), style: small),
-        ],
-      ),
     );
   }
 
@@ -1253,6 +1282,8 @@ class _CalendarCardState extends State<CalendarCard> {
           final icon = (v['banner_icon'] ?? '').trim();
           final flush = config['show_header'] == false;
           final row = Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               if (image != null)
                 SizedBox(width: height * 1.35)
@@ -1265,14 +1296,36 @@ class _CalendarCardState extends State<CalendarCard> {
                 ),
                 SizedBox(width: m.gap),
               ],
-              Expanded(
-                child: Text(
-                  words,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: style,
+              // A leading number ("17 days until Christmas") reads from
+              // across the room much larger than the words after it.
+              if (RegExp(r'^(\d+)\s+(.*)$').firstMatch(words)
+                  case final n?) ...[
+                Text(
+                  n[1]!,
+                  style: style.copyWith(
+                    fontSize: size * 2.2,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
+                SizedBox(width: size * .35),
+                Expanded(
+                  child: Text(
+                    n[2]!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.copyWith(height: 1),
+                  ),
+                ),
+              ] else
+                Expanded(
+                  child: Text(
+                    words,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.copyWith(height: 1),
+                  ),
+                ),
             ],
           );
           return Padding(
@@ -1308,7 +1361,12 @@ class _CalendarCardState extends State<CalendarCard> {
                             ),
                           ),
                         ),
-                        Positioned.fill(child: row),
+                        Positioned.fill(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: row,
+                          ),
+                        ),
                       ],
                     ),
                   ),

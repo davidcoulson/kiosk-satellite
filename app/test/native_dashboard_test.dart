@@ -2616,7 +2616,9 @@ void main() {
         }, 6),
       ], size: const Size(1280, 1400));
       await tester.pump();
-      expect(find.text('17 days until Christmas'), findsOneWidget);
+      // The leading number on its own, much larger.
+      expect(find.text('17'), findsOneWidget);
+      expect(find.text('days until Christmas'), findsOneWidget);
       expect(find.text(DateFormat.EEEE().format(DateTime.now())), findsNothing);
       expect(tester.takeException(), isNull);
     });
