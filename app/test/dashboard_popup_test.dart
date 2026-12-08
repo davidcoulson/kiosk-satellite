@@ -52,6 +52,14 @@ void main() {
       expect(yaml.last['content'], '# Dune\n2021\n');
     });
 
+    test('a stack, and one stack inside it, are cards', () {
+      final cards = parsePopupCards(
+        '[{"type": "horizontal-stack", "cards": [$_markdown, '
+        '{"type": "vertical-stack", "cards": [$_markdown, $_markdown]}]}]',
+      );
+      expect(cards.single['type'], 'horizontal-stack');
+    });
+
     test('anything else is refused', () {
       void refused(String text) => expect(
         () => parsePopupCards(text),
@@ -65,6 +73,15 @@ void main() {
       refused('[{"type": "no-such-card"}]');
       refused('[{"content": "no type"}]');
       refused('["markdown"]');
+      // A stack of stacks of stacks, an empty stack, a bad card in one.
+      refused(
+        '[{"type": "horizontal-stack", "cards": [{"type": "vertical-stack", '
+        '"cards": [{"type": "vertical-stack", "cards": [$_markdown]}]}]}]',
+      );
+      refused('[{"type": "vertical-stack", "cards": []}]');
+      refused(
+        '[{"type": "vertical-stack", "cards": [{"type": "no-such-card"}]}]',
+      );
       refused('[${List.filled(maxPopupCards + 1, _markdown).join(',')}]');
       refused('[$_markdown]${' ' * maxPopupBytes}');
       // A small text whose aliases expand into millions of nodes.

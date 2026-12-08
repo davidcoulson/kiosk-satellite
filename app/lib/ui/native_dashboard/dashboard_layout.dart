@@ -277,7 +277,9 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
 
 /// Where the cards of [stack] stand at [width], from its top left corner,
 /// and its height. A vertical stack puts them one under the other, a
-/// horizontal one side by side in equal widths, as tall as the tallest.
+/// horizontal one side by side, as tall as the tallest, in equal widths
+/// unless a card sets `grid_options.columns`, which then is its share
+/// out of the others' (an unset one counts as an equal share of 12).
 /// Drawn as one card, they meet with no gap. [shows] leaves out the cards
 /// whose visibility conditions are not met, none when null.
 ({List<(DashboardCard, Rect)> cards, double height}) stackLayout(
@@ -294,10 +296,23 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   final gap = stack.framed ? 0.0 : m.gap;
   final out = <(DashboardCard, Rect)>[];
   if (stack.type == 'horizontal-stack') {
-    final w = (width - gap * (cards.length - 1)) / cards.length;
-    final tall = cards.map((c) => _stackedHeight(c, w, m)).reduce(math.max);
+    final shares = [
+      for (final c in cards)
+        switch (c.config['grid_options']) {
+          {'columns': final num n} when n > 0 => n.toDouble(),
+          _ => 12 / cards.length,
+        },
+    ];
+    final total = shares.reduce((a, b) => a + b);
+    final room = width - gap * (cards.length - 1);
+    final widths = [for (final s in shares) room * s / total];
+    final tall = [
+      for (final (i, c) in cards.indexed) _stackedHeight(c, widths[i], m),
+    ].reduce(math.max);
+    var x = 0.0;
     for (final (i, c) in cards.indexed) {
-      out.add((c, Rect.fromLTWH(i * (w + gap), 0, w, tall)));
+      out.add((c, Rect.fromLTWH(x, 0, widths[i], tall)));
+      x += widths[i] + gap;
     }
     return (cards: out, height: tall);
   }

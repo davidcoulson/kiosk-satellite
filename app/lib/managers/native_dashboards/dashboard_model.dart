@@ -362,16 +362,28 @@ class DashboardCard {
   bool get isStack => type == 'vertical-stack' || type == 'horizontal-stack';
 
   /// The cards of a stack, in order. None for another card. A stack in a
-  /// stack is left out.
+  /// stack is kept, as a poster beside a title over its text needs, but
+  /// the stacks inside that one are left out: one level, no deeper.
   late final List<DashboardCard> stackCards = [
     if (isStack)
       if (config['cards'] case final List list)
         for (final (i, c) in list.indexed)
-          if (c is Map &&
-              c['type'] != 'vertical-stack' &&
-              c['type'] != 'horizontal-stack')
-            DashboardCard.fromJson(c.cast<String, Object?>(), '$id-$i'),
+          if (c is Map)
+            if (!_isStackType(c['type']))
+              DashboardCard.fromJson(c.cast<String, Object?>(), '$id-$i')
+            else if ([
+              if (c['cards'] case final List inner)
+                for (final x in inner)
+                  if (x is Map && !_isStackType(x['type'])) x,
+            ] case final inner when inner.isNotEmpty)
+              DashboardCard.fromJson({
+                ...c.cast<String, Object?>(),
+                'cards': inner,
+              }, '$id-$i'),
   ];
+
+  static bool _isStackType(Object? t) =>
+      t == 'vertical-stack' || t == 'horizontal-stack';
 
   /// A stack drawn as one card, its cards inside one frame with no gaps
   /// between them.

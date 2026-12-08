@@ -110,9 +110,9 @@ A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with
 
 ### Stacks
 
-A **Stack** keeps several cards together as one card, which moves, sizes and copies as one. Its **Layout** puts them one under the other (**Vertical**) or side by side in equal widths (**Horizontal**). **Show as one card** draws them inside a single card with no gaps between them, such as a graph and a list of entities in one panel.
+A **Stack** keeps several cards together as one card, which moves, sizes and copies as one. Its **Layout** puts them one under the other (**Vertical**) or side by side (**Horizontal**), in equal widths unless a card sets `grid_options.columns`, which is then its share (a poster at `columns: 4` beside text at `columns: 8` takes a third). **Show as one card** draws them inside a single card with no gaps between them, such as a graph and a list of entities in one panel.
 
-The stack's **Cards** list adds, orders and removes its cards. Tap one to open its own settings, then **Back** to return to the stack. Each card keeps its own tap and hold actions and its visibility conditions. A stack cannot hold another stack.
+The stack's **Cards** list adds, orders and removes its cards. Tap one to open its own settings, then **Back** to return to the stack. Each card keeps its own tap and hold actions and its visibility conditions. The editor does not put a stack in a stack, but a dashboard or popup written by hand can hold one stack inside another, no deeper: a poster beside a vertical stack of a title picture over its text.
 
 A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards shows them as stacks.
 

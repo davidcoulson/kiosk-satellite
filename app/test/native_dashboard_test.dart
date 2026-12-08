@@ -3632,7 +3632,7 @@ void main() {
         'cards': [
           {'type': 'tile', 'entity': 'light.desk'},
           {'type': 'tile', 'entity': 'light.hall'},
-          // A stack in a stack is left out.
+          // An empty stack in a stack is left out.
           {'type': 'vertical-stack', 'cards': <Object?>[]},
         ],
       };
@@ -3659,6 +3659,39 @@ void main() {
       );
       expect(across.height, tile);
       expect(across.cards[1].$2.left, (600 - m.gap) / 2 + m.gap);
+      // A share from grid_options.columns, and one stack inside another,
+      // but no deeper: a poster beside a title over its text.
+      final poster = DashboardCard.fromJson({
+        'type': 'horizontal-stack',
+        'cards': [
+          {
+            'type': 'picture',
+            'image': 'p.jpg',
+            'aspect_ratio': '2:3',
+            'grid_options': {'columns': 4},
+          },
+          {
+            'type': 'vertical-stack',
+            'grid_options': {'columns': 8},
+            'cards': [
+              {'type': 'tile', 'entity': 'light.desk'},
+              {'type': 'tile', 'entity': 'light.hall'},
+              {
+                'type': 'vertical-stack',
+                'cards': [
+                  {'type': 'tile', 'entity': 'light.desk'},
+                ],
+              },
+            ],
+          },
+        ],
+      }, 'p');
+      expect(poster.stackCards[1].stackCards, hasLength(2));
+      final laid = stackLayout(poster, 600 + m.gap, m);
+      expect(laid.cards[0].$2.width, closeTo(200, .01));
+      expect(laid.cards[1].$2.left, closeTo(200 + m.gap, .01));
+      // As tall as the 2:3 poster at its width.
+      expect(laid.height, closeTo(300, .01));
       await pumpCard(tester, stack('horizontal-stack', frame: true));
       expect(find.text('Desk'), findsOneWidget);
       expect(find.text('Hall'), findsOneWidget);

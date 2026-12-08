@@ -69,7 +69,7 @@ script:
 
 Expose it in **Settings > Voice assistants > Expose**, and say in the agent's prompt which kiosk the user is on. A [Voice Satellite](voice-satellite.md) kiosk's node name is its ESPHome name.
 
-Icons in Markdown are `<ha-icon icon="mdi:..."></ha-icon>` tags, drawn in the text color. A popup can also hold a vertical or horizontal Stack card, which is a handy way to put a picture beside its text.
+Icons in Markdown are `<ha-icon icon="mdi:..."></ha-icon>` tags, drawn in the text color. A popup can also hold a vertical or horizontal Stack card, which is a handy way to put a picture beside its text. A horizontal stack takes each card's `grid_options.columns` as its share of the width, and can hold one vertical stack, for a poster beside a title picture over its text.
 
 ### A movie
 

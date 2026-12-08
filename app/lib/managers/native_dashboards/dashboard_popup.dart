@@ -113,14 +113,26 @@ List<Map<String, Object?>> normalizePopupCards(Object? raw) {
   }
   return [
     for (final c in raw)
-      if (c is Map &&
-          c['type'] is String &&
-          nativeCardTypes.contains(c['type']) &&
-          c.keys.every((k) => k is String))
-        c.cast<String, Object?>()
+      if (_isCard(c, 2))
+        (c as Map).cast<String, Object?>()
       else
         throw FormatException('not a card: ${_short(c)}'),
   ];
+}
+
+/// A card the popup can draw: a known type, or a stack of them, a stack
+/// holding at most [stacks] levels of stacks, itself included.
+bool _isCard(Object? c, int stacks) {
+  if (c is! Map || !c.keys.every((k) => k is String)) return false;
+  final type = c['type'];
+  if (type == 'vertical-stack' || type == 'horizontal-stack') {
+    final cards = c['cards'];
+    return stacks > 0 &&
+        cards is List &&
+        cards.isNotEmpty &&
+        cards.every((x) => _isCard(x, stacks - 1));
+  }
+  return type is String && nativeCardTypes.contains(type);
 }
 
 String _short(Object? v) {
