@@ -117,6 +117,14 @@ void main() {
       NativeDashboard.fromJson(wide).views.single.sections.first.columnSpan,
       2,
     );
+    // A top strip's weather and alarm are read like a dock's cards.
+    expect(
+      NativeDashboard.fromJson({
+        ...doc(),
+        'top_strip': {'weather': 'weather.home', 'alarm': 'alarm.house'},
+      }).dockEntityIds,
+      containsAll(['weather.home', 'alarm.house']),
+    );
     final narrow = withSectionSpan(wide, 0, 0, 1);
     expect(
       ((narrow['views'] as List).first as Map)['sections'].first,

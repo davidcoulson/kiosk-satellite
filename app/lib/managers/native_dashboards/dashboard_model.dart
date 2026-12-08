@@ -123,9 +123,10 @@ class NativeDashboard {
   };
 
   /// Every entity the docks' cards and conditions read, and the top
-  /// strip's weather.
+  /// strip's weather and alarm.
   Set<String> get dockEntityIds => {
-    if (topStrip?['weather'] case final String w) w,
+    for (final key in const ['weather', 'alarm'])
+      if (topStrip?[key] case final String id) id,
     for (final dock in docks) ...[
       for (final card in dock.cards) ...card.entityIds,
       ...conditionEntities(dock.raw['visibility']),
