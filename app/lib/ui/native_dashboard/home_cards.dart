@@ -2067,9 +2067,12 @@ class _TodoListCardState extends State<TodoListCard> {
           child: LayoutBuilder(
             builder: (context, box) {
               final room = cardRoom(box.maxHeight, m);
+              // Home Assistant's `hide_create` leaves the Add item field out.
               final add =
-                  room == CardRoom.large ||
-                  (room == CardRoom.medium && box.maxHeight >= 3 * m.rowHeight);
+                  widget.card.config['hide_create'] != true &&
+                  (room == CardRoom.large ||
+                      (room == CardRoom.medium &&
+                          box.maxHeight >= 3 * m.rowHeight));
               return Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: m.inset,
