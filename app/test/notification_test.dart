@@ -186,6 +186,7 @@ void main() {
           'title': 'Mailbox',
           'message': 'Mail is here',
           'type': 'warning',
+          'tag': '',
         },
       ]);
     });
@@ -418,6 +419,44 @@ void main() {
       // 0 is the action's "all of them".
       await surface.handleService('notification_dismiss', {'id': 0});
       expect(notifications.current.value, isEmpty);
+      // A tag in the type replaces its card in place, keeping its id, and
+      // the tag action takes it down; another tag is a no-op.
+      Future<Object?> tagged(String message, String type) =>
+          surface.handleService('notification', {
+            'message': message,
+            'title': '',
+            'duration': 0,
+            'type': type,
+            'chime': false,
+            'scale': 0,
+            'icon': '',
+            'chime_file': '',
+            'volume': 0,
+            'image': '',
+          });
+      final first = await tagged('Door open', 'warning tag:door_open');
+      await tagged('Cat shut in', 'info tag:cat');
+      final again = await tagged(
+        'Door open 10 min',
+        'error tinted tag:door_open',
+      );
+      expect(again, first);
+      expect([for (final n in notifications.current.value) n.message], [
+        'Cat shut in',
+        'Door open 10 min',
+      ]);
+      expect(notifications.current.value.last.level, NotificationLevel.error);
+      expect(notifications.current.value.last.tag, 'door_open');
+      await surface.handleService('notification_dismiss_tag', {'tag': 'nope'});
+      await surface.handleService('notification_dismiss_tag', {'tag': ''});
+      expect(notifications.current.value, hasLength(2));
+      await surface.handleService('notification_dismiss_tag', {
+        'tag': 'door_open',
+      });
+      expect([for (final n in notifications.current.value) n.message], [
+        'Cat shut in',
+      ]);
+      await surface.handleService('notification_dismiss', {'id': 0});
       // The button entity is the same blanket clear.
       await surface.handleService('notification', {
         'message': 'Two',

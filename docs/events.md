@@ -182,6 +182,7 @@ data:
   title: Mailbox
   message: Mail is here
   type: info
+  tag: ""
 ```
 
 | `event_type` | When |
@@ -191,7 +192,7 @@ data:
 | `dismissed` | The `notification_dismiss` action, the **Notifications dismiss all** button or the remote API took it down. |
 | `replaced` | A fifth card pushed it off the screen. |
 
-`notification_id` is the `id` the [`notification` action](esphome.md#notifications) returned. `title`, `message` and `type` are the card's own. `title` is empty when the card had none. Clearing the screen sends one event per card.
+`notification_id` is the `id` the [`notification` action](esphome.md#notifications) returned. `title`, `message` and `type` are the card's own. `title` is empty when the card had none. `tag` is the card's tag, empty when it had none. Clearing the screen sends one event per card.
 
 ```yaml
 # Show the mail card again if someone taps it away while the mail is still there.

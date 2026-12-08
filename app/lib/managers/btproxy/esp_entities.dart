@@ -2127,6 +2127,16 @@ class EspEntitySurface {
         {'name': 'id', 'type': 'int'},
       ],
     },
+    // The same by the tag a card was sent with (`type: "... tag:name"`):
+    // a separate action, since a new argument on the one above would
+    // break every call already written. An empty or unknown tag is a
+    // no-op.
+    {
+      'name': 'notification_dismiss_tag',
+      'args': [
+        {'name': 'tag', 'type': 'string'},
+      ],
+    },
     // A few cards in a popup over the screen, for a voice answer: a movie,
     // a recipe, where the cat is. Either the cards (JSON or YAML text, the
     // native dashboard card schema) or a stored dashboard and its view.
@@ -2464,6 +2474,12 @@ class EspEntitySurface {
         return (result.data as Map?)?.cast<String, Object?>();
       case 'notification_dismiss':
         await commands.execute('dismissNotification', {'id': args['id'] ?? 0});
+        return null;
+      case 'notification_dismiss_tag':
+        final tag = '${args['tag'] ?? ''}'.trim();
+        if (tag.isNotEmpty) {
+          await commands.execute('dismissNotification', {'tag': tag});
+        }
         return null;
       case 'popup':
         // Home Assistant hands this device text it built, perhaps from what

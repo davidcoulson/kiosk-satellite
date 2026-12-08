@@ -34,6 +34,7 @@ class KioskNotification {
     this.image,
     this.tinted = false,
     this.dim = false,
+    this.tag,
     List<MarkupBlock>? body,
     List<MarkupRun>? heading,
   }) : body = body ?? Markup.parse(message),
@@ -83,6 +84,11 @@ class KioskNotification {
   /// reach it (`type: "warning dim"`).
   final bool dim;
 
+  /// The caller's name for this card (`type: "warning tag:door_open"`):
+  /// sending the same tag again replaces it in place, and
+  /// dismissNotification takes it down by that name.
+  final String? tag;
+
   /// The same notification with its picture.
   KioskNotification withImage(Uint8List bytes) => KioskNotification(
     id: id,
@@ -94,6 +100,7 @@ class KioskNotification {
     image: bytes,
     tinted: tinted,
     dim: dim,
+    tag: tag,
     body: body,
     heading: heading,
   );
@@ -209,8 +216,10 @@ class NotificationManager extends Manager {
             'type':
                 'info (default), success, warning or error, optionally '
                 'followed by tinted (the card takes the type\'s color) '
-                'and dim (darkens the rest of the screen): "success '
-                'tinted dim"',
+                'and dim (darkens the rest of the screen), and tag:<name> '
+                '(a card with the same tag is replaced in place, without '
+                'a chime unless renotify is also given): "warning tinted '
+                'tag:door_open"',
             'chime': 'play the notification chime (default true)',
             'scale':
                 'how large to draw it, 1 (default) to 4, decimals allowed; '
@@ -244,7 +253,11 @@ class NotificationManager extends Manager {
             final type = '${p['type'] ?? ''}'.toLowerCase().split(
               RegExp(r'[\s,]+'),
             );
-            final id = ++_nextId;
+            final tag = _tag(type);
+            final existing = tag == null
+                ? null
+                : current.value.where((n) => n.tag == tag).firstOrNull;
+            final id = existing?.id ?? ++_nextId;
             final note = KioskNotification(
               id: id,
               // A title-only call still reads as a notification: the
@@ -254,17 +267,28 @@ class NotificationManager extends Manager {
               level: _level(type),
               tinted: type.contains('tinted'),
               dim: type.contains('dim'),
+              tag: tag,
               scale: _scale(p['scale']),
               icon: _icon(p['icon']),
             );
-            final stack = [note, ...current.value];
-            // Oldest out when the stack is full: the newest arrival is
-            // the one someone is most likely still in the room for.
-            for (final dropped in stack.skip(maxVisible)) {
-              _timers.remove(dropped.id)?.cancel();
-              _gone(dropped, 'replaced');
+            if (existing != null) {
+              // Same tag: the card changes where it stands, keeping its id
+              // so a caller holding that id can still take it down.
+              _timers.remove(id)?.cancel();
+              current.value = List.unmodifiable([
+                for (final shown in current.value)
+                  shown.id == id ? note : shown,
+              ]);
+            } else {
+              final stack = [note, ...current.value];
+              // Oldest out when the stack is full: the newest arrival is
+              // the one someone is most likely still in the room for.
+              for (final dropped in stack.skip(maxVisible)) {
+                _timers.remove(dropped.id)?.cancel();
+                _gone(dropped, 'replaced');
+              }
+              current.value = stack.take(maxVisible).toList(growable: false);
             }
-            current.value = stack.take(maxVisible).toList(growable: false);
             final duration = _duration(p['duration']);
             if (duration > Duration.zero) {
               _timers[id] = Timer(
@@ -272,7 +296,9 @@ class NotificationManager extends Manager {
                 () => dismiss(id: id, reason: 'expired'),
               );
             }
-            if (_flag(p['chime'], orElse: true)) {
+            // An update to a card already up is quiet unless asked.
+            if (_flag(p['chime'], orElse: true) &&
+                (existing == null || type.contains('renotify'))) {
               // Not awaited: a missing or busy audio path must never hold
               // up the thing the user actually sees.
               unawaited(_chime(p));
@@ -283,7 +309,7 @@ class NotificationManager extends Manager {
             if (image.isNotEmpty) unawaited(_attachImage(id, image));
             log.info(
               name,
-              'notification #$id ${note.scale == 1 ? '' : 'x${note.scale} '}'
+              'notification #$id${existing != null ? ' replaced' : ''} ${note.scale == 1 ? '' : 'x${note.scale} '}'
               '${duration == Duration.zero ? '(until dismissed)' : '(${duration.inSeconds}s)'}'
               '${current.value.length > 1 ? ', ${current.value.length} on screen' : ''}',
             );
@@ -308,13 +334,23 @@ class NotificationManager extends Manager {
           name: 'dismissNotification',
           description:
               'Take a notification off the screen, or all of them when no '
-              'id is given',
+              'id or tag is given',
           params: const {
             'id':
                 'the id showNotification returned; omitted, empty or 0 '
                 'clears the screen',
+            'tag': 'the tag the card was sent with, in place of the id',
           },
           handler: (p) async {
+            final tag = '${p['tag'] ?? ''}'.trim().toLowerCase();
+            if (tag.isNotEmpty) {
+              // A tag that is not up is a no-op, like a stale id: never
+              // "all of them".
+              for (final note in current.value.where((n) => n.tag == tag)) {
+                dismiss(id: note.id);
+              }
+              return const CommandResult.ok();
+            }
             final value = p['id'];
             final id = value is num ? value.toInt() : int.tryParse('$value');
             // Ids start at 1; 0 is what the ESPHome action, which cannot
@@ -368,6 +404,7 @@ class NotificationManager extends Manager {
         'title': note.title ?? '',
         'message': note.message,
         'type': note.level.name,
+        'tag': note.tag ?? '',
       }),
     );
   }
@@ -537,6 +574,14 @@ class NotificationManager extends Manager {
     if (seconds == 0) return Duration.zero;
     final asked = Duration(seconds: seconds);
     return asked > _maxDuration ? _maxDuration : asked;
+  }
+
+  /// The name after `tag:` among [words], or null.
+  String? _tag(List<String> words) {
+    for (final word in words) {
+      if (word.startsWith('tag:') && word.length > 4) return word.substring(4);
+    }
+    return null;
   }
 
   /// The first level word among [words], info when there is none.

@@ -257,6 +257,8 @@ The action returns the card's specific ID (e.g., `{"id": 7}`). Using `response_v
     id: "{{ card.id }}"
 ```
 
+Instead of keeping the ID, a card can carry a tag: add `tag:<name>` to its `type` (for example `warning tag:front_door`). Sending another card with the same tag replaces that card where it stands and keeps its ID, without a second chime unless `renotify` is in the `type` too. `esphome.<node name>_notification_dismiss_tag` with `tag: front_door` takes it down; a tag that is not on screen does nothing. The tag is also in the event below.
+
 Every card that leaves the screen fires an `esphome.kiosk_satellite_notification` [event](events.md#notifications) with its `id` and whether it was tapped, expired, dismissed or pushed off by a newer card. An automation can use it to show a card again that someone tapped away too soon.
 
 When using the [remote API](remote-api.md), these two commands correspond to `showNotification` (which returns the same `id`) and `dismissNotification` (which takes the ID, or clears the screen if given `0` or nothing).
