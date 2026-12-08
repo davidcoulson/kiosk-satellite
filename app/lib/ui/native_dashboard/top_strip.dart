@@ -219,7 +219,9 @@ class _AlarmShieldState extends State<_AlarmShield>
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: c.withValues(alpha: .18),
+            // Opaque: a translucent fill lets the glow under it flood the
+            // whole badge.
+            color: Color.alphaBlend(c.withValues(alpha: .18), Colors.black),
             border: Border.all(color: c, width: 2),
             boxShadow: [
               BoxShadow(
