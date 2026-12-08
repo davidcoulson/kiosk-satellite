@@ -20,6 +20,7 @@ import 'dashboard_theme.dart';
 import 'card_picture.dart';
 import 'graph_cards.dart';
 import 'template_cards.dart' show TemplatedBuilder, cardColor;
+import 'top_strip.dart' show topStripHeight;
 import 'weather_glyphs.dart';
 
 /// How much room a card has, by the rows of the section grid it spans:
@@ -1258,15 +1259,17 @@ class _CalendarCardState extends State<CalendarCard> {
     final config = widget.card.config;
     if (config['banner'] case final String text when text.trim().isNotEmpty) {
       final scope = widget.scope, m = scope.metrics, t = scope.theme;
-      final image = switch (config['banner_image']) {
-        final String u when u.trim().isNotEmpty => u.trim(),
-        _ => null,
-      };
       return TemplatedBuilder(
         manager: scope.manager,
         fields: {
           'banner': text,
-          for (final k in const ['banner_icon', 'banner_icon_color'])
+          // A template too, so one card can follow the occasions and
+          // pick a picture of the day; empty words hide the line.
+          for (final k in const [
+            'banner_icon',
+            'banner_icon_color',
+            'banner_image',
+          ])
             if (config[k] case final String v when v.isNotEmpty) k: v,
         },
         variables: {'config': config},
@@ -1278,7 +1281,13 @@ class _CalendarCardState extends State<CalendarCard> {
             fontWeight: FontWeight.w600,
           );
           final size = style.fontSize!;
-          final height = size * 2.8;
+          final image = switch ((v['banner_image'] ?? '').trim()) {
+            '' => null,
+            final u => u,
+          };
+          // The number as large as a top strip's temperature.
+          final number = topStripHeight(MediaQuery.sizeOf(context)) * .62;
+          final height = math.max(size * 2.8, number * 1.25);
           final icon = (v['banner_icon'] ?? '').trim();
           final flush = config['show_header'] == false;
           final row = Row(
@@ -1286,7 +1295,7 @@ class _CalendarCardState extends State<CalendarCard> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               if (image != null)
-                SizedBox(width: height * 1.35)
+                SizedBox(width: height * .95)
               else if (icon.isNotEmpty) ...[
                 MdiIcon(
                   name: icon,
@@ -1303,9 +1312,9 @@ class _CalendarCardState extends State<CalendarCard> {
                 Text(
                   n[1]!,
                   style: style.copyWith(
-                    fontSize: size * 2.2,
+                    fontSize: number,
                     height: 1,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 SizedBox(width: size * .35),
@@ -1343,7 +1352,8 @@ class _CalendarCardState extends State<CalendarCard> {
                           left: flush ? -m.inset : 0,
                           top: flush ? -(m.inset + m.gap) : 0,
                           bottom: 0,
-                          width: height * 1.5 + (flush ? m.inset : 0),
+                          // Square, so a square picture shows whole.
+                          width: height + (flush ? m.inset : 0),
                           child: ShaderMask(
                             blendMode: BlendMode.dstIn,
                             shaderCallback: (r) => const LinearGradient(
