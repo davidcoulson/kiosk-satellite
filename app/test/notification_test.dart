@@ -700,6 +700,66 @@ void main() {
     );
   });
 
+  testWidgets('words after the type tint the card and dim the screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(
+          body: Stack(
+            children: [
+              const SizedBox.expand(),
+              NotificationOverlay(notifications: notifications),
+            ],
+          ),
+        ),
+      ),
+    );
+    double shade() => tester
+        .widget<AnimatedOpacity>(
+          find.descendant(
+            of: find.byType(NotificationOverlay),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    await show({'message': 'Plain', 'type': 'success', 'duration': 0});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(notifications.current.value.single.level, NotificationLevel.success);
+    expect(notifications.current.value.single.tinted, isFalse);
+    expect(shade(), 0);
+
+    final id = await show({
+      'message': 'Welcome home',
+      'type': 'Success tinted dim',
+      'duration': 0,
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final note = notifications.current.value.first;
+    expect(note.level, NotificationLevel.success);
+    expect((note.tinted, note.dim), (true, true));
+    expect(shade(), 1);
+    // The card wears the level's container color with a heavier edge.
+    final scheme = buildTheme(Brightness.dark).colorScheme;
+    final fills = tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((b) => b.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.color);
+    expect(fills, contains(scheme.primaryContainer.withValues(alpha: 1 - 0.2)));
+
+    // The shade lifts as its card leaves; the plain one stays.
+    await commands.execute('dismissNotification', {'id': id});
+    await tester.pump();
+    expect(shade(), 0);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(onScreen(), ['Plain']);
+  });
+
   testWidgets('the card reads Markdown in the message and the title', (
     tester,
   ) async {

@@ -118,6 +118,26 @@ class _NotificationOverlayState extends State<NotificationOverlay> {
   @override
   Widget build(BuildContext context) {
     if (_drawn.isEmpty) return const SizedBox.shrink();
+    // A card that asked for it darkens the screen while it is up; the
+    // shade fades as that card leaves and never takes a touch.
+    final dim = _drawn.any((n) => n.dim && !_leaving.contains(n.id));
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: dim ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: const ColoredBox(color: Color(0x80000000)),
+            ),
+          ),
+        ),
+        _cards(),
+      ],
+    );
+  }
+
+  Widget _cards() {
     return ClipRect(
       child: Align(
         alignment: Alignment.topCenter,
@@ -219,28 +239,37 @@ class _NotificationCardState extends State<_NotificationCard>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final (icon, iconBg, iconFg) = switch (widget.note.level) {
+    final (icon, container, strong, onStrong) = switch (widget.note.level) {
       NotificationLevel.info => (
         Icons.info_outline,
         scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
+        scheme.secondary,
+        scheme.onSecondary,
       ),
       NotificationLevel.success => (
         Icons.check_rounded,
         scheme.primaryContainer,
-        scheme.onPrimaryContainer,
+        scheme.primary,
+        scheme.onPrimary,
       ),
       NotificationLevel.warning => (
         Icons.warning_amber_rounded,
         scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
+        scheme.tertiary,
+        scheme.onTertiary,
       ),
       NotificationLevel.error => (
         Icons.error_outline,
         scheme.errorContainer,
-        scheme.onErrorContainer,
+        scheme.error,
+        scheme.onError,
       ),
     };
+    final tinted = widget.note.tinted;
+    // A tinted card wears the level's container color, so its icon moves
+    // to the strong color to stay apart from the card.
+    final iconBg = tinted ? strong : container;
+    final iconFg = tinted ? onStrong : _onContainer(scheme, widget.note.level);
     final curve = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeOutCubic,
@@ -310,6 +339,8 @@ class _NotificationCardState extends State<_NotificationCard>
                   child: _surface(
                     scheme: scheme,
                     solidity: solidity,
+                    fill: tinted ? container : null,
+                    edge: tinted ? strong : null,
                     blur: solidity < 1 && blur > 0,
                     // Full slider is a heavy frost read as shapes, not
                     // edges; the low end is a light diffusion.
@@ -566,6 +597,14 @@ class _NotificationCardState extends State<_NotificationCard>
     ],
   );
 
+  static Color _onContainer(ColorScheme scheme, NotificationLevel level) =>
+      switch (level) {
+        NotificationLevel.info => scheme.onSecondaryContainer,
+        NotificationLevel.success => scheme.onPrimaryContainer,
+        NotificationLevel.warning => scheme.onTertiaryContainer,
+        NotificationLevel.error => scheme.onErrorContainer,
+      };
+
   /// The card's surface: the fill and hairline that the transparency
   /// slider fades, behind everything solid, optionally over a backdrop
   /// blur. The blur layer only exists while it could show something - a
@@ -573,6 +612,8 @@ class _NotificationCardState extends State<_NotificationCard>
   Widget _surface({
     required ColorScheme scheme,
     required double solidity,
+    Color? fill,
+    Color? edge,
     required bool blur,
     required double sigma,
     required BorderRadius radius,
@@ -580,10 +621,13 @@ class _NotificationCardState extends State<_NotificationCard>
   }) {
     final surface = DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh.withValues(alpha: solidity),
+        color: (fill ?? scheme.surfaceContainerHigh).withValues(
+          alpha: solidity,
+        ),
         borderRadius: radius,
         border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: solidity),
+          color: (edge ?? scheme.outlineVariant).withValues(alpha: solidity),
+          width: edge == null ? 1 : 2,
         ),
       ),
       child: child,

@@ -32,6 +32,8 @@ class KioskNotification {
     this.scale = 1,
     this.icon,
     this.image,
+    this.tinted = false,
+    this.dim = false,
     List<MarkupBlock>? body,
     List<MarkupRun>? heading,
   }) : body = body ?? Markup.parse(message),
@@ -73,6 +75,14 @@ class KioskNotification {
   /// up with its words at once and the picture joins when it arrives.
   final Uint8List? image;
 
+  /// The card takes its level's color for its fill and edge, to stand
+  /// out on a dashboard of the same gray (`type: "success tinted"`).
+  final bool tinted;
+
+  /// The rest of the screen darkens while this card is up; touches still
+  /// reach it (`type: "warning dim"`).
+  final bool dim;
+
   /// The same notification with its picture.
   KioskNotification withImage(Uint8List bytes) => KioskNotification(
     id: id,
@@ -82,6 +92,8 @@ class KioskNotification {
     scale: scale,
     icon: icon,
     image: bytes,
+    tinted: tinted,
+    dim: dim,
     body: body,
     heading: heading,
   );
@@ -194,7 +206,11 @@ class NotificationManager extends Manager {
             'duration':
                 'seconds on screen; 0 stays until dismissed, omitted or '
                 'negative uses the default 30',
-            'type': 'info (default), success, warning or error',
+            'type':
+                'info (default), success, warning or error, optionally '
+                'followed by tinted (the card takes the type\'s color) '
+                'and dim (darkens the rest of the screen): "success '
+                'tinted dim"',
             'chime': 'play the notification chime (default true)',
             'scale':
                 'how large to draw it, 1 (default) to 4, decimals allowed; '
@@ -223,6 +239,11 @@ class NotificationManager extends Manager {
             if (message.isEmpty && title.isEmpty) {
               return const CommandResult.fail('message required');
             }
+            // Words, not one value: the ESPHome action has no room for
+            // more arguments without breaking every call already written.
+            final type = '${p['type'] ?? ''}'.toLowerCase().split(
+              RegExp(r'[\s,]+'),
+            );
             final id = ++_nextId;
             final note = KioskNotification(
               id: id,
@@ -230,7 +251,9 @@ class NotificationManager extends Manager {
               // single line it carries becomes the message.
               message: message.isEmpty ? title : message,
               title: message.isEmpty || title.isEmpty ? null : title,
-              level: _level(p['type']),
+              level: _level(type),
+              tinted: type.contains('tinted'),
+              dim: type.contains('dim'),
               scale: _scale(p['scale']),
               icon: _icon(p['icon']),
             );
@@ -516,12 +539,22 @@ class NotificationManager extends Manager {
     return asked > _maxDuration ? _maxDuration : asked;
   }
 
-  NotificationLevel _level(Object? value) => switch ('$value'.toLowerCase()) {
-    'success' || 'ok' => NotificationLevel.success,
-    'warning' || 'warn' => NotificationLevel.warning,
-    'error' || 'alert' => NotificationLevel.error,
-    _ => NotificationLevel.info,
-  };
+  /// The first level word among [words], info when there is none.
+  NotificationLevel _level(List<String> words) {
+    for (final word in words) {
+      switch (word) {
+        case 'success' || 'ok':
+          return NotificationLevel.success;
+        case 'warning' || 'warn':
+          return NotificationLevel.warning;
+        case 'error' || 'alert':
+          return NotificationLevel.error;
+        case 'info':
+          return NotificationLevel.info;
+      }
+    }
+    return NotificationLevel.info;
+  }
 
   /// Tolerant of the string booleans REST callers send.
   bool _flag(Object? value, {required bool orElse}) => switch (value) {

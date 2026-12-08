@@ -218,7 +218,7 @@ Every argument in the data block is strictly required (the ESPHome protocol does
 | `message` | The main text, displayed in the largest font on the card. Markdown is rendered; see [Formatting](#formatting). |
 | `title` | A heading positioned above the message. Inline Markdown (bold, italic, code) is rendered. Leave empty if you only want the message itself. |
 | `duration` | Time in seconds the card stays on screen. Setting it to `0` keeps it up indefinitely until tapped or cleared by Home Assistant. Negative numbers revert to the default 30 seconds. |
-| `type` | Accepts `info`, `success`, `warning`, or `error`. This automatically picks the base icon and its color. If left empty, it defaults to `info`. |
+| `type` | Accepts `info`, `success`, `warning`, or `error`. This automatically picks the base icon and its color. If left empty, it defaults to `info`. Add `tinted` to give the whole card the type's color with a heavier border, and `dim` to darken the rest of the screen while the card is up (touches still reach the screen), for example `success tinted dim`. |
 | `chime` | A boolean indicating whether to play the notification sound. It plays through the selected speaker just like any other app audio. |
 | `icon` | Specify a Material Design Icon to override the type's default (e.g., `mdi:washing-machine`). The full set is bundled. The color will still match the `type`. Leave empty to use the default icon. |
 | `scale` | Adjusts the card size on a scale from `1` (normal) to `4` (decimals are allowed). The text type, icon size, padding, and total width all scale proportionally, so a `3` is highly readable from across a room. A `0` will default to normal scale. |
