@@ -3702,6 +3702,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a picture with show_card false stands on no card', (
+      tester,
+    ) async {
+      await pumpCard(tester, {
+        'type': 'picture',
+        'image': 'https://example.com/logo.png',
+        'fit_mode': 'contain',
+        'alignment': 'left',
+        'show_card': false,
+      });
+      expect(find.byType(CardShell), findsNothing);
+      expect(
+        tester.widget<CardPicture>(find.byType(CardPicture)).alignment,
+        Alignment.centerLeft,
+      );
+      await pumpCard(tester, {'type': 'picture', 'image': 'x.png'});
+      expect(find.byType(CardShell), findsOneWidget);
+    });
+
     testWidgets('a clock and weather card lists the days ahead', (
       tester,
     ) async {

@@ -86,6 +86,8 @@ class _PopupDialog extends StatelessWidget {
       ),
       alignment: popupAlignment(popup.position),
       heightFactor: popup.size == 'large' ? 1 : .85,
+      // Cards, not text: the same margin all round.
+      padding: const EdgeInsets.all(16),
       child: LayoutBuilder(
         builder: (context, box) => ListenableBuilder(
           // A Markdown card's text is measured once drawn; the cards lay

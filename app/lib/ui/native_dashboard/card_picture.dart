@@ -34,12 +34,16 @@ class CardPicture extends StatefulWidget {
     required this.url,
     this.headers = const {},
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     required this.errorBuilder,
   });
 
   final String url;
   final Map<String, String> headers;
   final BoxFit fit;
+
+  /// Where a picture smaller than its box stands in it.
+  final Alignment alignment;
   final ImageErrorWidgetBuilder errorBuilder;
 
   @override
@@ -78,6 +82,7 @@ class _CardPictureState extends State<CardPicture> {
         return Image(
           image: image,
           fit: widget.fit,
+          alignment: widget.alignment,
           gaplessPlayback: true,
           errorBuilder: widget.errorBuilder,
         );

@@ -245,6 +245,9 @@ class PictureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = scope.theme;
     final entity = card.config['image_entity'] as String?;
+    // `show_card: false`: the picture alone, as a show's title logo over
+    // its text, inset like a card's text, and nothing when it fails.
+    final bare = card.config['show_card'] == false;
     Widget picture(String? src) {
       final at = scope.manager.haImage(src);
       if (at == null) {
@@ -260,45 +263,58 @@ class PictureCard extends StatelessWidget {
           'fill' => BoxFit.fill,
           _ => BoxFit.cover,
         },
-        errorBuilder: (_, _, _) => Center(
-          child: Icon(Icons.broken_image_outlined, size: 40, color: t.muted),
-        ),
+        alignment: switch (card.config['alignment']) {
+          'left' => Alignment.centerLeft,
+          'right' => Alignment.centerRight,
+          _ => Alignment.center,
+        },
+        errorBuilder: (_, _, _) => bare
+            ? const SizedBox.shrink()
+            : Center(
+                child: Icon(
+                  Icons.broken_image_outlined,
+                  size: 40,
+                  color: t.muted,
+                ),
+              ),
       );
     }
 
     final tap = card.config['tap_action'];
     final hold = card.config['hold_action'];
-    return CardShell(
-      scope: scope,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: runCardAction(
-            scope,
-            tap is Map ? tap.cast<String, Object?>() : const {'action': 'none'},
-            entity,
-          ),
-          onLongPress: runCardAction(
-            scope,
-            hold is Map
-                ? hold.cast<String, Object?>()
-                : const {'action': 'none'},
-            entity,
-          ),
-          child: SizedBox.expand(
-            child: entity == null
-                ? picture(card.config['image'] as String?)
-                : ValueListenableBuilder<EntityState?>(
-                    valueListenable: scope.manager.entities.watch(entity),
-                    builder: (context, s, _) => picture(
-                      s?.attributes['entity_picture'] as String? ??
-                          card.config['image'] as String?,
-                    ),
+    final body = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: runCardAction(
+          scope,
+          tap is Map ? tap.cast<String, Object?>() : const {'action': 'none'},
+          entity,
+        ),
+        onLongPress: runCardAction(
+          scope,
+          hold is Map ? hold.cast<String, Object?>() : const {'action': 'none'},
+          entity,
+        ),
+        child: SizedBox.expand(
+          child: entity == null
+              ? picture(card.config['image'] as String?)
+              : ValueListenableBuilder<EntityState?>(
+                  valueListenable: scope.manager.entities.watch(entity),
+                  builder: (context, s, _) => picture(
+                    s?.attributes['entity_picture'] as String? ??
+                        card.config['image'] as String?,
                   ),
-          ),
+                ),
         ),
       ),
     );
+    if (bare) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: scope.metrics.inset),
+        child: body,
+      );
+    }
+    return CardShell(scope: scope, child: body);
   }
 }
 

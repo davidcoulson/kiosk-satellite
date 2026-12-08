@@ -79,6 +79,7 @@ class NativeDialogFrame extends StatelessWidget {
     this.width,
     this.heightFactor = 1,
     this.alignment = Alignment.center,
+    this.padding,
   });
 
   final NativeDashboardManager manager;
@@ -95,6 +96,10 @@ class NativeDialogFrame extends StatelessWidget {
   /// Where the panel stands on a tablet or a wall panel. Off center it
   /// leaves the screen undimmed, so it reads as a card beside the dashboard.
   final Alignment alignment;
+
+  /// The margin inside the panel on a tablet or a wall panel; wider at the
+  /// sides than at the top and bottom when null, as a dialog's text wants.
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +145,8 @@ class NativeDialogFrame extends StatelessWidget {
             child: SingleChildScrollView(
               padding: phone
                   ? const EdgeInsets.fromLTRB(24, 12, 24, _footGap)
-                  : const EdgeInsets.fromLTRB(28, _footGap, 28, _footGap),
+                  : padding ??
+                        const EdgeInsets.fromLTRB(28, _footGap, 28, _footGap),
               child: child,
             ),
           ),
