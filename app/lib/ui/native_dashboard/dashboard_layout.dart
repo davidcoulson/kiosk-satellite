@@ -293,7 +293,12 @@ double _stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
       if (shows == null || shows(c.config['visibility'])) c,
   ];
   if (cards.isEmpty) return (cards: const [], height: m.rowHeight);
-  final gap = stack.framed ? 0.0 : m.gap;
+  // `gap` sets the space between the cards in pixels, as a poster beside
+  // its text wants tighter than the dashboard's own.
+  final gap = switch (stack.config['gap']) {
+    final num g when g >= 0 => g.toDouble(),
+    _ => stack.framed ? 0.0 : m.gap,
+  };
   final out = <(DashboardCard, Rect)>[];
   if (stack.type == 'horizontal-stack') {
     final shares = [

@@ -309,8 +309,11 @@ class PictureCard extends StatelessWidget {
       ),
     );
     if (bare) {
+      // Inset like a card's text beside it, and a little down from the
+      // top, so a title logo does not sit flush with the poster's edge.
+      final m = scope.metrics;
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: scope.metrics.inset),
+        padding: EdgeInsets.fromLTRB(m.inset, m.gap, m.inset, 0),
         child: body,
       );
     }

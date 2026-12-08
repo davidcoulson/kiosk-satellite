@@ -3692,6 +3692,13 @@ void main() {
       expect(laid.cards[1].$2.left, closeTo(200 + m.gap, .01));
       // As tall as the 2:3 poster at its width.
       expect(laid.height, closeTo(300, .01));
+      // `gap` sets the space between them.
+      final tight = stackLayout(
+        DashboardCard.fromJson({...poster.config, 'gap': 2}, 'p'),
+        602,
+        m,
+      );
+      expect(tight.cards[1].$2.left, closeTo(202, .01));
       await pumpCard(tester, stack('horizontal-stack', frame: true));
       expect(find.text('Desk'), findsOneWidget);
       expect(find.text('Hall'), findsOneWidget);
