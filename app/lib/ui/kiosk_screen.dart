@@ -1047,8 +1047,10 @@ class _KioskScreenState extends State<KioskScreen>
     // A wake word heard while a rotation excursion covers the dashboard
     // drops the overlay at once, so the Voice Satellite interaction (which
     // lives in the always-loaded dashboard below) is instantly on screen.
+    // A page someone opened (a link, open_url) has its own close button and
+    // stays: a recipe should survive "what's the next step".
     _wakeSub = c.bus.on<WakeWordDetected>().listen((_) {
-      c.browser.dismissOverlay();
+      if (!c.browser.overlayDismissible.value) c.browser.dismissOverlay();
       c.camera.interruptForVoice();
     });
     _cameraSub = c.bus.on<CameraViewStateChanged>().listen((_) {

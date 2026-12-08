@@ -97,6 +97,78 @@ void main() {
     expect(captures, [false, true, false]);
   });
 
+  testWidgets('a wake word keeps an opened page and drops a rotation page', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final container = AppContainer();
+    await container.settings.init();
+    container.device.appVersion = 'test';
+    container.jsApi = JsApiManager(
+      container.bus,
+      container.commands,
+      container.log,
+      container.device.appVersion,
+    );
+    final activityAttached = Completer<bool>();
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      backgroundChannel,
+      (call) async =>
+          call.method == 'isActivityAttached' ? activityAttached.future : null,
+    );
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      lockChannel,
+      (_) async => null,
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      activityAttached.complete(true);
+      await tester.pump();
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        backgroundChannel,
+        null,
+      );
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        lockChannel,
+        null,
+      );
+      await container.settings.dispose();
+      await container.bus.dispose();
+      await container.log.dispose();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        navigatorObservers: [kioskRouteObserver],
+        home: KioskScreen(container: container),
+      ),
+    );
+    const wake = WakeWordDetected(model: 'ok_nabu', phrase: 'Okay Nabu');
+    final browser = container.browser;
+    // Delivers the word without a pump, which would build the overlay's
+    // WebView (no platform for it in a widget test). A second word heard
+    // here means the screen has handled the first.
+    Future<void> hear() async {
+      container.bus.publish(wake);
+      final next = container.bus.on<WakeWordDetected>().first;
+      await Future<void>.value();
+      container.bus.publish(wake);
+      await next;
+    }
+
+    // open_url's page has a close button: the wake word leaves it up.
+    browser.showLinkOverlay('https://example.com/recipe');
+    await hear();
+    expect(browser.overlayUrl.value, 'https://example.com/recipe');
+
+    // A rotation page has none: the wake word drops it for the voice UI.
+    browser.dismissOverlay();
+    browser.overlayUrl.value = 'https://example.com/rotation';
+    await hear();
+    expect(browser.overlayUrl.value, isNull);
+    browser.dismissOverlay();
+  });
+
   testWidgets('the exit gesture opens the menu over an opened native '
       'dashboard', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
