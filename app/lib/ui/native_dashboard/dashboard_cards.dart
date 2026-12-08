@@ -37,7 +37,6 @@ import 'media_card.dart';
 import 'music_dial_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
-import 'where_map_card.dart';
 import 'template_view.dart';
 
 /// What a card needs from around it.
@@ -226,10 +225,6 @@ class DashboardCardView extends StatelessWidget {
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
     'gauge' => GaugeCard(card: card, scope: scope),
-    // The fork's map of where one entity is and how far from home, which
-    // answer popups send with `entity`; Home Assistant's takes `entities`.
-    'map' when card.entity != null && card.config['entities'] == null =>
-      WhereMapCard(card: card, scope: scope),
     'map' => MapCard(card: card, scope: scope),
     'separator' => SeparatorCard(card: card, scope: scope),
     'pill' => PillCard(card: card, scope: scope),

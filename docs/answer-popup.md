@@ -157,9 +157,16 @@ The room whose name matches the entity's state (or the attribute) is lit, and a 
 
 In the remote admin, **Draw rooms** under Rooms opens the picture: click the corners of a room, type its area id or name, and choose **Finish room**. Click a room's name to edit it, and **Save** puts the rooms in the card. For a house with several floors use **Floors**; the drawing tool works on one floor's **Rooms**.
 
-## Map card
+## Map
 
-A `map` card with `entity` (and no `entities`) is the kiosk's where-is map, not Home Assistant's map card. It shows where one entity is, such as `person.eilee`, on a street map (Esri street map, its colors turned dark on a dark skin). The entity's picture marks the spot, and the header names the zone it is in and how far it is from `zone.home`. Set `entity` and `zoom` (3 to 18, default 14). An entity without `latitude` and `longitude` shows "No location".
+A popup takes the dashboards' Map card (see [Native dashboards](native-dashboards.md)). For one person or phone, list it under `entities`, set `default_zoom`, and turn off `interactive` and `show_fullscreen` so a tap on the popup does not move the map:
+
+```json
+[{"type": "markdown", "text_only": true, "content": "12.3 miles from home"},
+ {"type": "map", "entities": ["person.eilee"], "default_zoom": 13,
+  "interactive": false, "show_fullscreen": false,
+  "grid_options": {"columns": 12, "rows": 6}}]
+```
 
 ### Where is Socks
 

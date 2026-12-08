@@ -589,9 +589,6 @@ class DashboardCard {
       ?_string(config['uv_entity']),
       ?_string(config['gust_entity']),
     ],
-    // A Map card says how far from home, or centers on it with nothing
-    // to show.
-    if (type == 'map') 'zone.home',
     // A Calendar card's clock has the sun's arc under it.
     if (type == 'calendar') 'sun.sun',
     if (type == 'clock-weather') ...[
@@ -605,6 +602,8 @@ class DashboardCard {
         else if (row is Map && row['entity'] is String)
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
+    // A Map card with nothing to show centers on home.
+    if (type == 'map') 'zone.home',
     for (final c in stackCards) ...c.entityIds,
     // A Pill card's sub-buttons.
     if (config['sub_button'] case final List list)
