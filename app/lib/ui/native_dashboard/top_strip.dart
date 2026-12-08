@@ -211,33 +211,38 @@ class _AlarmShieldState extends State<_AlarmShield>
             ..repeat(reverse: true);
         }
         final icon = s.icon ?? _icon(s.state);
-        if (calm) {
-          return MdiIcon(
+        // The icon in a round badge tinted with the state's color, the
+        // glow on the badge, as the alarm card on dashboard-test draws it.
+        Widget badge(Color c, double glowAlpha, double blur) => Container(
+          width: widget.size,
+          height: widget.size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: c.withValues(alpha: .18),
+            border: Border.all(color: c, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: c.withValues(alpha: glowAlpha),
+                blurRadius: blur,
+              ),
+            ],
+          ),
+          child: MdiIcon(
             name: icon,
-            size: widget.size,
-            color: _green,
+            size: widget.size * .55,
+            color: c,
             fallback: Icons.shield_outlined,
-            shadows: const [Shadow(color: _green, blurRadius: 4)],
-          );
-        }
+          ),
+        );
+        if (calm) return badge(_green, 1, 4);
         return AnimatedBuilder(
           animation: _pulse,
           builder: (context, _) {
             final k = Curves.easeInOut.transform(_pulse.value);
             return Opacity(
               opacity: 1 - .4 * k,
-              child: MdiIcon(
-                name: icon,
-                size: widget.size,
-                color: _red,
-                fallback: Icons.shield_outlined,
-                shadows: [
-                  Shadow(
-                    color: _red.withValues(alpha: .5 + .4 * k),
-                    blurRadius: 4 + 6 * k,
-                  ),
-                ],
-              ),
+              child: badge(_red, .5 + .4 * k, 4 + 6 * k),
             );
           },
         );
