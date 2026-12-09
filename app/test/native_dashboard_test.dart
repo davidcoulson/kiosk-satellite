@@ -1447,6 +1447,42 @@ void main() {
       manager.setHomeLink('');
     });
 
+    test('a deleted dashboard is taken out of what holds it', () async {
+      final had = <Set<String>>[];
+      manager.onDashboardsGone = () async =>
+          had.add({for (final d in manager.dashboards.value.values) d.path});
+      await manager.put({...officeDoc(), 'id': 'other', 'path': 'other'});
+      expect(had, isEmpty);
+      // Asked once the dashboard is gone, with what is left.
+      expect(await manager.delete('other'), isTrue);
+      expect(had, hasLength(1));
+      expect(had.single, isNot(contains('other')));
+      expect(had.single, contains('office'));
+      // Nothing went, nothing to take out.
+      expect(await manager.delete('other'), isFalse);
+      expect(had, hasLength(1));
+
+      // Asked at start as well, for a layout that held one deleted before.
+      final log = Logger();
+      final again = NativeDashboardManager(
+        EventBus(),
+        CommandRegistry(log),
+        log,
+        baseUrl: () => '',
+        token: () => '',
+        language: () => 'en',
+        directory: () async => dir,
+        socket: _FakeSocket(log),
+      );
+      final atStart = <Set<String>>[];
+      again.onDashboardsGone = () async =>
+          atStart.add({for (final d in again.dashboards.value.values) d.path});
+      await again.init();
+      expect(atStart, [
+        {'office'},
+      ]);
+    });
+
     testWidgets('the start dashboard opens and edits where it is', (
       tester,
     ) async {
@@ -1663,7 +1699,8 @@ void main() {
       // The area comes from the light's device.
       expect(find.text('Study'), findsOneWidget);
       expect(find.bySemanticsLabel('Apagar'), findsOneWidget);
-      expect(find.text('Temperatura de color'), findsOneWidget);
+      expect(find.bySemanticsLabel('Temperatura de color'), findsOneWidget);
+      // Its favorite colors: Home Assistant's defaults, with none saved.
       expect(find.bySemanticsLabel('2700 K'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Apagar'));
       await tester.tap(find.bySemanticsLabel('6500 K'));
@@ -1716,7 +1753,12 @@ void main() {
       await pumpScreen(tester, const Size(960, 600));
       manager.showMoreInfo('light.office_cove_lights');
       await tester.pumpAndSettle();
-      final slider = find.bySemanticsLabel('Brightness');
+      final slider = find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.slider == true &&
+            w.properties.label == 'Brightness',
+      );
       final box = tester.getRect(slider);
       expect(box.width, greaterThan(box.height * 3));
       await tester.dragFrom(
@@ -2341,6 +2383,88 @@ void main() {
       await tester.tap(find.text('Cove glance'));
       await tester.pumpAndSettle();
       expect(manager.moreInfo.value, 'light.office_cove_lights');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a badge draws on its own background color', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_state': false,
+            // A dark card color, which puts light text on the badges
+            // that take it.
+            'background_color': '#102040',
+            'entities': [
+              {
+                'entity': 'light.office_cove_lights',
+                'name': 'Warning',
+                'background_color': '#ffeb3b',
+              },
+              {'entity': 'cover.office_curtains', 'name': 'Plain'},
+            ],
+          },
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      const yellow = Color(0xFFFFEB3B), navy = Color(0xFF102040);
+      Color? fillOf(String name) => tester
+          .widgetList<DecoratedBox>(
+            find.ancestor(
+              of: find.text(name),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((b) => b.decoration)
+          .whereType<BoxDecoration>()
+          .map((d) => d.color ?? d.gradient?.colors.last)
+          .nonNulls
+          .firstOrNull;
+      Color inkOf(String name) =>
+          tester.widget<Text>(find.text(name)).style!.color!;
+      Color? markerOf(String name) => tester
+          .widgetList<CustomPaint>(
+            find.ancestor(
+              of: find.text(name),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((p) => p.painter)
+          .whereType<SketchFillPainter>()
+          .firstOrNull
+          ?.color;
+
+      // The badge in its own color, the other in the card's.
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(fillOf('Warning'), yellow);
+      expect(fillOf('Plain'), navy);
+      // Dark text on the yellow one, light on the navy one.
+      expect(inkOf('Warning').computeLuminance(), lessThan(.2));
+      expect(inkOf('Plain').computeLuminance(), greaterThan(.8));
+
+      // Glass tints the chip with it.
+      manager.themeId.value = 'glass';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(fillOf('Warning')!.withValues(alpha: 1), yellow);
+      expect(fillOf('Plain')!.withValues(alpha: 1), navy);
+
+      // Notebook colors the chip in with a marker, each in its own
+      // color, and the text reads on it.
+      manager.themeId.value = 'notebook';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(markerOf('Warning'), yellow);
+      expect(markerOf('Plain'), navy);
+      final paper = DashboardTheme.of(
+        tester.element(find.text('Warning')),
+        id: 'notebook',
+      );
+      expect(inkOf('Warning'), paper.text);
+      expect(inkOf('Plain'), paper.background);
       expect(tester.takeException(), isNull);
     });
 
@@ -3699,6 +3823,77 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a number in the settings is typed in place', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Layout'));
+      await tester.pumpAndSettle();
+      List<int> widths() => [
+        for (final w
+            in manager.editor.value!.dashboard.views.single.columnWidths)
+          (w * 100).round(),
+      ];
+      Finder valueIn(String label, String shown) => find.descendant(
+        of: find
+            .ancestor(of: find.text(label), matching: find.byType(Row))
+            .first,
+        matching: find.text(shown),
+      );
+      // No field until the number is tapped, then one holding the bare
+      // number.
+      final fields = find.byType(TextField).evaluate().length;
+      await tester.tap(valueIn('Column 1', '50%'));
+      await tester.pump();
+      expect(find.byType(TextField).evaluate().length, fields + 1);
+      final field = find.widgetWithText(TextField, '50');
+      expect(field, findsOneWidget);
+      // Nothing is saved while it is typed, and Done sets it.
+      await tester.enterText(field, '7');
+      await tester.pump();
+      expect(widths(), [50, 50]);
+      await tester.enterText(find.widgetWithText(TextField, '7'), '70');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(widths(), [70, 30]);
+      expect(find.byType(TextField).evaluate().length, fields);
+      expect(find.text('70%'), findsOneWidget);
+      // More than its neighbor can give stops at what it can.
+      await tester.tap(valueIn('Column 1', '70%'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '70'), '99');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(widths(), [90, 10]);
+      // A tap anywhere else sets it too, held to the row's least.
+      await tester.tap(valueIn('Column 1', '90%'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '90'), '3');
+      await tester.tap(find.text('Column 2'));
+      await tester.pump();
+      expect(widths(), [10, 90]);
+      // An empty field leaves the number as it was.
+      await tester.tap(valueIn('Column 1', '10%'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '10'), '');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(widths(), [10, 90]);
+      expect(find.text('10%'), findsOneWidget);
+      // Past the most a row takes gives the most.
+      await tester.tap(valueIn('Max number of sections wide', '2'));
+      await tester.pump();
+      await tester.enterText(find.widgetWithText(TextField, '2'), '9');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(manager.editor.value!.dashboard.views.single.maxColumns, 4);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the view menu adds a view and opens its settings', (
       tester,
     ) async {
@@ -4257,6 +4452,144 @@ void main() {
       await tester.tap(find.text('Living'));
       await tester.pumpAndSettle();
       expect(find.text('Sofa lamp'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a looping Swipe card goes round from its last page', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          for (final id in const ['a', 'b', 'c'])
+            'light.$id': {
+              's': 'on',
+              'a': {'friendly_name': 'Lamp $id'},
+            },
+        },
+      });
+      Map<String, Object?> swipe({bool loop = true, int? autoplay}) => {
+        'type': 'swipe',
+        'loop': ?(loop ? true : null),
+        'autoplay': ?autoplay,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a', 'name': 'First'},
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Second'},
+          {'type': 'tile', 'entity': 'light.c', 'name': 'Third'},
+        ],
+      };
+      Future<void> drag(String from, double dx) async {
+        await tester.dragFrom(tester.getCenter(find.text(from)), Offset(dx, 0));
+        await tester.pumpAndSettle();
+      }
+
+      // The page a dot is drawn wide for.
+      int dot() => tester
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .toList()
+          .indexWhere((c) => c.constraints?.maxWidth == 18);
+
+      // Without it a swipe past either end stays on that page.
+      await pumpCard(tester, swipe(loop: false));
+      await drag('First', 500);
+      expect(find.text('First'), findsOneWidget);
+      await drag('First', -500);
+      await drag('Second', -500);
+      await drag('Third', -500);
+      expect(find.text('Third'), findsOneWidget);
+
+      // With it a swipe back from the first page shows the last, and one
+      // on from the last shows the first.
+      await tester.pumpWidget(const SizedBox());
+      await pumpCard(tester, swipe());
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+      await drag('First', 500);
+      expect(find.text('Third'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+      expect(dot(), 2);
+      await drag('Third', -500);
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+      await drag('First', -500);
+      await drag('Second', -500);
+      await drag('Third', -500);
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+
+      // A dot turns to its page from wherever the card has got to.
+      await tester.tap(
+        find
+            .ancestor(
+              of: find.byType(AnimatedContainer),
+              matching: find.byType(GestureDetector),
+            )
+            .at(2),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Third'), findsOneWidget);
+      expect(dot(), 2);
+
+      // Turned off in the editor, the card keeps its page and its ends.
+      await pumpCard(tester, swipe(loop: false));
+      await tester.pumpAndSettle();
+      expect(find.text('Third'), findsOneWidget);
+      expect(dot(), 2);
+      await drag('Third', -500);
+      expect(find.text('Third'), findsOneWidget);
+      // And back on, it goes round from there.
+      await pumpCard(tester, swipe());
+      await tester.pumpAndSettle();
+      expect(find.text('Third'), findsOneWidget);
+      await drag('Third', -500);
+      expect(find.text('First'), findsOneWidget);
+      expect(dot(), 0);
+      expect(tester.takeException(), isNull);
+
+      // Auto advance slides on to the first page as to any other.
+      await tester.pumpWidget(const SizedBox());
+      await pumpCard(tester, swipe(autoplay: 5));
+      await tester.pumpAndSettle();
+      for (final name in const ['Second', 'Third', 'First', 'Second']) {
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(milliseconds: 200));
+        // Both pages show while it slides: it did not jump.
+        expect(find.byType(DashboardCardView), findsNWidgets(3));
+        await tester.pumpAndSettle();
+        expect(find.text(name), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a looping Swipe card with one page does not turn', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'light.a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'swipe',
+        'loop': true,
+        'cards': [
+          {'type': 'tile', 'entity': 'light.a', 'name': 'Only'},
+        ],
+      });
+      final at = tester.getTopLeft(find.text('Only'));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Only')),
+      );
+      await gesture.moveBy(const Offset(-200, 0));
+      await tester.pump();
+      expect(tester.getTopLeft(find.text('Only')), at);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Only'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

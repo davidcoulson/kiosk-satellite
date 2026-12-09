@@ -498,6 +498,10 @@ void main() {
     expect(row(groups, 'autoplay').apply!(5)['autoplay'], 5);
     expect(row(groups, 'autoplay').apply!(0).containsKey('autoplay'), isFalse);
     expect(row(groups, 'show_dots').apply!(false)['show_dots'], false);
+    // Loop pages is off unless it is turned on, and leaves nothing off.
+    expect(row(groups, 'loop').value, false);
+    expect(row(groups, 'loop').apply!(true)['loop'], true);
+    expect(row(groups, 'loop').apply!(false).containsKey('loop'), isFalse);
     expect(row(groups, 'cards').holder, 'swipe');
     expect(
       groups
@@ -525,6 +529,46 @@ void main() {
     expect(row(groups, 'tab_icon').apply!('mdi:sofa')['tab_icon'], 'mdi:sofa');
     groups = cardSettings(context, onTab, h24: false);
     expect(groups.any((g) => g.key == 'tab'), isFalse);
+  });
+
+  testWidgets('a number row holds a typed number to its bounds', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final groups = cardSettings(context, {
+      'type': 'swipe',
+      'autoplay': 20,
+      'cards': <Object?>[],
+    }, h24: false);
+    final autoplay = row(groups, 'autoplay');
+    expect(autoplay.cleaned(30), 30);
+    expect(autoplay.cleaned(5000), 60);
+    expect(autoplay.cleaned(-4), 0);
+    // A whole number, and the row's own for anything else.
+    expect(autoplay.cleaned(12.6), 13);
+    expect(autoplay.cleaned('45'), 20);
+    expect(autoplay.cleaned(null), 20);
+    expect(autoplay.cleaned(double.nan), 20);
+    // Only a number row's value is touched.
+    expect(row(groups, 'show_dots').cleaned(false), false);
+    // The browser always gets the bounds, a row with none of its own too.
+    SettingRow bare({int? min, int? max}) => SettingRow(
+      id: 'n',
+      kind: 'step',
+      title: 'N',
+      value: 5,
+      min: min,
+      max: max,
+    );
+    expect(bare().toJson()['min'], 0);
+    expect(bare().toJson()['max'], 100);
+    expect(bare().cleaned(250), 100);
+    expect(bare(max: 500).cleaned(250), 250);
+    expect(bare(min: -1, max: 3).cleaned(-9), -1);
+    expect(
+      const SettingRow(id: 't', kind: 'text', title: 'T').toJson(),
+      isNot(contains('min')),
+    );
   });
 
   testWidgets('entity lists set icon colors that can stay when off', (
@@ -838,6 +882,24 @@ void main() {
       ((next['entities'] as List)[1] as Map).containsKey('show_name'),
       isFalse,
     );
+    // Its own background color, which Default clears.
+    expect(row(groups, 'background_color').kind, 'color');
+    expect(row(groups, 'background_color').value, isNull);
+    next = row(groups, 'background_color').apply!('#e5393580');
+    expect((next['entities'] as List)[1], {
+      'entity': 'sensor.nws',
+      'name': 'Alerts',
+      'background_color': '#e5393580',
+    });
+    expect((next['entities'] as List)[0], {'entity': 'cover.garage'});
+    expect(next.containsKey('background_color'), isFalse);
+    final colored = badgeSettings(context, next, 1);
+    expect(row(colored, 'background_color').value, '#e5393580');
+    next = row(colored, 'background_color').apply!(null);
+    expect((next['entities'] as List)[1], {
+      'entity': 'sensor.nws',
+      'name': 'Alerts',
+    });
     // Its own tap action, under Default, which runs the card's.
     expect(row(groups, 'tap_action').options.first.$2, contains('More info'));
     next = row(groups, 'tap_action').apply!('perform-action');

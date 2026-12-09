@@ -1171,6 +1171,22 @@ class AppContainer {
         await settings.set(startUrl, page, source: 'native_dashboards');
       }
     };
+    // A native dashboard that is gone leaves the Compass layout as well.
+    // Left in the center it had nothing to draw: the screen was black. It
+    // showed the dashboard page under it when the layout held one (issue
+    // #1785).
+    nativeDashboards.onDashboardsGone = () async {
+      final stored = CompassLayout.decode(settings.get(navCompassLayout));
+      final layout = stored.withNativesAmong({
+        for (final d in nativeDashboards.dashboards.value.values) d.path,
+      });
+      if (identical(layout, stored)) return;
+      await settings.setFromJson(
+        navCompassLayout.key,
+        layout.encode(),
+        source: 'native_dashboards',
+      );
+    };
     nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
     // Followed rather than read once: the platform seeds it after start,
     // and a kiosk that starts with no network hears no change of it.
@@ -1286,7 +1302,9 @@ class AppContainer {
     commands.register(
       Command(
         name: 'colorRecents',
-        description: "The color picker's last colors, newest first, as r,g,b.",
+        description:
+            "The color picker's last colors, newest first, as r,g,b or "
+            'r,g,b,a when see-through.',
         quiet: true,
         handler: (_) async => CommandResult.ok(await ColorRecents.load()),
       ),
@@ -1295,12 +1313,14 @@ class AppContainer {
       Command(
         name: 'colorRemember',
         description: "Put a color first among the color picker's last ones.",
-        params: const {'rgb': 'the color as r,g,b'},
+        params: const {
+          'rgb': 'the color as r,g,b, or r,g,b,a with its alpha from 0 to 255',
+        },
         quiet: true,
         handler: (p) async {
           final rgb = '${p['rgb'] ?? ''}';
-          if (!RegExp(r'^\d{1,3},\d{1,3},\d{1,3}$').hasMatch(rgb)) {
-            return const CommandResult.fail('rgb must be r,g,b');
+          if (!RegExp(r'^\d{1,3},\d{1,3},\d{1,3}(,\d{1,3})?$').hasMatch(rgb)) {
+            return const CommandResult.fail('rgb must be r,g,b or r,g,b,a');
           }
           return CommandResult.ok(await ColorRecents.remember(rgb));
         },

@@ -12352,6 +12352,9 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsPageDots => 'Points de page';
 
   @override
+  String get nativeDashboardsLoopPages => 'Pages en boucle';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Onglet par défaut';
 
   @override

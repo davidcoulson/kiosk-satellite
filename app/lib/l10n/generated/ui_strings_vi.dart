@@ -12218,6 +12218,9 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsPageDots => 'Chấm chỉ trang';
 
   @override
+  String get nativeDashboardsLoopPages => 'Lặp vòng các trang';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Tab mặc định';
 
   @override

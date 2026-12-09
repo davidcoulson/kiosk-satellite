@@ -12277,6 +12277,9 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsPageDots => 'Kropki stron';
 
   @override
+  String get nativeDashboardsLoopPages => 'Zapętl strony';
+
+  @override
   String get nativeDashboardsDefaultTab => 'Domyślna zakładka';
 
   @override

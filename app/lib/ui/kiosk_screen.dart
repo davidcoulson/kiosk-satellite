@@ -345,8 +345,11 @@ class _KioskScreenState extends State<KioskScreen>
       return;
     }
     // A native dashboard's more info dialog closes before the dashboard.
+    // One opened from a group's goes back to the group first.
     if (!c.screensaver.isActive && c.nativeDashboards.moreInfo.value != null) {
-      c.nativeDashboards.closeMoreInfo();
+      if (!c.nativeDashboards.moreInfoBack()) {
+        c.nativeDashboards.closeMoreInfo();
+      }
       return;
     }
     // Then its Popup card.

@@ -11626,6 +11626,9 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsPageDots => '页面圆点';
 
   @override
+  String get nativeDashboardsLoopPages => '循环翻页';
+
+  @override
   String get nativeDashboardsDefaultTab => '默认标签页';
 
   @override
@@ -30460,6 +30463,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsPageDots => '页面圆点';
+
+  @override
+  String get nativeDashboardsLoopPages => '循环翻页';
 
   @override
   String get nativeDashboardsDefaultTab => '默认标签页';

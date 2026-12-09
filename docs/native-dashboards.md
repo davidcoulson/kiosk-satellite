@@ -53,7 +53,7 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 | Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |
 | Duplicate | Makes a copy with its own name. |
 | Rename | Changes its name. |
-| Delete | Asks first. Links that open it stop working. |
+| Delete | Asks first. Links that open it stop working. With [Compass](navigation.md#compass) navigation it is removed from the layout. If it was the center, the center goes back to the dashboard the kiosk starts on. |
 
 ## Editing
 
@@ -73,6 +73,8 @@ The bar at the top has the view you are editing, its **View settings**, then:
 Undo and Discard are not available after the dashboard also changes elsewhere during the session, such as on another kiosk of the fleet.
 
 Tap a card to select it and open its settings beside the picture. Drag a selected card to another place or move it with its arrows. Its size is under **Sizing** in its settings. **Remove** takes it away. Undo brings it back until you tap **Done**.
+
+A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
 
 ### Cards
 
@@ -102,11 +104,11 @@ An input select or a select picks its option from a list, as in Home Assistant. 
 
 ### Colors
 
-Most cards have a **Card background** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
+Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
 
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper.
 
-In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too.
+In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. A badge can have a **Background color** of its own as well.
 
 ### Badges
 
@@ -114,7 +116,7 @@ A **Badges** card shows a row of small chips, each with an entity's icon and sta
 
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 
-- **General** sets its entity, name, icon and icon color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own.
+- **General** sets its entity, name, icon, icon color and background color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own. A **Background color** makes one badge stand out from the rest, such as a red one for a warning, while the others keep the card's. Its name, state and icon stay readable on the color in every skin.
 - **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
 - **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
 
@@ -182,7 +184,7 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 ### Swipe and Tabs
 
-A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots.
+A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
 
 A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on.
 
@@ -220,6 +222,16 @@ Each card's **Tap** and **Hold** pick what it does:
 | Navigate | Goes to another view of the dashboard. |
 | Kiosk Satellite action | Runs one of the kiosk's own actions, such as opening the calendar or starting the screensaver. |
 | Nothing | Does nothing. |
+
+### More info
+
+More info is an entity's dialog: its controls, its state and how long it has been in it. A hold on a card opens it, and so does **More info** under **Tap** or **Hold**.
+
+A light's more info works as Home Assistant's does:
+
+- The buttons under the slider pick what it sets. **Brightness** is the one it starts on. **Color** shows a color wheel with every hue around it and white in the middle. Touch or drag anywhere on it to pick a color. **Color temperature** shows a slider from warm at the top to cool at the bottom. A light shows the buttons for what it supports.
+- The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
+- A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
 ### Visibility
 

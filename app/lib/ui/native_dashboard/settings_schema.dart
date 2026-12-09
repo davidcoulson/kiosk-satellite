@@ -78,6 +78,19 @@ class SettingRow {
   final int? max;
   final int step;
 
+  /// A `step` row's least and most, 0 to 100 unless it says.
+  int get least => min ?? 0;
+  int get most => (max ?? 100) < least ? least : max ?? 100;
+
+  /// [value] as this row takes it. A `step` row's number is typed on the
+  /// kiosk or sent by the remote admin, so it is made a whole one from
+  /// [least] to [most] here, and anything but a number gives the row's own.
+  Object? cleaned(Object? value) {
+    if (kind != 'step') return value;
+    final n = value is num && value.isFinite ? value.round() : this.value;
+    return n is int ? n.clamp(least, most) : least;
+  }
+
   /// The value as shown, when not the value itself.
   final String? shown;
   final String? placeholder;
@@ -152,8 +165,10 @@ class SettingRow {
       'options': [
         for (final (v, label) in options) [v, label],
       ],
-    'min': ?min,
-    'max': ?max,
+    // A step row's bounds always go, so the browser holds a typed number
+    // to the same ones.
+    'min': ?(kind == 'step' ? least : min),
+    'max': ?(kind == 'step' ? most : max),
     if (step != 1) 'step': step,
     'shown': ?shown,
     'placeholder': ?placeholder,
@@ -751,7 +766,8 @@ List<SettingGroup> cardSettings(
       ),
     ],
     // A Swipe card turns its pages on its own every few seconds when
-    // asked, and shows a dot for each page under them.
+    // asked, shows a dot for each page under them, and goes round from
+    // its last page to its first when it loops.
     if (swipe) ...[
       SettingRow(
         id: 'autoplay',
@@ -770,6 +786,12 @@ List<SettingGroup> cardSettings(
         l.nativeDashboardsPageDots,
         on: card['show_dots'] != false,
         store: (v) => v ? null : false,
+      ),
+      toggle(
+        'loop',
+        l.nativeDashboardsLoopPages,
+        on: card['loop'] == true,
+        store: (v) => v ? true : null,
       ),
     ],
     // A Tabs card opens on its first tab unless another is picked.
@@ -3169,6 +3191,14 @@ List<SettingGroup> badgeSettings(
           title: l.nativeDashboardsIconColor,
           value: badge['color'] as String?,
           apply: (v) => set('color', v),
+        ),
+        // The badge's own background over the card's.
+        SettingRow(
+          id: 'background_color',
+          kind: 'color',
+          title: l.nativeDashboardsCardBackground,
+          value: badge['background_color'] as String?,
+          apply: (v) => set('background_color', v),
         ),
         show(
           'show_name',
