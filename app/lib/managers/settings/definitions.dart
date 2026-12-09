@@ -13,6 +13,7 @@ import '../../l10n/generated/setting_option_ids.dart';
 
 import '../audio/adaptive_volume_curve.dart';
 import '../btproxy/node_name.dart';
+import '../music_library/library_hidden.dart';
 import '../remote/password_hash.dart';
 import '../music_library/music_pick.dart';
 import '../navigation/compass_layout.dart';
@@ -2685,6 +2686,7 @@ const screensaverMode = SettingDef<String>(
     'website',
     'camera',
     'dashboard',
+    'native_dashboard',
   ],
   optionLabels: {
     'dim': 'Dim',
@@ -2701,7 +2703,37 @@ const screensaverMode = SettingDef<String>(
     'website': 'Website',
     'camera': 'Camera Streams',
     'dashboard': 'Home Assistant Dashboard',
+    'native_dashboard': 'Native Dashboard',
   },
+);
+
+// The Native Dashboard mode shows this view of a native dashboard, its
+// ks://dashboard link, drawn by the kiosk with no WebView. Picked from the
+// native dashboards in both UIs, never typed. Empty shows black.
+const screensaverNativeDashboard = SettingDef<String>(
+  key: 'screensaver.native_dashboard',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Native dashboard',
+  description: 'The native dashboard view the screensaver shows.',
+  category: 'Screensaver',
+  section: 'Native Dashboard screensaver',
+  dependsOn: 'screensaver.mode',
+  dependsOnValue: 'native_dashboard',
+);
+
+// Single taps reach the native dashboard's cards, as on the Home Assistant
+// Dashboard mode, and a double tap dismisses.
+const screensaverNativeDashboardDoubleTap = SettingDef<bool>(
+  key: 'screensaver.native_dashboard_double_tap',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Double tap to dismiss',
+  description: 'Single taps interact with the dashboard instead of dismissing.',
+  category: 'Screensaver',
+  section: 'Native Dashboard screensaver',
+  dependsOn: 'screensaver.mode',
+  dependsOnValue: 'native_dashboard',
 );
 
 // The Home Assistant Dashboard mode shows this view in the dashboard's own
@@ -12602,6 +12634,22 @@ const librarySpeakerPill = SettingDef<bool>(
   section: 'User Interface',
 );
 
+/// The lists and Browse folders the library leaves out, per source, as
+/// JSON (library_hidden.dart). Edited in a checkbox dialog of what each
+/// source lists, on the device and in the remote admin.
+const libraryHidden = SettingDef<String>(
+  key: 'library.hidden',
+  type: SettingType.string,
+  defaultValue: '{}',
+  title: 'Show lists and folders',
+  description: 'Choose what the library shows under Library and Browse.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+  validator: validateLibraryHidden,
+  normalizer: normalizeLibraryHidden,
+);
+
 /// The order each library list was left in, as JSON: the list's key to
 /// a LibrarySort name, for example {"playlists": "recentlyPlayed"}.
 /// Hidden: set from the sort menu in the library, not a settings row.
@@ -17364,6 +17412,8 @@ const List<SettingDef<Object>> allSettings = [
   screensaverDashboardKiosk,
   screensaverDashboardHideHeader,
   screensaverDashboardHideSidebar,
+  screensaverNativeDashboard,
+  screensaverNativeDashboardDoubleTap,
   screensaverCalendarView,
   // The Widgets group: corner overlays riding over the mode panels above,
   // so it sits between them and the other overlay group, At a Glance.
@@ -17687,6 +17737,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
+  libraryHidden,
   librarySort,
   libraryAlbumArtists,
   sendspinSonosHosts,

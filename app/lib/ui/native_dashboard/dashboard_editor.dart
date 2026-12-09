@@ -4688,14 +4688,18 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
               ? null
               : () => Navigator.pop(context, {
                   'icon': _icon ?? 'mdi:circle-outline',
-                  // A view's button takes the view's name until named.
+                  // A view's or a popup's button takes its name until
+                  // named.
                   'name': _name.text.trim().isNotEmpty
                       ? _name.text.trim()
-                      : widget.views
-                                .where((v) => v.$1 == path)
-                                .firstOrNull
-                                ?.$2 ??
-                            '',
+                      : navigationTargetName(
+                          path,
+                          widget.views
+                                  .where((v) => v.$1 == path)
+                                  .firstOrNull
+                                  ?.$2 ??
+                              '',
+                        ),
                   'navigation_path': path,
                   'icon_color': ?_color,
                 }),
@@ -5135,6 +5139,13 @@ class _ConditionBoxState extends State<_ConditionBox> {
   late final _above = TextEditingController(text: '${c['above'] ?? ''}');
   late final _below = TextEditingController(text: '${c['below'] ?? ''}');
 
+  /// Other state is picked: a field takes any state the list does not
+  /// name.
+  bool _other = false;
+
+  /// The list's choice that shows the field.
+  static const _otherState = '\u0000other';
+
   @override
   void dispose() {
     _state.dispose();
@@ -5162,7 +5173,10 @@ class _ConditionBoxState extends State<_ConditionBox> {
       selected: c['entity'] as String?,
     );
     final id = picked?.id;
-    if (id != null && mounted) _set('entity', id);
+    if (id == null || !mounted) return;
+    // Another entity has its own states to pick from.
+    if (id != c['entity']) setState(() => _other = false);
+    _set('entity', id);
   }
 
   Future<void> _pickTime(String key) async {
@@ -5256,6 +5270,11 @@ class _ConditionBoxState extends State<_ConditionBox> {
         final current = widget.manager.entities['${c['entity']}']?.state;
         final states = widget.manager.knownStates('${c['entity'] ?? ''}');
         final picked = '${c[not ? 'state_not' : 'state'] ?? ''}';
+        // A state the list does not name, typed or picked as Other state.
+        final typed =
+            states.isNotEmpty &&
+            (_other ||
+                (picked.isNotEmpty && !states.any((x) => x.$1 == picked)));
         return [
           _entityRow(),
           _Row(
@@ -5277,33 +5296,47 @@ class _ConditionBoxState extends State<_ConditionBox> {
             ),
           ),
           // Picked from the states the entity can have where Home
-          // Assistant names them, typed where they are free.
-          if (states.isEmpty)
-            TextField(
-              controller: _state,
-              decoration: InputDecoration(hintText: current),
-              onChanged: (v) =>
-                  _set(not ? 'state_not' : 'state', v.trim(), merge: 'state'),
-            )
-          else
+          // Assistant names them, with Other state for one it does not
+          // name, such as a template sensor's own. Typed where they are
+          // free.
+          if (states.isNotEmpty)
             KsDropdown<String>(
               expand: true,
-              value: picked.isEmpty ? null : picked,
+              value: typed
+                  ? _otherState
+                  : picked.isEmpty
+                  ? null
+                  : picked,
               items: [
-                for (final (state, word) in [
-                  ...states,
-                  // A state typed before, which the list does not name.
-                  if (picked.isNotEmpty && !states.any((x) => x.$1 == picked))
-                    (picked, picked),
-                ])
+                for (final (state, word) in states)
                   DropdownMenuItem(value: state, child: Text(word)),
+                DropdownMenuItem(
+                  value: _otherState,
+                  child: Text(l.nativeDashboardsOtherState),
+                ),
               ],
               onChanged: (v) {
                 if (v == null) return;
+                if (v == _otherState) {
+                  if (!typed) _state.clear();
+                  setState(() => _other = true);
+                  return;
+                }
+                setState(() => _other = false);
                 _state.text = v;
                 _set(not ? 'state_not' : 'state', v);
               },
             ),
+          if (states.isEmpty || typed) ...[
+            if (typed) const SizedBox(height: 6),
+            TextField(
+              controller: _state,
+              autofocus: typed && picked.isEmpty,
+              decoration: InputDecoration(hintText: current),
+              onChanged: (v) =>
+                  _set(not ? 'state_not' : 'state', v.trim(), merge: 'state'),
+            ),
+          ],
           const SizedBox(height: 6),
         ];
       case 'numeric_state':

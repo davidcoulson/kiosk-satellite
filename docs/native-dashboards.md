@@ -132,6 +132,15 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
 
+### Mini graphs
+
+A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
+
+- **Value labels** puts round values up the left edge of the graph, over faint lines across it, as many as have room. A graph too short for them shows its highest and lowest readings instead. The highest label stands over its line and the lowest hangs under its own. The unit shows beside the top value when every line shares it. The card grows by the labels' room so the lines keep their height. Lower **Height** if it no longer fits the layout.
+- **Time labels** puts times in a row under the graph, over faint lines down it, such as every 6 hours on a 24 hour graph. They follow the kiosk's 12 or 24 hour clock. A graph of several days shows days instead.
+
+A dashboard with mini-graph-card's `show: labels: true` shows the value labels.
+
 ### Maps
 
 **Map** under **Information** shows people, trackers and zones on a street map, as Home Assistant's map card does. Add the entities under **Entities**: any `person`, `device_tracker` or `zone` with a position. A zone draws as a circle with its icon in the middle. Tap a person or tracker for its more info.
@@ -226,6 +235,8 @@ A card or section can show only when every condition is met:
 | Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
 | All of, Any of | A group of conditions, all or any of them met. |
 
+For **Entity state**, the states come from Home Assistant for the entity's kind, with the state the entity is in now. Pick **Other state** to type one the list does not name, such as a template sensor's own state. An entity whose states are free, such as a temperature, takes a typed state.
+
 A view takes the same conditions in **View settings**. While they are not met, Navigation cards leave the view out and a dashboard opened without naming a view starts on the first view whose conditions are met. A link or button that names the view still opens it.
 
 ### Views
@@ -234,7 +245,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 ### Docks
 
-A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge.
+A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
 
 ### Top strip
 

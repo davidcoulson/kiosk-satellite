@@ -222,6 +222,12 @@ The screensaver follows **HA kiosk mode** by default. Turn on **HA kiosk mode ov
 
 A tap anywhere dismisses the screensaver without pressing the card under the finger. Turn on **Double tap to dismiss** to use the dashboard while the screensaver is up. Single taps then press buttons, move sliders and open popups, and a double tap dismisses the screensaver. Motion, face, proximity and person detection, the brightness settings, the schedule, widgets and the At a Glance row work as in the other modes. When no view is picked the screensaver keeps whatever the dashboard shows. Like Dim, this mode keeps the dashboard rendering, so **Pause dashboard during screensaver** does not apply.
 
+### Native Dashboard
+
+Shows a view of a [native dashboard](native-dashboards.md) as the screensaver, drawn by Kiosk Satellite itself with no web view. Use it for a light dashboard made for the screensaver, such as the weather, the next calendar events and the power use, on devices where a Home Assistant dashboard is slow. Selecting the mode reveals the **Native Dashboard screensaver** group. Pick the view on its **Native dashboard** row, which opens the dashboard picker with only the native dashboards.
+
+The dashboard's states stay live while the screensaver is up, and it is drawn in the current skin, with its docks. A tap anywhere dismisses the screensaver without pressing the card under the finger. Turn on **Double tap to dismiss** to use the dashboard while the screensaver is up. Single taps then press buttons, move sliders and open more info and popups, and a double tap dismisses the screensaver. A dialog or popup left open closes with it. Motion, face, proximity and person detection, the brightness settings, the schedule, widgets and the fade work as in the other modes. The At a Glance row stays off, as the dashboard shows its own information. When no view is picked, or the dashboard was deleted, the screensaver shows black. A view that is gone from the dashboard gives way to its first view.
+
 ## Slideshow Behavior
 
 Photo slideshow modes (Home Assistant Media, Local Media, Photo Gallery, Image URL, Immich Media) share unified image processing logic:
@@ -456,7 +462,9 @@ A face counts once Ground Control recognizes it. That takes a look or two, so th
 
 With **Only chosen people dismiss it** on, the screensaver ends at the kiosk only when one of the chosen people looks at it.
 
-- **Ignored:** touch, the device's buttons including Back and Home, motion, proximity, the person sensor and anyone else's face. The screensaver takes no touches, so its widgets, links and buttons do nothing and Now Playing has no close or library button. A touch on a black screen still brings the screensaver back.
+Some screensavers stay up when a chosen person looks at them: a full screen Now Playing with **Dismiss "Now Playing" on motion** off, or a lit screen with **Only when screen is off** on under Face Detection. Those take touches again while a chosen person is in view and for 10 seconds after, so that person can use the player's buttons or close it. Each touch in those 10 seconds starts them again. After that the screensaver is locked until a chosen person looks at it again.
+
+- **Ignored:** touch, the device's buttons including Back and Home, motion, proximity, the person sensor and anyone else's face. While locked the screensaver takes no touches, so its widgets, links and buttons do nothing and Now Playing has no close or library button. A touch on a black screen still brings the screensaver back.
 - **Gestures:** only Show fingers gestures with **Finger gestures for** set to **Chosen people** run while the screensaver is up. Claps, touch gestures and finger gestures open to anyone do nothing.
 - **Still dismisses it:** Kiosk Satellite's own features, such as a ringing alarm or timer, an intercom call or a camera view that opens for a doorbell, plus Home Assistant, the remote admin and the APIs.
 - **Motion:** faces are looked for even with **Dismiss on motion** on, since motion doesn't dismiss the screensaver.

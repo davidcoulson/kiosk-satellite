@@ -62,6 +62,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           onTranslations: _onWords,
           onPrecisions: _onPrecisions,
         );
+    dashboards.addListener(_countPluginCards);
+  }
+
+  /// Tells plugins where their cards are: how many each dashboard holds.
+  void _countPluginCards() {
+    final placed = <String, int>{};
+    for (final d in dashboards.value.values) {
+      PluginCardPresence.count(d.raw, placed);
+    }
+    pluginCardPresence.setPlaced(placed);
   }
 
   static Future<Directory> _defaultDirectory() async =>
@@ -488,6 +498,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The entity whose more info dialog is up, or null.
   final moreInfo = ValueNotifier<String?>(null);
 
+  /// The native dashboard the Native Dashboard screensaver shows and the
+  /// path of its view, set by the screensaver while it is up. Its states
+  /// stay live meanwhile.
+  final screensaver = ValueNotifier<NativeDashboard?>(null);
+  final screensaverViewPath = ValueNotifier<String?>(null);
+
   /// The popup open over the dashboard, or null: a Popup card's cards in a
   /// sheet, opened by a `navigate` action to `#` and its name.
   final cardPopup = ValueNotifier<DashboardCard?>(null);
@@ -603,6 +619,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     current.addListener(_follow);
     viewPath.addListener(_follow);
     home.addListener(_follow);
+    screensaver.addListener(_follow);
+    screensaverViewPath.addListener(_follow);
     // The Overview's Home Assistant chip says how the start dashboard
     // connects when it is a native one.
     home.addListener(_statusMoved);
@@ -1279,6 +1297,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       for (final p in _keptViews[d.id] ?? const <String>{})
         ...d.view(p).entityIds,
     ],
+    // The dashboard the screensaver shows, while it shows.
+    if (screensaver.value case final d?) ...[
+      ...d.view(screensaverViewPath.value).entityIds,
+      ...d.dockEntityIds,
+    ],
     // The more info dialog's entity, which need not be on the view.
     ?moreInfo.value,
     // The cards of an answer popup.
@@ -1416,7 +1439,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     socket.watch(
       ids,
       keepOpen:
-          current.value != null || home.value != null || editor.value != null,
+          current.value != null ||
+          home.value != null ||
+          editor.value != null ||
+          screensaver.value != null,
     );
     // A dashboard that opens with no connection, as on a kiosk that starts
     // offline, counts toward the pill too, not only a connection that drops.
@@ -2064,8 +2090,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The states [entityId] can have, each with its word in the app's
   /// language, for a visibility condition to pick from: its `options` (a
   /// select, an enum sensor), else the states Home Assistant names for its
-  /// domain and device class, with unavailable and unknown. Empty for an
-  /// entity whose states are free, such as a temperature.
+  /// domain and device class, with the state it has now, unavailable and
+  /// unknown. Empty for an entity whose states are free, such as a
+  /// temperature. The editors also take a state typed by hand.
   List<(String, String)> knownStates(String entityId) {
     final dot = entityId.indexOf('.');
     if (dot <= 0) return const [];
@@ -2089,6 +2116,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
     if (found.isEmpty) return const [];
+    // The state it has now, which the list may not name: a template
+    // sensor's own word, say.
+    final now = e?.state;
+    if (now != null && now.isNotEmpty && !found.contains(now)) found.add(now);
     for (final s in const ['unavailable', 'unknown']) {
       if (!found.contains(s)) found.add(s);
     }
@@ -2162,6 +2193,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         if (kiosk is Map && kiosk['type'] != null) {
           await runKioskAction?.call(kiosk.cast<String, Object?>());
         }
+      // The kiosk's own player, as the Mini media player card steers it.
+      case 'player':
+        await _player(action);
       case 'more-info':
         final id = action['entity'] as String? ?? entity;
         if (id != null) {
@@ -2191,6 +2225,36 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         return true;
     }
     return true;
+  }
+
+  /// Steers the kiosk's player by the action's `command`: `play`,
+  /// `pause`, `play_pause`, `next`, `previous`, `mute` (mute or unmute),
+  /// `volume` to the action's `volume` from 0 to 1, `now_playing` to
+  /// open the full screen Now Playing view, or `play_item` to play the
+  /// queue's item `id`.
+  Future<void> _player(Map<String, Object?> action) async {
+    final player = media;
+    if (player == null) return;
+    switch (action['command']) {
+      case final String c
+          when const {'play', 'pause', 'next', 'previous'}.contains(c):
+        await player.control(c);
+      case 'play_pause':
+        final playing = player.nowPlaying.value?['playing'] == true;
+        await player.control(playing ? 'pause' : 'play');
+      case 'mute':
+        await player.toggleMute();
+      case 'volume':
+        final v = action['volume'];
+        final level = v is num ? v : num.tryParse('$v');
+        if (level == null || !player.volumeAvailable) return;
+        await player.setVolume((level.clamp(0, 1) * 100).round());
+      case 'now_playing':
+        await player.showNowPlaying();
+      case 'play_item':
+        final id = '${action['id'] ?? ''}';
+        if (id.isNotEmpty) await player.playQueueItem(id);
+    }
   }
 
   /// Counts what native dashboards are used for, by name, for Usage

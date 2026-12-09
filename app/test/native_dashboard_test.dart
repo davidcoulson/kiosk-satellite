@@ -21,6 +21,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
+import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
@@ -1198,6 +1199,129 @@ void main() {
     expect(taps, 1);
   });
 
+  test('a Markdown card leaves out blank lines around its text '
+      '(issue #1782)', () {
+    expect(markdownText('Hello\n'), 'Hello');
+    expect(markdownText('Hello\n\n  '), 'Hello');
+    expect(markdownText('\n\nHello\nWorld'), 'Hello\nWorld');
+    // Spaces that open a code block stay.
+    expect(markdownText('\n    code'), '    code');
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    DashboardCard md(String content) =>
+        DashboardCard.fromJson({'type': 'markdown', 'content': content}, 'md');
+    expect(
+      markdownCardHeight(md('One line\n'), 300, m),
+      markdownCardHeight(md('One line'), 300, m),
+    );
+  });
+
+  test('a Mini graph labels its values and times (issue #1776)', () {
+    // Round steps for the values, three or so up the graph.
+    expect(GraphPainter.niceStep(4.2 / 3), 1);
+    expect(GraphPainter.niceStep(0.7 / 3), 0.2);
+    expect(GraphPainter.niceStep(130 / 3), 50);
+    // Whole hours or days for the times, four or so across.
+    expect(
+      GraphPainter.timeStep(const Duration(hours: 24)),
+      const Duration(hours: 6),
+    );
+    expect(
+      GraphPainter.timeStep(const Duration(hours: 6)),
+      const Duration(hours: 2),
+    );
+    expect(
+      GraphPainter.timeStep(const Duration(days: 7)),
+      const Duration(days: 2),
+    );
+    final ticks = GraphPainter.timeTicks(
+      DateTime(2026, 12, 8, 9, 30),
+      DateTime(2026, 12, 9, 9, 30),
+      const Duration(hours: 6),
+    );
+    expect(ticks.map((t) => '${t.day} ${t.hour}'), [
+      '8 12',
+      '8 18',
+      '9 0',
+      '9 6',
+    ]);
+    // The time labels take a row of their own under the lines.
+    final m = DashboardMetrics.of(ScreenClass.regular);
+    DashboardCard graph(Map<String, Object?> show) => DashboardCard.fromJson({
+      'type': 'mini-graph',
+      'entities': ['sensor.t'],
+      'show': show,
+    }, 'card');
+    final plain = miniGraphHeight(graph({}), 400, m);
+    // The value labels take room above and below the lines, which keep
+    // their height.
+    expect(
+      miniGraphHeight(graph({'labels': true}), 400, m),
+      closeTo(
+        plain + MiniGraphSizes(graph({'labels': true}), m).valueRow * 2,
+        1e-9,
+      ),
+    );
+    expect(
+      miniGraphHeight(graph({'time_labels': true}), 400, m),
+      closeTo(
+        plain + MiniGraphSizes(graph({'time_labels': true}), m).timeRow,
+        1e-9,
+      ),
+    );
+    // Both drawn over a day of readings.
+    final now = DateTime(2026, 12, 9, 9, 30);
+    final points = [
+      for (var h = 0; h <= 24; h += 2)
+        (
+          at: now.subtract(Duration(hours: 24 - h)),
+          value: 20 + math.sin(h / 4) * 3,
+        ),
+    ];
+    final labels = <String>[];
+    final painter = GraphPainter(
+      lines: [
+        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+      valueLabel: (v, step) {
+        labels.add(v.toStringAsFixed(0));
+        return v.toStringAsFixed(0);
+      },
+      unit: '°C',
+      timeLabel: (at, step) {
+        labels.add('${at.hour}h');
+        return '${at.hour}h';
+      },
+      timeRow: 20,
+    );
+    final recorder = ui.PictureRecorder();
+    painter.paint(Canvas(recorder), const Size(400, 160));
+    recorder.endRecording().dispose();
+    // Readings from about 17 to 23 keep their scale, labeled at the
+    // steps of 2 inside it, and the day's whole six hours.
+    expect(labels, ['18', '20', '22', '12h', '18h', '0h', '6h']);
+    // A short graph with no room for the steps labels the highest and
+    // lowest readings, as mini-graph-card does.
+    labels.clear();
+    final short = ui.PictureRecorder();
+    GraphPainter(
+      lines: [
+        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+      valueLabel: (v, step) {
+        labels.add(v.toStringAsFixed(0));
+        return v.toStringAsFixed(0);
+      },
+    ).paint(Canvas(short), const Size(400, 48));
+    short.endRecording().dispose();
+    expect(labels, ['17', '23']);
+  });
+
   group('the screen', () {
     late Directory dir;
     late NativeDashboardManager manager;
@@ -1843,6 +1967,75 @@ void main() {
       await tester.pumpAndSettle();
       expect(config().containsKey('visibility'), isFalse);
       expect(find.text('Hidden now'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a state condition takes a state its list does not name '
+        '(issue #1775)', (tester) async {
+      manager.words.value = {
+        'component.light.entity_component._.state.on': 'On',
+        'component.light.entity_component._.state.off': 'Off',
+      };
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      for (final section in view['sections'] as List) {
+        for (final card in (section as Map)['cards'] as List) {
+          if ((card as Map)['name'] == 'Cove') {
+            card['visibility'] = [
+              {
+                'condition': 'state',
+                'entity': 'light.office_cove_lights',
+                'state': 'on',
+              },
+            ];
+          }
+        }
+      }
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Visibility'));
+      await tester.pumpAndSettle();
+      Map<String, Object?> condition() {
+        final at = manager.editor.value!.selected!;
+        final card = manager
+            .editor
+            .value!
+            .dashboard
+            .views
+            .single
+            .sections[at.section]
+            .cards[at.card];
+        return ((card.config['visibility'] as List).single as Map)
+            .cast<String, Object?>();
+      }
+
+      final list = find.byType(KsDropdown<String>);
+      expect(find.descendant(of: list, matching: find.text('On')), findsOne);
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(list);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Other state').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'dimmed');
+      await tester.pumpAndSettle();
+      expect(condition()['state'], 'dimmed');
+      expect(
+        find.descendant(of: list, matching: find.text('Other state')),
+        findsOne,
+      );
+      // A listed state takes the field away again.
+      await tester.tap(list);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Off').last);
+      await tester.pumpAndSettle();
+      expect(condition()['state'], 'off');
+      expect(find.byType(TextField), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -4154,6 +4347,76 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a popup fits a card that measures itself once drawn', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // A Markdown card whose template renders nothing: before it is
+      // drawn its height is a guess from its lines.
+      const lines =
+          "{% if false %}\n1\n{% endif %}\n{% if false %}\n2\n{% endif %}\n"
+          "{% if false %}\n3\n{% endif %}\n{% if false %}\n4\n{% endif %}";
+      Map<String, Object?> popup(String hash, bool markdown) => {
+        'type': 'popup',
+        'hash': hash,
+        'cards': [
+          {'type': 'heading', 'heading': 'Room'},
+          if (markdown)
+            {'type': 'markdown', 'content': lines, 'text_only': true},
+        ],
+      };
+      await tester.runAsync(
+        () => manager.put({
+          'schema': 1,
+          'id': 'fit',
+          'path': 'fit',
+          'title': 'Fit',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [popup('plain', false), popup('measured', true)],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      expect(manager.open('fit'), isTrue);
+      Future<double> sheet(String hash) async {
+        manager.openCardPopup(hash);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(body: NativePopupLayer(manager: manager)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // Its template's empty text arrives.
+        for (final t in [...socket.templates.values]) {
+          t.$1({'result': ''});
+        }
+        await tester.pumpAndSettle();
+        final h = tester.getSize(find.byType(SingleChildScrollView)).height;
+        manager.closePopup();
+        await tester.pumpAndSettle();
+        return h;
+      }
+
+      final plain = await sheet('plain');
+      // The first time it opens, the sheet fits the measured card, not the
+      // guess, as it does the next time.
+      final first = await sheet('measured');
+      expect(first, lessThan(plain + 40));
+      expect(await sheet('measured'), first);
+      manager.close();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a popup opens over the dashboard from a # link', (
       tester,
     ) async {
@@ -5860,6 +6123,307 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('plugins hear where their cards are placed and shown', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'meters',
+        {'key': 'meter', 'name': 'Meter'},
+        {'type': 'text', 'text': 'Meter'},
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      ({int placed, int shown})? now() =>
+          pluginCardPresence.state.value['plugin:meters/meter'];
+      // Placed: in a section, in a dock and in a popup.
+      await tester.runAsync(
+        () => manager.put({
+          'schema': 1,
+          'id': 'meters',
+          'path': 'meters',
+          'title': 'Meters',
+          'views': [
+            {
+              'path': 'main',
+              'title': 'Main',
+              'sections': [
+                {
+                  'cards': [
+                    {'type': card.type},
+                    {
+                      'type': 'popup',
+                      'hash': 'more',
+                      'cards': [
+                        {'type': card.type},
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          'docks': [
+            {
+              'edge': 'bottom',
+              'cards': [
+                {'type': card.type},
+              ],
+            },
+          ],
+        }),
+      );
+      addTearDown(() => tester.runAsync(() => manager.delete('meters')));
+      expect(now(), (placed: 3, shown: 0));
+      // Shown while it draws on screen: not on a view kept out of sight,
+      // not in an editor's preview, and no more once it goes.
+      Future<void> draw({bool ticking = true, bool preview = false}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              theme: buildTheme(Brightness.light),
+              home: Builder(
+                builder: (c) => TickerMode(
+                  enabled: ticking,
+                  child: SizedBox(
+                    width: 300,
+                    height: 200,
+                    child: DashboardCardView(
+                      card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                        preview: preview,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+      await draw();
+      expect(now()?.shown, 1);
+      await draw(ticking: false);
+      expect(now()?.shown, 0);
+      await draw();
+      expect(now()?.shown, 1);
+      await tester.pumpWidget(const SizedBox());
+      expect(now()?.shown, 0);
+      await draw(preview: true);
+      expect(now()?.shown, 0);
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a plugin card shows and steers the kiosk\'s player', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      Map<String, Object?> button(String label, Map<String, Object?> tap) => {
+        'type': 'box',
+        'tap': tap,
+        'children': [
+          {'type': 'text', 'text': label},
+        ],
+      };
+      final card = PluginCard.fromManifest(
+        'posters',
+        {'key': 'poster', 'name': 'Poster'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '=player.title ?? "Nothing playing"'},
+            {'type': 'text', 'text': '=player.state'},
+            {
+              'type': 'text',
+              'text':
+                  '=player.active ? player.artist + " on " + player.name : ""',
+            },
+            {
+              'type': 'text',
+              'text': '="Volume " + round(player.volume * 100)',
+              'visible': '=player.volume != null',
+            },
+            {'type': 'text', 'text': '=player.artwork ?? "No artwork"'},
+            {
+              'type': 'text',
+              'text': '=round(player.position) + " of " + player.duration',
+              'visible': '=player.active',
+            },
+            button('Play or pause', {
+              'action': 'player',
+              'command': 'play_pause',
+            }),
+            button('Half', {
+              'action': 'player',
+              'command': 'volume',
+              'volume': '=player.volume / 2',
+            }),
+            button('Open', {'action': 'player', 'command': 'now_playing'}),
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) => Center(
+              child: SizedBox(
+                width: 400,
+                height: 600,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(find.text('idle'), findsOneWidget);
+      expect(find.text('No artwork'), findsOneWidget);
+      expect(find.textContaining('Volume'), findsNothing);
+      // The card follows the player as a track starts.
+      media.nowPlaying.value = {
+        'title': 'Teardrop',
+        'artist': 'Massive Attack',
+        'artworkUrl': 'https://ma.local/art.jpg',
+        'playing': false,
+        'durationMs': 330000,
+        'positionMs': 60000,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('paused'), findsOneWidget);
+      expect(find.text('Massive Attack on Living room'), findsOneWidget);
+      expect(find.text('Volume 40'), findsOneWidget);
+      expect(find.text('player:https://ma.local/art.jpg'), findsOneWidget);
+      expect(find.text('60 of 330'), findsOneWidget);
+      await tester.tap(find.text('Play or pause'));
+      await tester.tap(find.text('Half'));
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      expect(media.commands, ['play']);
+      expect(media.volumes, [20]);
+      expect(media.nowPlayingShown, 1);
+      // While it plays, the position moves on each second.
+      media.nowPlaying.value = {
+        ...media.nowPlaying.value!,
+        'playing': true,
+        'receivedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+      await tester.pump();
+      expect(find.text('playing'), findsOneWidget);
+      await tester.tap(find.text('Play or pause'));
+      await tester.pump();
+      expect(media.commands, ['play', 'pause']);
+      media.nowPlaying.value = null;
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a plugin card lists the player\'s queue and plays from it', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      final card = PluginCard.fromManifest(
+        'posters',
+        {'key': 'queue', 'name': 'Queue'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '="Up next " + player.up_next'},
+            {
+              'type': 'repeat',
+              'items': '=player.queue',
+              'template': {
+                'type': 'box',
+                'tap': {
+                  'action': 'player',
+                  'command': 'play_item',
+                  'id': '=item.id',
+                },
+                'children': [
+                  {
+                    'type': 'text',
+                    'text':
+                        '=(item.current ? "> " : "") + item.title + " " + '
+                        'item.duration + " " + (item.artwork ?? "-")',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw(bool shown) => tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) => shown
+                ? SizedBox(
+                    width: 400,
+                    height: 600,
+                    child: DashboardCardView(
+                      card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                      scope: CardScope(
+                        manager,
+                        DashboardTheme.of(c),
+                        DashboardMetrics.of(ScreenClass.regular),
+                      ),
+                    ),
+                  )
+                : const SizedBox(),
+          ),
+        ),
+      );
+      await draw(true);
+      await tester.pump();
+      // Reading the queue keeps it fetched while the card shows.
+      expect(media.queueHolders, hasLength(1));
+      expect(find.text('Up next 0'), findsOneWidget);
+      media.queue.value = [
+        {'id': 'a', 'title': 'Before', 'played': true, 'current': false},
+        {
+          'id': 'b',
+          'title': 'Teardrop',
+          'durationMs': 330000,
+          'artworkUrl': 'https://ma.local/b.jpg',
+          'current': true,
+        },
+        {'id': 'c', 'title': 'Angel', 'durationMs': 380000, 'current': false},
+      ];
+      media.queueUpNext.value = 1;
+      await tester.pump();
+      // From the playing item on.
+      expect(find.text('Up next 1'), findsOneWidget);
+      expect(find.textContaining('Before'), findsNothing);
+      expect(
+        find.text('> Teardrop 330 player:https://ma.local/b.jpg'),
+        findsOneWidget,
+      );
+      expect(find.text('Angel 380 -'), findsOneWidget);
+      await tester.tap(find.text('Angel 380 -'));
+      await tester.pump();
+      expect(media.playedItems, ['c']);
+      await draw(false);
+      expect(media.queueHolders, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a skin draws a built-in card from its template', (
       tester,
     ) async {
@@ -6375,18 +6939,45 @@ class _FakeMedia implements DashboardMedia {
   int? get volumeLevel => 40;
   @override
   Future<void> control(String command) async => commands.add(command);
+  final volumes = <int>[];
   @override
-  Future<void> setVolume(int percent) async {}
+  Future<void> setVolume(int percent) async => volumes.add(percent);
   @override
   bool muted = false;
   @override
   Future<void> toggleMute() async => muted = !muted;
   @override
+  Future<void> setMuted(bool on) async => muted = on;
+  @override
   Future<Uint8List?> artwork(String url) async => null;
   @override
   bool get libraryAvailable => true;
+  int nowPlayingShown = 0;
   @override
-  Future<void> showNowPlaying() async {}
+  Future<void> showNowPlaying() async => nowPlayingShown++;
+  @override
+  final ValueNotifier<List<Map<String, Object?>>> queue = ValueNotifier(
+    const [],
+  );
+  @override
+  final ValueNotifier<int> queueUpNext = ValueNotifier(0);
+  final queueHolders = <Object>{};
+  @override
+  void holdQueue(Object holder) => queueHolders.add(holder);
+  @override
+  void releaseQueue(Object holder) => queueHolders.remove(holder);
+  final playedItems = <String>[];
+  @override
+  Future<bool> playQueueItem(String id) async {
+    playedItems.add(id);
+    return true;
+  }
+
+  @override
+  bool get queueAvailable => true;
+  @override
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() async =>
+      (items: queue.value, upNext: queueUpNext.value);
 }
 
 class _FakeTextures implements CardTextureHost {

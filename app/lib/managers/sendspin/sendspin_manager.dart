@@ -115,6 +115,43 @@ class SendspinManager extends Manager {
   /// setting waits for a source that can use it.
   bool get queueOpen =>
       _settings.get(defs.sendspinFullscreenQueue) && queueAvailable;
+
+  /// What reads [queueItems] besides the Now Playing view's panel, such
+  /// as a native dashboard card that lists the queue.
+  final _queueHolders = <Object>{};
+
+  /// Whether to keep [queueItems] fetched: for the panel, or while
+  /// something holds it.
+  bool get _queueWanted =>
+      queueOpen || (_queueHolders.isNotEmpty && queueAvailable);
+
+  /// Keeps the queue fetched for [holder] until [releaseQueue], with the
+  /// panel off.
+  void holdQueue(Object holder) {
+    final first = _queueHolders.isEmpty;
+    _queueHolders.add(holder);
+    if (first && !queueOpen && queueAvailable) unawaited(refreshQueue());
+  }
+
+  void releaseQueue(Object holder) {
+    if (!_queueHolders.remove(holder)) return;
+    if (_queueHolders.isEmpty && !queueOpen) queueItems.value = const [];
+  }
+
+  /// The queue as it is now: the kept one while the panel or a holder
+  /// keeps it fetched, else fetched once and not kept.
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() async {
+    if (!queueAvailable)
+      return (items: const <Map<String, Object?>>[], upNext: 0);
+    if (!_queueWanted) {
+      await refreshQueue();
+      final read = (items: queueItems.value, upNext: queueUpNext.value);
+      if (!_queueWanted) queueItems.value = const [];
+      return read;
+    }
+    return (items: queueItems.value, upNext: queueUpNext.value);
+  }
+
   String _queueId = '';
 
   /// Whether the playing track is a favorite in Music Assistant: null
@@ -1409,7 +1446,9 @@ class SendspinManager extends Manager {
     });
     bus.on<PluginPlayerQueueChanged>().listen((e) {
       final remote = _remote;
-      if (remote is PluginRemotePlayer && remote.pick == e.pick && queueOpen) {
+      if (remote is PluginRemotePlayer &&
+          remote.pick == e.pick &&
+          _queueWanted) {
         unawaited(refreshQueue());
       }
     });
@@ -1473,7 +1512,7 @@ class SendspinManager extends Manager {
       if (e.key == defs.sendspinFullscreenQueue.key) {
         if (e.value == true) {
           unawaited(refreshQueue());
-        } else {
+        } else if (_queueHolders.isEmpty) {
           queueItems.value = const [];
         }
       }
@@ -2792,6 +2831,11 @@ class SendspinManager extends Manager {
     // A follower being torn down may answer one last time.
     if (_remote == null) return;
     _remoteVolumeSnapshot = snapshot;
+    // A level set by someone else during a voice turn, such as a voice
+    // command for this speaker's volume, stays at the end of the turn.
+    if (snapshot?['volume'] case final num volume) {
+      _remoteDucker?.report(volume.round().clamp(0, 100));
+    }
     unawaited(
       _remoteDucker?.update(
         active: voiceActive.value,
@@ -2816,7 +2860,7 @@ class SendspinManager extends Manager {
   /// An album cover came in after the panel listed the queue: list it
   /// again, now with that album's rows drawn.
   void _onAirPlayCover() {
-    if (_remote is AirPlayPlayer && queueOpen) unawaited(refreshQueue());
+    if (_remote is AirPlayPlayer && _queueWanted) unawaited(refreshQueue());
   }
 
   @override
@@ -3124,7 +3168,7 @@ class SendspinManager extends Manager {
     if (sig != _watchSig) {
       final first = _watchSig.isEmpty;
       _watchSig = sig;
-      if (!first && queueOpen) unawaited(refreshQueue());
+      if (!first && _queueWanted) unawaited(refreshQueue());
     }
   }
 
@@ -3237,7 +3281,7 @@ class SendspinManager extends Manager {
       return;
     }
     unawaited(_refreshFavorite());
-    if (queueOpen) unawaited(refreshQueue());
+    if (_queueWanted) unawaited(refreshQueue());
   }
 
   Future<void> _refreshFavorite() async {
@@ -3642,18 +3686,24 @@ class SendspinManager extends Manager {
 
   /// Mute or unmute the shown player: the view's speaker button beside
   /// the volume slider.
-  Future<bool> toggleMute() async {
+  Future<bool> toggleMute() => setMuted(!muted);
+
+  /// Mute or unmute the shown player, whatever it last reported: a
+  /// second call before the player reports the first still lands.
+  Future<bool> setMuted(bool on) async {
     if (_watcher case final watcher? when groupVolumeActive) {
-      return watcher.setGroupMute(!muted);
+      return watcher.setGroupMute(on);
     }
     if (_remote case final remote? when !_deviceVolume) {
-      return remote.setMute(!muted);
+      return remote.setMute(on);
     }
     final level = _localMuteLevel;
-    if (level != null) {
+    if (!on) {
+      if (level == null) return true;
       _localMuteLevel = null;
       return _setLocalVolume(level);
     }
+    if (level != null) return true;
     final current = _localMaster
         ? volumeLevel
         : _settings.get(defs.mediaVolume).toInt();

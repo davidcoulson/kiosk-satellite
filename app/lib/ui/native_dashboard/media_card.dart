@@ -830,4 +830,34 @@ class EntityMedia implements DashboardMedia {
   /// The artwork and the track open the entity's more info.
   @override
   Future<void> showNowPlaying() async => manager.showMoreInfo(entity);
+
+  @override
+  Future<void> setMuted(bool muted) =>
+      _run('volume_mute', {'is_volume_muted': muted});
+
+  // A Home Assistant media player has no queue the card can list.
+  static final _noQueue = ValueNotifier<List<Map<String, Object?>>>(const []);
+  static final _noUpNext = ValueNotifier<int>(0);
+
+  @override
+  ValueListenable<List<Map<String, Object?>>> get queue => _noQueue;
+
+  @override
+  ValueListenable<int> get queueUpNext => _noUpNext;
+
+  @override
+  void holdQueue(Object holder) {}
+
+  @override
+  void releaseQueue(Object holder) {}
+
+  @override
+  bool get queueAvailable => false;
+
+  @override
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue() async =>
+      (items: const <Map<String, Object?>>[], upNext: 0);
+
+  @override
+  Future<bool> playQueueItem(String id) async => false;
 }

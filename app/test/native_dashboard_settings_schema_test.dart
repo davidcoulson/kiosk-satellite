@@ -223,6 +223,25 @@ void main() {
     // Name off and min and max off again: only what differs is kept.
     final off = again.apply!(['icon', 'state', 'legend', 'fill', 'average']);
     expect(off['show'], {'name': false, 'average': true});
+    // The axes, off by default: mini-graph-card's labels for the values
+    // and the kiosk's own time_labels (#1776).
+    expect(
+      show.options.map((o) => o.$1),
+      containsAll(['labels', 'time_labels']),
+    );
+    final axes = row(cardSettings(context, off, h24: false), 'show').apply!([
+      'icon',
+      'state',
+      'legend',
+      'fill',
+      'labels',
+      'time_labels',
+    ]);
+    expect(axes['show'], {'name': false, 'labels': true, 'time_labels': true});
+    expect(
+      row(cardSettings(context, axes, h24: false), 'show').value,
+      containsAll(['labels', 'time_labels']),
+    );
     // Its look: line color, colors by value, points, state size.
     final groups = cardSettings(context, card, h24: false);
     expect(
@@ -532,6 +551,79 @@ void main() {
       graph.expand((g) => g.rows).where((r) => r.id == 'color_when_off'),
       isEmpty,
     );
+  });
+
+  testWidgets('a Navigation button goes to a view or opens a popup', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final d = NativeDashboard.fromJson({
+      'schema': 1,
+      'id': 'home',
+      'path': 'home',
+      'title': 'Home',
+      'views': [
+        {
+          'path': 'areas',
+          'title': 'Areas',
+          'sections': [
+            {
+              'cards': [
+                {
+                  'type': 'popup',
+                  'name': 'Her office',
+                  'hash': 'her-office',
+                  'cards': <Object?>[],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    final buttons = navigationButtonsRow(context, {
+      'type': 'navigation',
+    }, d.views);
+    expect(buttons.options, [
+      ('areas', 'Areas'),
+      ('#her-office', 'Popup · Her office'),
+    ]);
+    // An unnamed button takes the view's title or the popup's own name.
+    expect(navigationTargetName('areas', 'Areas'), 'Areas');
+    expect(
+      navigationTargetName('#her-office', 'Popup · Her office'),
+      'Her office',
+    );
+  });
+
+  testWidgets('a card never offers two settings with the same id', (
+    tester,
+  ) async {
+    // The remote admin finds a setting by its id: a second row with the
+    // same one would take the change meant for the first.
+    final context = await contextOf(tester);
+    for (final type in nativeCardTypes) {
+      final card = {
+        'type': type,
+        'entity': 'light.desk',
+        'entities': ['light.desk'],
+      };
+      final ids = [
+        for (final g in cardSettings(context, card, h24: false))
+          for (final r in g.rows) r.id,
+      ];
+      expect(ids.toSet().length, ids.length, reason: '$type: $ids');
+    }
+    // A Glance card's width sizes the card and its columns its entities.
+    final glance = {
+      'type': 'glance',
+      'entities': ['light.desk'],
+    };
+    final groups = cardSettings(context, glance, h24: false);
+    final narrow = row(groups, 'columns').apply!(6);
+    expect((narrow['grid_options'] as Map)['columns'], 6);
+    expect(narrow.containsKey('columns'), isFalse);
+    expect(row(groups, 'entity_columns').apply!(3)['columns'], 3);
   });
 
   testWidgets('a Map card sets its style, markers and how it moves', (

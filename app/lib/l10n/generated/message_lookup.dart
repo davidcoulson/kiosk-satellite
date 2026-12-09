@@ -889,6 +889,8 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingLibrarySourcePickerDescription,
   'settingLibrarySpeakerPillDescription': (s) =>
       s.settingLibrarySpeakerPillDescription,
+  'settingLibraryHiddenTitle': (s) => s.settingLibraryHiddenTitle,
+  'settingLibraryHiddenDescription': (s) => s.settingLibraryHiddenDescription,
   'libraryDensityComfortable': (s) => s.libraryDensityComfortable,
   'libraryDensityStandard': (s) => s.libraryDensityStandard,
   'libraryDensityCompact': (s) => s.libraryDensityCompact,
@@ -3602,6 +3604,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsGraphExtrema': (s) => s.nativeDashboardsGraphExtrema,
   'nativeDashboardsGraphAverageShown': (s) =>
       s.nativeDashboardsGraphAverageShown,
+  'nativeDashboardsGraphValueLabels': (s) => s.nativeDashboardsGraphValueLabels,
+  'nativeDashboardsGraphTimeLabels': (s) => s.nativeDashboardsGraphTimeLabels,
   'nativeDashboardsLineColor': (s) => s.nativeDashboardsLineColor,
   'nativeDashboardsColorThresholds': (s) => s.nativeDashboardsColorThresholds,
   'nativeDashboardsAddColor': (s) => s.nativeDashboardsAddColor,
@@ -3688,6 +3692,7 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsConditionOr': (s) => s.nativeDashboardsConditionOr,
   'nativeDashboardsStateIs': (s) => s.nativeDashboardsStateIs,
   'nativeDashboardsStateIsNot': (s) => s.nativeDashboardsStateIsNot,
+  'nativeDashboardsOtherState': (s) => s.nativeDashboardsOtherState,
   'nativeDashboardsAbove': (s) => s.nativeDashboardsAbove,
   'nativeDashboardsBelow': (s) => s.nativeDashboardsBelow,
   'nativeDashboardsScreenMobile': (s) => s.nativeDashboardsScreenMobile,
@@ -4750,6 +4755,17 @@ final _messages = <String, String Function(UiStrings)>{
   'settingScreensaverScreenOffBlackDescription': (s) =>
       s.settingScreensaverScreenOffBlackDescription,
   'screensaverModeDashboard': (s) => s.screensaverModeDashboard,
+  'screensaverModeNativeDashboard': (s) => s.screensaverModeNativeDashboard,
+  'settingScreensaverNativeDashboardTitle': (s) =>
+      s.settingScreensaverNativeDashboardTitle,
+  'settingScreensaverNativeDashboardDescription': (s) =>
+      s.settingScreensaverNativeDashboardDescription,
+  'settingScreensaverNativeDashboardDoubleTapTitle': (s) =>
+      s.settingScreensaverNativeDashboardDoubleTapTitle,
+  'settingScreensaverNativeDashboardDoubleTapDescription': (s) =>
+      s.settingScreensaverNativeDashboardDoubleTapDescription,
+  'screensaverNativeDashboardSection': (s) =>
+      s.screensaverNativeDashboardSection,
   'settingScreensaverDashboardViewTitle': (s) =>
       s.settingScreensaverDashboardViewTitle,
   'settingScreensaverDashboardViewDescription': (s) =>

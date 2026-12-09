@@ -60,6 +60,7 @@ import '../managers/settings/definitions.dart' as defs;
 import '../managers/settings/settings_manager.dart';
 
 import 'camera_view_overlay.dart' show ClosingCameraPlayer;
+import 'native_dashboard/screensaver_dashboard.dart';
 import 'clock_faces.dart';
 import 'digital_clock_face.dart';
 import 'weather_readings.dart';
@@ -142,8 +143,11 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
       defs.sendspinFullscreenControls.key,
       defs.sendspinFullscreenSplit.key,
       defs.sendspinFullscreenPhotoFill.key,
-      // Whether the dashboard mode's clear layer takes taps.
+      // Whether the dashboard modes' cover layer takes taps.
       defs.screensaverDashboardDoubleTap.key,
+      defs.screensaverNativeDashboardDoubleTap.key,
+      // The Native Dashboard mode's view, picked again while it shows.
+      defs.screensaverNativeDashboard.key,
       // The edge zones (issue #453), read at build by the row below the
       // mode, so the toggle mounts or unmounts them on the spot.
       for (final def in slideEdgeTapDefs.values) def.key,
@@ -364,6 +368,23 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                     container: container,
                     child: const SizedBox.expand(),
                   ),
+                  // A native dashboard drawn by the kiosk, its cards under
+                  // the tap that dismisses. With Double tap to dismiss its
+                  // cards take single taps and the kiosk screen's raw
+                  // pointer reports run the manager's double-tap chain.
+                  'native_dashboard' => () {
+                    final interactive = container.settings.get(
+                      defs.screensaverNativeDashboardDoubleTap,
+                    );
+                    return _Dismissable(
+                      container: container,
+                      enabled: !interactive,
+                      child: NativeDashboardScreensaver(
+                        container: container,
+                        interactive: interactive,
+                      ),
+                    );
+                  }(),
                   // Dim beside a shared player: the page shows through,
                   // with nothing over it.
                   'dim' => _Dismissable(
@@ -411,7 +432,8 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                     view != 'clock' &&
                     view != 'weather_mood' &&
                     view != 'calendar' &&
-                    view != 'camera')
+                    view != 'camera' &&
+                    view != 'native_dashboard')
                   _StepAside(
                     container: container,
                     child: ValueListenableBuilder<bool?>(

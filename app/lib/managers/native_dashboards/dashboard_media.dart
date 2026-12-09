@@ -23,6 +23,9 @@ abstract class DashboardMedia {
   bool get muted;
   Future<void> toggleMute();
 
+  /// Mutes or unmutes it, whatever it last reported.
+  Future<void> setMuted(bool muted);
+
   /// previous, play, pause or next.
   Future<void> control(String command);
   Future<void> setVolume(int percent);
@@ -36,4 +39,26 @@ abstract class DashboardMedia {
   /// Opens the full-screen Now Playing view, as a tap on the floating
   /// player does.
   Future<void> showNowPlaying();
+
+  /// The player's queue as the Now Playing view's panel lists it: `id`,
+  /// `title`, `artist`, `artworkUrl`, `durationMs`, `current` and
+  /// `played`, what has played included. Empty for a player with no
+  /// queue, and kept fetched only between [holdQueue] and
+  /// [releaseQueue].
+  ValueListenable<List<Map<String, Object?>>> get queue;
+
+  /// How many items follow the playing one.
+  ValueListenable<int> get queueUpNext;
+  void holdQueue(Object holder);
+  void releaseQueue(Object holder);
+
+  /// Whether the player has a queue to list.
+  bool get queueAvailable;
+
+  /// The queue as it is now, fetched once when nothing holds it.
+  Future<({List<Map<String, Object?>> items, int upNext})> readQueue();
+
+  /// Plays the queue's item [id], as a tap on a row of the panel does.
+  /// False when the player did not take it.
+  Future<bool> playQueueItem(String id);
 }

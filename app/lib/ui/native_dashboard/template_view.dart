@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
@@ -82,15 +83,40 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   /// What the template's plugin publishes for it.
   ValueListenable<Map<String, Object?>>? _data;
 
+  /// The kiosk's player, followed while the template reads `player`.
+  ValueListenable<Map<String, Object?>?>? _player;
+
+  /// The player whose queue the template reads, held fetched meanwhile.
+  DashboardMedia? _queueOf;
+
   @override
   void initState() {
     super.initState();
     _listenData();
   }
 
+  /// A plugin card tells the plugin whether it is on screen: not on a
+  /// view kept built out of sight, under the screensaver or in an
+  /// editor's preview.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _presence();
+  }
+
+  void _presence() {
+    final type = widget.card.type;
+    if (!isPluginCardType(type) || widget.scope.preview) return;
+    pluginCardPresence.shown(this, type, TickerMode.valuesOf(context).enabled);
+  }
+
   @override
   void didUpdateWidget(TemplateCardView old) {
     super.didUpdateWidget(old);
+    if (old.card.type != widget.card.type) {
+      pluginCardPresence.shown(this, old.card.type, false);
+      _presence();
+    }
     if (old.plugin != widget.plugin) {
       _data?.removeListener(_changed);
       _listenData();
@@ -105,8 +131,11 @@ class _TemplateCardViewState extends State<TemplateCardView> {
 
   @override
   void dispose() {
+    pluginCardPresence.shown(this, widget.card.type, false);
     _data?.removeListener(_changed);
     _view?.removeListener(_changed);
+    _player?.removeListener(_changed);
+    _releaseQueue();
     _tick?.cancel();
     for (final w in _watched.values) {
       w.removeListener(_changed);
@@ -149,6 +178,19 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _view?.removeListener(_changed);
       _view = view?..addListener(_changed);
     }
+    final player = s.player ? widget.scope.manager.media?.nowPlaying : null;
+    if (player != _player) {
+      _player?.removeListener(_changed);
+      _player = player?..addListener(_changed);
+    }
+    final queueOf = s.queue ? widget.scope.manager.media : null;
+    if (queueOf != _queueOf) {
+      _releaseQueue();
+      _queueOf = queueOf
+        ?..queue.addListener(_changed)
+        ..queueUpNext.addListener(_changed)
+        ..holdQueue(this);
+    }
     final weather = s.forecastOf;
     if (weather != _forecastOf) {
       if (_forecastOf != null) {
@@ -161,6 +203,14 @@ class _TemplateCardViewState extends State<TemplateCardView> {
           : widget.scope.manager.watchForecast(weather);
       _forecast?.addListener(_changed);
     }
+  }
+
+  void _releaseQueue() {
+    _queueOf
+      ?..queue.removeListener(_changed)
+      ..queueUpNext.removeListener(_changed)
+      ..releaseQueue(this);
+    _queueOf = null;
   }
 
   void _schedule() {
@@ -256,6 +306,8 @@ class _Scope implements TemplateScope {
   bool seconds = false;
   bool minutes = false;
   bool views = false;
+  bool player = false;
+  bool queue = false;
   String? forecastOf;
 
   _Scope with_(Map<String, Object?> more) {
@@ -385,6 +437,9 @@ class _Scope implements TemplateScope {
         return forecast ?? const [];
       case 'data':
         return data;
+      case 'player':
+        _root.player = true;
+        return _PlayerMap(this);
     }
     return null;
   }
@@ -529,6 +584,142 @@ class _Scope implements TemplateScope {
 
 /// `now` in a template: its parts, and reading `second` ticks the card
 /// each second rather than each minute.
+/// The kiosk's own player, as the Mini media player card shows it: what
+/// the speaker picked under Settings > Media Player plays. Reading
+/// `position` or `progress` while it plays draws the card again each
+/// second.
+class _PlayerMap extends MapBase<String, Object?> {
+  _PlayerMap(this.scope);
+
+  final _Scope scope;
+
+  static const _keys = [
+    'active',
+    'title',
+    'artist',
+    'album',
+    'artwork',
+    'playing',
+    'state',
+    'position',
+    'duration',
+    'progress',
+    'volume',
+    'muted',
+    'name',
+    'commands',
+    'library',
+    'queue',
+    'up_next',
+  ];
+
+  DashboardMedia? get _media => scope.card.manager.media;
+
+  @override
+  Object? operator [](Object? key) {
+    final media = _media;
+    final now = media?.nowPlaying.value;
+    final playing = now?['playing'] == true;
+    String? text(String k) {
+      final v = now?[k];
+      return v == null || '$v'.isEmpty ? null : '$v';
+    }
+
+    double seconds(String k) => ((now?[k] as num?) ?? 0) / 1000;
+    double position() {
+      var ms = (now?['positionMs'] as num?)?.toDouble() ?? 0;
+      final at = (now?['receivedAt'] as num?)?.toInt();
+      if (playing && at != null) {
+        scope._root.seconds = true;
+        ms += DateTime.now().millisecondsSinceEpoch - at;
+      }
+      final duration = (now?['durationMs'] as num?)?.toDouble() ?? 0;
+      return (duration > 0 ? ms.clamp(0, duration) : math.max(0, ms)) / 1000;
+    }
+
+    switch (key) {
+      case 'active':
+        return now != null;
+      case 'title' || 'artist' || 'album':
+        return text('$key');
+      case 'artwork':
+        final url = text('artworkUrl');
+        return url == null ? null : 'player:$url';
+      case 'playing':
+        return playing;
+      case 'state':
+        return now == null
+            ? 'idle'
+            : playing
+            ? 'playing'
+            : 'paused';
+      case 'position':
+        return now == null ? null : position();
+      case 'duration':
+        final d = seconds('durationMs');
+        return now == null || d <= 0 ? null : d;
+      case 'progress':
+        final d = seconds('durationMs');
+        return now == null || d <= 0 ? null : (position() / d).clamp(0, 1);
+      case 'volume':
+        if (now == null || !(media?.volumeAvailable ?? false)) return null;
+        final level = media!.volumeLevel;
+        return level == null ? null : (level / 100).clamp(0, 1);
+      case 'muted':
+        return media?.muted ?? false;
+      case 'name':
+        final name = media?.playerName ?? '';
+        return now == null || name.isEmpty ? null : name;
+      case 'commands':
+        return [
+          for (final c in (now?['supportedCommands'] as List? ?? const []))
+            '$c',
+        ];
+      case 'library':
+        return media?.libraryAvailable ?? false;
+      case 'queue':
+        // From the playing item on: what has played stays in the Now
+        // Playing view's panel.
+        scope._root.queue = true;
+        return [
+          for (final row in media?.queue.value ?? const <Map>[])
+            if (row['played'] != true)
+              {
+                'id': row['id'],
+                'title': row['title'],
+                'artist': '${row['artist'] ?? ''}'.isEmpty
+                    ? null
+                    : row['artist'],
+                'artwork': row['artworkUrl'] == null
+                    ? null
+                    : 'player:${row['artworkUrl']}',
+                'duration': row['durationMs'] is num
+                    ? (row['durationMs'] as num) / 1000
+                    : null,
+                'current': row['current'] == true,
+              },
+        ];
+      case 'up_next':
+        scope._root.queue = true;
+        return media?.queueUpNext.value ?? 0;
+    }
+    return null;
+  }
+
+  @override
+  Iterable<String> get keys => _keys;
+
+  @override
+  void operator []=(String key, Object? value) =>
+      throw UnsupportedError('read only');
+
+  @override
+  void clear() => throw UnsupportedError('read only');
+
+  @override
+  Object? remove(Object? key) => throw UnsupportedError('read only');
+}
+
 class _NowMap extends MapBase<String, Object?> {
   _NowMap(this.scope) : at = DateTime.now();
 
@@ -958,6 +1149,13 @@ class _Block {
     Widget image;
     if (src.startsWith('asset:') && asset != null) {
       image = _AssetImage(key: asset!(src.substring(6)), fit: fit);
+    } else if (src.startsWith('player:')) {
+      // The kiosk's player's artwork, which need not come from Home
+      // Assistant.
+      final media = s.card.manager.media;
+      image = media == null
+          ? const SizedBox.shrink()
+          : _PlayerArtwork(media: media, url: src.substring(7), fit: fit);
     } else {
       final at = s.card.manager.haImage(src);
       image = at == null
@@ -1453,4 +1651,59 @@ class _TemplateSliderState extends State<_TemplateSlider> {
       );
     },
   );
+}
+
+/// The artwork of the kiosk's player at [url], fetched as the floating
+/// player fetches it. The last track's stays until the next one loads,
+/// so a track change never flashes. Nothing when there is none.
+class _PlayerArtwork extends StatefulWidget {
+  const _PlayerArtwork({
+    required this.media,
+    required this.url,
+    required this.fit,
+  });
+
+  final DashboardMedia media;
+  final String url;
+  final BoxFit fit;
+
+  @override
+  State<_PlayerArtwork> createState() => _PlayerArtworkState();
+}
+
+class _PlayerArtworkState extends State<_PlayerArtwork> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(_PlayerArtwork old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url || old.media != widget.media) _load();
+  }
+
+  void _load() {
+    final url = widget.url;
+    unawaited(
+      widget.media.artwork(url).then((bytes) {
+        if (mounted && widget.url == url) setState(() => _bytes = bytes);
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes == null) return const SizedBox.shrink();
+    return Image.memory(
+      bytes,
+      fit: widget.fit,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    );
+  }
 }

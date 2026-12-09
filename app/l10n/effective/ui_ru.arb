@@ -13047,6 +13047,51 @@
       ]
     }
   },
+  "settingLibraryHiddenTitle": "Показывать списки и папки",
+  "@settingLibraryHiddenTitle": {
+    "context": "Music Library",
+    "description": "Setting label: choose which lists (Artists, Albums and so on) and which top-level Browse folders (a Home Assistant speaker's media sources, Music Assistant's providers) the Music Library shows.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenDescription": "Выберите, что библиотека показывает в разделах «Библиотека» и «Обзор папок».",
+  "@settingLibraryHiddenDescription": {
+    "context": "Music Library",
+    "description": "Setting description. 'Library' and 'Browse' are the names of two pages in the Music Library.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "libraryHiddenCount": "Скрыто: {count}",
+  "@libraryHiddenCount": {
+    "context": "Music Library",
+    "description": "The Show lists and folders setting's value when some are hidden: how many lists and folders the library leaves out.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many are hidden, 1 or more."
+      }
+    }
+  },
   "libraryDensityComfortable": "Просторная",
   "@libraryDensityComfortable": {
     "context": "Music Library",
@@ -45152,6 +45197,32 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsGraphValueLabels": "Подписи значений",
+  "@nativeDashboardsGraphValueLabels": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show: values at even steps up the left edge of the graph, over faint lines across it. Off by default, as mini-graph-card's labels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphTimeLabels": "Подписи времени",
+  "@nativeDashboardsGraphTimeLabels": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card settings, a chip under Show: times of day, or days on a graph of several days, in a row under the graph, over faint lines down it. Off by default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsLineColor": "Цвет линии",
   "@nativeDashboardsLineColor": {
     "context": "Native Dashboards:Editor",
@@ -46180,6 +46251,19 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsOtherState": "Другое состояние",
+  "@nativeDashboardsOtherState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Last choice in the list of states of an entity state condition: picking it shows a field to type any state the list does not name, such as a template sensor's own state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
     }
   },
   "nativeDashboardsAbove": "Выше",
@@ -48114,7 +48198,7 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsViewport": "Viewport",
+  "nativeDashboardsViewport": "Область просмотра",
   "@nativeDashboardsViewport": {
     "context": "Native Dashboards:Editor",
     "description": "Name before the remote admin editor's screen size dropdown, such as Viewport: This kiosk or Viewport: Echo Show 5. The dashboard is drawn at that size.",
@@ -48125,7 +48209,7 @@
       ]
     }
   },
-  "nativeDashboardsShowClock": "Show clock",
+  "nativeDashboardsShowClock": "Показывать часы",
   "@nativeDashboardsShowClock": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows the time. Off, the card shows the weather now or only the days ahead.",
@@ -48138,7 +48222,7 @@
       ]
     }
   },
-  "nativeDashboardsShowWeather": "Show weather",
+  "nativeDashboardsShowWeather": "Показывать погоду",
   "@nativeDashboardsShowWeather": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows the weather now, its icon beside the time.",
@@ -48151,7 +48235,7 @@
       ]
     }
   },
-  "nativeDashboardsShowForecast": "Show forecast",
+  "nativeDashboardsShowForecast": "Показывать прогноз",
   "@nativeDashboardsShowForecast": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Clock and weather card: shows a row for each day ahead.",
@@ -48164,7 +48248,7 @@
       ]
     }
   },
-  "nativeDashboardsDigitalClock": "Digital clock",
+  "nativeDashboardsDigitalClock": "Цифровые часы",
   "@nativeDashboardsDigitalClock": {
     "context": "Native Dashboards:Editor",
     "description": "Name of a native dashboard card that shows the time in large numbers, as Home Assistant's Clock card.",
@@ -48177,7 +48261,7 @@
       ]
     }
   },
-  "nativeDashboardsDigitalClockHint": "The time in large numbers",
+  "nativeDashboardsDigitalClockHint": "Время крупными цифрами",
   "@nativeDashboardsDigitalClockHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Digital clock card shows, under its name in the Add card picker.",
@@ -48190,7 +48274,7 @@
       ]
     }
   },
-  "nativeDashboardsClockSize": "Clock size",
+  "nativeDashboardsClockSize": "Размер часов",
   "@nativeDashboardsClockSize": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Digital clock card: how large the time is, Small, Medium or Large.",
@@ -48203,7 +48287,7 @@
       ]
     }
   },
-  "nativeDashboardsSmall": "Small",
+  "nativeDashboardsSmall": "Маленький",
   "@nativeDashboardsSmall": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -48216,7 +48300,7 @@
       ]
     }
   },
-  "nativeDashboardsMedium": "Medium",
+  "nativeDashboardsMedium": "Средний",
   "@nativeDashboardsMedium": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -48229,7 +48313,7 @@
       ]
     }
   },
-  "nativeDashboardsLarge": "Large",
+  "nativeDashboardsLarge": "Большой",
   "@nativeDashboardsLarge": {
     "context": "Native Dashboards:Editor",
     "description": "Value of the Digital clock card's Clock size.",
@@ -48242,7 +48326,7 @@
       ]
     }
   },
-  "nativeDashboardsMiniMediaPlayer": "Mini media player",
+  "nativeDashboardsMiniMediaPlayer": "Мини-медиаплеер",
   "@nativeDashboardsMiniMediaPlayer": {
     "context": "Native Dashboards:Editor",
     "description": "Name of a native dashboard card that shows what this kiosk's player plays, with its controls, like the floating player.",
@@ -48255,7 +48339,7 @@
       ]
     }
   },
-  "nativeDashboardsMiniMediaPlayerHint": "What this kiosk plays, with its controls",
+  "nativeDashboardsMiniMediaPlayerHint": "Что воспроизводит этот киоск, с управлением",
   "@nativeDashboardsMiniMediaPlayerHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Mini media player card shows, under its name in the Add card picker.",
@@ -48268,7 +48352,7 @@
       ]
     }
   },
-  "nativeDashboardsLibraryButton": "Music Library button",
+  "nativeDashboardsLibraryButton": "Кнопка музыкальной библиотеки",
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
@@ -48281,7 +48365,7 @@
       ]
     }
   },
-  "nativeDashboardsFitContent": "Fit to content",
+  "nativeDashboardsFitContent": "По содержимому",
   "@nativeDashboardsFitContent": {
     "context": "Native Dashboards:Editor",
     "description": "Setting in a card's Size group: the card is as tall as what it shows. Off, its height follows Rows.",
@@ -48294,7 +48378,7 @@
       ]
     }
   },
-  "nativeDashboardsPerformAction": "Perform action",
+  "nativeDashboardsPerformAction": "Выполнить действие",
   "@nativeDashboardsPerformAction": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that runs a Home Assistant action, as Home Assistant calls it.",
@@ -48307,7 +48391,7 @@
       ]
     }
   },
-  "nativeDashboardsNavigate": "Navigate",
+  "nativeDashboardsNavigate": "Перейти",
   "@nativeDashboardsNavigate": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that opens a view of the dashboard or a link, as Home Assistant calls it.",
@@ -48320,7 +48404,7 @@
       ]
     }
   },
-  "nativeDashboardsActionData": "Data (optional)",
+  "nativeDashboardsActionData": "Данные (необязательно)",
   "@nativeDashboardsActionData": {
     "context": "Native Dashboards:Editor",
     "description": "Field under a card's Perform action: the data sent with the Home Assistant action, as a JSON object.",
@@ -48333,7 +48417,7 @@
       ]
     }
   },
-  "nativeDashboardsActionDataInvalid": "Data must be a JSON object.",
+  "nativeDashboardsActionDataInvalid": "Данные должны быть объектом JSON.",
   "@nativeDashboardsActionDataInvalid": {
     "context": "Native Dashboards:Editor",
     "description": "Error under the Data field of a card's Perform action when what is typed is not a JSON object.",
@@ -48346,7 +48430,7 @@
       ]
     }
   },
-  "nativeDashboardsFleetShared": "Shared with the fleet. Changes are saved on the fleet leader first.",
+  "nativeDashboardsFleetShared": "Общие для группы. Изменения сначала сохраняются на ведущем устройстве группы.",
   "@nativeDashboardsFleetShared": {
     "context": "Settings:Native Dashboards",
     "description": "Note above the dashboard list on a kiosk whose fleet shares native dashboards.",
@@ -48361,7 +48445,7 @@
       ]
     }
   },
-  "nativeDashboardsFleetUnreachable": "Fleet dashboards cannot be changed while {leader} cannot be reached.",
+  "nativeDashboardsFleetUnreachable": "Панели группы нельзя изменить, пока {leader} недоступен.",
   "@nativeDashboardsFleetUnreachable": {
     "context": "Settings:Native Dashboards",
     "description": "Error when a kiosk tries to change a native dashboard its fleet shares while the fleet leader does not answer. {leader} is the leader's name.",
@@ -48381,7 +48465,7 @@
       }
     }
   },
-  "nativeDashboardsFleetChanged": "This dashboard was changed elsewhere while you were editing it. Your changes were not saved.",
+  "nativeDashboardsFleetChanged": "Эту панель изменили в другом месте, пока вы её редактировали. Ваши изменения не сохранены.",
   "@nativeDashboardsFleetChanged": {
     "context": "Settings:Native Dashboards",
     "description": "Error when a native dashboard was changed on another kiosk or in the remote admin while it was being edited.",
@@ -48396,7 +48480,7 @@
       ]
     }
   },
-  "nativeDashboardsFleetRefused": "This kiosk can no longer change the fleet's dashboards on {leader}.",
+  "nativeDashboardsFleetRefused": "Этот киоск больше не может изменять панели группы на {leader}.",
   "@nativeDashboardsFleetRefused": {
     "context": "Settings:Native Dashboards",
     "description": "Error when the fleet leader refuses a kiosk's dashboard change, as after the kiosk was removed from the fleet. {leader} is the leader's name.",
@@ -48416,7 +48500,7 @@
       }
     }
   },
-  "nativeDashboardsMoveToPrevious": "Move to previous",
+  "nativeDashboardsMoveToPrevious": "Переместить к предыдущему",
   "@nativeDashboardsMoveToPrevious": {
     "context": "Native Dashboards:Editor",
     "description": "Button on a picked card in edit mode: moves it before the card or slot ahead of it, which may be beside it rather than above it.",
@@ -48429,7 +48513,7 @@
       ]
     }
   },
-  "nativeDashboardsMoveToNext": "Move to next",
+  "nativeDashboardsMoveToNext": "Переместить к следующему",
   "@nativeDashboardsMoveToNext": {
     "context": "Native Dashboards:Editor",
     "description": "Button on a picked card in edit mode: moves it after the card or slot that follows it, which may be beside it rather than below it.",
@@ -48442,7 +48526,7 @@
       ]
     }
   },
-  "nativeDashboardsKioskAction": "Kiosk Satellite action",
+  "nativeDashboardsKioskAction": "Действие Kiosk Satellite",
   "@nativeDashboardsKioskAction": {
     "context": "Native Dashboards:Editor",
     "description": "A card's Tap or Hold action that runs one of the actions gestures run, such as opening the calendar or starting the screensaver.",
@@ -48455,7 +48539,7 @@
       ]
     }
   },
-  "nativeDashboardsDefaultAction": "Default ({action})",
+  "nativeDashboardsDefaultAction": "По умолчанию ({action})",
   "@nativeDashboardsDefaultAction": {
     "context": "Native Dashboards:Editor",
     "description": "The Default choice of a card's Tap or Hold action, with what it does for this card and its entity, such as Default (Toggle) or Default (More info). {action} is that action's name.",
@@ -48473,7 +48557,7 @@
       }
     }
   },
-  "nativeDashboardsActionRun": "Run",
+  "nativeDashboardsActionRun": "Запустить",
   "@nativeDashboardsActionRun": {
     "context": "Native Dashboards:Editor",
     "description": "What a tap on a card does by default for a script or a scene, shown as Default (Run).",
@@ -48486,7 +48570,7 @@
       ]
     }
   },
-  "nativeDashboardsActionPress": "Press",
+  "nativeDashboardsActionPress": "Нажать",
   "@nativeDashboardsActionPress": {
     "context": "Native Dashboards:Editor",
     "description": "What a tap on a card does by default for a button entity, shown as Default (Press).",
@@ -48499,7 +48583,7 @@
       ]
     }
   },
-  "nativeDashboardsCardBackground": "Background color",
+  "nativeDashboardsCardBackground": "Цвет фона",
   "@nativeDashboardsCardBackground": {
     "context": "Native Dashboards:Editor",
     "description": "Setting in a card's Appearance group: the card's own background color over the theme's, or Default for the theme's.",
@@ -48590,7 +48674,7 @@
       ]
     }
   },
-  "nativeDashboardsCoverOpens": "Opens",
+  "nativeDashboardsCoverOpens": "Открывается",
   "@nativeDashboardsCoverOpens": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of a Cover card: the way its cover opens, which the more info dialog draws and drags and the buttons point to.",
@@ -48603,7 +48687,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensLeft": "To the left",
+  "nativeDashboardsOpensLeft": "Влево",
   "@nativeDashboardsOpensLeft": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: one panel that gathers to the left.",
@@ -48616,7 +48700,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensRight": "To the right",
+  "nativeDashboardsOpensRight": "Вправо",
   "@nativeDashboardsOpensRight": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: one panel that gathers to the right.",
@@ -48629,7 +48713,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensBoth": "To both sides",
+  "nativeDashboardsOpensBoth": "В обе стороны",
   "@nativeDashboardsOpensBoth": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: two panels that part in the middle, as curtains.",
@@ -48642,7 +48726,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensUp": "Upward",
+  "nativeDashboardsOpensUp": "Вверх",
   "@nativeDashboardsOpensUp": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: it rolls up, as a blind.",
@@ -48655,7 +48739,7 @@
       ]
     }
   },
-  "nativeDashboardsOpensDown": "Downward",
+  "nativeDashboardsOpensDown": "Вниз",
   "@nativeDashboardsOpensDown": {
     "context": "Native Dashboards:Editor",
     "description": "Choice of Opens: it goes down to open, as a top-down blind.",
@@ -48668,7 +48752,7 @@
       ]
     }
   },
-  "nativeDashboardsCreatedOn": "Created on",
+  "nativeDashboardsCreatedOn": "Создано на",
   "@nativeDashboardsCreatedOn": {
     "context": "Native Dashboards:Editor",
     "description": "In the remote editor's Viewport menu: the screen size the dashboard was made on, followed by that size, such as Created on · 787 × 393.",
@@ -48679,7 +48763,7 @@
       ]
     }
   },
-  "nativeDashboardsSizeHint": "Sizes are in logical pixels, the screen's pixels divided by its scale.",
+  "nativeDashboardsSizeHint": "Размеры указаны в логических пикселях, то есть в пикселях экрана, делённых на его масштаб.",
   "@nativeDashboardsSizeHint": {
     "context": "Native Dashboards:Editor",
     "description": "Under the Width and Height fields of the remote editor's Custom viewport size.",
@@ -48690,7 +48774,7 @@
       ]
     }
   },
-  "nativeDashboardsSizeThisKiosk": "This kiosk is {size} ({pixels}).",
+  "nativeDashboardsSizeThisKiosk": "Размер этого киоска {size} ({pixels}).",
   "@nativeDashboardsSizeThisKiosk": {
     "context": "Native Dashboards:Editor",
     "description": "Under the Custom viewport size fields: the kiosk's logical size, then its screen pixels and scale.",
@@ -48711,7 +48795,7 @@
       }
     }
   },
-  "nativeDashboardsDiscardTitle": "Discard changes?",
+  "nativeDashboardsDiscardTitle": "Сбросить изменения?",
   "@nativeDashboardsDiscardTitle": {
     "context": "Native Dashboards:Editor",
     "description": "Title of the dialog that confirms discarding every change made in the native dashboard editor.",
@@ -48724,7 +48808,7 @@
       ]
     }
   },
-  "nativeDashboardsDiscardRevertMessage": "Reverts all changes done to the dashboard on this edit session.",
+  "nativeDashboardsDiscardRevertMessage": "Отменяет все изменения панели, сделанные за этот сеанс редактирования.",
   "@nativeDashboardsDiscardRevertMessage": {
     "context": "Native Dashboards:Editor",
     "description": "Message of the dialog that confirms discarding every change made in the native dashboard editor.",
@@ -48737,7 +48821,7 @@
       ]
     }
   },
-  "nativeDashboardsDiscard": "Discard",
+  "nativeDashboardsDiscard": "Сбросить",
   "@nativeDashboardsDiscard": {
     "context": "Native Dashboards:Editor",
     "description": "The confirming button of the dialog that discards every change made in the native dashboard editor.",
@@ -48750,7 +48834,7 @@
       ]
     }
   },
-  "nativeDashboardsShowProtocol": "Show protocol",
+  "nativeDashboardsShowProtocol": "Показывать протокол",
   "@nativeDashboardsShowProtocol": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Camera card's settings: shows what the video plays over, such as WebRTC or HLS, in the card's top right corner.",
@@ -48763,7 +48847,7 @@
       ]
     }
   },
-  "nativeDashboardsSnapshot": "Snapshot",
+  "nativeDashboardsSnapshot": "Снимок",
   "@nativeDashboardsSnapshot": {
     "context": "Native Dashboards:Editor",
     "description": "Shown in a native dashboard Camera card's top right corner while it shows the camera's still picture instead of its video. The other values there are protocol names such as WebRTC and HLS.",
@@ -48776,7 +48860,7 @@
       ]
     }
   },
-  "nativeDashboardsShowFullScreenButton": "Show full screen button",
+  "nativeDashboardsShowFullScreenButton": "Показывать кнопку полноэкранного режима",
   "@nativeDashboardsShowFullScreenButton": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Camera card's settings, on by default: shows a button on the card that opens the camera full screen in the camera view.",
@@ -48799,7 +48883,7 @@
       ]
     }
   },
-  "nativeDashboardsDiscardChangedElsewhere": "Discard is not available because this dashboard was also changed elsewhere during this edit session.",
+  "nativeDashboardsDiscardChangedElsewhere": "Сбросить нельзя: эту панель также изменили в другом месте во время этого сеанса редактирования.",
   "@nativeDashboardsDiscardChangedElsewhere": {
     "context": "Native Dashboards:Editor",
     "description": "Shown when someone taps Discard in the native dashboard editor after the dashboard was also changed on the kiosk or on another kiosk of the fleet during the same edit session. Discard would undo those other changes too, so it does nothing.",
@@ -48809,7 +48893,7 @@
       ]
     }
   },
-  "nativeDashboardsShowArtworkBackground": "Show artwork as background",
+  "nativeDashboardsShowArtworkBackground": "Показывать обложку как фон",
   "@nativeDashboardsShowArtworkBackground": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in a native dashboard Mini media player card's settings, off by default: shows the playing track's artwork across the whole card behind the title and controls, as well as the small square artwork beside the title.",
@@ -48900,7 +48984,7 @@
       ]
     }
   },
-  "nativeDashboardsMarkdownHint": "Text with Markdown and Home Assistant templates.",
+  "nativeDashboardsMarkdownHint": "Текст с Markdown и шаблонами Home Assistant.",
   "@nativeDashboardsMarkdownHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Markdown card shows, under its name in the native dashboard card picker.",
@@ -48913,7 +48997,7 @@
       ]
     }
   },
-  "nativeDashboardsTemplateCard": "Template",
+  "nativeDashboardsTemplateCard": "Шаблон",
   "@nativeDashboardsTemplateCard": {
     "context": "Native Dashboards:Editor",
     "description": "The name of the Template card in the native dashboard card picker and its settings title: a card whose icon and lines come from Home Assistant templates, as the Mushroom template card. Use the word Home Assistant uses for templates.",
@@ -48926,7 +49010,7 @@
       ]
     }
   },
-  "nativeDashboardsTemplateCardHint": "An icon and two lines from Home Assistant templates.",
+  "nativeDashboardsTemplateCardHint": "Значок и две строки из шаблонов Home Assistant.",
   "@nativeDashboardsTemplateCardHint": {
     "context": "Native Dashboards:Editor",
     "description": "What the Template card shows, under its name in the native dashboard card picker.",
@@ -48939,7 +49023,7 @@
       ]
     }
   },
-  "nativeDashboardsContent": "Content",
+  "nativeDashboardsContent": "Содержимое",
   "@nativeDashboardsContent": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Markdown card's settings: the text the card shows, in Markdown with Home Assistant templates.",
@@ -48952,7 +49036,7 @@
       ]
     }
   },
-  "nativeDashboardsPrimaryInfo": "Primary info",
+  "nativeDashboardsPrimaryInfo": "Основная информация",
   "@nativeDashboardsPrimaryInfo": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the template for the card's first, larger line. Pairs with Secondary info.",
@@ -48965,7 +49049,7 @@
       ]
     }
   },
-  "nativeDashboardsBadgeIcon": "Badge icon",
+  "nativeDashboardsBadgeIcon": "Значок метки",
   "@nativeDashboardsBadgeIcon": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the icon of the small badge on the corner of the card's icon.",
@@ -48978,7 +49062,7 @@
       ]
     }
   },
-  "nativeDashboardsBadgeColor": "Badge color",
+  "nativeDashboardsBadgeColor": "Цвет метки",
   "@nativeDashboardsBadgeColor": {
     "context": "Native Dashboards:Editor",
     "description": "A field in the Template card's settings: the color of the small badge on the corner of the card's icon.",
@@ -48991,7 +49075,7 @@
       ]
     }
   },
-  "nativeDashboardsShowCardBackground": "Show card background",
+  "nativeDashboardsShowCardBackground": "Показывать фон карточки",
   "@nativeDashboardsShowCardBackground": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in the Markdown card's settings, on by default. Off, the text shows on the dashboard with no card behind it.",
@@ -49004,7 +49088,7 @@
       ]
     }
   },
-  "nativeDashboardsWrapSecondaryInfo": "Wrap secondary info",
+  "nativeDashboardsWrapSecondaryInfo": "Переносить дополнительную информацию",
   "@nativeDashboardsWrapSecondaryInfo": {
     "context": "Native Dashboards:Editor",
     "description": "A switch in the Template card's settings: lets the second line run over several lines instead of being cut short.",
@@ -56135,6 +56219,84 @@
       ],
       "remoteAdmin": [
         "Screensaver"
+      ]
+    }
+  },
+  "screensaverModeNativeDashboard": "Нативная панель",
+  "@screensaverModeNativeDashboard": {
+    "context": "Settings:Screensaver",
+    "description": "Screensaver mode that shows a native dashboard drawn by the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardTitle": "Нативная панель",
+  "@settingScreensaverNativeDashboardTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDescription": "Вид нативной панели, который показывает заставка.",
+  "@settingScreensaverNativeDashboardDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapTitle": "Двойное касание для закрытия",
+  "@settingScreensaverNativeDashboardDoubleTapTitle": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "settingScreensaverNativeDashboardDoubleTapDescription": "Одиночные касания взаимодействуют с панелью вместо закрытия.",
+  "@settingScreensaverNativeDashboardDoubleTapDescription": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
+      ]
+    }
+  },
+  "screensaverNativeDashboardSection": "Заставка «Нативная панель»",
+  "@screensaverNativeDashboardSection": {
+    "context": "Settings:Screensaver:Native Dashboard screensaver",
+    "description": "Label, status or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Native Dashboard screensaver"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Native Dashboard screensaver"
       ]
     }
   },

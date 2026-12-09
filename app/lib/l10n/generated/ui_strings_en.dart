@@ -3407,6 +3407,18 @@ class UiStringsEn extends UiStrings {
       'Show the speaker picker at the top of the library.';
 
   @override
+  String get settingLibraryHiddenTitle => 'Show lists and folders';
+
+  @override
+  String get settingLibraryHiddenDescription =>
+      'Choose what the library shows under Library and Browse.';
+
+  @override
+  String libraryHiddenCount(String count) {
+    return 'Hidden: $count';
+  }
+
+  @override
   String get libraryDensityComfortable => 'Comfortable';
 
   @override
@@ -11924,6 +11936,12 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsGraphAverageShown => 'Average';
 
   @override
+  String get nativeDashboardsGraphValueLabels => 'Value labels';
+
+  @override
+  String get nativeDashboardsGraphTimeLabels => 'Time labels';
+
+  @override
   String get nativeDashboardsLineColor => 'Line color';
 
   @override
@@ -12183,6 +12201,9 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsStateIsNot => 'Is not';
+
+  @override
+  String get nativeDashboardsOtherState => 'Other state';
 
   @override
   String get nativeDashboardsAbove => 'Above';
@@ -14907,6 +14928,28 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get screensaverModeDashboard => 'Home Assistant Dashboard';
+
+  @override
+  String get screensaverModeNativeDashboard => 'Native Dashboard';
+
+  @override
+  String get settingScreensaverNativeDashboardTitle => 'Native dashboard';
+
+  @override
+  String get settingScreensaverNativeDashboardDescription =>
+      'The native dashboard view the screensaver shows.';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapTitle =>
+      'Double tap to dismiss';
+
+  @override
+  String get settingScreensaverNativeDashboardDoubleTapDescription =>
+      'Single taps interact with the dashboard instead of dismissing.';
+
+  @override
+  String get screensaverNativeDashboardSection =>
+      'Native Dashboard screensaver';
 
   @override
   String get settingScreensaverDashboardViewTitle => 'Dashboard view';

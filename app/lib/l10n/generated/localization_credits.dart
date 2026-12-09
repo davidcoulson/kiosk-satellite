@@ -27,6 +27,12 @@ const localizationCredits = <String, List<Map<String, String>>>{
   "uk": [
     {"name": "kdinya", "login": "kdinya"},
   ],
+  "vi": [
+    {
+      "name": "Tan Tran",
+      "login": "vinhtantran"
+    }
+  ],
   "zh-CN": [
     {"name": "panda-star357", "login": "panda-star357"},
   ],

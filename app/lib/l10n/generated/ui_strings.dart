@@ -14,6 +14,7 @@ import 'ui_strings_nl.dart';
 import 'ui_strings_pl.dart';
 import 'ui_strings_ru.dart';
 import 'ui_strings_uk.dart';
+import 'ui_strings_vi.dart';
 import 'ui_strings_zh.dart';
 
 // ignore_for_file: type=lint
@@ -110,6 +111,7 @@ abstract class UiStrings {
     Locale('pl'),
     Locale('ru'),
     Locale('uk'),
+    Locale('vi'),
     Locale('zh'),
     Locale('zh', 'CN'),
   ];
@@ -6066,6 +6068,24 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Show the speaker picker at the top of the library.'**
   String get settingLibrarySpeakerPillDescription;
+
+  /// Setting label: choose which lists (Artists, Albums and so on) and which top-level Browse folders (a Home Assistant speaker's media sources, Music Assistant's providers) the Music Library shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Show lists and folders'**
+  String get settingLibraryHiddenTitle;
+
+  /// Setting description. 'Library' and 'Browse' are the names of two pages in the Music Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the library shows under Library and Browse.'**
+  String get settingLibraryHiddenDescription;
+
+  /// The Show lists and folders setting's value when some are hidden: how many lists and folders the library leaves out.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: {count}'**
+  String libraryHiddenCount(String count);
 
   /// Grid density option: larger tiles, fewer in a row.
   ///
@@ -20883,6 +20903,18 @@ abstract class UiStrings {
   /// **'Average'**
   String get nativeDashboardsGraphAverageShown;
 
+  /// Mini graph card settings, a chip under Show: values at even steps up the left edge of the graph, over faint lines across it. Off by default, as mini-graph-card's labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Value labels'**
+  String get nativeDashboardsGraphValueLabels;
+
+  /// Mini graph card settings, a chip under Show: times of day, or days on a graph of several days, in a row under the graph, over faint lines down it. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Time labels'**
+  String get nativeDashboardsGraphTimeLabels;
+
   /// Mini graph card setting: the color of the graph's line, used when the entity has no color of its own and no colors by value apply.
   ///
   /// In en, this message translates to:
@@ -21386,6 +21418,12 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Is not'**
   String get nativeDashboardsStateIsNot;
+
+  /// Last choice in the list of states of an entity state condition: picking it shows a field to type any state the list does not name, such as a template sensor's own state.
+  ///
+  /// In en, this message translates to:
+  /// **'Other state'**
+  String get nativeDashboardsOtherState;
 
   /// Numeric state condition field: the number must be above this value.
   ///
@@ -26228,6 +26266,42 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Home Assistant Dashboard'**
   String get screensaverModeDashboard;
+
+  /// Screensaver mode that shows a native dashboard drawn by the kiosk.
+  ///
+  /// In en, this message translates to:
+  /// **'Native Dashboard'**
+  String get screensaverModeNativeDashboard;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Native dashboard'**
+  String get settingScreensaverNativeDashboardTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'The native dashboard view the screensaver shows.'**
+  String get settingScreensaverNativeDashboardDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to dismiss'**
+  String get settingScreensaverNativeDashboardDoubleTapTitle;
+
+  /// Help below the setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Single taps interact with the dashboard instead of dismissing.'**
+  String get settingScreensaverNativeDashboardDoubleTapDescription;
+
+  /// Label, status or guidance in this section.
+  ///
+  /// In en, this message translates to:
+  /// **'Native Dashboard screensaver'**
+  String get screensaverNativeDashboardSection;
 
   /// Setting label.
   ///
@@ -34655,6 +34729,7 @@ class _UiStringsDelegate extends LocalizationsDelegate<UiStrings> {
     'pl',
     'ru',
     'uk',
+    'vi',
     'zh',
   ].contains(locale.languageCode);
 
@@ -34695,6 +34770,8 @@ UiStrings lookupUiStrings(Locale locale) {
       return UiStringsRu();
     case 'uk':
       return UiStringsUk();
+    case 'vi':
+      return UiStringsVi();
     case 'zh':
       return UiStringsZh();
   }
