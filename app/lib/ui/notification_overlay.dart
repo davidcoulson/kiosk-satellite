@@ -796,6 +796,65 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
     }
   }
 
+  /// The round badge at the tab's left: the notice's picture (a cat's
+  /// photo) ringed in its color, or its icon on a tint of that color when
+  /// it has none or the picture will not decode.
+  Widget _badge(
+    KioskNotification note,
+    IconData icon,
+    Color accent,
+    double font,
+  ) {
+    final side = font * 1.7;
+    final glyph = Container(
+      width: side,
+      height: side,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: accent.withValues(alpha: .16),
+      ),
+      child: note.icon == null
+          ? Icon(icon, size: font, color: accent)
+          : MdiIcon(
+              name: note.icon!,
+              size: font,
+              color: accent,
+              fallback: icon,
+            ),
+    );
+    final image = note.image;
+    if (image == null) return glyph;
+    final px = (side * MediaQuery.devicePixelRatioOf(context)).round();
+    return SizedBox.square(
+      dimension: side,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          glyph,
+          ClipOval(
+            child: Image(
+              image: resizedMemoryImage(image, width: px),
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              frameBuilder: (_, child, frame, sync) => frame == null && !sync
+                  ? const SizedBox.shrink()
+                  : DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: accent, width: 2),
+                      ),
+                      child: child,
+                    ),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final notes = widget.notes;
@@ -806,9 +865,22 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
     if (note == null) return const SizedBox.shrink();
     final screen = MediaQuery.sizeOf(context);
     final strip = topStripHeight(screen);
-    final scheme = Theme.of(context).colorScheme;
-    final (icon, container, _, _) = _levelColors(scheme, note.level);
-    final ink = _NotificationCardState._onContainer(scheme, note.level);
+    final (icon, _, _, _) = _levelColors(
+      Theme.of(context).colorScheme,
+      note.level,
+    );
+    // Floating glass: a dark card like the dashboard's, the notice's color
+    // only in the round badge behind its icon.
+    final accent = switch (note.level) {
+      NotificationLevel.info => const Color(0xFF64B5F6),
+      NotificationLevel.success => const Color(0xFF81C784),
+      NotificationLevel.warning => const Color(0xFFFFB300),
+      NotificationLevel.error => const Color(0xFFEF5350),
+    };
+    const ink = Colors.white;
+    const muted = Color(0xFF9EA3AD);
+    // The gap above the tab and between it and the cards.
+    const gap = 10.0;
     final sizeCurve = CurvedAnimation(parent: _size, curve: Curves.easeInOut);
     final dropCurve = CurvedAnimation(
       parent: _drop,
@@ -820,9 +892,9 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
       builder: (context, _) {
         final t = sizeCurve.value;
         final width = lerpDouble(screen.width * .44, screen.width * .6, t)!;
-        final height = lerpDouble(strip, screen.height * .4, t)!;
-        final font = lerpDouble(strip * .26, screen.height * .065, t)!;
-        final radius = Radius.circular(16 + 8 * t);
+        final height = lerpDouble(strip - 2 * gap, screen.height * .4, t)!;
+        final font = lerpDouble(strip * .24, screen.height * .06, t)!;
+        final radius = BorderRadius.circular(18 + 6 * t);
         if (_drop.value == 0) return const SizedBox.shrink();
         final plain = [
           for (final b in note.body) b.runs.map((r) => r.text).join(),
@@ -830,7 +902,7 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
         return Stack(
           children: [
             Positioned(
-              top: -height * (1 - dropCurve.value),
+              top: gap - (height + gap) * (1 - dropCurve.value),
               left: (screen.width - width) / 2,
               width: width,
               height: height,
@@ -842,17 +914,18 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                 },
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: container,
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: radius,
-                      bottomRight: radius,
+                    color: const Color(0xFF16181D),
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: .09),
+                      width: .5,
                     ),
-                    // Flat in the strip, lifted off the cards when large.
+                    // Lifted off the cards when large.
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: .3 * t),
-                        blurRadius: 24 * t,
-                        offset: Offset(0, 6 * t),
+                        color: Colors.black.withValues(alpha: .25 + .25 * t),
+                        blurRadius: 12 + 16 * t,
+                        offset: Offset(0, 2 + 6 * t),
                       ),
                     ],
                   ),
@@ -880,14 +953,7 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                               child: Row(
                                 key: ValueKey(note.id),
                                 children: [
-                                  note.icon == null
-                                      ? Icon(icon, size: font * 1.3, color: ink)
-                                      : MdiIcon(
-                                          name: note.icon!,
-                                          size: font * 1.3,
-                                          color: ink,
-                                          fallback: icon,
-                                        ),
+                                  _badge(note, icon, accent, font),
                                   SizedBox(width: font * .6),
                                   Expanded(
                                     child: Text.rich(
@@ -897,7 +963,8 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                                             TextSpan(
                                               text: '${note.title}  ',
                                               style: const TextStyle(
-                                                fontWeight: FontWeight.w700,
+                                                fontWeight: FontWeight.w500,
+                                                color: ink,
                                               ),
                                             ),
                                           TextSpan(text: plain),
@@ -908,7 +975,7 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                                       style: TextStyle(
                                         fontSize: font,
                                         height: 1.2,
-                                        color: ink,
+                                        color: note.title == null ? ink : muted,
                                       ),
                                     ),
                                   ),
@@ -918,7 +985,7 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                                       '${_index + 1} of ${notes.length}',
                                       style: TextStyle(
                                         fontSize: font * .6,
-                                        color: ink.withValues(alpha: .7),
+                                        color: muted,
                                       ),
                                     ),
                                   ],
@@ -939,7 +1006,7 @@ class _NoticeTabState extends State<_NoticeTab> with TickerProviderStateMixin {
                               width: 56,
                               height: 6,
                               decoration: BoxDecoration(
-                                color: ink.withValues(alpha: .45 * t),
+                                color: muted.withValues(alpha: .6 * t),
                                 borderRadius: BorderRadius.circular(3),
                               ),
                             ),
