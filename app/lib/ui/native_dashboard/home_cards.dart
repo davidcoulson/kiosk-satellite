@@ -21,7 +21,6 @@ import 'card_picture.dart';
 import 'graph_cards.dart';
 import 'template_cards.dart' show TemplatedBuilder, cardColor;
 import 'top_strip.dart' show topStripHeight;
-import 'night_sky.dart';
 import 'weather_glyphs.dart';
 
 /// How much room a card has, by the rows of the section grid it spans:
@@ -243,10 +242,6 @@ class _WeatherForecastCardState extends State<WeatherForecastCard> {
                       ),
                     ),
                   ),
-                ),
-              if (night)
-                Positioned.fill(
-                  child: NightSky(dark: scope.theme.dark, now: DateTime.now()),
                 ),
               Material(
                 type: MaterialType.transparency,
