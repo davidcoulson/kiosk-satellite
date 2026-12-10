@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Call a kiosk's remote API with a stored API key, so the key is never typed,
+# printed or pasted (docs/remote-api.md#api-keys).
+#
+#   ks-api mint <host> [name]           make a key on <host> and store it
+#   ks-api <host> <METHOD> <path> [json] call the API with the stored key
+#   ks-api list                          the hosts that have a stored key
+#   ks-api forget <host>                 drop a stored key (revoke it on the
+#                                        kiosk with revokeApiKey as well)
+#
+# <host> is an address or name, with :port when not 2324. Keys live in
+# ${KS_API_KEYS:-~/.config/kiosk-satellite/api-keys.json}, readable by you only.
+# mint asks for the admin password once (or reads KS_ADMIN_PASSWORD) and
+# never shows it or the key.
+set -euo pipefail
+
+store=${KS_API_KEYS:-$HOME/.config/kiosk-satellite/api-keys.json}
+umask 077
+mkdir -p "$(dirname "$store")"
+[[ -f $store ]] || echo '{}' >"$store"
+chmod 600 "$store"
+
+base() { [[ $1 == *:* ]] && echo "http://$1" || echo "http://$1:2324"; }
+die() { echo "ks-api: $*" >&2; exit 1; }
+
+case ${1:-} in
+'' | -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+list) jq -r 'keys[]' "$store"; exit 0 ;;
+forget)
+  [[ -n ${2:-} ]] || die "forget <host>"
+  jq --arg h "$2" 'del(.[$h])' "$store" >"$store.tmp" && mv "$store.tmp" "$store"
+  exit 0 ;;
+mint)
+  host=${2:?mint <host> [name]}
+  name=${3:-claude-code}
+  url=$(base "$host")
+  pw=${KS_ADMIN_PASSWORD:-}
+  if [[ -z $pw ]]; then
+    read -rsp "Admin password for $host: " pw </dev/tty
+    echo >&2
+  fi
+  session=$(jq -n --arg p "$pw" '{password: $p}' |
+    curl -fsS -X POST "$url/api/login" -H 'Content-Type: application/json' -d @- |
+    jq -r '.token // empty') || die "login to $host failed"
+  unset pw
+  [[ -n $session ]] || die "login to $host failed"
+  answer=$(jq -n --arg n "$name" '{name: $n}' |
+    curl -sS -X POST "$url/api/commands/createApiKey" \
+      -H "Authorization: Bearer $session" -H 'Content-Type: application/json' -d @-)
+  key=$(jq -r '.data.key // empty' <<<"$answer")
+  [[ -n $key ]] || die "createApiKey: $(jq -r '.error // "no key in the answer (an older build?)"' <<<"$answer")"
+  jq --arg h "$host" --arg k "$key" --arg i "$(jq -r .data.id <<<"$answer")" \
+    '.[$h] = {key: $k, id: $i}' "$store" >"$store.tmp" && mv "$store.tmp" "$store"
+  echo "Stored key \"$name\" (id $(jq -r .data.id <<<"$answer")) for $host"
+  exit 0 ;;
+esac
+
+host=$1 method=${2:?<host> <METHOD> <path> [json]} path=${3:?<host> <METHOD> <path> [json]}
+key=$(jq -r --arg h "$host" '.[$h].key // empty' "$store")
+[[ -n $key ]] || die "no key stored for $host: run ks-api mint $host"
+args=(-sS -X "$method" "$(base "$host")/${path#/}" -H @-)
+[[ -n ${4:-} ]] && args+=(-H 'Content-Type: application/json' -d "$4")
+# The header goes in on stdin, so the key never shows in the process list.
+printf 'Authorization: Bearer %s\n' "$key" | curl "${args[@]}"
+echo

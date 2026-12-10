@@ -88,9 +88,9 @@ With the switcher in place, one kiosk can lead the others: it pushes the setting
   expire after 7 days, so a session survives the app/kiosk restarting.
 - Automations that cannot redo the login dance pass `ttl_days` to get a
   long-lived token (clamped to 10 years): `POST /api/login
-  {password, ttl_days: 3650}`. Tokens are stateless, so changing the admin
-  password does not revoke ones already issued — treat a long-lived token
-  like a password.
+  {password, ttl_days: 3650}`. Changing the admin password signs out every
+  login token, long-lived ones included — treat a long-lived token like a
+  password. For a script or tool, an [API key](#api-keys) is better.
 - WS: `?token=` query parameter.
 - Failed logins are rate-limited (exponential backoff per client IP).
 - `GET /api/health` is the one unauthenticated endpoint: it exists for
@@ -98,6 +98,26 @@ With the switcher in place, one kiosk can lead the others: it pushes the setting
   serves read-only hardware facts only. It sends
   `Access-Control-Allow-Origin: *`, so a web page on any origin can read it.
 - Optional HTTPS with a device certificate. Off by default. Plain HTTP is intended for a trusted LAN.
+
+### API keys
+
+An API key is a named bearer token for one script, tool or add-on. It needs no password once made, lasts until it is revoked, and a password change leaves it working, so it can be revoked without signing everything else out. Revoking one ends that key alone, at once.
+
+| Command | Params | Answer |
+|---|---|---|
+| `createApiKey` | `{name}` (1 to 64 characters) | `{id, name, key}`. The key is shown only here; the kiosk keeps its id, not the key |
+| `listApiKeys` | — | Each key's `id`, `name`, `created` and `lastUsed` (days), never the key |
+| `revokeApiKey` | `{id}` | `true` |
+
+Send the key as `Authorization: Bearer <key>`, like any token. It opens everything a login does, except `createApiKey`: only a login may make a key, so a leaked key cannot leave copies behind when it is revoked. A kiosk holds at most 50. The list lives on the kiosk only: it is not in a backup, an export or the fleet sync, so a restored or cloned kiosk starts without keys.
+
+```sh
+TOKEN=$(curl -s -X POST http://<device-ip>:2324/api/login \
+  -H 'Content-Type: application/json' -d '{"password": "<admin password>"}' | jq -r .token)
+curl -s -X POST http://<device-ip>:2324/api/commands/createApiKey \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"name": "Panel Fleet"}' | jq -r .data.key
+```
 
 ## HTTPS and certificates
 

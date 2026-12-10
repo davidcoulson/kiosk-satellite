@@ -14,10 +14,13 @@ class AuthStore {
     this._secret, {
     String Function()? passwordVersion,
     bool Function()? acceptsUnversioned,
+    bool Function(String id)? apiKeyKnown,
     // ignore: prefer_initializing_formals
   }) : _passwordVersion = passwordVersion,
        // ignore: prefer_initializing_formals
-       _acceptsUnversioned = acceptsUnversioned;
+       _acceptsUnversioned = acceptsUnversioned,
+       // ignore: prefer_initializing_formals
+       _apiKeyKnown = apiKeyKnown;
 
   final String _secret;
 
@@ -35,6 +38,12 @@ class AuthStore {
   /// valid until the first password change, which retires them with the
   /// rest.
   final bool Function()? _acceptsUnversioned;
+
+  /// Whether the API key a token names (`key`) is still on the kiosk's
+  /// list. An API key is the one token with state: revoking it takes its id
+  /// off the list, and it then stops validating, while the password and
+  /// every other token stay as they were. Null accepts no API key.
+  final bool Function(String id)? _apiKeyKnown;
 
   static const _tokenTtl = Duration(days: 7);
 
@@ -61,7 +70,8 @@ class AuthStore {
     final exp = DateTime.now().add(effective).millisecondsSinceEpoch;
     // A fleet token is the leader's, not an admin's: leaving the fleet is
     // what revokes it, and the follower's password is none of its business.
-    final version = claims.containsKey('fleet')
+    // An API key is revoked on its own, so a password change leaves it be.
+    final version = claims.containsKey('fleet') || claims.containsKey('key')
         ? null
         : _passwordVersion?.call();
     final payload = base64Url.encode(
@@ -90,6 +100,10 @@ class AuthStore {
       final exp = payload['exp'] as int;
       if (DateTime.now().millisecondsSinceEpoch >= exp) return false;
       if (payload.containsKey('fleet')) return true;
+      if (payload.containsKey('key')) {
+        final id = payload['key'];
+        return id is String && (_apiKeyKnown?.call(id) ?? false);
+      }
       final current = _passwordVersion;
       if (current == null) return true;
       final issuedUnder = payload['pv'];

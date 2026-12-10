@@ -173,7 +173,9 @@ class RemoteManager extends Manager {
       passwordVersion: () =>
           PasswordHash.versionOf(_settings.get(defs.remotePassword)),
       acceptsUnversioned: () => _settings.acceptsUnversionedTokens,
+      apiKeyKnown: (id) => _apiKeys.any((k) => k['id'] == id),
     );
+    _apiKeys = _readApiKeys();
     // Minted for a fleet leader when this kiosk accepts its invitation:
     // the same signed token as a login, carrying the leader's id, which
     // the gate below reads to keep it off everything but the fleet
@@ -222,6 +224,8 @@ class RemoteManager extends Manager {
         },
       ),
     );
+
+    _registerApiKeyCommands();
 
     _subscriptions.add(
       bus.on<PageChanged>().listen((e) => _currentUrl = e.url),
@@ -768,6 +772,14 @@ class RemoteManager extends Manager {
     // endpoints and the update commands, nothing else and only while the
     // leader it names is the one this kiosk follows. Leaving the fleet
     // revokes every token that leader holds without a revocation list.
+    final apiKey = _auth.claimsOf(token)?['key'];
+    if (apiKey is String) {
+      // A leaked key must not leave copies of itself behind its revocation.
+      if (path == 'api/commands/createApiKey') {
+        return _json(403, {'error': 'an API key cannot create API keys'});
+      }
+      unawaited(_apiKeyUsed(apiKey));
+    }
     final fleetClaim = _auth.claimsOf(token)?['fleet'];
     if (fleetClaim != null) {
       if (fleetClaim != _followedLeaderId) {
@@ -2027,6 +2039,124 @@ class RemoteManager extends Manager {
     } catch (_) {
       return Response.notFound('not found');
     }
+  }
+
+  // ── API keys ──────────────────────────────────────────────────────────
+  //
+  // Named, long-lived admin tokens for scripts and tools, each revoked on
+  // its own (docs/remote-api.md#api-keys). The token is the usual signed
+  // one with a `key` id; this list, kept in the internal store (never in a
+  // backup, an export or the fleet), is what makes it revocable.
+
+  static const _apiKeysStore = 'remote.api_keys';
+  static const _maxApiKeys = 50;
+  List<Map<String, Object?>> _apiKeys = const [];
+
+  List<Map<String, Object?>> _readApiKeys() {
+    try {
+      final raw = jsonDecode(_settings.internal(_apiKeysStore));
+      return [
+        if (raw is List)
+          for (final k in raw)
+            if (k is Map && k['id'] is String) k.cast<String, Object?>(),
+      ];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> _saveApiKeys(List<Map<String, Object?>> keys) async {
+    _apiKeys = keys;
+    await _settings.setInternal(
+      _apiKeysStore,
+      keys.isEmpty ? '' : jsonEncode(keys),
+    );
+  }
+
+  static String _today() => DateTime.now().toIso8601String().substring(0, 10);
+
+  /// Notes the day a key was last used, written at most once a day.
+  Future<void> _apiKeyUsed(String id) async {
+    final today = _today();
+    if (!_apiKeys.any((k) => k['id'] == id && k['lastUsed'] != today)) return;
+    await _saveApiKeys([
+      for (final k in _apiKeys) k['id'] == id ? {...k, 'lastUsed': today} : k,
+    ]);
+  }
+
+  void _registerApiKeyCommands() {
+    commands
+      ..register(
+        Command(
+          name: 'createApiKey',
+          description:
+              'A named API key: a bearer token for the remote API that needs '
+              'no password, lasts until it is revoked and survives a password '
+              'change. Shown once, in the answer; only an admin session may '
+              'create one.',
+          params: const {'name': 'What uses it, to tell keys apart'},
+          handler: (p) async {
+            final name = '${p['name'] ?? ''}'.trim();
+            if (name.isEmpty || name.length > 64) {
+              return const CommandResult.fail(
+                'name must be 1 to 64 characters',
+              );
+            }
+            if (_apiKeys.length >= _maxApiKeys) {
+              return const CommandResult.fail(
+                'at most $_maxApiKeys API keys: revoke one first',
+              );
+            }
+            final random = Random.secure();
+            final id = base64Url.encode(
+              List<int>.generate(9, (_) => random.nextInt(256)),
+            );
+            await _saveApiKeys([
+              ..._apiKeys,
+              {'id': id, 'name': name, 'created': _today()},
+            ]);
+            log.info(this.name, 'API key "$name" ($id) created');
+            return CommandResult.ok({
+              'id': id,
+              'name': name,
+              'key': _auth.issueToken(
+                ttl: AuthStore.maxTtl,
+                claims: {'key': id},
+              ),
+            });
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'listApiKeys',
+          description:
+              'The API keys: id, name, the day each was created and last '
+              'used. Never the keys themselves.',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(_apiKeys),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'revokeApiKey',
+          description: 'Revoke an API key: it stops working at once.',
+          params: const {'id': 'The key id, from listApiKeys'},
+          handler: (p) async {
+            final id = '${p['id'] ?? ''}';
+            final gone = _apiKeys.where((k) => k['id'] == id).firstOrNull;
+            if (gone == null) {
+              return const CommandResult.fail('no such API key');
+            }
+            await _saveApiKeys([
+              for (final k in _apiKeys)
+                if (k['id'] != id) k,
+            ]);
+            log.info(name, 'API key "${gone['name']}" ($id) revoked');
+            return const CommandResult.ok(true);
+          },
+        ),
+      );
   }
 
   static String? _bearerToken(Request request) {
