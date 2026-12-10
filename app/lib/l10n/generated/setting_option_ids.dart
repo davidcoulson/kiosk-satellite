@@ -545,6 +545,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "5": "alarmsOption5Minutes",
     "10": "alarmsOption10Minutes",
   },
+  "timers.display": {
+    "view": "timersDisplayFullScreen",
+    "pills": "voiceSectionPills",
+    "none": "timersDisplayAudioOnly",
+  },
   "timers.silence_after": {
     "0": "calendarIdleNever",
     "30": "intercomOptionAnswer30",
@@ -657,6 +662,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "default": "nativeDashboardsThemeDefault",
     "glass": "nativeDashboardsThemeGlass",
     "notebook": "nativeDashboardsThemeNotebook",
+    "wood": "nativeDashboardsThemeWood",
   },
   "dashboards.background": {
     "theme": "nativeDashboardsSkin",

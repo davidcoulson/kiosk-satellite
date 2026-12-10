@@ -746,7 +746,8 @@ const screensaverTextMessageIds = <String, String>{
   "Native Dashboard": "screensaverModeNativeDashboard",
   "Native Dashboard screensaver": "screensaverNativeDashboardSection",
   "Native dashboard": "settingScreensaverNativeDashboardTitle",
-  "The native dashboard view the screensaver shows.": "settingScreensaverNativeDashboardDescription",
+  "The native dashboard view the screensaver shows.":
+      "settingScreensaverNativeDashboardDescription",
   "Calendar screensaver": "screensaverCalendarSection",
   "Next alarm": "alarmsNextWidget",
   "Home Assistant Media metadata": "screensaverMediaHaMetadata",

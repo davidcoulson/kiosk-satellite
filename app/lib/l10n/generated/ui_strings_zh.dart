@@ -10347,6 +10347,12 @@ class UiStringsZh extends UiStrings {
   String get settingSendspinPlayerDescription => '此来源中要显示和控制的播放器。';
 
   @override
+  String get settingSendspinShowBluetoothTitle => '显示蓝牙';
+
+  @override
+  String get settingSendspinShowBluetoothDescription => '蓝牙输入启用时，在媒体播放器中显示其活动。';
+
+  @override
   String get settingSendspinDuckPercentTitle => '语音交互时降低音量';
 
   @override
@@ -12709,6 +12715,67 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => '木质';
+
+  @override
+  String get nativeDashboardsColorRules => '按状态着色';
+
+  @override
+  String get nativeDashboardsColorRulesHint => '显示第一个满足条件的颜色。';
+
+  @override
+  String get nativeDashboardsCardEntity => '卡片的实体';
+
+  @override
+  String get nativeDashboardsEachEntity => '卡片的每个实体';
+
+  @override
+  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String get nativeDashboardsTimerInput => '计时器输入';
+
+  @override
+  String get nativeDashboardsTimerKeypad => '数字键盘';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count 小时';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => '执行前确认';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
+
+  @override
+  String get nativeDashboardsDashboardSettings => '仪表板设置';
+
+  @override
+  String get nativeDashboardsReturnToView => '返回视图';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => '无操作时返回';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint => '一段时间无操作后，返回所选视图。';
+
+  @override
+  String get nativeDashboardsReturnAfter => '返回等待时间';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -17305,10 +17372,29 @@ class UiStringsZh extends UiStrings {
   String get voiceTesterPlayRecent => '播放最近 10 秒';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => '以浮条显示计时器';
+  String get settingTimersDisplayTitle => '计时器显示方式';
 
   @override
-  String get settingVoiceTimerPillsViewDescription => '计时器悬浮在屏幕上，而不是打开全屏视图。';
+  String get settingTimersDisplayDescription =>
+      '计时器在屏幕上的显示方式。选择“仅声音”时，计时器会响铃但不显示任何内容。';
+
+  @override
+  String get timersDisplayFullScreen => '全屏视图';
+
+  @override
+  String get timersDisplayAudioOnly => '仅声音';
+
+  @override
+  String get timersPageFullScreenHint => '计时器视图何时打开、屏保';
+
+  @override
+  String get timersPagePillsHint => '计时器名称、大小、已结束的计时器';
+
+  @override
+  String get timersPageSharedHint => '在其他 Kiosk 设备上运行计时器、显示它们共享的计时器';
+
+  @override
+  String get timersPageEndsHint => '声音、自动静音和关闭、播报语句';
 
   @override
   String get settingVoiceTimerNameInPillTitle => '显示计时器名称';
@@ -29186,6 +29272,12 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingSendspinPlayerDescription => '此来源中要显示和控制的播放器。';
 
   @override
+  String get settingSendspinShowBluetoothTitle => '显示蓝牙';
+
+  @override
+  String get settingSendspinShowBluetoothDescription => '蓝牙输入启用时，在媒体播放器中显示其活动。';
+
+  @override
   String get settingSendspinDuckPercentTitle => '语音交互时降低音量';
 
   @override
@@ -31548,6 +31640,67 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => '木质';
+
+  @override
+  String get nativeDashboardsColorRules => '按状态着色';
+
+  @override
+  String get nativeDashboardsColorRulesHint => '显示第一个满足条件的颜色。';
+
+  @override
+  String get nativeDashboardsCardEntity => '卡片的实体';
+
+  @override
+  String get nativeDashboardsEachEntity => '卡片的每个实体';
+
+  @override
+  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String get nativeDashboardsTimerInput => '计时器输入';
+
+  @override
+  String get nativeDashboardsTimerKeypad => '数字键盘';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count 小时';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => '执行前确认';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
+
+  @override
+  String get nativeDashboardsDashboardSettings => '仪表板设置';
+
+  @override
+  String get nativeDashboardsReturnToView => '返回视图';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => '无操作时返回';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint => '一段时间无操作后，返回所选视图。';
+
+  @override
+  String get nativeDashboardsReturnAfter => '返回等待时间';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -36144,10 +36297,29 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceTesterPlayRecent => '播放最近 10 秒';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => '以浮条显示计时器';
+  String get settingTimersDisplayTitle => '计时器显示方式';
 
   @override
-  String get settingVoiceTimerPillsViewDescription => '计时器悬浮在屏幕上，而不是打开全屏视图。';
+  String get settingTimersDisplayDescription =>
+      '计时器在屏幕上的显示方式。选择“仅声音”时，计时器会响铃但不显示任何内容。';
+
+  @override
+  String get timersDisplayFullScreen => '全屏视图';
+
+  @override
+  String get timersDisplayAudioOnly => '仅声音';
+
+  @override
+  String get timersPageFullScreenHint => '计时器视图何时打开、屏保';
+
+  @override
+  String get timersPagePillsHint => '计时器名称、大小、已结束的计时器';
+
+  @override
+  String get timersPageSharedHint => '在其他 Kiosk 设备上运行计时器、显示它们共享的计时器';
+
+  @override
+  String get timersPageEndsHint => '声音、自动静音和关闭、播报语句';
 
   @override
   String get settingVoiceTimerNameInPillTitle => '显示计时器名称';

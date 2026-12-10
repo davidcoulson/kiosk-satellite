@@ -67,6 +67,24 @@ class PluginPackageTest {
         assertFalse(PluginHostPolicy.validEvent("ha.entity."))
     }
 
+    @Test fun entitySettingsNameTheDomainsTheirPickerOffers() {
+        fun entity(domains: Any?) = JSONObject().put("key", "door").put("title", "Door").put("type", "entity").put("default", "").put("domains", domains)
+        fun with(setting: JSONObject) = manifest().put("settings", org.json.JSONArray().put(setting))
+        PluginManifest(with(entity(org.json.JSONArray(listOf("binary_sensor", "lock")))))
+        // A list row's entity field takes them too.
+        PluginManifest(with(JSONObject().put("key", "doors").put("title", "Doors").put("type", "list").put("default", org.json.JSONArray())
+            .put("fields", org.json.JSONArray().put(JSONObject().put("key", "lock").put("title", "Lock").put("type", "entity")
+                .put("domains", org.json.JSONArray(listOf("lock")))))))
+        // The picker narrows what it lists. A saved entity of another domain still loads.
+        assertEquals("light.porch", PluginManifest(with(entity(org.json.JSONArray(listOf("lock"))))).config(JSONObject().put("door", "light.porch"))["door"])
+        rejects { PluginManifest(with(entity("lock"))) }
+        rejects { PluginManifest(with(entity(org.json.JSONArray()))) }
+        rejects { PluginManifest(with(entity(org.json.JSONArray(listOf("Lock"))))) }
+        rejects { PluginManifest(with(entity(org.json.JSONArray((1..9).map { "lock" })))) }
+        rejects { PluginManifest(with(JSONObject().put("key", "name").put("title", "Name").put("type", "string").put("default", "")
+            .put("domains", org.json.JSONArray(listOf("lock"))))) }
+    }
+
     @Test fun secretSettingsAreMaskedAndKeptWhenEditedUnchanged() {
         val secret = JSONObject().put("key", "token").put("title", "Token").put("type", "secret").put("default", "")
         val name = JSONObject().put("key", "name").put("title", "Name").put("type", "string").put("default", "")
@@ -402,6 +420,10 @@ class PluginPackageTest {
         rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("icon", "fan")))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("group", "plugins")))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("size", JSONObject().put("columns", 13))))) }
+        // A card as tall as what it draws: rows alone can be "auto".
+        PluginManifest(carded(org.json.JSONArray().put(card().put("size", JSONObject().put("columns", 12).put("rows", "auto")))))
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("size", JSONObject().put("columns", "auto"))))) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("size", JSONObject().put("rows", "fit"))))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card().put("code", "x")))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("visibility", "text"))))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text"), setting("a", "switch"))))) }
@@ -409,6 +431,43 @@ class PluginPackageTest {
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "select"))))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text").put("min", 1))))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "switch").put("default", "yes"))))) }
+        // A list setting keeps rows on the card, with the fields of a plugin's own list setting.
+        fun doors() = setting("doors", "list").put("addTitle", "Add door").put("maxItems", 24)
+            .put("row", JSONObject().put("title", "label").put("subtitle", org.json.JSONArray(listOf("contact", "lock"))))
+            .put("fields", org.json.JSONArray()
+                .put(JSONObject().put("key", "label").put("title", "Name").put("type", "string").put("required", true))
+                .put(JSONObject().put("key", "contact").put("title", "Sensor").put("type", "entity").put("domains", org.json.JSONArray(listOf("binary_sensor"))))
+                .put(JSONObject().put("key", "lock").put("title", "Lock").put("type", "entity").put("domains", org.json.JSONArray(listOf("lock")))))
+        fun listed(edit: (JSONObject) -> Unit = {}) = carded(org.json.JSONArray().put(card("fan", doors().also(edit))))
+        PluginManifest(listed())
+        rejects { PluginManifest(listed { it.remove("fields") }) }
+        rejects { PluginManifest(listed { it.put("fields", org.json.JSONArray()) }) }
+        rejects { PluginManifest(listed { it.put("default", org.json.JSONArray()) }) }
+        rejects { PluginManifest(listed { it.put("maxItems", 33) }) }
+        rejects { PluginManifest(listed { it.getJSONObject("row").put("title", "missing") }) }
+        rejects { PluginManifest(listed { it.getJSONArray("fields").put(JSONObject().put("key", "run").put("title", "Run").put("type", "action")) }) }
+        rejects { PluginManifest(listed { it.getJSONArray("fields").put(JSONObject().put("key", "pick").put("title", "Pick").put("type", "string").put("choices", "plugin")) }) }
+        rejects { PluginManifest(listed { it.getJSONArray("fields").put(JSONObject().put("key", "more").put("title", "More").put("type", "list")
+            .put("fields", org.json.JSONArray().put(JSONObject().put("key", "a").put("title", "A").put("type", "string")))) }) }
+        rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text").put("fields", org.json.JSONArray()))))) }
+        // A popup of the card's own: a second template, with a name and an icon for its header.
+        fun popped(popup: Any?) = carded(org.json.JSONArray().put(card().put("popup", popup)))
+        PluginManifest(popped(JSONObject().put("template", "cards/fan-details.json")))
+        PluginManifest(popped(JSONObject().put("template", "cards/fan-details.json").put("name", "Fan").put("icon", "mdi:fan")))
+        rejects { PluginManifest(popped("cards/fan-details.json")) }
+        rejects { PluginManifest(popped(JSONObject().put("name", "Fan"))) }
+        rejects { PluginManifest(popped(JSONObject().put("template", "cards/fan-details.js"))) }
+        rejects { PluginManifest(popped(JSONObject().put("template", "cards/fan-details.json").put("icon", "fan"))) }
+        rejects { PluginManifest(popped(JSONObject().put("template", "cards/fan-details.json").put("rows", 3))) }
+        fun popupPack(details: String?) = zip(
+            "kiosk-satellite-plugin.json" to popped(JSONObject().put("template", "cards/fan-details.json")).toString().toByteArray(),
+            "LICENSE" to "MIT".toByteArray(),
+            "assets/cards/fan.json" to """{"type":"icon","icon":"=card.icon"}""".toByteArray(),
+            *listOfNotNull(details?.let { "assets/cards/fan-details.json" to it.toByteArray() }).toTypedArray(),
+        )
+        inTemp { dir -> assertTrue(PluginPackage.extract(popupPack("""{"type":"text","text":"Details"}"""), dir).dataOnly) }
+        inTemp { dir -> rejects { PluginPackage.extract(popupPack("[]"), dir) } }
+        inTemp { dir -> rejects { PluginPackage.extract(popupPack(null), dir) } }
         // The package carries the template, a JSON object.
         fun pack(template: String?) = zip(
             "kiosk-satellite-plugin.json" to carded(org.json.JSONArray().put(card())).toString().toByteArray(),

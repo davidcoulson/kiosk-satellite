@@ -12,6 +12,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../fleet/fleet_dashboards.dart';
+import '../home_assistant/forecast.dart';
 import '../kiosk/kiosk_link.dart';
 import '../calendar/calendar_model.dart';
 import '../camera/kiosk_cameras.dart';
@@ -19,6 +20,7 @@ import 'dashboard_builder.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_media.dart';
+import 'dashboard_timers.dart';
 import 'dashboard_model.dart';
 import 'dashboard_popup.dart';
 import 'dashboard_socket.dart';
@@ -47,6 +49,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     required String Function() language,
     Future<Directory> Function()? directory,
     DashboardHaSocket? socket,
+    this._idleReturnUnit = const Duration(seconds: 1),
   }) : _directory = directory ?? _defaultDirectory,
        _baseUrl = baseUrl,
        _token = token,
@@ -371,12 +374,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// What changes whether the visibility condition [lists] are met: the
   /// entities they read and the kiosk inputs they use, nothing when they
-  /// have no conditions.
-  Listenable conditionChanges(Iterable<Object?> conditions) {
+  /// have no conditions. [subject] is the entity a condition that names
+  /// none is about.
+  Listenable conditionChanges(Iterable<Object?> conditions, {String? subject}) {
     final lists = conditions.toList();
     final types = {for (final l in lists) ...conditionTypes(l)};
     if (types.isEmpty) return _never;
-    final ids = {for (final l in lists) ...conditionEntities(l)};
+    final ids = {
+      for (final l in lists) ...conditionEntities(l, subject: subject),
+    };
     if (types.contains('time')) {
       _minuteTimer ??= Timer.periodic(
         const Duration(seconds: 30),
@@ -391,6 +397,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       if (types.contains('time')) _minute,
     ]);
   }
+
+  /// What changes the colors [card]'s color rules give. Where they color
+  /// the card's rows, each row follows its own entity.
+  Listenable colorRuleChanges(DashboardCard card) => conditionChanges([
+    for (final rule in card.colorRules) rule['conditions'],
+  ], subject: card.rulesColorRows ? null : card.entity);
 
   static final _never = ValueNotifier<int>(0);
 
@@ -557,6 +569,85 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   void closeCardPopup() => cardPopup.value = null;
 
+  /// Opens the popup the plugin of the card with settings [config] brings
+  /// for it: its popup template in a sheet, drawn with the card's own
+  /// settings and as tall as what it draws. False when the card's plugin
+  /// brings none, while a dashboard is being edited and for the card drawn
+  /// in that popup, which has none of its own.
+  bool openPluginPopup(Map<String, Object?> config) {
+    if (editor.value != null) return false;
+    final type = '${config['type'] ?? ''}';
+    final own = dashboardPluginCards[type]?.popup;
+    if (own == null || config[pluginPopupKey] == true) return false;
+    // What belongs to the card's place on its view stays there.
+    final inner = {...config}
+      ..remove('id')
+      ..remove('visibility')
+      ..remove('tap_action')
+      ..remove('hold_action')
+      ..remove('double_tap_action');
+    cardPopup.value = DashboardCard.fromJson({
+      'type': 'popup',
+      'name': own.name,
+      'icon': ?own.icon,
+      'cards': [
+        {
+          ...inner,
+          pluginPopupKey: true,
+          'grid_options': {'columns': 12, 'rows': 'auto'},
+        },
+      ],
+    }, 'popup:$type');
+    onActivity?.call('native_dashboard_popup');
+    return true;
+  }
+
+  /// The question an action asks before it runs, or null: what
+  /// [NativeConfirmLayer] shows over the dashboard, its popup and its more
+  /// info dialog.
+  final confirmation = ValueNotifier<ActionConfirmation?>(null);
+  Timer? _confirmationTimer;
+
+  /// How long a question waits for its answer. One left on the wall goes
+  /// away, so nobody who walks up later answers it.
+  static const confirmationTimeout = Duration(seconds: 60);
+
+  /// Whether [action] asks before it runs: its `confirmation`, Home
+  /// Assistant's own key, is `true` or `{text: …}` for a question of its
+  /// own.
+  static bool _asks(Map<String, Object?> action) {
+    final ask = action['confirmation'];
+    return ask != null && ask != false;
+  }
+
+  /// What the person answers to [action]'s `confirmation`. A question
+  /// still up when another is asked counts as refused. False in edit
+  /// mode, where no dialog shows.
+  Future<bool> _confirmed(Map<String, Object?> action) {
+    final ask = action['confirmation'];
+    if (editor.value != null) return Future.value(false);
+    answerConfirmation(false);
+    final text = ask is Map ? '${ask['text'] ?? ''}'.trim() : '';
+    final question = ActionConfirmation._(text.isEmpty ? null : text);
+    confirmation.value = question;
+    _confirmationTimer = Timer(
+      confirmationTimeout,
+      () => answerConfirmation(false, question),
+    );
+    return question._answer.future;
+  }
+
+  /// Answers the question on screen, or [question] alone when given, and
+  /// takes it down. The action runs when [yes].
+  void answerConfirmation(bool yes, [ActionConfirmation? question]) {
+    final asked = confirmation.value;
+    if (asked == null || (question != null && question != asked)) return;
+    _confirmationTimer?.cancel();
+    _confirmationTimer = null;
+    confirmation.value = null;
+    asked._answer.complete(yes);
+  }
+
   /// Area names by id, and each entity's area, as Home Assistant's
   /// registries gave them this session.
   Map<String, String>? _areas;
@@ -570,6 +661,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// The kiosk's player, for the Mini media player card. Set by the
   /// container.
   DashboardMedia? media;
+
+  /// The kiosk's timers, for the Timers card. Set by the container.
+  DashboardTimers? timers;
 
   /// Plays the feedback for a touch with the theme's [sound]: set by the
   /// container to follow Settings > Native Dashboards.
@@ -666,6 +760,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     editor.addListener(() {
       if (editor.value != null) closeCardPopup();
     });
+    // A question goes with what it was asked over: the view, a popup that
+    // closed and a dashboard that went into edit mode.
+    void refuse() => answerConfirmation(false);
+    viewPath.addListener(refuse);
+    homeViewPath.addListener(refuse);
+    editor.addListener(refuse);
+    popup.addListener(() {
+      if (popup.value == null) refuse();
+    });
+    _followIdleReturn();
     _follow();
   }
 
@@ -864,7 +968,125 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     closeMoreInfo();
     popup.value = null;
     cardPopup.value = null;
+    answerConfirmation(false);
     openedAt = null;
+  }
+
+  // ── Back to a view when no one uses the dashboard ───────────────────
+  // A dashboard's own `idle_return` names one of its views and a time.
+  // The clock runs for the dashboard on screen, the one opened over the
+  // kiosk or else the start dashboard, and starts again with every touch
+  // and every change of view. It waits while the dashboard is edited,
+  // during a voice turn, under a camera view and while the view is held.
+  // A screensaver that starts first takes the dashboard back at once,
+  // behind it, so the view is there when the screen wakes.
+
+  /// One "second" of the clock, which a test can shorten, as the Hold
+  /// mode's release clock lets it.
+  final Duration _idleReturnUnit;
+
+  Timer? _idleReturnTimer;
+  Timer? _idleReturnVoiceCeiling;
+  bool _idleReturnScreensaver = false;
+  bool _idleReturnVoice = false;
+  bool _idleReturnCamera = false;
+  final _idleReturnSubs = <StreamSubscription<Object?>>[];
+
+  /// Whether the view on screen is pinned, as Hold mode pins it. Set by
+  /// the container, which calls [idleReturnMoved] when that changes.
+  bool Function() viewHeld = () => false;
+
+  /// Whether a screensaver that starts on Now Playing leaves the dashboard
+  /// on the view it is on, as Now Playing's After dismissing asks with
+  /// Last view. Set by the container.
+  bool Function() keepsViewUnderNowPlaying = () => false;
+
+  /// Starts the clock again after what holds it changed.
+  void idleReturnMoved() => _armIdleReturn();
+
+  /// The dashboard on screen and the path of its view: the one opened
+  /// over the kiosk, else the start dashboard.
+  ({NativeDashboard dashboard, ValueNotifier<String?> path})? get _onScreen {
+    if (current.value case final d?) return (dashboard: d, path: viewPath);
+    if (home.value case final d?) return (dashboard: d, path: homeViewPath);
+    return null;
+  }
+
+  void _followIdleReturn() {
+    for (final n in <Listenable>[
+      current,
+      viewPath,
+      home,
+      homeViewPath,
+      editor,
+    ]) {
+      n.addListener(_armIdleReturn);
+    }
+    _idleReturnSubs.addAll([
+      bus.on<ActivityDetected>().listen((_) => _armIdleReturn()),
+      bus.on<ScreensaverStateChanged>().listen((e) {
+        _idleReturnScreensaver = e.active;
+        if (e.active && !(e.nowPlaying && keepsViewUnderNowPlaying())) {
+          _returnWhenIdle();
+        }
+        _armIdleReturn();
+      }),
+      // Music is no turn: it plays behind whatever is on screen.
+      bus.on<VoiceInteractionChanged>().listen((e) {
+        if (e.reason == 'media') return;
+        _idleReturnVoice = e.active;
+        _idleReturnVoiceCeiling?.cancel();
+        // An end that never comes, as after a crash mid turn, holds the
+        // clock no longer than this.
+        if (e.active) {
+          _idleReturnVoiceCeiling = Timer(const Duration(minutes: 3), () {
+            _idleReturnVoice = false;
+            _armIdleReturn();
+          });
+        }
+        _armIdleReturn();
+      }),
+      bus.on<CameraViewStateChanged>().listen((e) {
+        _idleReturnCamera = e.active;
+        _armIdleReturn();
+      }),
+    ]);
+    _armIdleReturn();
+  }
+
+  bool get _idleReturnHeld =>
+      editor.value != null ||
+      _idleReturnVoice ||
+      _idleReturnCamera ||
+      viewHeld();
+
+  void _armIdleReturn() {
+    _idleReturnTimer?.cancel();
+    _idleReturnTimer = null;
+    if (_idleReturnScreensaver || _idleReturnHeld) return;
+    final back = _onScreen?.dashboard.idleReturn;
+    if (back == null) return;
+    _idleReturnTimer = Timer(_idleReturnUnit * back.seconds, () {
+      _idleReturnTimer = null;
+      _returnWhenIdle();
+    });
+  }
+
+  /// Takes the dashboard on screen to the view its `idle_return` names and
+  /// closes what was left open over it.
+  void _returnWhenIdle() {
+    final shown = _onScreen;
+    final back = shown?.dashboard.idleReturn;
+    if (shown == null || back == null || _idleReturnHeld) return;
+    closeMoreInfo();
+    popup.value = null;
+    answerConfirmation(false);
+    if (shown.path.value == back.view) return;
+    log.info(
+      name,
+      'idle: ${shown.dashboard.path} goes back to its view ${back.view}',
+    );
+    _show(shown.dashboard, back.view, shown.path);
   }
 
   /// Opens the more info dialog of [entityId] over the dashboard.
@@ -1000,7 +1222,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// [base] is the revision the change was made on, when it is older than
   /// the stored one.
   Future<NativeDashboard> put(Map<String, Object?> doc, {String? base}) async {
-    final d = NativeDashboard.fromJson(doc);
+    // However the views changed, in an editor, from a file or over the
+    // API: a dashboard that went back to a view it no longer has stops
+    // going back, and its document says so.
+    final d = NativeDashboard.fromJson(withoutLostIdleReturn(doc));
     final token = _fleetToken;
     final transport = fleetTransport;
     if (token != null && transport != null) {
@@ -1793,6 +2018,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final _forecasts =
       <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
 
+  /// The `twice_daily` subscription of each forecast whose entity has no
+  /// daily one, by entity.
+  final _forecastHalves = <String, int>{};
+
   /// When each forecast no card watches any more was let go. It is kept
   /// two minutes, so a card drawn again shows its days at once, and
   /// dropped by [_dropOldForecasts].
@@ -1916,6 +2145,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       final kept = _forecasts.remove(entity);
       if (kept == null) continue;
       socket.unsubscribe(kept.handle);
+      final halves = _forecastHalves.remove(entity);
+      if (halves != null) socket.unsubscribe(halves);
       kept.value.dispose();
     }
   }
@@ -1924,14 +2155,26 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// `twice_daily` by [type], as Home Assistant's
   /// `weather/subscribe_forecast` sends it, kept current while watched.
   /// Each watch is ended with [releaseForecast] with the same [type].
+  ///
+  /// An entity with no daily forecast, as the National Weather Service's,
+  /// gives its `twice_daily` one as days through [foldTwiceDaily] (issue
+  /// #1823). Home Assistant refuses the daily subscription for it, and the
+  /// refusal opens the other. The daily one stays asked for on every
+  /// reconnect, so an entity that was unavailable the first time still
+  /// gets its daily forecast.
   ValueListenable<List<Map>?> watchForecast(
     String entity, {
     String type = 'daily',
-  }) => _watchList('$entity|$type', {
-    'type': 'weather/subscribe_forecast',
-    'entity_id': entity,
-    'forecast_type': type,
-  }, (event) => event['forecast']);
+  }) => _watchList(
+    '$entity|$type',
+    {
+      'type': 'weather/subscribe_forecast',
+      'entity_id': entity,
+      'forecast_type': type,
+    },
+    (event) => event['forecast'],
+    twiceDailyFor: type == 'daily' ? entity : null,
+  );
 
   void releaseForecast(String entity, {String type = 'daily'}) =>
       _releaseList('$entity|$type');
@@ -1948,12 +2191,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   void releaseTodo(String entity) => _releaseList('todo|$entity');
 
   /// A list Home Assistant keeps current over a subscription, shared by
-  /// every card watching [key] and let go two minutes after the last.
+  /// every card watching [key] and let go two minutes after the last. With
+  /// [twiceDailyFor], a refused subscription opens that weather entity's
+  /// `twice_daily` forecast as days.
   ValueListenable<List<Map>?> _watchList(
     String key,
     Map<String, Object?> message,
-    Object? Function(Map event) pick,
-  ) {
+    Object? Function(Map event) pick, {
+    String? twiceDailyFor,
+  }) {
     _forecastLetGo.remove(key);
     final kept = _forecasts[key];
     if (kept != null) {
@@ -1965,15 +2211,29 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       return kept.value;
     }
     final value = ValueNotifier<List<Map>?>(null);
-    final handle = socket.subscribe(message, (event) {
-      final list = pick(event);
-      if (list is List) {
+    final handle = socket.subscribe(
+      message,
+      (event) {
+        final list = pick(event);
+        if (list is! List) return;
+        final halves = _forecastHalves.remove(key);
+        if (halves != null) socket.unsubscribe(halves);
         value.value = [
           for (final f in list)
             if (f is Map) f,
         ];
-      }
-    });
+      },
+      onError: twiceDailyFor == null
+          ? null
+          : (_) {
+              if (_forecasts[key]?.value != value) return;
+              _forecastHalves[key] ??= socket.subscribe({
+                'type': 'weather/subscribe_forecast',
+                'entity_id': twiceDailyFor,
+                'forecast_type': 'twice_daily',
+              }, (event) => value.value = foldTwiceDaily(event['forecast']));
+            },
+    );
     _forecasts[key] = (value: value, handle: handle, refs: 1);
     return value;
   }
@@ -2224,7 +2484,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Kiosk Satellite action in `kiosk_action` as a gesture does.
   /// Runs a card's [action], answering false when it was a call that did
   /// not reach Home Assistant, so a control can put back what it showed.
+  /// An action with `confirmation` asks first and runs on Confirm. A
+  /// question refused answers false too.
   Future<bool> runAction(Map<String, Object?> action, {String? entity}) async {
+    // An action that asks nothing starts at once, as it always did.
+    if (_asks(action) && !await _confirmed(action)) return false;
     switch (action['action']) {
       case 'toggle':
         if (entity == null) return true;
@@ -2276,6 +2540,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         final id = action['entity'] as String? ?? entity;
         if (id != null) {
           showMoreInfo(id, opens: action['cover_opens'] as String?);
+        }
+      // A plugin card's own popup: `card` is the card's settings, which
+      // the card's template or its default tap put there.
+      case 'popup':
+        if (action['card'] case final Map card) {
+          openPluginPopup(card.cast<String, Object?>());
         }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';
@@ -2953,6 +3223,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     await _network?.cancel();
     await _voice?.cancel();
     _popupTimer?.cancel();
+    _idleReturnTimer?.cancel();
+    _idleReturnVoiceCeiling?.cancel();
+    for (final sub in _idleReturnSubs) {
+      await sub.cancel();
+    }
     _cacheWrite?.cancel();
     socket.dispose();
     entities.dispose();
@@ -2965,6 +3240,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     homeViewPath.dispose();
     words.dispose();
     precisions.dispose();
+    answerConfirmation(false);
+    confirmation.dispose();
     moreInfo.dispose();
     popup.dispose();
     editor.value?.dispose();
@@ -2996,6 +3273,15 @@ Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
 
   final out = clean(doc) as Map<String, Object?>;
   return changed ? out : null;
+}
+
+/// A question an action asks before it runs, as its `confirmation` sets
+/// it: [text] is the action's own question, or null for the app's.
+class ActionConfirmation {
+  ActionConfirmation._(this.text);
+
+  final String? text;
+  final _answer = Completer<bool>();
 }
 
 /// A template's result as Home Assistant rendered it, and the error it

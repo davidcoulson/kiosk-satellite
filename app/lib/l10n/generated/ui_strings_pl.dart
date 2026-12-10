@@ -10928,6 +10928,13 @@ class UiStringsPl extends UiStrings {
       'Odtwarzacz z wybranego źródła, który ma być pokazywany i sterowany.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Pokaż Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Pokazuj aktywność w odtwarzaczu multimediów, gdy aktywne jest wejście Bluetooth.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Ściszanie muzyki podczas interakcji głosowych';
 
@@ -13397,6 +13404,70 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Drewno';
+
+  @override
+  String get nativeDashboardsColorRules => 'Kolory według stanu';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Wyświetlany jest pierwszy kolor, którego warunki są spełnione.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Encja karty';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Każda encja karty';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'Minutniki tego kiosku, z szybkim uruchamianiem';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Szybkie minutniki';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Ustawianie minutnika';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Klawiatura numeryczna';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count godz.';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Pytaj o potwierdzenie';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Pytanie';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Czy na pewno?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Ustawienia pulpitu';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Powrót do widoku';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Powrót po bezczynności';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Po okresie bezczynności wraca do wybranego widoku.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Powrót po';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Jasność adaptacyjna';
@@ -18370,12 +18441,33 @@ class UiStringsPl extends UiStrings {
   String get voiceTesterPlayRecent => 'Odtwórz ostatnie 10 s';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Pokazuj minutniki jako zaokrąglone etykiety';
+  String get settingTimersDisplayTitle => 'Pokazuj minutniki jako';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Minutniki unoszą się nad ekranem zamiast otwierać widok pełnoekranowy.';
+  String get settingTimersDisplayDescription =>
+      'Jak minutniki są pokazywane na ekranie. Przy opcji Tylko dźwięk dzwonią i nic nie jest pokazywane.';
+
+  @override
+  String get timersDisplayFullScreen => 'Widok pełnoekranowy';
+
+  @override
+  String get timersDisplayAudioOnly => 'Tylko dźwięk';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Kiedy otwiera się widok minutników, wygaszacz ekranu';
+
+  @override
+  String get timersPagePillsHint =>
+      'Nazwa minutnika, rozmiar, zakończone minutniki';
+
+  @override
+  String get timersPageSharedHint =>
+      'Minutniki w innych kioskach, udostępniane przez nie minutniki';
+
+  @override
+  String get timersPageEndsHint =>
+      'Dźwięk, wyciszenie i zamknięcie, odczytywany komunikat';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Pokazuj nazwę minutnika';

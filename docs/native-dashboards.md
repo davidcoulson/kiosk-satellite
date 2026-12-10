@@ -59,12 +59,12 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 
 The editor shows the dashboard as it looks on the kiosk, with a slot to add a card to each section and a slot to add a section to each view. Every change is saved on the kiosk as you make it.
 
-The bar at the top has the view you are editing, its **View settings**, then:
+The editor's bar has **Dashboard settings**, the view you are editing and its **View settings**, then:
 
 | Control | What it does |
 | --- | --- |
-| Viewport | Remote admin only. Draws the dashboard at the size of this kiosk, of a common device such as the Echo Show 5 or the Galaxy Tab A8, of a tablet, of a phone or a custom size. |
-| Theme | Previews it in light or dark. |
+| Viewport | Remote admin only. Draws the dashboard at the size of this kiosk, of a common device such as the Echo Show 5, the Portal Go or the Galaxy Tab A8, of a phone or a custom size. The button shows the name of the size and its list shows each size in logical pixels. |
+| Theme | Remote admin only. Previews it in light or dark. The icon shows which is picked. |
 | Undo and Redo | Step back and forward through this edit session. |
 | Add | Adds a card, a section or a dock. A new view is added from the list of views. |
 | Discard | Puts back the dashboard as it was when the editor opened. |
@@ -104,15 +104,41 @@ An input select or a select picks its option from a list, as in Home Assistant. 
 
 ### Colors
 
-Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
+Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. To type a color, tap the values at the top of the color picker and enter it as hex, such as `#FFB347`, or as RGB, such as `255, 179, 71`. An opacity can follow, as in `#FFB34780`, `rgba(255, 179, 71, 0.5)` or `255, 179, 71, 50%`. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
 
-On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper.
+On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper. On **Wood** the color stains the wood, the grain shows through it and the opacity sets how deep the stain is.
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. A badge can have a **Background color** of its own as well.
 
+### Colors by state
+
+**Colors by state** in a card's settings changes the card's colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it.
+
+Tap **Add color**, pick an **Icon color**, a **Background color** or both and set the conditions it shows under. A new color starts with an **Entity state** condition on the state the entity is in now. The conditions are the ones [Visibility](#visibility) has, so a color can also follow a number, the time or who is at the kiosk.
+
+- A condition with no entity picked reads the card's own entity. Pick an entity to read another one, such as an alarm that turns a card red.
+- The colors are checked in order. The icon takes the first color that has an **Icon color** and whose conditions are met, and the background takes the first that has a **Background color**. While none is met, the card keeps its own colors.
+- An icon color from this list shows whatever the state, also while the entity is off.
+- Tile, Button, Cover and Pill cards take both colors. Other cards that have a **Background color** take only that one.
+- On an Entities, Glance or Badges card, the colors apply to each entity of the list by its own state, so one list covers every window on a Badges card. Entities and Glance cards color the icon. A badge takes a background color too.
+
+A dashboard written by hand keeps the list as `color_rules` on the card:
+
+```json
+{
+  "type": "tile",
+  "entity": "binary_sensor.kitchen_window",
+  "color_rules": [
+    { "conditions": [{ "condition": "state", "state": "off" }], "background_color": "green" },
+    { "conditions": [{ "condition": "state", "state": "on" }], "background_color": "amber" },
+    { "conditions": [{ "condition": "state", "state": "unavailable" }], "color": "red", "background_color": "#7f1d1d" }
+  ]
+}
+```
+
 ### Badges
 
-A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
+A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. With **Show state** off, a badge shows its name in the state's place and **Show name** reads on. Turn **Show name** off as well to leave only the icon or the picture in a round badge. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
 
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 
@@ -133,6 +159,29 @@ A **Gauge** shows a sensor's value between **Min** and **Max**, 0 to 100 unless 
 **Colors by value** colors the gauge by the range the value is in. Each color applies from its value up to the next one. **Needle** shows every color range along the gauge and points a needle at the value. **Unit** replaces the entity's own unit.
 
 A dashboard with Home Assistant's `gauge` card shows it as a Classic gauge, with its `segments` or its older `severity` colors. A segment's `label` shows in place of the value while the value is in that segment.
+
+### Timers card
+
+A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers on the dashboard, the ones set by voice, by hand and shared by other kiosks. Pair it with **Show timers as** set to **Audio only** under **Settings > Timers** to keep the timers on the dashboard and off the rest of the screen.
+
+**Style** picks how each timer shows the time it has left:
+
+| Style | What it shows |
+| --- | --- |
+| Bar | The time over a bar that empties as it runs, with a knob where it ends. A paused timer's bar is striped. |
+| Fill | The timer's row or tile is filled with its color as far as the time left reaches, with a bright edge where it ends. |
+| Ring | A dial of ticks around the timer, lit for the time left. In tiles the time sits inside the dial. |
+| Flip Clock | The time on flip cards, minutes and seconds, with the hours for a timer of an hour or more. |
+
+**Layout** puts each timer in a row (**Horizontal**) or in tiles side by side (**Vertical**), as many to a line as the card's width holds.
+
+- A paused timer turns amber. A finished one turns red and glows, with **Time's up** and **Dismiss**. Finished timers come first, then the running ones by when they end, and the paused ones last.
+- A running timer has a minute more (**+1**), **Pause** or **Resume** and **Cancel**.
+- The plus in the card's header sets a timer of any length on the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
+- **Quick timers** picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length.
+- While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
+- Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
+- The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
 
 ### Mini graphs
 
@@ -223,6 +272,8 @@ Each card's **Tap** and **Hold** pick what it does:
 | Kiosk Satellite action | Runs one of the kiosk's own actions, such as opening the calendar or starting the screensaver. |
 | Nothing | Does nothing. |
 
+**Ask to confirm** under an action asks before the action runs, with **Cancel** and **Confirm**. Use it for an action that should not run from a stray tap, such as unlocking a door. **Question** sets what it asks, and it asks **Are you sure?** when the field is empty. The question shows over a popup or a more info dialog when the action runs from one. If nobody answers within a minute, the question closes and the action does not run. Default and Nothing have no **Ask to confirm**, so pick the action itself, such as Toggle, to have it ask. It is saved on the action as `confirmation`, the key Home Assistant's own dashboards use.
+
 ### More info
 
 More info is an entity's dialog: its controls, its state and how long it has been in it. A hold on a card opens it, and so does **More info** under **Tap** or **Hold**.
@@ -255,9 +306,26 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 **View settings** has the view's name and icon, **Max number of sections wide**, the column widths and the margins around the view. Each view also has a **Header** and a **Footer**, full width rows of cards above and below its sections.
 
+### Dashboard settings
+
+**Dashboard settings** has what belongs to the whole dashboard. In the kiosk's editor it is the gear at the start of the bar. On a narrow screen such as a phone it is in the view menu, under **Add view**.
+
+**View order** lists the views of a dashboard with more than one. Drag a view to change the order of the views.
+
+**Return to view** takes the dashboard back to one of its views after no one has used it for a while, such as from **Energy** back to **Home** on a wall panel. Turn on **Return when idle**, pick the **View** and set **Return after**, from 10 seconds. It starts with the first view and 120 seconds.
+
+- Each dashboard has its own setting. A dashboard opened over another one follows its own and stays open.
+- The time starts again with every touch and every change of view. It waits during a voice turn, while a camera view is open, in **Hold mode** and while the dashboard is edited.
+- More info and popups left open close when the dashboard goes back.
+- When the screensaver starts first, the dashboard goes back right then, so the view is there when the screen wakes. With Now Playing's **After dismissing** set to **Last view**, a screensaver that starts on Now Playing leaves the dashboard where it is.
+- The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
+- A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
+
+In a dashboard's file the setting is `idle_return`, with the view's path as `view` and the time as `seconds`.
+
 ### Docks
 
-A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
+A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own, so give it a width such as 6 of 12 columns to center it. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
 
 ### Top strip
 
@@ -319,7 +387,7 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 
 | Setting | What it does |
 | --- | --- |
-| Skin | The look of the cards: **Default**, **Glass**, **Notebook** or a skin from a plugin. |
+| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. |
 | Background | The skin's own background, a color, an image on the kiosk or an image URL. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. |
@@ -329,9 +397,17 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 
 The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
 
+The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color or an image under **Background** to put the wooden cards over that instead.
+
 ## Plugins
 
 [Plugins](plugins.md) can bring skins, cards and dashboards to start from. A skin can also give built-in cards a look of its own, such as a Tile card that fills with a light's brightness. Install the plugin, then pick its skin under **Skin**, its cards under **Add card** and its dashboards under **Start from template**. Turning a plugin off brings back the Default skin and shows its cards as their type name until it is on again.
+
+A plugin's card can be as tall as what it shows, such as a list that grows and shrinks. Such a card has **Fit to content** under **Size**, on from the start. Turn it off to give the card a fixed number of **Rows**.
+
+A plugin's card can also keep a list of its own in its settings, such as the doors a door card watches. Add, order and remove its rows there, and tap a row to change it. Each card keeps its own rows.
+
+Some plugin cards bring a popup of their own, such as the details behind a summary. A tap on the card opens it, with nothing to add to the dashboard. **Tap** under **Actions** shows it as **Default (Popup)**, and any other action there takes its place.
 
 ## Fleet
 

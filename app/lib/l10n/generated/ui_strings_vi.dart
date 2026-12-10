@@ -297,7 +297,7 @@ class UiStringsVi extends UiStrings {
 
   @override
   String get androidAccessibilityHelp =>
-      'Đóng ngăn thông báo và màn hình ứng dụng gần đây bất cứ khi nào chúng mở ra trong lúc Chế độ kiosk hoặc Chế độ khóa chặt đang bảo vệ màn hình. Kiosk Satellite không đọc bất kỳ nội dung nào trên màn hình.';
+      'Closes the notification shade and the recents screen whenever they open while Kiosk Mode or Lockdown Mode is protecting the screen. Kiosk Satellite reads screen content only to answer a vendor power dialog named in its settings.';
 
   @override
   String get androidServiceChannelHelp =>
@@ -10877,6 +10877,13 @@ class UiStringsVi extends UiStrings {
       'Trình phát của nguồn đó để hiển thị và điều khiển.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Hiển thị Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Hiển thị hoạt động trong trình phát đa phương tiện khi ngõ vào Bluetooth đang hoạt động.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Giảm âm lượng khi tương tác bằng giọng nói';
 
@@ -13346,6 +13353,70 @@ class UiStringsVi extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Gỗ';
+
+  @override
+  String get nativeDashboardsColorRules => 'Màu theo trạng thái';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Hiển thị màu đầu tiên có điều kiện được đáp ứng.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Thực thể của thẻ';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Từng thực thể của thẻ';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Hẹn giờ nhanh';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Cách nhập hẹn giờ';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Bàn phím số';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count phút';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count giờ';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Hỏi xác nhận';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Câu hỏi';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Bạn có chắc không?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Cài đặt bảng điều khiển';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Quay về một chế độ xem';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Quay về khi không hoạt động';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Quay về chế độ xem đã chọn sau một khoảng thời gian không hoạt động.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Quay về sau';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
@@ -18308,12 +18379,32 @@ class UiStringsVi extends UiStrings {
   String get voiceTesterPlayRecent => 'Phát 10 giây gần nhất';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Hiển thị bộ hẹn giờ dạng thẻ nổi';
+  String get settingTimersDisplayTitle => 'Hiển thị bộ hẹn giờ dạng';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Bộ hẹn giờ hiển thị nổi trên màn hình thay vì mở chế độ xem toàn màn hình.';
+  String get settingTimersDisplayDescription =>
+      'Cách bộ hẹn giờ hiển thị trên màn hình. Với Chỉ âm thanh, bộ hẹn giờ đổ chuông và không hiển thị gì.';
+
+  @override
+  String get timersDisplayFullScreen => 'Chế độ xem toàn màn hình';
+
+  @override
+  String get timersDisplayAudioOnly => 'Chỉ âm thanh';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Khi nào chế độ xem Bộ hẹn giờ mở, trình bảo vệ màn hình';
+
+  @override
+  String get timersPagePillsHint =>
+      'Tên bộ hẹn giờ, kích thước, bộ hẹn giờ đã kết thúc';
+
+  @override
+  String get timersPageSharedHint =>
+      'Bộ hẹn giờ trên kiosk khác, bộ hẹn giờ chúng chia sẻ';
+
+  @override
+  String get timersPageEndsHint => 'Âm thanh, tắt tiếng và đóng, câu thông báo';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Hiển thị tên bộ hẹn giờ';

@@ -10997,6 +10997,13 @@ class UiStringsFr extends UiStrings {
       'Le lecteur de cette source à afficher et contrôler.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Afficher le Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Afficher l\'activité dans le lecteur multimédia quand l\'entrée Bluetooth est active.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Baisser le volume pendant les interactions vocales';
 
@@ -13482,6 +13489,70 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Bois';
+
+  @override
+  String get nativeDashboardsColorRules => 'Couleurs selon l\'état';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'La première couleur dont les conditions sont remplies s\'affiche.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'L\'entité de la carte';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Chaque entité de la carte';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Minuteurs rapides';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Saisie du minuteur';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Pavé numérique';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count h';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Demander confirmation';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Question';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Voulez-vous continuer ?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Réglages du tableau de bord';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Retour à une vue';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Revenir après une inactivité';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Revenir à la vue choisie après une période d\'inactivité.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Revenir après';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
@@ -18504,12 +18575,33 @@ class UiStringsFr extends UiStrings {
   String get voiceTesterPlayRecent => 'Écouter les 10 dernières secondes';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Afficher les minuteurs en pastilles';
+  String get settingTimersDisplayTitle => 'Affichage des minuteurs';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Les minuteurs flottent au-dessus de l\'écran au lieu d\'ouvrir la vue plein écran.';
+  String get settingTimersDisplayDescription =>
+      'La façon dont les minuteurs s\'affichent à l\'écran. Avec Audio uniquement, ils sonnent et rien ne s\'affiche.';
+
+  @override
+  String get timersDisplayFullScreen => 'Vue plein écran';
+
+  @override
+  String get timersDisplayAudioOnly => 'Audio uniquement';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Ouverture de la vue des minuteurs, économiseur d\'écran';
+
+  @override
+  String get timersPagePillsHint =>
+      'Nom du minuteur, taille, minuteurs terminés';
+
+  @override
+  String get timersPageSharedHint =>
+      'Minuteurs sur d\'autres kiosques, ceux qu\'ils partagent';
+
+  @override
+  String get timersPageEndsHint =>
+      'Son, silence et fermeture, phrase prononcée';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Afficher le nom du minuteur';

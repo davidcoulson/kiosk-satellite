@@ -261,6 +261,13 @@ class _TemplateCardViewState extends State<TemplateCardView> {
         ),
       );
     }
+    // A plugin's card sized to its content is laid out as tall as its
+    // template wants and reports that height, which the view then lays
+    // out around, as it does around a Markdown card.
+    if (isPluginCardType(card.type) && card.autoHeight) {
+      final content = out;
+      out = reportCardHeight(card, content);
+    }
     if (root['shell'] == false) return out;
     final state = entity == null ? null : scope.manager.entities[entity];
     return CardShell(
@@ -789,6 +796,9 @@ class _Block {
   final _Scope s;
   final String Function(String name)? asset;
 
+  /// The block whose `let` this scope already holds.
+  Map? _bound;
+
   Object? v(Map block, String key) {
     final cache = _parsed[block] ??= {};
     return (cache[key] ??= TemplateValue(block[key])).of(s);
@@ -855,6 +865,19 @@ class _Block {
   /// [block] drawn, with what every block has: visibility, opacity, its
   /// own actions and a spin.
   Widget build(Map block) {
+    // `let` names values the block and everything in it read by name,
+    // each worked out once per draw and able to read those before it:
+    // the doors left open, counted in one place and listed in another.
+    final let = block['let'];
+    if (let is Map && let.isNotEmpty && !identical(_bound, block)) {
+      var scope = s;
+      for (final e in let.entries) {
+        scope = scope.with_({
+          '${e.key}': TemplateValue.cached(e.value).of(scope),
+        });
+      }
+      return (_Block(scope, asset).._bound = block).build(block);
+    }
     if (block.containsKey('visible') && !truthy(v(block, 'visible'))) {
       return const SizedBox.shrink();
     }
@@ -899,7 +922,7 @@ class _Block {
   Widget _actions(Map block, Widget w) {
     Map<String, Object?>? action(String key) {
       final a = block[key];
-      return a is Map ? _resolve(a).cast<String, Object?>() : null;
+      return a is Map ? _carded(_resolve(a).cast<String, Object?>()) : null;
     }
 
     final tap = action('tap'), hold = action('hold');
@@ -914,6 +937,11 @@ class _Block {
       child: w,
     );
   }
+
+  /// [action] with the card's settings when it is `popup`, which opens the
+  /// popup the card's plugin brings for it.
+  Map<String, Object?> _carded(Map<String, Object?> action) =>
+      action['action'] == 'popup' ? {...action, 'card': s.config} : action;
 
   /// An action with its expressions worked out, such as a target
   /// temperature of `=entity.attributes.temperature + 0.5`.
@@ -1113,6 +1141,33 @@ class _Block {
       _ => TextAlign.start,
     };
     final lines = n(b, 'max_lines')?.toInt() ?? 1;
+    // `items` is a list of names drawn as far as they fit, with a count
+    // of the rest: "Garage, Patio +2". With no names the block draws its
+    // `text`, as an app that does not know `items` always does.
+    final items = b.containsKey('items') ? v(b, 'items') : null;
+    if (items is List) {
+      final names = [
+        for (final item in items)
+          if (toText(item).trim().isNotEmpty) toText(item).trim(),
+      ];
+      if (names.isNotEmpty) {
+        final more = b.containsKey('more')
+            ? (_parsed[b] ??= {})['more'] ??= TemplateValue(b['more'])
+            : null;
+        return _FitList(
+          names: names,
+          separator: b.containsKey('separator')
+              ? t(b, 'separator') ?? ''
+              : ', ',
+          more: (rest) => more == null
+              ? '+$rest'
+              : toText(more.of(s.with_({'rest': rest}))),
+          style: style,
+          textAlign: textAlign,
+          maxLines: lines,
+        );
+      }
+    }
     Text text(String words) => Text(
       words,
       style: style,
@@ -1338,7 +1393,9 @@ class _Block {
       fontFamily: s.card.theme.fontFamily,
       run: (action) {
         s.card.feedback(TouchFeedback.tap);
-        unawaited(s.card.manager.runAction(action, entity: s.entityId));
+        unawaited(
+          s.card.manager.runAction(_carded(action), entity: s.entityId),
+        );
       },
     ),
   );
@@ -1413,6 +1470,138 @@ class _AssetImage extends StatelessWidget {
       filterQuality: FilterQuality.medium,
     );
   }
+}
+
+/// The most names of a list [fitListText] tries to draw. A longer list
+/// still counts every name it leaves out.
+const fitListMost = 50;
+
+/// What a `text` block with `items` draws: as many of [names] as [fits]
+/// allows, joined by [separator], then [more] of how many are left out,
+/// such as "Garage, Patio +2". [fits] says whether some words fit the
+/// block's width and lines.
+///
+/// Every name is drawn when they all fit, and then there is no count.
+/// When not even the first name fits beside the count, that name is cut
+/// with an ellipsis and the count stays whole: "Garage si… +2". When
+/// no part of it fits, the count stands alone and covers every name.
+String fitListText(
+  List<String> names, {
+  required String separator,
+  required String Function(int rest) more,
+  required bool Function(String words) fits,
+}) {
+  if (names.isEmpty) return '';
+  // One name has nothing to count: the block cuts it as any text.
+  if (names.length == 1) return names.first;
+  if (names.length <= fitListMost && fits(names.join(separator))) {
+    return names.join(separator);
+  }
+  final counts = <int, String>{};
+  String count(int rest) => counts[rest] ??= more(rest);
+  String beside(String words, int rest) {
+    final c = count(rest);
+    return c.isEmpty ? words : '$words $c';
+  }
+
+  String shown(int n) =>
+      beside(names.take(n).join(separator), names.length - n);
+  // The most names that fit with their count. A count can get narrower
+  // as it drops, "+10" to "+9", so the search settles on a number of
+  // names that fits and whose next does not.
+  var lo = 0;
+  var hi = math.min(names.length - 1, fitListMost) + 1;
+  while (hi - lo > 1) {
+    final mid = (lo + hi) ~/ 2;
+    if (fits(shown(mid))) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  if (lo > 0) return shown(lo);
+  // Not even one name: as much of the first as fits, by whole characters.
+  final first = names.first.characters;
+  String cut(int k) =>
+      beside('${first.take(k).toString().trimRight()}\u2026', names.length - 1);
+  lo = 0;
+  hi = first.length;
+  while (hi - lo > 1) {
+    final mid = (lo + hi) ~/ 2;
+    if (fits(cut(mid))) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  if (lo > 0) return cut(lo);
+  final all = count(names.length);
+  return all.isEmpty ? names.first : all;
+}
+
+/// A `text` block's `items`: the names that fit its width and lines and a
+/// count of the rest, worked out again whenever the room changes. The
+/// names are measured as [Text] draws them, with the same style, scale
+/// and ellipsis, so what is picked is what fits on this screen.
+class _FitList extends StatelessWidget {
+  const _FitList({
+    required this.names,
+    required this.separator,
+    required this.more,
+    required this.style,
+    required this.textAlign,
+    required this.maxLines,
+  });
+
+  final List<String> names;
+  final String separator;
+  final String Function(int rest) more;
+  final TextStyle style;
+  final TextAlign textAlign;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final inherited = DefaultTextStyle.of(context);
+      var drawn = inherited.style.merge(style);
+      if (MediaQuery.boldTextOf(context)) {
+        drawn = drawn.merge(const TextStyle(fontWeight: FontWeight.bold));
+      }
+      final scaler = MediaQuery.textScalerOf(context);
+      final direction = Directionality.of(context);
+      final locale = Localizations.maybeLocaleOf(context);
+      final heights =
+          inherited.textHeightBehavior ??
+          DefaultTextHeightBehavior.maybeOf(context);
+      bool fits(String words) {
+        // With no end to the width, as in a row without `flex`, all fit.
+        if (!box.hasBoundedWidth) return true;
+        final painter = TextPainter(
+          text: TextSpan(text: words, style: drawn),
+          textAlign: textAlign,
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: maxLines,
+          ellipsis: '\u2026',
+          locale: locale,
+          textWidthBasis: inherited.textWidthBasis,
+          textHeightBehavior: heights,
+        )..layout(maxWidth: box.maxWidth);
+        final whole = !painter.didExceedMaxLines;
+        painter.dispose();
+        return whole;
+      }
+
+      return Text(
+        fitListText(names, separator: separator, more: more, fits: fits),
+        style: style,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+      );
+    },
+  );
 }
 
 /// Turns its child at a steady speed, as a fan's blades while it is on.

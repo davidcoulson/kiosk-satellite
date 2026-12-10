@@ -1242,6 +1242,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinPlayerTitle",
     "description": "settingSendspinPlayerDescription",
   },
+  "sendspin.show_inputs": {
+    "title": "settingSendspinSonosInputsTitle",
+    "description": "settingSendspinSonosInputsDescription",
+  },
+  "sendspin.show_bluetooth": {
+    "title": "settingSendspinShowBluetoothTitle",
+    "description": "settingSendspinShowBluetoothDescription",
+  },
   "sendspin.duck_percent": {
     "title": "settingSendspinDuckPercentTitle",
     "description": "settingSendspinDuckPercentDescription",
@@ -1310,10 +1318,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinMaTokenTitle",
     "description": "settingSendspinMaTokenDescription",
   },
-  "sendspin.ma_inputs": {
-    "title": "settingSendspinSonosInputsTitle",
-    "description": "settingSendspinSonosInputsDescription",
-  },
   "sendspin.ma_shortcut": {
     "title": "settingShowInKioskMenuTitle",
     "description": "settingUiDrawerItemsDescription",
@@ -1337,10 +1341,6 @@ const settingMessageIds = <String, Map<String, String>>{
   "sendspin.sonos_group_volume": {
     "title": "settingSendspinSonosGroupVolumeTitle",
     "description": "settingSendspinSonosGroupVolumeDescription",
-  },
-  "sendspin.sonos_inputs": {
-    "title": "settingSendspinSonosInputsTitle",
-    "description": "settingSendspinSonosInputsDescription",
   },
   "sendspin.show_player": {
     "title": "settingSendspinShowPlayerTitle",
@@ -2257,9 +2257,9 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceAnnouncementLingerTitle",
     "description": "settingVoiceAnnouncementLingerDescription",
   },
-  "voice.timer_pills": {
-    "title": "settingVoiceTimerPillsViewTitle",
-    "description": "settingVoiceTimerPillsViewDescription",
+  "timers.display": {
+    "title": "settingTimersDisplayTitle",
+    "description": "settingTimersDisplayDescription",
   },
   "voice.timer_name_in_pill": {
     "title": "settingVoiceTimerNameInPillTitle",

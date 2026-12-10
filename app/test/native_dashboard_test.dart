@@ -13,16 +13,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
+import 'package:kiosk_satellite/managers/voice_timers/voice_timer_manager.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_timers.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
+import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/template_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/card_picture.dart';
@@ -50,6 +55,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/extra_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/wood_material.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
 /// The office panel of the Echo Show 5, as a native dashboard.
@@ -280,8 +286,16 @@ class _FakeSocket extends DashboardHaSocket {
   final subscriptions = <String, (Map, void Function(Map))>{};
   final subscribedMessages = <Map>[];
 
-  /// The forecast subscription's events go here.
+  /// The daily forecast subscription's events go here, and Home
+  /// Assistant's refusal of it for an entity with no daily forecast.
   void Function(Map event)? forecastEvents;
+  void Function(String error)? forecastRefused;
+
+  /// The hourly forecast subscription's events go here.
+  void Function(Map event)? hourlyEvents;
+
+  /// The twice daily forecast subscriptions opened, by handle.
+  final halfDayEvents = <int, void Function(Map event)>{};
 
   /// The templates cards subscribed to, by template, with where their
   /// results and errors go.
@@ -297,12 +311,19 @@ class _FakeSocket extends DashboardHaSocket {
     void Function(Map) onEvent, {
     void Function(String error)? onError,
   }) {
-    if (message['type'] == 'weather/subscribe_forecast') {
-      forecastEvents = onEvent;
-    }
     subscriptions['${message['type']}'] = (message, onEvent);
     subscribedMessages.add(message);
     final handle = ++_handles;
+    if (message['type'] == 'weather/subscribe_forecast') {
+      if (message['forecast_type'] == 'daily') {
+        forecastEvents = onEvent;
+        forecastRefused = onError;
+      } else if (message['forecast_type'] == 'hourly') {
+        hourlyEvents = onEvent;
+      } else {
+        halfDayEvents[handle] = onEvent;
+      }
+    }
     if (message['type'] == 'render_template') {
       final template = '${message['template']}';
       templates[template] = (onEvent, onError);
@@ -1048,6 +1069,37 @@ void main() {
     expect(notebook.onCard(const Color(0x801E88E5)).card.a, closeTo(.5, .01));
   });
 
+  test('a wood card keeps its place on the sheet', () {
+    // The same seed for a card each time the app runs.
+    expect(
+      WoodGrain.of('card-1', child: const SizedBox()).seed,
+      WoodGrain.of('card-1', child: const SizedBox()).seed,
+    );
+    expect(
+      WoodGrain.of('card-1', child: const SizedBox()).seed,
+      isNot(WoodGrain.of('card-2', child: const SizedBox()).seed),
+    );
+    // One sheet for both rotations of a screen, as wide as its long side.
+    expect(
+      WoodBoards.sheetFor(const Size(1280, 800)),
+      WoodBoards.sheetFor(const Size(800, 1280)),
+    );
+    expect(WoodBoards.sheetFor(const Size(1280, 800)).width, 1280);
+    expect(WoodBoards.sheetFor(const Size(787, 393)).width, 832);
+    // Without its shader a board is not drawn, and the wood is its tone.
+    expect(
+      WoodBoards().board(Woods.card(dark: true), const Size(64, 64), 1),
+      isNull,
+    );
+    // The cards are of a lighter wood than the page.
+    for (final dark in [true, false]) {
+      expect(
+        Woods.card(dark: dark).tone.computeLuminance(),
+        greaterThan(Woods.page(dark: dark).tone.computeLuminance()),
+      );
+    }
+  });
+
   testWidgets('a row icon color can stay while its entity is off', (
     tester,
   ) async {
@@ -1197,6 +1249,43 @@ void main() {
     await gesture.up();
     await tester.pump();
     expect(taps, 1);
+  });
+
+  testWidgets('a clock shows both digits of its seconds (#1797)', (
+    tester,
+  ) async {
+    // A real font, whose digits are not all one width.
+    await tester.runAsync(() async {
+      final font = FontLoader('Rubik')
+        ..addFont(rootBundle.load('assets/fonts/Rubik.ttf'));
+      await font.load();
+    });
+    for (final amPm in [null, 'AM']) {
+      for (final seconds in ['10', '20', '11', '50']) {
+        await tester.pumpWidget(
+          MaterialApp(
+            // A font of its own, as a dashboard skin's can be.
+            theme: ThemeData(fontFamily: 'Rubik'),
+            home: Center(
+              child: ClockTime(
+                time: '8:22',
+                seconds: seconds,
+                amPm: amPm,
+                size: 60,
+                color: const Color(0xFFFFFFFF),
+              ),
+            ),
+          ),
+        );
+        final text = tester.renderObject<RenderParagraph>(find.text(seconds));
+        expect(text.didExceedMaxLines, isFalse, reason: '$seconds $amPm');
+        expect(
+          text.size.width,
+          greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity) - .5),
+          reason: '$seconds $amPm',
+        );
+      }
+    }
   });
 
   test('a Markdown card leaves out blank lines around its text '
@@ -1872,6 +1961,82 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the Wood skin cuts its cards from wood on a wooden page', (
+      tester,
+    ) async {
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      // The app here is light: cards of maple on a page of oak.
+      expect(
+        tester.widget<WoodBackground>(find.byType(WoodBackground)).dark,
+        isFalse,
+      );
+      final cards = tester.widgetList<WoodBody>(find.byType(WoodBody));
+      expect(cards, isNotEmpty);
+      // Dark lettering on the pale wood, pressed into it.
+      final name = tester.renderObject<RenderParagraph>(find.text('Curtains'));
+      expect(cards.every((c) => !c.dark && c.stain == null), isTrue);
+      // They lie a little above the page, lower than a dialog does.
+      expect(cards.every((c) => c.raised == 1), isTrue);
+      // A heading is written on the page in the text color, both styles.
+      final heading = tester.widget<Text>(find.text('Covers'));
+      expect(heading.style?.color, name.text.style?.color);
+      // Each card is cut from its own place on the sheet.
+      final seeds = {
+        for (final e in find.byType(WoodBody).evaluate()) WoodGrain.maybeOf(e),
+      };
+      expect(seeds.length, cards.length);
+      expect(seeds.contains(null), isFalse);
+      expect(name.text.style?.color?.computeLuminance(), lessThan(.1));
+      expect(name.text.style?.shadows, hasLength(1));
+      // The more info dialog is a panel of the same wood, with no blur.
+      manager.showMoreInfo('cover.office_curtains');
+      await tester.pumpAndSettle();
+      expect(find.byType(BackdropFilter), findsNothing);
+      final panel = tester.widget<WoodBody>(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.byType(WoodBody),
+        ),
+      );
+      expect(panel.raised, greaterThan(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Wood card of its own color is stained wood', (tester) async {
+      final doc = (jsonDecode(jsonEncode(officeDoc())) as Map)
+          .cast<String, Object?>();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'cover.office_curtains',
+          'name': 'Stained',
+          'background_color': '#1E3A8A',
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      final card = tester.widget<WoodBody>(
+        find.ancestor(
+          of: find.text('Stained'),
+          matching: find.byType(WoodBody),
+        ),
+      );
+      expect(card.stain, const Color(0xFF1E3A8A));
+      // Light lettering on the dark stain, though the app is light, and
+      // the wood is still the pale one.
+      expect(card.dark, isFalse);
+      final name = tester.renderObject<RenderParagraph>(find.text('Stained'));
+      expect(name.text.style?.color?.computeLuminance(), greaterThan(.7));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a background of its own overrides the theme', (tester) async {
       manager.open('office');
       seedStates();
@@ -1892,8 +2057,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    Future<void> pumpEditor(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
+    Future<void> pumpEditor(
+      WidgetTester tester, {
+      Size size = const Size(1400, 1000),
+    }) async {
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -2329,7 +2497,7 @@ void main() {
       await tester.runAsync(() => manager.put(doc));
       expect(manager.open('office'), isTrue);
       seedStates();
-      for (final theme in const ['default', 'glass', 'notebook']) {
+      for (final theme in const ['default', 'glass', 'notebook', 'wood']) {
         manager.themeId.value = theme;
         await pumpScreen(tester, const Size(1280, 800));
         expect(find.byType(Switch), findsNothing, reason: theme);
@@ -2383,6 +2551,95 @@ void main() {
       await tester.tap(find.text('Cove glance'));
       await tester.pumpAndSettle();
       expect(manager.moreInfo.value, 'light.office_cove_lights');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a badge with no name and no state is a circle', (
+      tester,
+    ) async {
+      Future<void> show(Map<String, Object?> card) async {
+        final doc = officeDoc();
+        final view = (doc['views'] as List).first as Map;
+        view['header'] = {
+          'cards': [
+            {
+              'type': 'badges',
+              'entities': [
+                {'entity': 'light.office_cove_lights', 'name': 'Zzcove'},
+              ],
+              ...card,
+            },
+          ],
+        };
+        await tester.runAsync(() => manager.put(doc));
+        expect(manager.open('office'), isTrue);
+        seedStates();
+        await pumpScreen(tester, const Size(1280, 800));
+      }
+
+      Size chip() => tester.getSize(
+        find
+            .descendant(
+              of: find.byType(BadgesCard),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      final icon = find.descendant(
+        of: find.byType(BadgesCard),
+        matching: find.byType(MdiIcon),
+      );
+
+      // A dashboard saved with the state hidden and no name setting keeps
+      // its names.
+      await show({'show_state': false});
+      expect(find.text('Zzcove'), findsOneWidget);
+      expect(chip().width, greaterThan(chip().height));
+
+      // Show name off: the icon alone, in a circle.
+      await show({'show_state': false, 'show_name': false});
+      expect(find.text('Zzcove'), findsNothing);
+      expect(icon, findsOneWidget);
+      expect(chip().width, chip().height);
+      final at = tester.getRect(icon),
+          box = tester.getRect(
+            find
+                .descendant(
+                  of: find.byType(BadgesCard),
+                  matching: find.byType(InkWell),
+                )
+                .first,
+          );
+      expect(at.center.dx, closeTo(box.center.dx, .01));
+
+      // A circle in every skin.
+      for (final skin in const ['glass', 'notebook', 'wood']) {
+        manager.themeId.value = skin;
+        await show({'show_state': false, 'show_name': false});
+        expect(find.text('Zzcove'), findsNothing, reason: skin);
+        expect(chip().width, chip().height, reason: skin);
+        expect(tester.takeException(), isNull, reason: skin);
+      }
+      manager.themeId.value = 'default';
+
+      // A badge's own Show name over the card's.
+      await show({
+        'show_state': false,
+        'show_name': false,
+        'entities': [
+          {
+            'entity': 'light.office_cove_lights',
+            'name': 'Zzcove',
+            'show_name': true,
+          },
+        ],
+      });
+      expect(find.text('Zzcove'), findsOneWidget);
+
+      // Nothing to show leaves the chip empty.
+      await show({'show_state': false, 'show_name': false, 'show_icon': false});
+      expect(find.text('Zzcove'), findsNothing);
+      expect(icon, findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -2465,6 +2722,302 @@ void main() {
       );
       expect(inkOf('Warning'), paper.text);
       expect(inkOf('Plain'), paper.background);
+      expect(tester.takeException(), isNull);
+    });
+
+    // The window of issue #1813: green closed, amber open, red when it
+    // cannot be reached.
+    List<Map<String, Object?>> windowRules() => [
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'off'},
+        ],
+        'background_color': '#00c853',
+      },
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'on'},
+        ],
+        'background_color': '#ffab00',
+      },
+      {
+        'conditions': [
+          {'condition': 'state', 'state': 'unavailable'},
+        ],
+        'color': '#ffffff',
+        'background_color': '#d50000',
+      },
+    ];
+    void setState(String id, String state) => manager.entities.applyCompressed({
+      'a': {
+        id: {'s': state, 'a': <String, Object?>{}},
+      },
+    });
+    Color? cardFillOf(WidgetTester tester, String name) => tester
+        .widgetList<DecoratedBox>(
+          find.ancestor(
+            of: find.text(name),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((b) => b.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.color ?? d.gradient?.colors.last)
+        .nonNulls
+        .firstOrNull;
+
+    testWidgets('a card wears the colors its color rules give for its '
+        'state (issue #1813)', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.window',
+          'name': 'Window',
+          'color_rules': windowRules(),
+        },
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.door',
+          'name': 'Door',
+          // Its own colors, which show while no rule is met.
+          'color': '#2196f3',
+          'background_color': '#101010',
+          'color_rules': [
+            {
+              'conditions': [
+                {'condition': 'state', 'state': 'off'},
+              ],
+              'color': '#00c853',
+            },
+            {
+              // About another entity, named.
+              'conditions': [
+                {
+                  'condition': 'state',
+                  'entity': 'binary_sensor.window',
+                  'state': 'unavailable',
+                },
+              ],
+              'background_color': '#d50000',
+            },
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      // What the rules read is asked of Home Assistant.
+      expect(
+        socket.watched,
+        containsAll(['binary_sensor.window', 'binary_sensor.door']),
+      );
+      setState('binary_sensor.window', 'off');
+      setState('binary_sensor.door', 'off');
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      const green = Color(0xFF00C853), amber = Color(0xFFFFAB00);
+      const red = Color(0xFFD50000), dark = Color(0xFF101010);
+      CardDisc discOf(String name) => tester.widget<CardDisc>(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(name),
+            matching: find.byType(DashboardCardView),
+          ),
+          matching: find.byType(CardDisc),
+        ),
+      );
+      expect(cardFillOf(tester, 'Window'), green);
+      // No rule gives the window an icon color: muted while closed.
+      expect(discOf('Window').active, isFalse);
+      // The door is closed: the rule's green shows on its icon, though the
+      // door is off, over the card's own background.
+      expect(cardFillOf(tester, 'Door'), dark);
+      expect(discOf('Door').color, green);
+      expect(discOf('Door').active, isTrue);
+
+      // The colors follow the state.
+      setState('binary_sensor.window', 'on');
+      setState('binary_sensor.door', 'on');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Window'), amber);
+      // No rule is met for the open door: its own blue, lit as it is on.
+      expect(discOf('Door').color, const Color(0xFF2196F3));
+      expect(cardFillOf(tester, 'Door'), dark);
+
+      setState('binary_sensor.window', 'unavailable');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Window'), red);
+      expect(discOf('Window').color, const Color(0xFFFFFFFF));
+      expect(discOf('Window').active, isTrue);
+      // The door's rule about the window is met too.
+      expect(cardFillOf(tester, 'Door'), red);
+
+      // A state none of them names leaves the card as the skin draws it.
+      setState('binary_sensor.window', 'unknown');
+      await tester.pump();
+      final plain = DashboardTheme.of(
+        tester.element(find.byType(NativeDashboardScreen)),
+        id: 'default',
+      );
+      expect(cardFillOf(tester, 'Window'), plain.card);
+      expect(cardFillOf(tester, 'Door'), dark);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('color rules color each row of a card of rows by its own '
+        'entity (issue #1813)', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      final rules = [
+        ...windowRules(),
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'off'},
+          ],
+          'color': '#00c853',
+        },
+      ];
+      view['header'] = {
+        'cards': [
+          {
+            'type': 'badges',
+            'show_state': false,
+            'background_color': '#102040',
+            'entities': [
+              {'entity': 'binary_sensor.window', 'name': 'Window'},
+              {'entity': 'binary_sensor.door', 'name': 'Door'},
+              {'entity': 'cover.office_curtains', 'name': 'Curtains'},
+            ],
+            'color_rules': rules,
+          },
+        ],
+      };
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'entities',
+          'entities': [
+            {'entity': 'binary_sensor.window', 'name': 'Window row'},
+            {'entity': 'binary_sensor.door', 'name': 'Door row'},
+          ],
+          'color_rules': rules,
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      setState('binary_sensor.window', 'off');
+      setState('binary_sensor.door', 'on');
+      manager.themeId.value = 'default';
+      await pumpScreen(tester, const Size(1280, 800));
+      const green = Color(0xFF00C853), amber = Color(0xFFFFAB00);
+      const navy = Color(0xFF102040);
+      Color iconOf(String name, Type row) => tester
+          .widget<MdiIcon>(
+            find
+                .descendant(
+                  of: find
+                      .ancestor(of: find.text(name), matching: find.byType(row))
+                      .first,
+                  matching: find.byType(MdiIcon),
+                )
+                .first,
+          )
+          .color!;
+      // Each badge by its own entity, and the card's own color where no
+      // rule is met: the curtains are open, which no rule names.
+      expect(cardFillOf(tester, 'Window'), green);
+      expect(cardFillOf(tester, 'Door'), amber);
+      expect(cardFillOf(tester, 'Curtains'), navy);
+      // The closed window's icon wears the rule's green though it is off.
+      expect(iconOf('Window', InkWell), green);
+      expect(iconOf('Window row', InkWell), green);
+      expect(iconOf('Door row', InkWell), isNot(green));
+
+      setState('binary_sensor.door', 'off');
+      setState('binary_sensor.window', 'on');
+      await tester.pump();
+      expect(cardFillOf(tester, 'Window'), amber);
+      expect(cardFillOf(tester, 'Door'), green);
+      expect(iconOf('Door row', InkWell), green);
+      expect(iconOf('Window row', InkWell), isNot(green));
+
+      // On Wood a badge of a color is a small panel stained with it, and
+      // its words read on the stain.
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      Color? stainOf(String name) => tester
+          .widgetList<WoodBody>(
+            find.ancestor(of: find.text(name), matching: find.byType(WoodBody)),
+          )
+          .firstOrNull
+          ?.stain;
+      expect(stainOf('Window'), amber);
+      expect(stainOf('Door'), green);
+      final ink = tester.widget<Text>(find.text('Window')).style!.color!;
+      expect(ink.computeLuminance(), lessThan(.2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Colors by state adds a color under the state the card\'s '
+        'entity has', (tester) async {
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      await tester.tapAt(tester.getCenter(find.text('Cove')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Colors by state'));
+      await tester.tap(find.text('Colors by state'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The first color whose conditions are met shows.'),
+        findsOneWidget,
+      );
+      CardAt at() => manager.editor.value!.selected!;
+      Map<String, Object?> config() => manager
+          .editor
+          .value!
+          .dashboard
+          .views
+          .single
+          .sections[at().section]
+          .cards[at().card]
+          .config;
+      await tester.ensureVisible(find.text('Add color'));
+      await tester.tap(find.text('Add color'));
+      await tester.pumpAndSettle();
+      // The cove lights are on.
+      expect(config()['color_rules'], [
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+        },
+      ]);
+      // The colors a tile's rule can give, and a condition about the
+      // card's own entity until it names another.
+      final panel = find.byType(CardSettingsPanel);
+      expect(
+        find.descendant(of: panel, matching: find.text('Icon color')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: panel, matching: find.text('Background color')),
+        findsOneWidget,
+      );
+      expect(find.text("The card's entity"), findsOneWidget);
+      // The rule's own Remove, over its condition's, leaves no list behind.
+      final remove = find.descendant(
+        of: panel,
+        matching: find.byTooltip('Remove'),
+      );
+      expect(remove, findsNWidgets(2));
+      await tester.ensureVisible(remove.first);
+      await tester.tap(remove.first);
+      await tester.pumpAndSettle();
+      expect(config().containsKey('color_rules'), isFalse);
       expect(tester.takeException(), isNull);
     });
 
@@ -2768,7 +3321,7 @@ void main() {
         ['daily', 'hourly'],
       );
       final hour = DateTime.now().add(const Duration(hours: 1));
-      socket.forecastEvents!({
+      socket.hourlyEvents!({
         'forecast': [
           for (var i = 0; i < 12; i++)
             {
@@ -3929,10 +4482,13 @@ void main() {
       );
       await tester.pump();
       expect(views().last.maxColumns, 3);
-      // View order lists the views, this one marked. Dragged by its
-      // handle above the first, it goes first and its settings stay open.
-      await tester.tap(find.text('View order'));
+      // The order of the views is in Dashboard settings, which the bar
+      // opens in place of the view's. A view dragged by its handle above
+      // the first goes first.
+      await tester.tap(find.byTooltip('Dashboard settings'));
       await tester.pumpAndSettle();
+      expect(find.text('Dashboard settings'), findsOneWidget);
+      expect(find.text('View settings'), findsNothing);
       final order = find.ancestor(
         of: find.text('View order'),
         matching: find.byType(ListView),
@@ -3950,9 +4506,23 @@ void main() {
       await drag.up();
       await tester.pumpAndSettle();
       expect(views().first.title, 'Living');
-      expect(find.text('View settings'), findsOneWidget);
-      await tester.tap(find.text('General'));
+      // Return when idle starts with the first view and two minutes, and
+      // then offers the view and the time.
+      Object? back() => manager.editor.value!.doc['idle_return'];
+      await tester.tap(find.text('Return to view'));
       await tester.pumpAndSettle();
+      expect(find.text('Return after'), findsNothing);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(back(), {'view': views().first.path, 'seconds': 120});
+      expect(find.text('Return after'), findsOneWidget);
+      expect(find.text('120 s'), findsOneWidget);
+      // The view's own settings take the panel back.
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dashboard settings'), findsNothing);
       expect(
         tester.widget<TextField>(find.byType(TextField).first).controller?.text,
         'Living',
@@ -3965,6 +4535,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(views().length, 1);
       expect(manager.viewPath.value, views().single.path);
+      // The view the dashboard went back to is gone, and so is the return.
+      expect(back(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a narrow screen opens Dashboard settings from the view '
+        'menu', (tester) async {
+      manager.edit('office');
+      seedStates();
+      // A phone: the bar is drawn smaller than it is to fit, so it takes
+      // no button more.
+      await pumpEditor(tester, size: const Size(390, 844));
+      expect(find.byTooltip('Dashboard settings'), findsNothing);
+      await tester.tap(find.byTooltip('View'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dashboard settings'));
+      await tester.pumpAndSettle();
+      // The panel is up, with the one group a dashboard of one view has.
+      expect(find.text('Dashboard settings'), findsOneWidget);
+      expect(find.text('View order'), findsNothing);
+      expect(find.text('Return when idle'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -5266,6 +5857,133 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a clock and weather card lists a twice daily forecast', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.knyc': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.knyc',
+      });
+      // The National Weather Service has no daily forecast: Home Assistant
+      // refuses that subscription, and the twice daily one is opened.
+      expect(socket.halfDayEvents, isEmpty);
+      socket.forecastRefused!(
+        'The weather entity does not support forecast type: daily',
+      );
+      expect(socket.halfDayEvents, hasLength(1));
+      // Refused again as the connection comes back: still the one.
+      socket.forecastRefused!(
+        'The weather entity does not support forecast type: daily',
+      );
+      expect(socket.halfDayEvents, hasLength(1));
+      final now = DateTime.now();
+      String at(int days, int hour) => DateTime(
+        now.year,
+        now.month,
+        now.day + days,
+        hour,
+      ).toUtc().toIso8601String();
+      Map<String, Object?> half(int days, bool daytime, int temperature) => {
+        'datetime': at(days, daytime ? 6 : 18),
+        'is_daytime': daytime,
+        'condition': daytime ? 'sunny' : 'clear-night',
+        'temperature': temperature,
+      };
+      socket.halfDayEvents.values.single({
+        'type': 'twice_daily',
+        'forecast': [
+          // The evening: what is left of today is its night.
+          half(0, false, 11),
+          half(1, true, 21),
+          half(1, false, 13),
+          half(2, true, 22),
+          half(2, false, 14),
+        ],
+      });
+      await tester.pump();
+      for (final shown in ['11°C', '21°C', '13°C', '22°C', '14°C']) {
+        expect(find.text(shown), findsOneWidget, reason: shown);
+      }
+      for (var i = 0; i < 3; i++) {
+        expect(
+          find.text(shortWeekdayName(now.add(Duration(days: i)))),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+
+      // A daily forecast after all, as from an entity that was not ready
+      // the first time: the twice daily subscription ends.
+      final half0 = socket.halfDayEvents.keys.single;
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          {
+            'datetime': now.toIso8601String(),
+            'condition': 'sunny',
+            'temperature': 31,
+            'templow': 25,
+          },
+        ],
+      });
+      await tester.pump();
+      expect(socket.unsubscribed, contains(half0));
+      expect(find.text('31°C'), findsOneWidget);
+      expect(find.text('21°C'), findsNothing);
+    });
+
+    testWidgets('a clock and weather card names the day of a date', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.home': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+      });
+      // Open-Meteo stamps each day at midnight UTC, which west of UTC is
+      // the evening before in local time (issue #1823).
+      final now = DateTime.now();
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          for (var i = 0; i < 3; i++)
+            {
+              'datetime': DateTime.utc(
+                now.year,
+                now.month,
+                now.day + i,
+              ).toIso8601String(),
+              'condition': 'sunny',
+              'temperature': 31,
+              'templow': 25,
+            },
+        ],
+      });
+      await tester.pump();
+      for (var i = -1; i < 3; i++) {
+        expect(
+          find.text(shortWeekdayName(now.add(Duration(days: i)))),
+          i < 0 ? findsNothing : findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a narrow clock and weather card fits its rows', (
       tester,
     ) async {
@@ -5336,7 +6054,185 @@ void main() {
       });
       final bare = DateFormat('h:mm').format(DateTime.now());
       expect(find.text(bare, findRichText: true), findsOneWidget);
+      // Seconds, small and high after the minutes, only when asked
+      // (#1797).
+      final twoDigits = find.byWidgetPredicate(
+        (w) => w is Text && RegExp(r'^\d\d$').hasMatch(w.data ?? ''),
+      );
+      expect(twoDigits, findsNothing);
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'time_format': '24',
+        'show_seconds': true,
+      });
+      expect(twoDigits, findsOneWidget);
+      // A card without its clock shows no seconds.
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'hide_clock': true,
+        'show_seconds': true,
+      });
+      expect(twoDigits, findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Timers card lists, steers and starts the kiosk\'s timers', (
+      tester,
+    ) async {
+      final timers = _FakeTimers();
+      manager.timers = timers;
+      addTearDown(() => manager.timers = null);
+      // None yet: the quick timers, and the plus for any length.
+      await pumpCard(tester, {'type': 'timers'});
+      expect(find.text('Timers'), findsOneWidget);
+      expect(find.text('No timers'), findsNothing);
+      for (final label in ['1 min', '5 min', '10 min', '15 min']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('5 min'));
+      await tester.pump();
+      expect(timers.started, [300]);
+      // The plus sets one of any length on the card: five minutes to
+      // begin with, a minute more and ten more.
+      await tester.tap(find.bySemanticsLabel('Set a timer'));
+      await tester.pump();
+      expect(find.text('5:00'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('+1 min'));
+      await tester.tap(find.text('+10 min'));
+      await tester.pump();
+      expect(find.text('16:00'), findsOneWidget);
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(timers.started, [300, 960]);
+      expect(find.text('16:00'), findsNothing);
+      // A finished one first, then the running ones by when they end and
+      // the paused one last.
+      final now = DateTime.now().millisecondsSinceEpoch;
+      VoiceTimer timer(
+        String id,
+        String name,
+        int seconds, {
+        bool active = true,
+        bool finished = false,
+      }) => VoiceTimer(
+        id: id,
+        name: name,
+        totalSeconds: seconds,
+        startedAt: now,
+        active: active,
+        finished: finished,
+        duration: 600,
+      );
+      timers.running.value = [
+        timer('oven', 'Oven', 1500, active: false),
+        timer('pasta', 'Pasta', 420),
+      ];
+      timers.finished.value = [timer('tea', 'Tea', 0, finished: true)];
+      await tester.pump();
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(find.text("Time's up"), findsOneWidget);
+      expect(top('Tea'), lessThan(top('Pasta')));
+      expect(top('Pasta'), lessThan(top('Oven · Paused')));
+      expect(find.text('7:00'), findsOneWidget);
+      // Dismiss, a minute more, pause, resume and cancel.
+      await tester.tap(find.text('Dismiss'));
+      await tester.tap(find.bySemanticsLabel('+1 min'));
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Resume'));
+      await tester.tap(find.bySemanticsLabel('Cancel timer').last);
+      await tester.pump();
+      expect(timers.actions, [
+        'tea dismiss',
+        'pasta pause',
+        'oven resume',
+        'oven cancel',
+      ]);
+      expect(timers.set.single.$1, 'pasta');
+      expect(timers.set.single.$2, inInclusiveRange(479, 480));
+      // Its own quick timers, and none: then it says there are none.
+      timers.running.value = const [];
+      timers.finished.value = const [];
+      await pumpCard(tester, {
+        'type': 'timers',
+        'title': 'Kitchen',
+        'quick_timers': [3, 60],
+      });
+      expect(find.text('Kitchen'), findsOneWidget);
+      expect(find.text('3 min'), findsOneWidget);
+      expect(find.text('1 h'), findsOneWidget);
+      await pumpCard(tester, {'type': 'timers', 'quick_timers': false});
+      expect(find.text('No timers'), findsOneWidget);
+      // The keypad takes digits from the right: 1, 3, 0 is a minute and a
+      // half.
+      await pumpCard(tester, {
+        'type': 'timers',
+        'timer_input': 'keypad',
+      }, height: 560);
+      await tester.tap(find.bySemanticsLabel('Set a timer'));
+      await tester.pump();
+      for (final key in ['1', '3', '0']) {
+        await tester.tap(find.text(key));
+      }
+      await tester.tap(find.bySemanticsLabel('Delete'));
+      await tester.tap(find.text('0'));
+      await tester.pump();
+      expect(find.text('Start'), findsOneWidget);
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(timers.started.last, 90);
+      // Every style, in rows and in tiles, lists them with their controls.
+      timers.running.value = [
+        timer('oven', 'Oven', 4000, active: false),
+        timer('pasta', 'Pasta', 420),
+      ];
+      timers.finished.value = [timer('tea', 'Tea', 0, finished: true)];
+      for (final style in ['bar', 'fill', 'ring', 'flip']) {
+        for (final layout in ['horizontal', 'vertical']) {
+          await pumpCard(tester, {
+            'type': 'timers',
+            'style': style,
+            'layout': layout,
+          }, height: 560);
+          expect(find.text('Dismiss'), findsOneWidget, reason: style);
+          expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+          expect(find.bySemanticsLabel('Resume'), findsOneWidget);
+          expect(find.bySemanticsLabel('Cancel timer'), findsNWidgets(2));
+          expect(tester.takeException(), isNull, reason: '$style $layout');
+        }
+      }
+      timers.running.value = const [];
+      timers.finished.value = const [];
+      // Without native Voice Satellite nothing can be started here.
+      timers.canStart = false;
+      await pumpCard(tester, {'type': 'timers'});
+      expect(find.text('1 min'), findsNothing);
+      expect(find.bySemanticsLabel('Set a timer'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a card measures itself again once its settings change', (
+      tester,
+    ) async {
+      // Its settings key the height the view lays it out by: a new key
+      // needs a report even when the card stands as tall as before, as
+      // after clearing a Timers card's title.
+      final told = <double>[];
+      Future<void> pump(Object measure) => tester.pumpWidget(
+        Center(
+          child: ReportHeight(
+            measure: measure,
+            onHeight: told.add,
+            child: const SizedBox(width: 100, height: 120),
+          ),
+        ),
+      );
+      await pump((1, 600));
+      await pump((1, 600));
+      expect(told, [120]);
+      await pump((2, 600));
+      expect(told, [120, 120]);
     });
 
     testWidgets('a cover card shows the buttons the cover supports', (
@@ -6456,6 +7352,501 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card with auto rows is as tall as what it draws', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'doors',
+        {
+          'key': 'details',
+          'name': 'Door details',
+          'size': {'columns': 12, 'rows': 'auto'},
+        },
+        {
+          'type': 'column',
+          'align': 'stretch',
+          'children': [
+            {
+              'type': 'repeat',
+              'items': '=data.doors.rows',
+              'template': {
+                'type': 'box',
+                'height': 40,
+                'child': {'type': 'text', 'text': '=item'},
+              },
+            },
+          ],
+        },
+      )!;
+      expect(card.autoRows, isTrue);
+      expect(card.rows, isNull);
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      addTearDown(() => pluginCardData.set('doors', const {}));
+      // Added sized to its content, at the width it asks for.
+      final added = newCard(card.type);
+      expect(added['grid_options'], {'columns': 12});
+      final placed = DashboardCard.fromJson(added, 'card');
+      expect(placed.autoHeight, isTrue);
+      // Rows of its own on the dashboard win, and a plugin card that does
+      // not ask for auto rows keeps its rows.
+      expect(
+        DashboardCard.fromJson(withGrid(added, 12, 3), 'card').autoHeight,
+        isFalse,
+      );
+      expect(DashboardCard.fitsContent('plugin:doors/other'), isFalse);
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      // Two rows until it has drawn.
+      expect(cardAutoHeight(placed, 300, m), 2 * m.rowHeight + m.gap);
+      pluginCardData.set('doors', {
+        'doors': {
+          'rows': ['Front', 'Garage', 'Porch'],
+        },
+      });
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return Center(
+                child: SizedBox(
+                  width: 300,
+                  height: 100,
+                  child: DashboardCardView(
+                    card: placed,
+                    scope: CardScope(manager, DashboardTheme.of(c), m),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Garage'), findsOneWidget);
+      // Three rows of 40, whatever room the view gave it at first.
+      expect(measuredCardHeights.of(placed, 300), 120);
+      expect(cardAutoHeight(placed, 300, m), 120);
+      expect(stackedHeight(placed, 300, m), 120);
+      // It follows what the plugin publishes.
+      var laidOutAgain = 0;
+      void count() => laidOutAgain++;
+      measuredCardHeights.addListener(count);
+      addTearDown(() => measuredCardHeights.removeListener(count));
+      pluginCardData.set('doors', {
+        'doors': {
+          'rows': ['Front', 'Garage', 'Porch', 'Patio', 'Cellar'],
+        },
+      });
+      await tester.pump();
+      await tester.pump();
+      expect(cardAutoHeight(placed, 300, m), 200);
+      expect(laidOutAgain, 1);
+      // The editors offer Fit to content for it, and Rows once it is off.
+      final size = cardSettings(
+        context,
+        added,
+        h24: false,
+      ).firstWhere((g) => g.key == 'size').rows;
+      final fit = size.firstWhere((r) => r.id == 'fit');
+      expect(fit.value, isTrue);
+      expect(size.any((r) => r.id == 'rows'), isFalse);
+      final fixed = fit.apply!(false);
+      expect(DashboardCard.fromJson(fixed, 'card').autoHeight, isFalse);
+      expect(
+        cardSettings(
+          context,
+          fixed,
+          h24: false,
+        ).firstWhere((g) => g.key == 'size').rows.any((r) => r.id == 'rows'),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'a plugin card keeps rows of its own, counts them and opens its popup',
+      (tester) async {
+        // A Door card without code: its doors are rows on the card, its
+        // template counts and lists them, and its details are its popup.
+        final card = PluginCard.fromManifest(
+          'doors',
+          {
+            'key': 'door',
+            'name': 'Door',
+            'icon': 'mdi:door',
+            'popup': {'template': 'cards/details.json', 'name': 'Doors'},
+            'settings': [
+              {
+                'key': 'doors',
+                'type': 'list',
+                'name': 'Doors',
+                'addTitle': 'Add door',
+                'maxItems': 3,
+                'row': {
+                  'title': 'label',
+                  'subtitle': ['contact', 'lock'],
+                },
+                'fields': [
+                  {'key': 'label', 'title': 'Name', 'type': 'string'},
+                  {
+                    'key': 'contact',
+                    'title': 'Sensor',
+                    'type': 'entity',
+                    'domains': ['binary_sensor'],
+                  },
+                  {
+                    'key': 'lock',
+                    'title': 'Lock',
+                    'type': 'entity',
+                    'domains': ['lock'],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            'type': 'column',
+            'let': {
+              'open': "=filter(config.doors, d => state(d.contact) == 'on')",
+              'unlocked':
+                  "=filter(config.doors, d => state(d.lock) == 'unlocked')",
+            },
+            'children': [
+              {
+                'type': 'text',
+                'text':
+                    "=len(open) + ' open, ' + len(unlocked) + ' unlocked: ' + join(map(open, d => d.label), ' and ')",
+              },
+              // A block of its own opens the popup too.
+              {
+                'type': 'text',
+                'text': 'Details',
+                'tap': {'action': 'popup'},
+              },
+            ],
+          },
+          popupTemplate: {
+            'type': 'column',
+            'let': {
+              'unlocked':
+                  "=map(filter(config.doors, d => state(d.lock) == 'unlocked'), d => d.lock)",
+            },
+            'children': [
+              {
+                'type': 'repeat',
+                'items': '=config.doors',
+                'as': 'door',
+                'template': {
+                  'type': 'box',
+                  'height': 40,
+                  'child': {
+                    'type': 'text',
+                    'text': "=door.label + ': ' + state(door.lock)",
+                  },
+                },
+              },
+              {
+                'type': 'box',
+                'height': 40,
+                'tap': {
+                  'action': 'perform-action',
+                  'perform_action': 'lock.lock',
+                  'target': {'entity_id': '=unlocked'},
+                  'confirmation': {
+                    'text': "='Lock ' + len(unlocked) + ' doors?'",
+                  },
+                },
+                'child': {'type': 'text', 'text': 'Lock all'},
+              },
+              // The popup's own card has no popup to open.
+              {
+                'type': 'box',
+                'height': 40,
+                'tap': {'action': 'popup'},
+                'child': {'type': 'text', 'text': 'Again'},
+              },
+            ],
+          },
+        )!;
+        expect(card.popup!.name, 'Doors');
+        expect(card.popup!.icon, 'mdi:door');
+        dashboardPluginCards.replaceAll({card.type: card});
+        addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+        manager.entities.applyCompressed({
+          'a': {
+            'binary_sensor.front': {'s': 'on'},
+            'binary_sensor.garage': {'s': 'off'},
+            'lock.front': {'s': 'unlocked'},
+            'lock.garage': {'s': 'unlocked'},
+            'lock.porch': {'s': 'locked'},
+          },
+        });
+        final config = <String, Object?>{
+          'type': card.type,
+          'doors': [
+            {
+              'label': 'Front',
+              'contact': 'binary_sensor.front',
+              'lock': 'lock.front',
+            },
+            {
+              'label': 'Garage',
+              'contact': 'binary_sensor.garage',
+              'lock': 'lock.garage',
+            },
+            {'label': 'Porch', 'contact': '', 'lock': 'lock.porch'},
+          ],
+        };
+        late BuildContext context;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Scaffold(
+              body: Builder(
+                builder: (c) {
+                  context = c;
+                  return Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: SizedBox(
+                          width: 400,
+                          height: 100,
+                          child: DashboardCardView(
+                            card: DashboardCard.fromJson(config, 'card'),
+                            scope: CardScope(
+                              manager,
+                              DashboardTheme.of(c),
+                              DashboardMetrics.of(ScreenClass.regular),
+                            ),
+                          ),
+                        ),
+                      ),
+                      NativePopupLayer(manager: manager),
+                      NativeConfirmLayer(manager: manager),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('1 open, 2 unlocked: Front'), findsOneWidget);
+        // The card follows the entities its rows name.
+        expect(
+          socket.watched,
+          containsAll(['binary_sensor.garage', 'lock.porch']),
+        );
+        manager.entities.applyCompressed({
+          'c': {
+            'binary_sensor.garage': {
+              '+': {'s': 'on'},
+            },
+          },
+        });
+        await tester.pump();
+        expect(
+          find.text('2 open, 2 unlocked: Front and Garage'),
+          findsOneWidget,
+        );
+        // The settings: one list row with the fields, kept to its rules.
+        final row = cardSettings(
+          context,
+          config,
+          h24: false,
+        ).firstWhere((g) => g.key == 'plugin').rows.single;
+        expect(row.kind, 'list');
+        expect(row.toJson()['list'], containsPair('addTitle', 'Add door'));
+        expect((row.toJson()['list'] as Map)['title'], 'Doors');
+        expect((row.value as List), hasLength(3));
+        final four = row.apply!([
+          {'label': 'A', 'lock': 'lock.a', 'other': 1},
+          'junk',
+          {'label': 'B'},
+          {'label': 'C'},
+          {'label': 'D'},
+        ]);
+        expect(four['doors'], [
+          {'label': 'A', 'lock': 'lock.a'},
+          {'label': 'B'},
+          {'label': 'C'},
+        ]);
+        expect(row.apply!(const []).containsKey('doors'), isFalse);
+        // Default opens the card's popup, and says so.
+        final tap = cardSettings(context, config, h24: false)
+            .firstWhere((g) => g.key == 'actions')
+            .rows
+            .firstWhere((r) => r.id == 'tap_action');
+        expect(tap.options.first.$2, contains('Popup'));
+        await tester.tap(find.text('2 open, 2 unlocked: Front and Garage'));
+        await tester.pumpAndSettle();
+        expect(manager.cardPopup.value?.name, 'Doors');
+        expect(find.text('Front: unlocked'), findsOneWidget);
+        expect(find.text('Porch: locked'), findsOneWidget);
+        // It is as tall as what it draws: five rows of 40.
+        final inner = manager.cardPopup.value!.stackCards.single;
+        expect(inner.autoHeight, isTrue);
+        final sheetWidth = tester.getSize(find.text('Lock all')).width;
+        expect(sheetWidth, greaterThan(0));
+        expect(
+          tester
+              .getSize(
+                find
+                    .ancestor(
+                      of: find.text('Lock all'),
+                      matching: find.byType(DashboardCardView),
+                    )
+                    .first,
+              )
+              .height,
+          200,
+        );
+        // Lock all asks with the count, then locks the unlocked ones.
+        await tester.tap(find.text('Lock all'));
+        await tester.pump();
+        expect(find.text('Lock 2 doors?'), findsOneWidget);
+        expect(socket.calls, isEmpty);
+        await tester.tap(find.text('Confirm'));
+        await tester.pump();
+        expect(socket.calls.single, 'lock.lock [lock.front, lock.garage]');
+        // The popup's card opens no popup of its own.
+        final before = manager.cardPopup.value;
+        await tester.tap(find.text('Again'));
+        await tester.pump();
+        expect(manager.cardPopup.value, same(before));
+        manager.closeCardPopup();
+        // A card whose plugin brings no popup opens none.
+        expect(manager.openPluginPopup({'type': 'plugin:doors/other'}), isFalse);
+        expect(manager.openPluginPopup(config), isTrue);
+        manager.closeCardPopup();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Details'));
+        await tester.pumpAndSettle();
+        expect(manager.cardPopup.value?.name, 'Doors');
+        expect(find.text('Porch: locked'), findsOneWidget);
+        manager.closeCardPopup();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets("the kiosk's card settings edit a plugin card's rows", (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'doors',
+        {
+          'key': 'door',
+          'name': 'Door',
+          'settings': [
+            {
+              'key': 'doors',
+              'type': 'list',
+              'name': 'Doors',
+              'addTitle': 'Add door',
+              'row': {'title': 'label'},
+              'fields': [
+                {'key': 'label', 'title': 'Name', 'type': 'string'},
+                {
+                  'key': 'lock',
+                  'title': 'Lock',
+                  'type': 'entity',
+                  'domains': ['lock'],
+                },
+              ],
+            },
+          ],
+        },
+        {'type': 'text', 'text': '=len(config.doors)'},
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      final editor = DashboardEditor({
+        'schema': 1,
+        'id': 'doors',
+        'path': 'doors',
+        'title': 'Doors',
+        'views': [
+          {
+            'path': 'main',
+            'title': 'Main',
+            'sections': [
+              {
+                'cards': [
+                  {
+                    'type': card.type,
+                    'doors': [
+                      {'label': 'Front', 'lock': 'lock.front'},
+                      {'label': 'Garage', 'lock': 'lock.garage'},
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      addTearDown(editor.dispose);
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Scaffold(
+            body: Builder(
+              builder: (c) => Align(
+                alignment: Alignment.topRight,
+                child: SizedBox(
+                  width: 420,
+                  child: CardSettingsPanel(
+                    editor: editor,
+                    at: (view: 0, section: 0, card: 0),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                    onClose: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The rows by their names, and the button that adds one.
+      expect(find.text('Front'), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
+      expect(find.text('Add door'), findsOneWidget);
+      // A row opens the editor of its fields, and Delete takes it away.
+      await tester.tap(find.text('Garage'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name'), findsOneWidget);
+      expect(find.text('Lock'), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      Object? doors() => editor
+          .dashboard
+          .views
+          .first
+          .sections
+          .first
+          .cards
+          .first
+          .config['doors'];
+      expect(doors(), [
+        {'label': 'Front', 'lock': 'lock.front'},
+      ]);
+      expect(find.text('Garage'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('plugins hear where their cards are placed and shown', (
       tester,
     ) async {
@@ -7152,6 +8543,174 @@ void main() {
       expect(find.text('One'), findsOneWidget);
       expect(find.text('[Two]'), findsOneWidget);
     });
+
+    testWidgets('a text block with items shows the names that fit and counts '
+        'the rest', (tester) async {
+      // The test font draws every character as wide as the text's size,
+      // so a 10 pixel text fits its width in tens.
+      Future<void> draw(
+        double width,
+        Map<String, Object?> block, {
+        bool row = false,
+      }) async {
+        final text = {'type': 'text', 'size': 10, ...block};
+        dashboardSkins.replaceAll({
+          'plugin:lab/fit': parseSkin(
+            'Fit',
+            const {},
+            image: (name) => name,
+            font: (_) => null,
+            cards: {
+              'tile': row
+                  ? {
+                      'type': 'row',
+                      'shell': false,
+                      'children': [text],
+                    }
+                  : {...text, 'shell': false},
+            },
+          ),
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (context) => Center(
+                child: SizedBox(
+                  width: width,
+                  height: 100,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({'type': 'tile'}, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(context, id: 'plugin:lab/fit'),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      addTearDown(() => dashboardSkins.replaceAll(const {}));
+      const doors = {
+        'items': ['Garage', 'Patio', 'Kitchen', 'Basement'],
+      };
+      RenderParagraph paragraph(String words) => tester.renderObject(
+        find.descendant(of: find.text(words), matching: find.byType(RichText)),
+      );
+      // Every name fits: no count.
+      await draw(600, doors);
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+      // A width that just holds [words], measured as the block draws them.
+      final style = paragraph('Garage, Patio, Kitchen, Basement').text.style;
+      double room(String words) {
+        final painter = TextPainter(
+          text: TextSpan(text: words, style: style),
+          textDirection: ui.TextDirection.ltr,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        return width.ceilToDouble() + 1;
+      }
+
+      // The card gets narrower and the count follows.
+      await draw(room('Garage, Patio +2'), doors);
+      expect(find.text('Garage, Patio +2'), findsOneWidget);
+      // What is drawn fits: the text's own ellipsis cuts nothing.
+      expect(paragraph('Garage, Patio +2').didExceedMaxLines, isFalse);
+      await draw(room('Garage +3'), doors);
+      expect(find.text('Garage +3'), findsOneWidget);
+      // Not even one name fits: it is cut and the count stays whole.
+      await draw(room('Gar\u2026 +3'), doors);
+      expect(find.text('Gar\u2026 +3'), findsOneWidget);
+      expect(paragraph('Gar\u2026 +3').didExceedMaxLines, isFalse);
+      // No room for any of it: the count covers every name.
+      await draw(room('+4'), doors);
+      expect(find.text('+4'), findsOneWidget);
+      // And wider again.
+      await draw(600, doors);
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+
+      // More lines hold more names.
+      await draw(room('Garage, Patio +2'), {...doors, 'max_lines': 2});
+      expect(find.text('Garage, Patio +2'), findsNothing);
+      expect(find.textContaining('Garage, Patio, Kitchen'), findsOneWidget);
+      await draw(room('Garage, Patio +2'), {...doors, 'max_lines': 4});
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+      expect(
+        paragraph('Garage, Patio, Kitchen, Basement').didExceedMaxLines,
+        isFalse,
+      );
+
+      // The template writes the count and the separator.
+      await draw(room('Garage and 3 more'), {
+        ...doors,
+        'more': "='and ' + rest + ' more'",
+      });
+      expect(find.text('Garage and 3 more'), findsOneWidget);
+      await draw(room('Garage / Patio +2'), {...doors, 'separator': ' / '});
+      expect(find.text('Garage / Patio +2'), findsOneWidget);
+
+      // The names can come from an expression, and empty ones are left out.
+      await draw(room('Garage, Patio +2'), {
+        'items': "=map(['Garage', '', 'Patio', 'Kitchen', 'Basement'], d => d)",
+      });
+      expect(find.text('Garage, Patio +2'), findsOneWidget);
+
+      // One name has nothing to count and is cut as any text.
+      await draw(room('Gar'), {
+        'items': ['Garage'],
+      });
+      expect(find.text('Garage'), findsOneWidget);
+      expect(paragraph('Garage').didExceedMaxLines, isTrue);
+
+      // With no names the block draws its text.
+      await draw(300, {'items': <Object>[], 'text': 'All closed'});
+      expect(find.text('All closed'), findsOneWidget);
+
+      // A row gives a block without flex no end to its width: all show.
+      await draw(room('Garage +3'), doors, row: true);
+      expect(find.text('Garage, Patio, Kitchen, Basement'), findsOneWidget);
+      tester.takeException();
+    });
+
+    test('a fitted list settles on names that fit with their count', () {
+      String fit(List<String> names, int room, {String sep = ', '}) =>
+          fitListText(
+            names,
+            separator: sep,
+            more: (rest) => '+$rest',
+            fits: (words) => words.length <= room,
+          );
+      expect(fit(const [], 10), '');
+      expect(fit(const ['Garage'], 3), 'Garage');
+      expect(fit(const ['Garage', 'Patio'], 13), 'Garage, Patio');
+      expect(fit(const ['Garage', 'Patio'], 12), 'Garage +1');
+      expect(fit(const ['Garage', 'Patio'], 8), 'Gara\u2026 +1');
+      expect(fit(const ['Garage', 'Patio'], 4), '+2');
+      // A cut never ends in a space before the ellipsis.
+      expect(fit(const ['Back door', 'Patio'], 9), 'Back\u2026 +1');
+      // A list longer than the most names tried still counts every name.
+      final many = [for (var i = 0; i < 80; i++) 'D'];
+      expect(fit(many, 1000, sep: ''), '${'D' * fitListMost} +30');
+      expect(fit(many, 6, sep: ''), 'DD +78');
+      // The count is asked for once per number of names left out.
+      final asked = <int>[];
+      fitListText(
+        many,
+        separator: '',
+        more: (rest) {
+          asked.add(rest);
+          return '+$rest';
+        },
+        fits: (words) => words.length <= 6,
+      );
+      expect(asked.toSet().length, asked.length);
+    });
   });
   test('an entity picture is read from its attributes', () {
     expect(
@@ -7253,6 +8812,25 @@ void main() {
       badgesHeight(card, 400, m, shows: garage),
       lessThanOrEqualTo(badgesHeight(card, 400, m)),
     );
+    // Badges with no name and no state are circles, and far more of them
+    // fit on a line.
+    DashboardCard eight(Map<String, Object?> more) => DashboardCard.fromJson({
+      'type': 'badges',
+      'entities': [
+        for (var i = 0; i < 8; i++) {'entity': 'person.p$i'},
+      ],
+      ...more,
+    }, 'p');
+    final oneLine = badgeHeight(m) + 4;
+    expect(badgesHeight(eight({}), 500, m), greaterThan(oneLine));
+    expect(
+      badgesHeight(eight({'show_state': false}), 500, m),
+      greaterThan(oneLine),
+    );
+    expect(
+      badgesHeight(eight({'show_state': false, 'show_name': false}), 500, m),
+      oneLine,
+    );
     // A card with no badges keeps its place in the editor's layout.
     final empty = DashboardCard.fromJson({'type': 'badges'}, 'e');
     expect(empty.showsWith(none), isTrue);
@@ -7344,4 +8922,30 @@ class _FakeTextures implements CardTextureHost {
       calls.add('touch $texture $action');
   @override
   void dispose(int texture) => calls.add('dispose $texture');
+}
+
+class _FakeTimers implements DashboardTimers {
+  @override
+  final ValueNotifier<List<VoiceTimer>> running = ValueNotifier(const []);
+  @override
+  final ValueNotifier<List<VoiceTimer>> finished = ValueNotifier(const []);
+  @override
+  bool get enabled => true;
+  @override
+  bool canStart = true;
+  @override
+  bool canEdit(VoiceTimer timer) => !timer.finished;
+  final started = <int>[];
+  @override
+  Future<String?> start(int seconds) async {
+    started.add(seconds);
+    return null;
+  }
+
+  final actions = <String>[];
+  @override
+  void control(String id, String action) => actions.add('$id $action');
+  final set = <(String, int)>[];
+  @override
+  void setRemaining(String id, int seconds) => set.add((id, seconds));
 }

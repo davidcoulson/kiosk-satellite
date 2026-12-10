@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
+import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/floor_plan.dart' show floorLookOf;
@@ -18,6 +20,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'holder_cards.dart' show tabLabel;
+import 'timers_card.dart';
 
 /// The settings of a card, a section or a view, described once: the groups
 /// of rows the kiosk's settings panels draw and the remote admin's editor
@@ -41,9 +44,13 @@ class SettingGroup {
 /// One setting. [kind] is the control: `text`, `entity`, `choice`
 /// (segments), `select` (a dropdown), `switch`, `step` (a stepper), `icon`,
 /// `color` (Default or a color), `chips` (several on or off), `entities`
-/// (a list of entities, with line colors when [colors]), `visibility`
-/// (conditions), `columns` (column widths in percent) or `note` (a line of
-/// text). [apply] takes the new value and gives the part with it.
+/// (a list of entities, with line colors when [colors]), `list` (rows of a
+/// plugin card's own fields, described by [list]), `visibility`
+/// (conditions), `color_rules` (colors, each with the conditions it shows
+/// under: [options] are the colors a rule can give, [shown] the entity a
+/// condition that names none is about and [placeholder] what its Entity
+/// field says then), `columns` (column widths in percent) or `note` (a
+/// line of text). [apply] takes the new value and gives the part with it.
 class SettingRow {
   const SettingRow({
     required this.id,
@@ -67,6 +74,7 @@ class SettingRow {
     this.apply,
     this.applyDoc,
     this.holder,
+    this.list,
   });
 
   final String id;
@@ -124,6 +132,11 @@ class SettingRow {
   /// A `cards` row's card type: what may go inside it ([fitsInside]).
   final String? holder;
 
+  /// A `list` row's fields and how its rows read, as a plugin's own list
+  /// setting describes them: the editors draw it with the list editor of
+  /// the plugin settings.
+  final Map<String, Object?>? list;
+
   /// This row with [apply] in place of its own, such as a badge's setting
   /// that gives the Badges card with the badge changed.
   SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
@@ -148,11 +161,12 @@ class SettingRow {
         opens: opens,
         apply: apply,
         holder: holder,
+        list: list,
       );
 
-  /// For a setting of the whole dashboard shown with a part, such as the
-  /// order of the views in View settings: the dashboard document with the
-  /// value set, in place of [apply]'s part.
+  /// For a setting of the whole dashboard, as every row of Dashboard
+  /// settings is: the dashboard document with the value set, in place of
+  /// [apply]'s part.
   final Map<String, Object?> Function(Map<String, Object?> doc, Object? value)?
   applyDoc;
 
@@ -181,6 +195,7 @@ class SettingRow {
     if (!rowIcons) 'rowIcons': false,
     if (opens) 'opens': true,
     'holder': ?holder,
+    'list': ?list,
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
@@ -188,19 +203,29 @@ class SettingRow {
     // a Gauge's green, amber and red, so its swatches show them.
     if (kind == 'thresholds')
       if (_namedRgbs(value) case final rgbs when rgbs.isNotEmpty) 'rgbs': rgbs,
+    // And for the colors of a card's color rules.
+    if (kind == 'color_rules')
+      if (_namedRgbs(value, const ['color', 'background_color']) case final rgbs
+          when rgbs.isNotEmpty)
+        'rgbs': rgbs,
   };
 }
 
 String _rgbText(Color c) =>
     '${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()}';
 
-/// The RGB of each color [list]'s entries name rather than give as hex.
-Map<String, String> _namedRgbs(Object? list) => {
+/// The RGB of each color [list]'s entries name under [keys] rather than
+/// give as hex.
+Map<String, String> _namedRgbs(
+  Object? list, [
+  List<String> keys = const ['color'],
+]) => {
   if (list is List)
     for (final e in list)
-      if (e is Map && e['color'] is String && !'${e['color']}'.startsWith('#'))
-        if (settingColor(e['color']) case final c?)
-          '${e['color']}': _rgbText(c),
+      if (e is Map)
+        for (final key in keys)
+          if (e[key] case final String name when !name.startsWith('#'))
+            if (settingColor(name) case final c?) name: _rgbText(c),
 };
 
 /// A `color` row's value as a color to draw: a named Home Assistant color,
@@ -401,7 +426,10 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
     ],
-    if (type == 'glance' || type == 'clock' || type == 'map')
+    if (type == 'glance' ||
+        type == 'clock' ||
+        type == 'map' ||
+        type == 'timers')
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -565,6 +593,7 @@ List<SettingGroup> cardSettings(
           'badges',
           'clock',
           'mini-media-player',
+          'timers',
           'markdown',
           'vertical-stack',
           'horizontal-stack',
@@ -597,6 +626,7 @@ List<SettingGroup> cardSettings(
           'badges',
           'clock',
           'mini-media-player',
+          'timers',
           'markdown',
           'template',
           'vertical-stack',
@@ -1081,6 +1111,15 @@ List<SettingGroup> cardSettings(
                 store: (v) => v ? null : true,
                 parent: 'hide_clock',
               ),
+            // Seconds after the minutes, small and high, as the Digital
+            // clock's show_seconds.
+            toggle(
+              'show_seconds',
+              l.settingScreensaverClockSecondsTitle,
+              on: card['show_seconds'] == true,
+              store: (v) => v ? true : null,
+              parent: 'hide_clock',
+            ),
           ],
           toggle(
             'hide_weather',
@@ -1206,6 +1245,73 @@ List<SettingGroup> cardSettings(
           parent: 'show_forecast',
           apply: (v) => set('forecast_type', v == 'hourly' ? v : null),
         ),
+    ] else if (type == 'timers') ...[
+      // How each timer shows what it has left, in rows or tiles.
+      SettingRow(
+        id: 'style',
+        kind: 'choice',
+        title: l.nativeDashboardsHeadingStyle,
+        value: timersStyleOf(card),
+        options: [
+          ('bar', l.nativeDashboardsGaugeBar),
+          ('fill', l.nativeDashboardsFill),
+          ('ring', l.nativeDashboardsGaugeRing),
+          ('flip', l.screensaverStyleFlip),
+        ],
+        apply: (v) => set('style', v == 'bar' ? null : v),
+      ),
+      SettingRow(
+        id: 'layout',
+        kind: 'choice',
+        title: l.nativeDashboardsLayout,
+        value: timersVertical(card) ? 'vertical' : 'horizontal',
+        options: [
+          ('horizontal', l.nativeDashboardsHorizontal),
+          ('vertical', l.nativeDashboardsVertical),
+        ],
+        apply: (v) => set('layout', v == 'vertical' ? v : null),
+      ),
+      // The plus sets a timer of any length on the card, with buttons
+      // that add time or a keypad.
+      SettingRow(
+        id: 'timer_input',
+        kind: 'choice',
+        title: l.nativeDashboardsTimerInput,
+        value: timersKeypad(card) ? 'keypad' : 'buttons',
+        options: [
+          ('buttons', l.nativeDashboardsCoverButtons),
+          ('keypad', l.nativeDashboardsTimerKeypad),
+        ],
+        apply: (v) => set('timer_input', v == 'keypad' ? v : null),
+      ),
+      // The lengths a tap starts, under the timers.
+      SettingRow(
+        id: 'quick_timers',
+        kind: 'chips',
+        title: l.nativeDashboardsQuickTimers,
+        value: [
+          for (final m in quickTimersOf(DashboardCard.fromJson(card, ''))) '$m',
+        ],
+        options: [
+          for (final m in quickTimerChoices) ('$m', quickTimerLabel(l, m)),
+        ],
+        apply: (v) {
+          final picked = {
+            if (v is List)
+              for (final e in v)
+                if (int.tryParse('$e') case final m?) m,
+          }.toList()..sort();
+          // None is kept as false: an empty list would read as unset.
+          return set(
+            'quick_timers',
+            picked.isEmpty
+                ? false
+                : listEquals(picked, defaultQuickTimers)
+                ? null
+                : picked,
+          );
+        },
+      ),
     ] else if (type == 'mini-media-player' || type == 'media-control') ...[
       // The artwork always shows beside the track. mini-media-player's
       // artwork: cover lays it behind the whole card as well.
@@ -1270,11 +1376,14 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('columns', v),
       ),
     ] else if (type == 'badges') ...[
+      // On while the state is hidden until it is set, as the badges
+      // draw. What is picked here is kept either way, so the name stays
+      // off with the state off too.
       toggle(
         'show_name',
         l.nativeDashboardsShowName,
-        on: card['show_name'] == true,
-        store: (v) => v ? true : null,
+        on: badgeShowsName(card),
+        store: (v) => v,
       ),
       toggle(
         'show_icon',
@@ -2253,7 +2362,7 @@ List<SettingGroup> cardSettings(
   final grid = parsed.grid;
   // A card that can size itself to its content keeps doing so until Fit
   // to content goes off, which hands the height to Rows.
-  final fits = DashboardCard.contentHeightTypes.contains(type);
+  final fits = DashboardCard.fitsContent(type);
   final auto = parsed.autoHeight;
   // A stack's cards, each named by its kind and what it shows. One added
   // by its kind alone, as the remote admin adds it, starts as Add card
@@ -2277,6 +2386,55 @@ List<SettingGroup> cardSettings(
             : manager?.entities[entity]?.friendlyName ?? entity);
     return what == null ? kind : '$kind · $what';
   }
+
+  // The colors the card wears while conditions are met, in place of its
+  // own: its icon's where the card has one to color, and its background's.
+  // On a card of rows they color each row by its own entity, and a
+  // condition that names no entity is about the card's, or the row's.
+  final rowsRuled = rowRuledCardTypes.contains(type);
+  final ruleSubject = rowsRuled
+      ? entityNames(card['entities']).firstOrNull?.$1
+      : switch (card['entity']) {
+          final String id when id.isNotEmpty => id,
+          _ => null,
+        };
+  final colorRules = SettingRow(
+    id: 'color_rules',
+    kind: 'color_rules',
+    title: l.nativeDashboardsColorRules,
+    value: colorRulesOf(card['color_rules']),
+    options: [
+      if (const {'tile', 'button', 'cover', 'pill'}.contains(type) || rowsRuled)
+        ('color', l.nativeDashboardsIconColor),
+      if (type != 'entities' && type != 'glance')
+        ('background_color', l.nativeDashboardsCardBackground),
+    ],
+    shown: ruleSubject,
+    placeholder: rowsRuled
+        ? l.nativeDashboardsEachEntity
+        : ruleSubject == null
+        ? null
+        : l.nativeDashboardsCardEntity,
+    apply: (v) => set('color_rules', [
+      if (v is List)
+        for (final rule in v)
+          if (rule is Map)
+            {
+              // A state condition added without a state starts at the one
+              // its entity has now.
+              if (rule['conditions'] case final List list when list.isNotEmpty)
+                'conditions': manager == null
+                    ? list
+                    : withStartStates(
+                        list,
+                        ruleSubject,
+                        (id) => manager.entities[id],
+                      ),
+              for (final key in const ['color', 'background_color'])
+                if (rule[key] case final String c when c.isNotEmpty) key: c,
+            },
+    ]),
+  );
 
   return [
     if (general.isNotEmpty) SettingGroup('general', l.voiceGeneral, general),
@@ -2373,6 +2531,9 @@ List<SettingGroup> cardSettings(
         ...action('tap_action', l.nativeDashboardsTap),
         ...action('hold_action', l.gestureHoldPress),
       ]),
+    // Any card with a background or an icon to color.
+    if (!const {'heading', 'separator', 'popup'}.contains(type))
+      SettingGroup('colors', l.nativeDashboardsColorRules, [colorRules]),
     // A popup is never drawn in its section, so it has no place to size
     // or hide.
     if (!popup)
@@ -2486,6 +2647,16 @@ SettingRow _pluginRow(
       placeholder: setting.placeholder,
       apply: set,
     ),
+    // Rows of the setting's own fields, kept on the card as a list of
+    // maps: a door's name, its sensor and its lock.
+    'list' when setting.list != null => SettingRow(
+      id: key,
+      kind: 'list',
+      title: setting.name,
+      value: setting.cleanRows(value) ?? const <Map<String, Object?>>[],
+      list: setting.list,
+      apply: (v) => set(setting.cleanRows(v)),
+    ),
     _ => SettingRow(
       id: key,
       kind: setting.type == 'template' ? 'template' : 'text',
@@ -2556,7 +2727,6 @@ List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
   required int Function(String side) edges,
-  List<DashboardView> views = const [],
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -2632,8 +2802,19 @@ List<SettingGroup> viewSettings(
     SettingGroup('visibility', l.screensaverOverlayVisibility, [
       _visibility(context, raw),
     ]),
-    // The order of the view tabs, dragged in a list, with the view whose
-    // settings these are marked.
+  ];
+}
+
+/// The settings of the whole dashboard [d], as the Dashboard settings
+/// panel groups them: the order of its views, and the view it goes back to
+/// when no one uses it with how long it waits. Each row changes the
+/// dashboard's document ([SettingRow.applyDoc]).
+List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
+  final l = l10n(context);
+  final views = d.views;
+  final back = d.idleReturn;
+  return [
+    // The order of the view tabs, dragged in a list.
     if (views.length > 1)
       SettingGroup('order', l.nativeDashboardsViewOrder, [
         SettingRow(
@@ -2648,13 +2829,57 @@ List<SettingGroup> viewSettings(
                 'icon': v.icon ?? 'mdi:view-dashboard-outline',
               },
           ],
-          shown: view.path,
           applyDoc: (doc, v) => orderViews(doc, [
             if (v is List)
               for (final x in v) x is Map ? '${x['path'] ?? ''}' : '$x',
           ]),
         ),
       ]),
+    // The view is kept by its path, so it stays the same view when the
+    // views change places. Turning it on starts with the first view.
+    SettingGroup('idle_return', l.nativeDashboardsReturnToView, [
+      SettingRow(
+        id: 'idle_return',
+        kind: 'switch',
+        title: l.nativeDashboardsReturnWhenIdle,
+        value: back != null,
+        applyDoc: (doc, v) =>
+            withIdleReturn(doc, v == true ? views.first.path : null),
+      ),
+      if (back != null) ...[
+        SettingRow(
+          id: 'idle_return_view',
+          parent: 'idle_return',
+          kind: 'select',
+          title: l.libraryView,
+          value: back.view,
+          options: [for (final v in views) (v.path, v.title)],
+          applyDoc: (doc, v) =>
+              withIdleReturn(doc, '$v', seconds: back.seconds),
+        ),
+        SettingRow(
+          id: 'idle_return_seconds',
+          parent: 'idle_return',
+          kind: 'step',
+          title: l.nativeDashboardsReturnAfter,
+          value: back.seconds,
+          shown: '${back.seconds} s',
+          min: idleReturnLeast,
+          max: idleReturnMost,
+          step: 10,
+          applyDoc: (doc, v) => withIdleReturn(
+            doc,
+            back.view,
+            seconds: v is num ? v.round() : back.seconds,
+          ),
+        ),
+      ],
+      SettingRow(
+        id: 'idle_return_note',
+        kind: 'note',
+        title: l.nativeDashboardsReturnWhenIdleHint,
+      ),
+    ]),
   ];
 }
 
@@ -2782,6 +3007,32 @@ List<SettingGroup> dockSettings(
         step: 4,
         apply: (v) => set('size', v == usual ? null : v),
       ),
+      // Where its cards stand when they do not fill it, such as a
+      // Navigation card half as wide as its bar.
+      SettingRow(
+        id: 'alignment',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (dock['alignment']) {
+          'center' => 'center',
+          'end' => 'end',
+          _ => 'start',
+        },
+        options: [
+          (
+            'start',
+            side ? l.nativeDashboardsMarginTop : l.nativeDashboardsAlignLeft,
+          ),
+          ('center', l.nativeDashboardsAlignCenter),
+          (
+            'end',
+            side
+                ? l.nativeDashboardsMarginBottom
+                : l.nativeDashboardsAlignRight,
+          ),
+        ],
+        apply: (v) => set('alignment', v == 'start' ? null : v),
+      ),
       SettingRow(
         id: 'order_note',
         kind: 'note',
@@ -2871,7 +3122,9 @@ List<SettingRow> calendarRows(
 
 /// A Tap or Hold action's rows: the kind, then what it needs under it.
 /// Perform action takes Home Assistant's action, an optional entity and
-/// optional data. Navigate takes a view of the dashboard or a link.
+/// optional data. Navigate takes a view of the dashboard or a link. An
+/// action set here, other than Nothing, can ask before it runs, with a
+/// question of its own.
 /// [type] names what Default does, or [defaultLabel] when given, such as a
 /// badge's, which runs its Badges card's action.
 List<SettingRow> actionRows(
@@ -2951,6 +3204,11 @@ List<SettingRow> actionRows(
   final popups = popupOptions(context, views);
   final isView =
       views.any((v) => v.path == path) || popups.any((p) => p.$1 == path);
+  // Home Assistant's `confirmation`: true, or `{text: …}` for a question
+  // of the action's own.
+  final ask = own?['confirmation'];
+  final asks = ask != null && ask != false;
+  final question = ask is Map ? '${ask['text'] ?? ''}' : '';
   return [
     SettingRow(
       id: key,
@@ -2969,6 +3227,7 @@ List<SettingRow> actionRows(
                 'run' => l.nativeDashboardsActionRun,
                 'press' => l.nativeDashboardsActionPress,
                 'more-info' => l.nativeDashboardsMoreInfo,
+                'popup' => l.nativeDashboardsPopup,
                 _ => l.fleetNothing,
               }),
         ),
@@ -3089,6 +3348,37 @@ List<SettingRow> actionRows(
           apply: (v) => part('navigation_path', '${v ?? ''}'.trim()),
         ),
     ],
+    // Default runs what the card would with no action set, and has no
+    // action of its own to carry the question.
+    if (own != null && kind != 'none') ...[
+      SettingRow(
+        id: '$key:confirm',
+        parent: key,
+        kind: 'switch',
+        title: l.nativeDashboardsConfirmAction,
+        value: asks,
+        apply: (v) => part('confirmation', v == true ? true : null),
+      ),
+      if (asks)
+        SettingRow(
+          id: '$key:question',
+          parent: key,
+          kind: 'text',
+          title: l.nativeDashboardsConfirmQuestion,
+          value: question,
+          placeholder: l.nativeDashboardsConfirmDefault,
+          merge: true,
+          apply: (v) {
+            final text = '${v ?? ''}'.trim();
+            return part(
+              'confirmation',
+              text.isEmpty
+                  ? true
+                  : {...(ask is Map ? ask : const {}), 'text': text},
+            );
+          },
+        ),
+    ],
   ];
 }
 
@@ -3200,11 +3490,22 @@ List<SettingGroup> badgeSettings(
           value: badge['background_color'] as String?,
           apply: (v) => set('background_color', v),
         ),
-        show(
-          'show_name',
-          l.nativeDashboardsShowName,
-          card['show_name'] == true,
-        ),
+        // The card's when it sets one. Else the name shows in the place
+        // of a hidden state, and what is picked here is kept either way.
+        if (card['show_name'] is bool)
+          show(
+            'show_name',
+            l.nativeDashboardsShowName,
+            card['show_name'] == true,
+          )
+        else
+          SettingRow(
+            id: 'show_name',
+            kind: 'switch',
+            title: l.nativeDashboardsShowName,
+            value: badgeShowsName(card, badge),
+            apply: (v) => set('show_name', v == true),
+          ),
         show(
           'show_icon',
           l.screensaverOverlayShowIcon,

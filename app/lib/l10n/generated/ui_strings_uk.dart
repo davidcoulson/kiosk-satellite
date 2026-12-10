@@ -10913,6 +10913,13 @@ class UiStringsUk extends UiStrings {
       'Плеєр цього джерела для показу та керування.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Показувати Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Показувати активність у медіаплеєрі, коли активний вхід Bluetooth.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Зменшувати гучність під час голосових взаємодій';
 
@@ -13389,6 +13396,70 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Дерево';
+
+  @override
+  String get nativeDashboardsColorRules => 'Кольори за станом';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Показується перший колір, умови якого виконано.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Сутність картки';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Кожна сутність картки';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'Таймери цього кіоску, зі швидким запуском';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Швидкі таймери';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Введення таймера';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Цифрова клавіатура';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count хв';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count год';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Запитувати підтвердження';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Запитання';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Ви впевнені?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Налаштування панелі';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Повернення до подання';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Повертатися за бездіяльності';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Повертатися до вибраного подання після періоду бездіяльності.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Повернення через';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивна яскравість';
@@ -18359,12 +18430,31 @@ class UiStringsUk extends UiStrings {
   String get voiceTesterPlayRecent => 'Відтворити останні 10 секунд';
 
   @override
-  String get settingVoiceTimerPillsViewTitle =>
-      'Показувати таймери як індикатори';
+  String get settingTimersDisplayTitle => 'Показувати таймери як';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Таймери плавають над екраном замість відкриття повноекранного вигляду.';
+  String get settingTimersDisplayDescription =>
+      'Як таймери показуються на екрані. З варіантом «Лише звук» вони дзвонять і нічого не показується.';
+
+  @override
+  String get timersDisplayFullScreen => 'Повноекранний вигляд';
+
+  @override
+  String get timersDisplayAudioOnly => 'Лише звук';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Коли відкривається вигляд таймерів, заставка';
+
+  @override
+  String get timersPagePillsHint => 'Назва таймера, розмір, завершені таймери';
+
+  @override
+  String get timersPageSharedHint =>
+      'Таймери на інших кіосках, таймери від них';
+
+  @override
+  String get timersPageEndsHint => 'Звук, вимкнення звуку й закриття, фраза';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Показувати назву таймера';

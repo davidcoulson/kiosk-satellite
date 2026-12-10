@@ -3203,6 +3203,10 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingSendspinPlayerSourceDescription,
   'settingSendspinPlayerTitle': (s) => s.settingSendspinPlayerTitle,
   'settingSendspinPlayerDescription': (s) => s.settingSendspinPlayerDescription,
+  'settingSendspinShowBluetoothTitle': (s) =>
+      s.settingSendspinShowBluetoothTitle,
+  'settingSendspinShowBluetoothDescription': (s) =>
+      s.settingSendspinShowBluetoothDescription,
   'settingSendspinDuckPercentTitle': (s) => s.settingSendspinDuckPercentTitle,
   'settingSendspinDuckPercentDescription': (s) =>
       s.settingSendspinDuckPercentDescription,
@@ -4054,6 +4058,25 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsFloorPlanLookBlue': (s) =>
       s.nativeDashboardsFloorPlanLookBlue,
   'nativeDashboardsFloorPlanFloors': (s) => s.nativeDashboardsFloorPlanFloors,
+  'nativeDashboardsThemeWood': (s) => s.nativeDashboardsThemeWood,
+  'nativeDashboardsColorRules': (s) => s.nativeDashboardsColorRules,
+  'nativeDashboardsColorRulesHint': (s) => s.nativeDashboardsColorRulesHint,
+  'nativeDashboardsCardEntity': (s) => s.nativeDashboardsCardEntity,
+  'nativeDashboardsEachEntity': (s) => s.nativeDashboardsEachEntity,
+  'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
+  'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
+  'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
+  'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
+  'nativeDashboardsConfirmAction': (s) => s.nativeDashboardsConfirmAction,
+  'nativeDashboardsConfirmQuestion': (s) => s.nativeDashboardsConfirmQuestion,
+  'nativeDashboardsConfirmDefault': (s) => s.nativeDashboardsConfirmDefault,
+  'nativeDashboardsDashboardSettings': (s) =>
+      s.nativeDashboardsDashboardSettings,
+  'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
+  'nativeDashboardsReturnWhenIdle': (s) => s.nativeDashboardsReturnWhenIdle,
+  'nativeDashboardsReturnWhenIdleHint': (s) =>
+      s.nativeDashboardsReturnWhenIdleHint,
+  'nativeDashboardsReturnAfter': (s) => s.nativeDashboardsReturnAfter,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,
@@ -6004,9 +6027,14 @@ final _messages = <String, String Function(UiStrings)>{
   'voiceLogDistance': (s) => s.voiceLogDistance,
   'voiceLogConfidence': (s) => s.voiceLogConfidence,
   'voiceTesterPlayRecent': (s) => s.voiceTesterPlayRecent,
-  'settingVoiceTimerPillsViewTitle': (s) => s.settingVoiceTimerPillsViewTitle,
-  'settingVoiceTimerPillsViewDescription': (s) =>
-      s.settingVoiceTimerPillsViewDescription,
+  'settingTimersDisplayTitle': (s) => s.settingTimersDisplayTitle,
+  'settingTimersDisplayDescription': (s) => s.settingTimersDisplayDescription,
+  'timersDisplayFullScreen': (s) => s.timersDisplayFullScreen,
+  'timersDisplayAudioOnly': (s) => s.timersDisplayAudioOnly,
+  'timersPageFullScreenHint': (s) => s.timersPageFullScreenHint,
+  'timersPagePillsHint': (s) => s.timersPagePillsHint,
+  'timersPageSharedHint': (s) => s.timersPageSharedHint,
+  'timersPageEndsHint': (s) => s.timersPageEndsHint,
   'settingVoiceTimerNameInPillTitle': (s) => s.settingVoiceTimerNameInPillTitle,
   'settingVoiceTimerNameInPillDescription': (s) =>
       s.settingVoiceTimerNameInPillDescription,

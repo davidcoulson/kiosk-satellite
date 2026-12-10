@@ -319,6 +319,11 @@ class PluginManifest(val json: JSONObject) {
             }
             // A number shows as a slider, or as a typed field for a wide range or an exact value.
             if (field.has("input")) require(type == "number" && field.get("input") in setOf("slider", "field")) { "Invalid input" }
+            // The entity domains the picker offers, as a card's entity setting names them. Older apps list every entity.
+            if (field.has("domains")) {
+                require(type == "entity") { "Only entity settings take domains" }
+                require(validDomains(field.opt("domains"))) { "Invalid setting domains" }
+            }
             if (type == "list") validateList(field, depth)
             // Row fields may leave out their default. The type supplies one.
             normalize(field, if (depth == 0) field.get("default") else defaultOf(field), enforce = false)
@@ -434,10 +439,20 @@ class PluginManifest(val json: JSONObject) {
             if (card.has("group")) require(card.get("group") in setOf("controls", "information", "layout")) { "Invalid dashboard card group" }
             val file = text(card, "template", 240)
             require(PluginPackage.validAssetPath(file) && file.endsWith(".json")) { "Invalid dashboard card template" }
+            // The card's own popup: a second template shown in a sheet by the popup action, with the card's settings.
+            if (card.has("popup")) {
+                val popup = card.optJSONObject("popup")
+                require(popup != null && popup.opt("template") is String && popup.keys().asSequence().all { it in setOf("template", "name", "icon") }) { "Invalid dashboard card popup" }
+                val popupFile = text(popup, "template", 240)
+                require(PluginPackage.validAssetPath(popupFile) && popupFile.endsWith(".json")) { "Invalid dashboard card popup" }
+                if (popup.has("name")) text(popup, "name", 40)
+                if (popup.has("icon")) require(text(popup, "icon", 80).matches(Regex("mdi:[a-z0-9-]+"))) { "Invalid dashboard card popup" }
+            }
             if (card.has("size")) {
                 val size = card.optJSONObject("size")
+                // Rows may be "auto": the card is as tall as what its template draws.
                 require(size != null && size.keys().asSequence().all { it == "columns" || it == "rows" } &&
-                    listOf("columns", "rows").all { !size.has(it) || size.get(it).let { n -> n is Int && n in 1..12 } }) { "Invalid dashboard card size" }
+                    listOf("columns", "rows").all { !size.has(it) || size.get(it).let { n -> (n is Int && n in 1..12) || (it == "rows" && n == "auto") } }) { "Invalid dashboard card size" }
             }
             validateCardSettings(card.opt("settings"))
         }
@@ -459,11 +474,19 @@ class PluginManifest(val json: JSONObject) {
             require(type in CARD_SETTING_TYPES) { "Unsupported dashboard card setting type" }
             text(row, "name", 40)
             if (row.has("placeholder")) text(row, "placeholder", 120)
+            // A list of rows, each with the fields of a plugin's own list setting, kept on the card. Its rows
+            // are edited where the card is, so they take no action, no choices from code and no list inside.
+            if (type == "list") {
+                require(!row.has("default") && !row.has("domains") && !row.has("options")) { "Invalid dashboard card list setting" }
+                validateList(row, 1)
+                val fields = row.getJSONArray("fields")
+                require((0 until fields.length()).all { fields.getJSONObject(it).let { f -> f.getString("type") != "action" && !f.has("choices") } }) { "Invalid dashboard card list setting" }
+            } else {
+                require(CARD_LIST_KEYS.none { row.has(it) }) { "Only list settings take fields" }
+            }
             if (row.has("domains")) {
-                val domains = row.optJSONArray("domains")
                 require(type == "entity" || type == "entities") { "Only entity settings take domains" }
-                require(domains != null && domains.length() in 1..8 &&
-                    (0 until domains.length()).all { domains.opt(it).let { d -> d is String && d.matches(Regex("[a-z_]{1,32}")) } }) { "Invalid dashboard card setting domains" }
+                require(validDomains(row.opt("domains"))) { "Invalid dashboard card setting domains" }
             }
             for (bound in listOf("min", "max", "step")) {
                 if (!row.has(bound)) continue
@@ -698,9 +721,11 @@ class PluginManifest(val json: JSONObject) {
     companion object {
         /** The capabilities a data-only plugin can declare: those Kiosk Satellite serves from the plugin's files. */
         val DATA_CAPABILITIES: Set<String> = setOf("dashboard.skin", "dashboard.card", "dashboard.template")
-        private val CARD_KEYS = setOf("key", "name", "description", "icon", "group", "template", "size", "settings")
-        private val CARD_SETTING_KEYS = setOf("key", "type", "name", "default", "placeholder", "options", "domains", "min", "max", "step")
-        private val CARD_SETTING_TYPES = setOf("text", "number", "switch", "entity", "entities", "select", "color", "icon", "template")
+        private val CARD_KEYS = setOf("key", "name", "description", "icon", "group", "template", "size", "settings", "popup")
+        /** What only a card's list setting takes, as a plugin's own list setting does. */
+        private val CARD_LIST_KEYS = setOf("fields", "row", "addTitle", "maxItems", "minItems", "duplicate")
+        private val CARD_SETTING_KEYS = setOf("key", "type", "name", "default", "placeholder", "options", "domains", "min", "max", "step") + CARD_LIST_KEYS
+        private val CARD_SETTING_TYPES = setOf("text", "number", "switch", "entity", "entities", "select", "color", "icon", "template", "list")
         /** Card fields the dashboard itself stores, which a plugin card's settings cannot take over. */
         private val CARD_RESERVED_KEYS = setOf("type", "grid_options", "visibility", "tap_action", "hold_action", "double_tap_action", "view_layout", "layout_options", "background_color")
 
@@ -715,6 +740,10 @@ class PluginManifest(val json: JSONObject) {
         const val MAX_ACTION_CHARS = 4096
         /** The types a list field can mark as required. */
         val TEXT_TYPES = setOf("string", "entity", "icon", "dashboard", "cameraView")
+
+        /** Whether [value] lists 1 to 8 Home Assistant entity domains, such as `["binary_sensor", "lock"]`. */
+        fun validDomains(value: Any?): Boolean = value is JSONArray && value.length() in 1..8 &&
+            (0 until value.length()).all { value.opt(it).let { d -> d is String && d.matches(Regex("[a-z_]{1,32}")) } }
         /** Stands in for a saved secret, the same marker core password settings use. */
         const val SECRET_SET = "__set__"
         /** A Kiosk Satellite release: year, month and the release within the month, without padding. */

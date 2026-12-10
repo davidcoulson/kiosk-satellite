@@ -10891,6 +10891,13 @@ class UiStringsRu extends UiStrings {
       'Плеер этого источника для показа и управления.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Показывать Bluetooth';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Показывать активность в медиаплеере, когда активен вход Bluetooth.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Приглушать при голосовом взаимодействии';
 
@@ -13365,6 +13372,70 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Дерево';
+
+  @override
+  String get nativeDashboardsColorRules => 'Цвета по состоянию';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Показывается первый цвет, условия которого выполнены.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Сущность карточки';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Каждая сущность карточки';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'Таймеры этого киоска, с быстрым запуском';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Быстрые таймеры';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Ввод таймера';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Цифровая клавиатура';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count мин';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count ч';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Запрашивать подтверждение';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Вопрос';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Вы уверены?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Настройки панели';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Возврат к виду';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Возвращаться при бездействии';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Возвращаться к выбранному виду после периода бездействия.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Возврат через';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
@@ -18294,11 +18365,32 @@ class UiStringsRu extends UiStrings {
   String get voiceTesterPlayRecent => 'Проиграть последние 10 с';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => 'Показывать таймеры плашками';
+  String get settingTimersDisplayTitle => 'Показывать таймеры как';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Таймеры плавают по экрану вместо открытия полноэкранного вида.';
+  String get settingTimersDisplayDescription =>
+      'Как таймеры показываются на экране. С вариантом «Только звук» они звонят и ничего не показывается.';
+
+  @override
+  String get timersDisplayFullScreen => 'Полноэкранный вид';
+
+  @override
+  String get timersDisplayAudioOnly => 'Только звук';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Когда открывается вид таймеров, заставка';
+
+  @override
+  String get timersPagePillsHint =>
+      'Название таймера, размер, завершённые таймеры';
+
+  @override
+  String get timersPageSharedHint =>
+      'Таймеры на других киосках, таймеры от них';
+
+  @override
+  String get timersPageEndsHint => 'Звук, замолкание и скрытие, фраза';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Показывать название таймера';

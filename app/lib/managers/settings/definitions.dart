@@ -353,6 +353,12 @@ const Map<String, String> subpageHints = {
   'Advanced settings': 'Real or spoofed Wi-Fi MAC address',
   // Kiosk.
   'Allowed Actions': 'Which quick actions the kiosk menu offers',
+  // Timers. Full screen view and Pills show with their Show timers as
+  // choice and carry its name.
+  'Full screen view': 'When the Timers view opens, screensaver',
+  'Pills': 'Timer name, size, finished timers',
+  'Shared timers': 'Timers on other kiosks, timers they share',
+  'When a timer ends': 'Sound, silence and dismiss, spoken phrase',
   // Device.
   'Kiosk Satellite Service':
       'Status, what keeps it running, required permissions',
@@ -9897,17 +9903,41 @@ const timersEnabled = SettingDef<bool>(
   category: 'Timers',
 );
 
-const voiceTimerPills = SettingDef<bool>(
-  key: 'voice.timer_pills',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Show timers as pills',
+/// The picks of [timersDisplay].
+const timersDisplayView = 'view';
+const timersDisplayPills = 'pills';
+const timersDisplayNone = 'none';
+
+/// How timers show on this kiosk: the full screen Timers view that opens by
+/// itself, the floating pills or Audio only, which draws nothing (issue
+/// #1808). With Audio only, a timer still runs, rings and answers to the
+/// stop word, and the Timers view still opens by hand. That is for a dashboard that draws the timers
+/// itself through the JS API. It replaced the Show timers as pills switch:
+/// [SettingsManager] rewrites a stored or imported switch to the matching
+/// pick.
+const timersDisplay = SettingDef<String>(
+  key: 'timers.display',
+  type: SettingType.select,
+  defaultValue: timersDisplayView,
+  title: 'Show timers as',
   description:
-      'Timers float over the screen instead of opening the full screen view.',
+      'How timers show on screen. With Audio only, they ring and show '
+      'nothing.',
   category: 'Timers',
-  section: 'Pills',
+  options: [timersDisplayView, timersDisplayPills, timersDisplayNone],
+  optionLabels: {
+    timersDisplayView: 'Full screen view',
+    timersDisplayPills: 'Pills',
+    timersDisplayNone: 'Audio only',
+  },
   dependsOn: 'timers.enabled',
 );
+
+/// The Show timers as pills switch [timersDisplay] replaced, as the pick
+/// it stands for.
+const timersRetiredPillsKey = 'voice.timer_pills';
+String timersDisplayFromSwitch(bool pills) =>
+    pills ? timersDisplayPills : timersDisplayView;
 
 const voiceTimerNameInPill = SettingDef<bool>(
   key: 'voice.timer_name_in_pill',
@@ -9916,8 +9946,9 @@ const voiceTimerNameInPill = SettingDef<bool>(
   title: 'Show the timer name',
   description: 'The name beside the time in a pill.',
   category: 'Timers',
-  section: 'Pills',
-  dependsOn: 'voice.timer_pills',
+  subpage: 'Pills',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayPills,
   alsoDependsOn: 'voice.enabled',
 );
 
@@ -9930,12 +9961,13 @@ const voiceTimerPillScale = SettingDef<num>(
   title: 'Timer pill scale',
   description: 'The size of the timer pills.',
   category: 'Timers',
-  section: 'Pills',
+  subpage: 'Pills',
   min: 50,
   max: 300,
   step: 5,
   unit: '%',
-  dependsOn: 'voice.timer_pills',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayPills,
 );
 
 const voiceTimerAlertPill = SettingDef<bool>(
@@ -9945,8 +9977,9 @@ const voiceTimerAlertPill = SettingDef<bool>(
   title: 'Show finished timer pills',
   description: 'Tap the pill to stop the alert.',
   category: 'Timers',
-  section: 'Pills',
-  dependsOn: 'voice.timer_pills',
+  subpage: 'Pills',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayPills,
   alsoDependsOn: 'voice.enabled',
 );
 
@@ -9957,6 +9990,7 @@ const voiceMuteTimers = SettingDef<bool>(
   title: 'Mute timer alerts',
   description: 'Show the alert without the sound.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.enabled',
   alsoDependsOn: 'timers.enabled',
@@ -9986,6 +10020,7 @@ const timersSilenceAfter = SettingDef<String>(
   title: 'Silence after',
   description: 'The finished timer stays on screen until it is dismissed.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
   options: _timerAlertLimits,
@@ -10002,6 +10037,7 @@ const timersDismissAfter = SettingDef<String>(
   title: 'Dismiss after',
   description: 'Clears a finished timer as if Dismiss was tapped.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
   options: _timerAlertLimits,
@@ -10015,7 +10051,7 @@ const voiceTimerNameOnAlert = SettingDef<bool>(
   title: 'Show the name on the alert',
   description: 'The timer name under the alert.',
   category: 'Timers',
-  section: 'Pills',
+  subpage: 'Pills',
   dependsOn: 'voice.timer_alert_pill',
 );
 
@@ -10026,6 +10062,7 @@ const voiceTimerSpeak = SettingDef<bool>(
   title: 'Speak when a timer ends',
   description: 'Say a phrase between the alert sounds.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.enabled',
   alsoDependsOn: 'timers.enabled',
@@ -10038,6 +10075,7 @@ const voiceTimerPhrase = SettingDef<String>(
   title: 'Phrase',
   description: 'Spoken for a timer without a name.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.timer_speak',
 );
@@ -10049,13 +10087,15 @@ const voiceTimerNamedPhrase = SettingDef<String>(
   title: 'Phrase for named timers',
   description: '{name} is replaced with the timer name.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'voice.timer_speak',
 );
 
 /// Whether a timer that starts opens the full screen timers view. Off, the
-/// view waits for the near completion mark or the finish. The pills never
-/// leave the screen, so the row goes with them on.
+/// view waits for the near completion mark or the finish. The view opens
+/// by itself only with Show timers as on Full screen view, so the row shows
+/// with that pick alone.
 const timersShowOnStart = SettingDef<bool>(
   key: 'timers.show_on_start',
   type: SettingType.boolean,
@@ -10063,14 +10103,15 @@ const timersShowOnStart = SettingDef<bool>(
   title: 'Show Timers view when a timer starts',
   description: 'Open the Timers view each time a timer is started.',
   category: 'Timers',
-  dependsOn: 'voice.timer_pills',
-  dependsOnValue: false,
+  subpage: 'Full screen view',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayView,
 );
 
 /// Show Timers view when near completion: how long before a running timer
 /// ends the full screen timers view comes back, for someone who closed it
-/// or moved to another view after the timer started. The pills never leave
-/// the screen, so the row goes with them on.
+/// or moved to another view after the timer started. The row shows only
+/// with Show timers as on Full screen view.
 const timersShowBeforeEnd = SettingDef<num>(
   key: 'timers.show_before_end',
   type: SettingType.number,
@@ -10078,18 +10119,19 @@ const timersShowBeforeEnd = SettingDef<num>(
   title: 'Show Timers view when near completion',
   description: 'How long before a timer ends the Timers view opens.',
   category: 'Timers',
+  subpage: 'Full screen view',
   min: 30,
   max: 300,
   step: 30,
   unit: 's',
-  dependsOn: 'voice.timer_pills',
-  dependsOnValue: false,
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayView,
 );
 
 /// Keeps the screensaver from starting while the timers view is open with
 /// a running timer on it. Off, only a timer near its end or finished holds
-/// the screensaver. The pills never leave the screen, so the row goes with
-/// them on.
+/// the screensaver. The row shows only with Show timers as on Full screen
+/// view.
 const timersPauseScreensaver = SettingDef<bool>(
   key: 'timers.pause_screensaver',
   type: SettingType.boolean,
@@ -10099,16 +10141,17 @@ const timersPauseScreensaver = SettingDef<bool>(
       'Keep the screensaver from starting while the Timers view shows a '
       'running timer.',
   category: 'Timers',
-  dependsOn: 'voice.timer_pills',
-  dependsOnValue: false,
+  subpage: 'Full screen view',
+  dependsOn: 'timers.display',
+  dependsOnValue: timersDisplayView,
 );
 
 /// The size of the names, buttons and other timers in the full screen
 /// Timers view (issue #1544). The time of the first timer takes the room
 /// they leave. On a small screen the view grows them only as far as the
 /// room allows, so the time stays large and nothing overlaps. Unlike the
-/// rows above, it applies with the pills on too: the view still opens
-/// from the menu, a gesture or Compass.
+/// rows above, it applies with every Show timers as pick: the view still
+/// opens from the menu, a gesture or Compass.
 const timersViewScale = SettingDef<num>(
   key: 'timers.view_scale',
   type: SettingType.number,
@@ -10146,6 +10189,7 @@ const timersTtsEngine = SettingDef<String>(
   title: 'Text to speech engine',
   description: 'The Home Assistant text to speech entity that speaks timers.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'Text to Speech',
   dependsOn: 'voice.timer_speak',
   placeholder: 'First available',
@@ -10159,6 +10203,7 @@ const timersTtsLanguage = SettingDef<String>(
   title: 'Language',
   description: 'The language timers are spoken in.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'Text to Speech',
   dependsOn: 'timers.tts_engine',
   dependsOnValue: {'ne': ''},
@@ -10173,6 +10218,7 @@ const timersTtsVoice = SettingDef<String>(
   title: 'Voice',
   description: 'The voice that speaks timers.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'Text to Speech',
   dependsOn: 'timers.tts_engine',
   dependsOnValue: {'ne': ''},
@@ -10187,6 +10233,7 @@ const voiceTimersShare = SettingDef<bool>(
   title: 'Share timers',
   description: 'Timers started on this kiosk also run on the kiosks you pick.',
   category: 'Timers',
+  subpage: 'Shared timers',
   section: 'Shared timers',
   dependsOn: 'voice.enabled',
   alsoDependsOn: 'timers.enabled',
@@ -10202,6 +10249,7 @@ const voiceTimersShareWith = SettingDef<String>(
   title: 'Share with',
   description: 'The kiosks that show and ring the timers of this one.',
   category: 'Timers',
+  subpage: 'Shared timers',
   section: 'Shared timers',
   dependsOn: 'voice.timers_share',
   perDevice: true,
@@ -10214,6 +10262,7 @@ const voiceTimersReceive = SettingDef<bool>(
   title: 'Show shared timers',
   description: 'Timers shared by other kiosks show and ring here.',
   category: 'Timers',
+  subpage: 'Shared timers',
   section: 'Shared timers',
   dependsOn: 'timers.enabled',
 );
@@ -10273,6 +10322,7 @@ const voiceChimeTimer = SettingDef<String>(
   title: 'Timer sound',
   description: 'Repeats when a timer finishes until you dismiss it.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
   perDevice: true,
@@ -10355,6 +10405,7 @@ const voiceChimeTimerVolume = SettingDef<num>(
   title: 'Timer sound volume',
   description: 'A share of the assistant volume.',
   category: 'Timers',
+  subpage: 'When a timer ends',
   section: 'When a timer ends',
   dependsOn: 'timers.enabled',
 );
@@ -11281,6 +11332,63 @@ const sendspinPlayer = SettingDef<String>(
   perDevice: true,
 );
 
+/// A TV or line-in input on a followed speaker is not music the surfaces
+/// can say anything about: no title, no art, nothing to skip. Off, the
+/// speaker reads as idle while one plays and the screensaver keeps its
+/// place. On, the card and the view name the input, for the volume. One
+/// switch for every source that follows a speaker elsewhere: a Sonos by
+/// its resource URI, read from the speaker or from Home Assistant's
+/// media_content_id, and a Music Assistant player by its active source,
+/// such as `tv`, `hdmi` or `line_in`.
+const sendspinShowInputs = SettingDef<bool>(
+  key: 'sendspin.show_inputs',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show TV and line-in',
+  description:
+      'Show activity in the media player when eARC or line-in inputs are '
+      'active.',
+  category: 'Sendspin',
+  dependsOn: 'sendspin.player_source',
+  dependsOnValue: ['ha', 'ma', 'sonos'],
+);
+
+/// The switches [sendspinShowInputs] replaced, by the source each one
+/// was for: the Sonos page and the Music Assistant page had one apiece.
+const sendspinRetiredInputs = {
+  'sonos': 'sendspin.sonos_inputs',
+  'ma': 'sendspin.ma_inputs',
+};
+
+/// What the two retired switches say [sendspinShowInputs] is on a device
+/// following [source]: that source's own switch, or with a source that
+/// had none, on when either was. Null when they say nothing, which
+/// leaves the setting as it is.
+bool? sendspinInputsFromRetired(String source, Map<String, Object?> retired) {
+  final own = sendspinRetiredInputs[source];
+  if (own != null) return retired[own] is bool ? retired[own] as bool : null;
+  return retired.values.contains(true) ? true : null;
+}
+
+/// The Bluetooth input of a followed speaker (issue #1807). A phone
+/// playing music over it is worth a card, so it shows by default. A
+/// kiosk paired with the speaker it follows turns it off: every sound
+/// the kiosk makes would otherwise start the speaker's Bluetooth input
+/// and bring the player up. Off, the speaker reads as idle while its
+/// Bluetooth input plays.
+const sendspinShowBluetooth = SettingDef<bool>(
+  key: 'sendspin.show_bluetooth',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show Bluetooth',
+  description:
+      'Show activity in the media player when the Bluetooth input is '
+      'active.',
+  category: 'Sendspin',
+  dependsOn: 'sendspin.player_source',
+  dependsOnValue: ['ha', 'ma', 'sonos'],
+);
+
 /// Music under a voice interaction. Past 10% the software echo canceller
 /// cannot keep it out of the microphone, so the range stops there, and a
 /// value from an older backup or leader is brought down to it.
@@ -11417,23 +11525,6 @@ const sendspinSonosGroupVolume = SettingDef<bool>(
   description:
       'While the followed room plays in a group, the volume slider sets '
       "the whole group's volume. Off, only that room's.",
-  category: 'Sendspin',
-  subpage: 'Sonos',
-  section: 'Sonos',
-);
-
-/// A TV or line-in input on a Sonos is not music the surfaces can say
-/// anything about: no title, no art, nothing to skip. Off, the followed
-/// room reads as idle while one plays and the screensaver keeps its
-/// place; on, the card and the view name the input, for the volume.
-const sendspinSonosInputs = SettingDef<bool>(
-  key: 'sendspin.sonos_inputs',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Show TV and line-in',
-  description:
-      'Show activity in the media player when eARC or line-in inputs are '
-      'active.',
   category: 'Sendspin',
   subpage: 'Sonos',
   section: 'Sonos',
@@ -11709,23 +11800,6 @@ const sendspinMaToken = SettingDef<String>(
   // screen and keeps the token out of a configuration export unless the
   // export was explicitly asked to carry secrets.
   secret: true,
-);
-
-/// The Music Assistant follower's side of [sendspinSonosInputs]: Music
-/// Assistant names a Sonos or WiiM input as the player's active source,
-/// such as `tv`, `hdmi` or `line_in`, with the input's name for a title. Off, the followed room
-/// reads as idle while one plays, as it does on the Sonos source.
-const sendspinMaInputs = SettingDef<bool>(
-  key: 'sendspin.ma_inputs',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Show TV and line-in',
-  description:
-      'Show activity in the media player when eARC or line-in inputs are '
-      'active.',
-  category: 'Sendspin',
-  subpage: 'Music Assistant',
-  section: 'Music Assistant',
 );
 
 /// The name the local player last registered with in Music Assistant —
@@ -16806,7 +16880,8 @@ const ledSettings = <SettingDef<Object>>[
 /// dashboards look and sound. Default is the Kiosk Satellite look. Glass
 /// gives the cards the look of the Weather Mood screensaver's glass chips
 /// over a gradient of its own. Notebook draws them by hand in ink on a
-/// ruled page, in a handwriting face. Skins plugins bring join the list
+/// ruled page, in a handwriting face. Wood cuts them from a sheet of wood
+/// and lays them on a wooden page. Skins plugins bring join the list
 /// later. The key keeps its first name, theme.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
@@ -16817,11 +16892,12 @@ const nativeDashboardsTheme = SettingDef<String>(
   category: 'Native Dashboards',
   section: 'Skin',
   subpage: 'User Interface',
-  options: ['default', 'glass', 'notebook'],
+  options: ['default', 'glass', 'notebook', 'wood'],
   optionLabels: {
     'default': 'Default',
     'glass': 'Glass',
     'notebook': 'Notebook',
+    'wood': 'Wood',
   },
 );
 
@@ -17619,14 +17695,22 @@ const List<SettingDef<Object>> allSettings = [
   voiceCompanionOf,
   voiceCompanionInvite,
   voiceCompanionScreens,
-  // The Timers page, in its groups' order: the untitled card, Shared
-  // timers, When a timer ends, Text to Speech, Pills.
+  // The Timers page, top to bottom: the untitled card with the switch,
+  // the view's scale, the menu link and Show timers as, the timers
+  // themselves (placed by the page), then the pages one after another:
+  // the one of the choice picked in Show timers as (Full screen view or
+  // Pills, none with Audio only), Shared timers and When a timer ends.
   timersEnabled,
+  timersViewScale,
+  timersMenu,
+  timersDisplay,
   timersShowOnStart,
   timersShowBeforeEnd,
   timersPauseScreensaver,
-  timersViewScale,
-  timersMenu,
+  voiceTimerNameInPill,
+  voiceTimerPillScale,
+  voiceTimerAlertPill,
+  voiceTimerNameOnAlert,
   voiceTimersShare,
   voiceTimersShareWith,
   voiceTimersReceive,
@@ -17641,11 +17725,6 @@ const List<SettingDef<Object>> allSettings = [
   timersTtsEngine,
   timersTtsLanguage,
   timersTtsVoice,
-  voiceTimerPills,
-  voiceTimerNameInPill,
-  voiceTimerPillScale,
-  voiceTimerAlertPill,
-  voiceTimerNameOnAlert,
   haUrl,
   haToken,
   haAutoLogin,
@@ -17703,6 +17782,8 @@ const List<SettingDef<Object>> allSettings = [
   sendspinEsphomeEntities,
   sendspinVolumeKeys,
   sendspinVolumeKeyStep,
+  sendspinShowInputs,
+  sendspinShowBluetooth,
   sendspinPlayerName,
   sendspinHandoff,
   sendspinEnabled,
@@ -17719,14 +17800,12 @@ const List<SettingDef<Object>> allSettings = [
   airplayTakeover,
   sendspinMaUrl,
   sendspinMaToken,
-  sendspinMaInputs,
   sendspinMaShortcut,
   sendspinMaOpenFullscreen,
   sendspinMaAutoClose,
   sendspinMaHideClose,
   sendspinMaZoom,
   sendspinSonosGroupVolume,
-  sendspinSonosInputs,
   librarySource,
   libraryNowPlayingButton,
   libraryIdleCloseMinutes,

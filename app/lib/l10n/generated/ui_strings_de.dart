@@ -11034,6 +11034,13 @@ class UiStringsDe extends UiStrings {
       'Der Player dieser Quelle, der angezeigt und gesteuert werden soll.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Bluetooth-Eingang anzeigen';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Zeigt Aktivitäten im Medienplayer an, wenn der Bluetooth-Eingang aktiv ist.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Lautstärke während Sprachinteraktionen reduzieren';
 
@@ -13520,6 +13527,70 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Holz';
+
+  @override
+  String get nativeDashboardsColorRules => 'Farben nach Status';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'Angezeigt wird die erste Farbe, deren Bedingungen erfüllt sind.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'Die Entität der Karte';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Jede Entität der Karte';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'Die Timer dieses Kiosks, mit Schnellstart';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Schnelltimer';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Timer-Eingabe';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Ziffernblock';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count Min.';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count Std.';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Bestätigung anfordern';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Frage';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Wirklich fortfahren?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Dashboard-Einstellungen';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Zu einer Ansicht zurückkehren';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Bei Inaktivität zurückkehren';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Kehrt nach einer bestimmten Zeit ohne Aktivität zur gewählten Ansicht zurück.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Zurückkehren nach';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptive Helligkeit';
@@ -18533,11 +18604,31 @@ class UiStringsDe extends UiStrings {
   String get voiceTesterPlayRecent => 'Letzte 10 Sekunden abspielen';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => 'Timer als Anzeigen einblenden';
+  String get settingTimersDisplayTitle => 'Timer anzeigen als';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Timer schweben über dem Bildschirm, statt die Vollbildansicht zu öffnen.';
+  String get settingTimersDisplayDescription =>
+      'Wie Timer auf dem Bildschirm angezeigt werden. Mit Nur Audio klingeln sie und nichts wird angezeigt.';
+
+  @override
+  String get timersDisplayFullScreen => 'Vollbildansicht';
+
+  @override
+  String get timersDisplayAudioOnly => 'Nur Audio';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Wann sich die Timer-Ansicht öffnet, Bildschirmschoner';
+
+  @override
+  String get timersPagePillsHint => 'Timer-Name, Größe, abgelaufene Timer';
+
+  @override
+  String get timersPageSharedHint =>
+      'Timer auf anderen Kiosks, von ihnen geteilte Timer';
+
+  @override
+  String get timersPageEndsHint => 'Ton, Stummschalten und Schließen, Ansage';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'Timer-Namen anzeigen';

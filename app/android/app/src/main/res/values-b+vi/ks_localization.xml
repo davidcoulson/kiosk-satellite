@@ -3,7 +3,7 @@
 <resources>
     <string name="ks_service_title" formatted="false">"Dịch vụ Kiosk Satellite"</string>
     <string name="ks_service_channel_help" formatted="false">"Hiển thị khi Dịch vụ Kiosk Satellite giữ cho ứng dụng chạy lúc tắt màn hình hoặc ở phía sau ứng dụng khác."</string>
-    <string name="ui_guard_description" formatted="false">"Đóng ngăn thông báo và màn hình ứng dụng gần đây bất cứ khi nào chúng mở ra trong lúc Chế độ kiosk hoặc Chế độ khóa chặt đang bảo vệ màn hình. Kiosk Satellite không đọc bất kỳ nội dung nào trên màn hình."</string>
+    <string name="ui_guard_description" formatted="false">"Closes the notification shade and the recents screen whenever they open while Kiosk Mode or Lockdown Mode is protecting the screen. Kiosk Satellite reads screen content only to answer a vendor power dialog named in its settings."</string>
     <string name="ks_service_listening" formatted="false">"đang lắng nghe từ đánh thức"</string>
     <string name="ks_service_rtsp_audio" formatted="false">"đã bật âm thanh micrô RTSP"</string>
     <string name="ks_service_esphome" formatted="false">"đang chạy máy chủ ESPHome"</string>

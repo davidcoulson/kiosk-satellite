@@ -19,6 +19,7 @@ import 'native_dashboard/dashboard_editor.dart' show kioskActionField;
 import 'native_dashboard/dashboard_preview.dart';
 import 'native_dashboard/native_dashboard_overlay.dart';
 import 'plugin_list_setting.dart' show PluginActionField;
+import 'native_dashboard/confirm_dialog.dart';
 import 'native_dashboard/more_info.dart';
 import 'native_dashboard/native_popup.dart';
 import 'native_dashboard/popup_card.dart';
@@ -338,6 +339,13 @@ class _KioskScreenState extends State<KioskScreen>
     // so back first takes it out, as Back does in a browser. Anything else
     // would act on what cannot be seen (issue #1461).
     if (c.browser.exitPageFullscreen('back')) return;
+    // A question a native dashboard's action asks is on top of it all:
+    // back leaves it unanswered.
+    if (!c.screensaver.isActive &&
+        c.nativeDashboards.confirmation.value != null) {
+      c.nativeDashboards.answerConfirmation(false);
+      return;
+    }
     // The answer popup closes first, then the more info dialog, then the
     // dashboard.
     if (c.nativeDashboards.popup.value != null) {
@@ -2387,6 +2395,20 @@ class _KioskScreenState extends State<KioskScreen>
                       child: DashboardUiScale(
                         manager: c.nativeDashboards,
                         child: NativeMoreInfoLayer(manager: c.nativeDashboards),
+                      ),
+                    ),
+                    // The question an action with `confirmation` asks, over
+                    // the popup or the more info dialog it was run from.
+                    _HiddenUnder(
+                      listenable: _dashboardCover,
+                      hidden: () =>
+                          _pagesHidden() ||
+                          screensaverHidesDashboard(
+                            c.screensaver.activeView.value,
+                          ),
+                      child: DashboardUiScale(
+                        manager: c.nativeDashboards,
+                        child: NativeConfirmLayer(manager: c.nativeDashboards),
                       ),
                     ),
                     // Under Compass, a page opened by a link, open_url or

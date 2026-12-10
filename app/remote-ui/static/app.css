@@ -909,7 +909,21 @@
     outline-offset: 3px; }
   .color-preview { height: 64px; border-radius: var(--radius-sm);
     border: 1px solid var(--outline); display: grid; place-items: center;
-    font-size: 14px; font-variant-numeric: tabular-nums; }
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 14px; font-variant-numeric: tabular-nums; cursor: text; }
+  /* The field a click on the preview puts in place of its values, to type
+     a color in: the control box, 40 high so the color shows around it.
+     The preview's one column is as wide as the preview, so the field's
+     max-width holds on a phone. */
+  .color-entry { box-sizing: border-box; width: 240px;
+    max-width: calc(100% - 24px); height: 40px; padding: 0 12px;
+    border-radius: var(--radius-sm); background: var(--surface-2);
+    border: 1px solid var(--border); text-align: center; font-size: 15px;
+    color: var(--text); font-variant-numeric: tabular-nums; }
+  .color-entry:focus { outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 .5px var(--primary); }
+  .color-entry.error, .color-entry.error:focus { border-color: var(--error);
+    box-shadow: 0 0 0 .5px var(--error); }
   .color-channels { display: flex; flex-direction: column; gap: 8px;
     margin: 16px 0; }
   .color-channel { display: flex; align-items: center; gap: 12px; }
@@ -2349,13 +2363,19 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nde-text-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; }
 .nde-text-btn svg { width: 20px; height: 20px; }
 .nde-menu-btn svg:last-child { width: 18px; height: 18px; margin-left: -2px; opacity: .7; }
-.nde-menu { z-index: 1000; }
+.nde-menu { z-index: 1000; overflow-y: auto; }
 .nde-menu-item { display: flex; align-items: center; gap: 12px; height: 44px; }
 .nde-menu-item svg { width: 20px; height: 20px; fill: currentColor; color: var(--muted); flex: none; }
-.nde-labeled { display: inline-flex; align-items: center; height: 38px; padding-left: 12px; border-radius: 10px; background: var(--surface-2); cursor: pointer; }
-.nde-labeled-name { font-size: 13px; color: var(--muted); white-space: nowrap; }
-.nde-labeled-name::after { content: ':'; }
-.nde-labeled select.field.nde-select { background-color: transparent; border-color: transparent; padding-left: 6px; font-weight: 500; }
+/* A choice shown as its icon and its name, with a list under it. */
+.nde-chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.nde-chip svg { width: 20px; height: 20px; flex: none; fill: currentColor; color: var(--muted); }
+.nde-chip svg:last-child { width: 18px; height: 18px; opacity: .7; }
+/* The check's column sets the names in from the left edge: the room after
+   a choice's detail matches it. */
+.nde-pick { padding-right: 28px; }
+.nde-pick svg { visibility: hidden; }
+.nde-pick.picked svg { visibility: visible; color: var(--primary); }
+.nde-pick-detail { margin-left: auto; padding-left: 20px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nde-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--primary); border-right-color: transparent; visibility: hidden; animation: nde-spin .8s linear infinite; }
 .nde.loading .nde-spinner { visibility: visible; }
 @keyframes nde-spin { to { transform: rotate(360deg); } }

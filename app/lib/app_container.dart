@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skin_material.dart';
+import 'ui/native_dashboard/wood_material.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -67,6 +68,7 @@ import 'managers/calendar/calendar_manager.dart';
 import 'managers/camera/kiosk_cameras.dart';
 import 'managers/native_dashboards/dashboard_media.dart';
 import 'managers/native_dashboards/floor_plan.dart' show dashboardImageName;
+import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
 import 'managers/analytics/analytics_manager.dart';
@@ -330,7 +332,13 @@ class AppContainer {
     );
     companion = CompanionManager(bus, commands, log, settings, voice);
     alarms = AlarmManager(bus, commands, log, settings)
-      ..screensaverModeOverride = () => screensaver.modeOverride.value;
+      ..screensaverModeOverride = (() => screensaver.modeOverride.value)
+      ..screensaverTakesAlarms = plugins.screensaverAlarms;
+    // A plugin screensaver showing an alarm that goes away hands the alarm
+    // back to its own view.
+    plugins.screensavers.addListener(
+      () => unawaited(alarms.screensaversChanged()),
+    );
     calendar = CalendarManager(bus, commands, log, settings);
     nativeDashboards =
         NativeDashboardManager(
@@ -343,6 +351,7 @@ class AppContainer {
           )
           ..runKioskAction = gestures.runGestureAction
           ..media = kioskMedia
+          ..timers = _KioskDashboardTimers(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
@@ -1163,6 +1172,15 @@ class AppContainer {
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
     nativeDashboards.setHomeLink(settings.get(startUrl));
+    // A dashboard that goes back to a view when idle stays where it is in
+    // Hold mode, and under a Now Playing whose After dismissing is Last
+    // view.
+    nativeDashboards.viewHeld = () => settings.get(haHoldMode);
+    nativeDashboards.keepsViewUnderNowPlaying = () =>
+        settings.get(sendspinFullscreenReturn) == 'last';
+    bus.on<SettingChanged>().listen((e) {
+      if (e.key == haHoldMode.key) nativeDashboards.idleReturnMoved();
+    });
     // A start dashboard that is gone gives way to Home Assistant's default
     // dashboard, the page a native start URL keeps under it.
     nativeDashboards.onHomeGone = () async {
@@ -1410,6 +1428,7 @@ class AppContainer {
         // Only the skin worn keeps its images and baked cards in memory.
         forgetSkinImages();
         SkinMaterialPainter.forgetBakes();
+        woodBoards.forget();
       }
       if (e.key.startsWith('dashboards.background')) {
         _followDashboardBackground();
@@ -1566,6 +1585,37 @@ class _KioskCameras implements KioskCameras {
 
   @override
   bool get allowH265 => c.settings.get(cameraAllowH265);
+}
+
+class _KioskDashboardTimers implements DashboardTimers {
+  _KioskDashboardTimers(this.c);
+
+  final AppContainer c;
+
+  @override
+  ValueListenable<List<VoiceTimer>> get running => c.voiceTimers.timers;
+
+  @override
+  ValueListenable<List<VoiceTimer>> get finished => c.voiceTimers.alerts;
+
+  @override
+  bool get enabled => c.voiceTimers.enabled;
+
+  @override
+  bool get canStart => c.voiceTimers.canStart;
+
+  @override
+  bool canEdit(VoiceTimer timer) => c.voiceTimers.canEdit(timer);
+
+  @override
+  Future<String?> start(int seconds) => c.voiceTimers.start(seconds: seconds);
+
+  @override
+  void control(String id, String action) => c.voiceTimers.control(id, action);
+
+  @override
+  void setRemaining(String id, int seconds) =>
+      c.voiceTimers.setRemaining(id, seconds);
 }
 
 class _KioskDashboardMedia implements DashboardMedia {

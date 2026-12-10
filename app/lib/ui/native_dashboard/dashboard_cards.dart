@@ -39,6 +39,8 @@ import 'music_dial_card.dart';
 import 'skin_material.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
+import 'timers_card.dart';
+import 'wood_material.dart';
 
 /// What a card needs from around it.
 class CardScope {
@@ -123,6 +125,20 @@ class CardScope {
   /// video and nothing that runs.
   final bool preview;
 
+  /// The colors [card]'s color rules give the row about [entity] now, on a
+  /// card whose rules color its rows. None on another card.
+  RuledColors rowColors(
+    BuildContext context,
+    DashboardCard card,
+    String? entity,
+  ) => card.rulesColorRows && card.colorRules.isNotEmpty
+      ? ruledColors(
+          card.colorRules,
+          entity,
+          manager.visibilityInputs(MediaQuery.sizeOf(context).width),
+        )
+      : const (color: null, background: null);
+
   /// The haptics and the theme's sound for a touch, as Settings > Native
   /// Dashboards asks.
   void feedback(TouchFeedback kind) =>
@@ -179,12 +195,18 @@ class DashboardCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its color rules pick its colors first, as what they read changes.
+    if (card.ruled == null && card.colorRules.isNotEmpty) {
+      return _ColorRuled(card: card, scope: scope);
+    }
     // A card of its own background color draws on a theme made for it.
     final color = scope.theme.namedColor(card.config['background_color']);
+    final view = _byType(
+      color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
+    );
     return RepaintBoundary(
-      child: _byType(
-        color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
-      ),
+      // A Wood card is cut from its own place on the sheet.
+      child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
     );
   }
 
@@ -206,8 +228,10 @@ class DashboardCardView extends StatelessWidget {
     if (isPluginCardType(card.type)) {
       final plugin = dashboardPluginCards[card.type];
       if (plugin != null) {
+        // In its own popup the card draws its popup template.
+        final popup = card.config[pluginPopupKey] == true ? plugin.popup : null;
         return TemplateCardView(
-          template: plugin.template,
+          template: popup?.template ?? plugin.template,
           card: card,
           scope: scope,
           asset: plugin.asset,
@@ -250,6 +274,7 @@ class DashboardCardView extends StatelessWidget {
     'badges' => BadgesCard(card: card, scope: scope, plain: this.scope.theme),
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
+    'timers' => TimersCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'floor-plan' => FloorPlanCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
@@ -264,6 +289,59 @@ class DashboardCardView extends StatelessWidget {
       ),
     ),
   };
+}
+
+/// A card with color rules: drawn wearing the colors they give now, and
+/// again when what they read changes. A card whose rules color its rows is
+/// drawn as it is, and each row asks [CardScope.rowColors].
+class _ColorRuled extends StatefulWidget {
+  const _ColorRuled({required this.card, required this.scope});
+
+  final DashboardCard card;
+  final CardScope scope;
+
+  @override
+  State<_ColorRuled> createState() => _ColorRuledState();
+}
+
+class _ColorRuledState extends State<_ColorRuled> {
+  late Listenable _changes = widget.scope.manager.colorRuleChanges(widget.card);
+
+  /// The card wearing the colors it was last given, kept while they stay
+  /// the same so what it holds is not made again.
+  DashboardCard? _worn;
+
+  @override
+  void didUpdateWidget(_ColorRuled old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.card, widget.card) ||
+        !identical(old.scope.manager, widget.scope.manager)) {
+      _changes = widget.scope.manager.colorRuleChanges(widget.card);
+      _worn = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final card = widget.card, scope = widget.scope;
+    final width = MediaQuery.sizeOf(context).width;
+    return ListenableBuilder(
+      listenable: _changes,
+      builder: (context, _) {
+        final colors = card.rulesColorRows
+            ? const (color: null, background: null)
+            : ruledColors(
+                card.colorRules,
+                card.entity,
+                scope.manager.visibilityInputs(width),
+              );
+        final worn = _worn?.ruled == colors
+            ? _worn!
+            : _worn = card.withRuled(colors);
+        return DashboardCardView(card: worn, scope: scope);
+      },
+    );
+  }
 }
 
 /// The card's box: the theme's surface, hairline and corners.
@@ -311,6 +389,16 @@ class CardShell extends StatelessWidget {
         radius: BorderRadius.circular(scope.metrics.radius),
         tint: scope.theme.card,
         fallback: scope.theme.cardDecoration(scope.metrics.radius),
+        child: child,
+      );
+    }
+    // Wood cards are panels cut from one sheet, and a card's own color
+    // stains its panel.
+    if (scope.theme.wood) {
+      return WoodBody(
+        dark: !scope.theme.daylight,
+        radius: BorderRadius.circular(scope.metrics.radius),
+        stain: scope.theme.ownFill,
         child: child,
       );
     }
@@ -539,6 +627,12 @@ Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   return switch (defaultTapKind(card.type, entity)) {
     null => null,
     'more-info' => const {'action': 'more-info'},
+    // Its plugin's popup, with the card's settings. The card drawn in
+    // that popup has none to open.
+    'popup' =>
+      card.config[pluginPopupKey] == true
+          ? null
+          : {'action': 'popup', 'card': card.config},
     // A script or scene runs and a button is pressed through the toggle.
     _ => const {'action': 'toggle'},
   };
@@ -666,7 +760,8 @@ class _TileCard extends StatelessWidget {
           s?.icon ??
           domainIcon(s, fallbackDomain: card.entity?.split('.').first),
       color: color,
-      active: active,
+      // A color rule's color shows whatever the state.
+      active: active || card.holdsColor,
     );
     // Show entity picture: a person's photo in place of the icon, as Home
     // Assistant's tile, unless the card has an icon of its own.
@@ -1356,6 +1451,9 @@ class _EntitiesCard extends StatelessWidget {
                                         card.config,
                                         row,
                                         s,
+                                        ruled: scope
+                                            .rowColors(context, card, id)
+                                            .color,
                                       ),
                                       fallback: Icons.circle_outlined,
                                     ),
@@ -1367,7 +1465,15 @@ class _EntitiesCard extends StatelessWidget {
                                         s?.icon ??
                                         domainIcon(s),
                                     size: 24,
-                                    color: rowIconColor(t, card.config, row, s),
+                                    color: rowIconColor(
+                                      t,
+                                      card.config,
+                                      row,
+                                      s,
+                                      ruled: scope
+                                          .rowColors(context, card, id)
+                                          .color,
+                                    ),
                                     fallback: Icons.circle_outlined,
                                   ),
                                 SizedBox(width: m.inset - 2),
@@ -1569,6 +1675,34 @@ class _SwitchPainter extends CustomPainter {
       canvas.drawCircle(knob, 5.5, ink);
       return;
     }
+    if (t.wood) {
+      // Wood: a groove cut into the panel, inlaid in the entity's color
+      // when on, with an ivory knob that slides in it.
+      final ctl = t.controls;
+      final track = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: c, width: 38, height: 18),
+        const Radius.circular(9),
+      );
+      canvas.drawRRect(
+        track,
+        Paint()..color = Color.lerp(ctl.track, ctl.onFill(accent), at)!,
+      );
+      canvas.drawRRect(
+        track.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = ctl.rim ?? t.cardBorder,
+      );
+      final knob = Offset(c.dx - 10 + 20 * at, c.dy);
+      canvas.drawCircle(
+        knob.translate(0, 1),
+        7,
+        Paint()..color = Colors.black.withValues(alpha: .3),
+      );
+      canvas.drawCircle(knob, 7, Paint()..color = ctl.knob(accent));
+      return;
+    }
     // Home Assistant's slim switch, frosted on Glass.
     final off = t.glass
         ? Colors.white.withValues(alpha: .28)
@@ -1670,7 +1804,13 @@ class _SkinMenu extends StatelessWidget {
     final t = scope.theme;
     final screen = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
-    final radius = BorderRadius.circular(t.sketch ? 6 : 16);
+    final radius = BorderRadius.circular(
+      t.sketch
+          ? 6
+          : t.wood
+          ? 12
+          : 16,
+    );
     // Glass in the cards' own tint, as the list opens from one. Other
     // skins in the dialog's color, always solid: a Notebook card has no
     // fill of its own, and the list covers what is under it.
@@ -1746,8 +1886,9 @@ class _SkinMenu extends StatelessWidget {
     );
     Widget panel = Material(
       // On glass the pane under it carries the color and the rim.
-      color: t.glass ? Colors.transparent : panelColor,
-      elevation: t.glass || t.sketch ? 0 : 8,
+      // On wood the panel under it is the surface, with its own shadow.
+      color: t.glass || t.wood ? Colors.transparent : panelColor,
+      elevation: t.glass || t.sketch || t.wood ? 0 : 8,
       shadowColor: Colors.black45,
       shape: RoundedRectangleBorder(borderRadius: radius),
       clipBehavior: Clip.antiAlias,
@@ -1770,6 +1911,14 @@ class _SkinMenu extends StatelessWidget {
     if (t.sketch) {
       panel = CustomPaint(
         foregroundPainter: SketchBoxPainter(color: t.cardBorder, width: 1.8),
+        child: panel,
+      );
+    }
+    if (t.wood) {
+      panel = WoodBody(
+        dark: !t.daylight,
+        radius: radius,
+        raised: 2,
         child: panel,
       );
     }

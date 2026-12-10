@@ -9,6 +9,7 @@
 library;
 
 import 'dashboard_conditions.dart';
+import 'plugin_cards.dart';
 
 /// The schema this app writes and reads. A newer schema is refused rather
 /// than half drawn.
@@ -37,6 +38,7 @@ const nativeCardTypes = {
   'badges',
   'clock',
   'mini-media-player',
+  'timers',
   'markdown',
   'template',
   'media-control',
@@ -54,6 +56,13 @@ const nativeCardTypes = {
 };
 
 final dashboardPathPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
+
+/// How long a dashboard waits before it goes back to the view its
+/// `idle_return` names: the seconds a new one starts with, the least and
+/// the most.
+const idleReturnSeconds = 120;
+const idleReturnLeast = 10;
+const idleReturnMost = 86400;
 
 class NativeDashboard {
   NativeDashboard._(this.raw, this.views, this.docks);
@@ -177,6 +186,24 @@ class NativeDashboard {
   DashboardView view(String? path) =>
       views.firstWhere((v) => v.path == path, orElse: () => views.first);
 
+  /// The view the dashboard goes back to when no one uses it and after how
+  /// many seconds, from its `idle_return` (`view` and `seconds`). Null
+  /// when it has none or the view it names is not one of its views, and
+  /// the dashboard then stays on the view it is on.
+  ({String view, int seconds})? get idleReturn {
+    final raw = this.raw['idle_return'];
+    if (raw is! Map) return null;
+    final view = _string(raw['view']);
+    if (view == null || !views.any((v) => v.path == view)) return null;
+    final seconds = raw['seconds'];
+    return (
+      view: view,
+      seconds: seconds is num && seconds.isFinite
+          ? seconds.round().clamp(idleReturnLeast, idleReturnMost)
+          : idleReturnSeconds,
+    );
+  }
+
   Map<String, Object?> toJson() => raw;
 }
 
@@ -293,7 +320,8 @@ const dockEdges = ['left', 'right', 'top', 'bottom'];
 
 /// A band of cards along one edge of the screen that stays in place on
 /// every view of its dashboard: its `edge`, its `size` across the edge in
-/// logical pixels and its `cards`, side by side along the edge.
+/// logical pixels, its `cards`, side by side along the edge, and its
+/// `alignment`, where they stand when they leave room.
 class DashboardDock {
   DashboardDock._(this.raw, this.id, this.cards);
 
@@ -328,6 +356,15 @@ class DashboardDock {
   double? get size => switch (raw['size']) {
     final num v when v > 0 => v.toDouble(),
     _ => null,
+  };
+
+  /// Where its cards stand along it when they leave room: `start` (the
+  /// left of a bar, the top of a rail), `center` or `end`. At the start
+  /// unless it says otherwise.
+  String get alignment => switch (raw['alignment']) {
+    'center' => 'center',
+    'end' => 'end',
+    _ => 'start',
   };
 }
 
@@ -376,7 +413,7 @@ class DashboardSection {
 }
 
 class DashboardCard {
-  DashboardCard._(this.config, this.id);
+  DashboardCard._(this.config, this.id, {this.ruled});
 
   factory DashboardCard.fromJson(
     Map<String, Object?> json,
@@ -388,6 +425,41 @@ class DashboardCard {
 
   final Map<String, Object?> config;
   final String id;
+
+  /// The colors the card's color rules give it now, once they were
+  /// checked: [withRuled] made this card. Null on a card as it is stored.
+  final RuledColors? ruled;
+
+  /// The card's `color_rules`: the colors it wears while their conditions
+  /// are met, in place of its own.
+  late final List<Map<String, Object?>> colorRules = colorRulesOf(
+    config['color_rules'],
+  );
+
+  /// Whether the color rules are about each entity of the card's list, as
+  /// on an Entities, a Glance or a Badges card, and color its rows. On
+  /// another card they are about its own entity and color the card.
+  bool get rulesColorRows => rowRuledCardTypes.contains(type);
+
+  /// This card with its color rules checked: wearing [colors] as its
+  /// `color` and `background_color` where they give one. A card whose
+  /// rules color its rows keeps its own.
+  DashboardCard withRuled(RuledColors colors) => DashboardCard._(
+    rulesColorRows
+        ? config
+        : Map.unmodifiable({
+            ...config,
+            'color': ?colors.color,
+            'background_color': ?colors.background,
+          }),
+    id,
+    ruled: colors,
+  );
+
+  /// Whether the card's icon color comes from a color rule, so it shows
+  /// whatever the entity's state: a rule that turns a closed window green
+  /// shows the green while the window is closed.
+  bool get holdsColor => !rulesColorRows && ruled?.color != null;
 
   String get type => _string(config['type']) ?? 'tile';
 
@@ -472,8 +544,15 @@ class DashboardCard {
     final rows = options is Map ? options['rows'] : null;
     if (rows == 'auto') return true;
     if (rows is int) return false;
-    return contentHeightTypes.contains(type);
+    return fitsContent(type);
   }
+
+  /// Whether a card of [type] can be as tall as its content: one of
+  /// [contentHeightTypes], or a plugin's card whose manifest sets its
+  /// rows to `auto`.
+  static bool fitsContent(String type) =>
+      contentHeightTypes.contains(type) ||
+      (dashboardPluginCards[type]?.autoRows ?? false);
 
   /// The card types sized to their content unless they set their rows.
   static const contentHeightTypes = {
@@ -496,6 +575,7 @@ class DashboardCard {
     'entities',
     'clock',
     'mini-media-player',
+    'timers',
     'markdown',
   };
 
@@ -552,6 +632,9 @@ class DashboardCard {
     'clock' => (6, 2),
     // The kiosk's player across the section.
     'mini-media-player' => (12, 3),
+    // The kiosk's timers across the section, as tall as the timers it
+    // lists.
+    'timers' => (12, 2),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
@@ -666,10 +749,48 @@ class DashboardCard {
     if (config['sub_button'] case final List list)
       for (final b in list)
         if (b is Map && b['entity'] is String) b['entity'] as String,
+    // What its color rules read besides its own entity.
+    for (final rule in colorRules) ...conditionEntities(rule['conditions']),
   };
 }
 
 String? _string(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+/// Whether a badge of a Badges card shows its state: its own `show_state`,
+/// else the card's, on unless turned off.
+bool badgeShowsState(
+  Map<String, Object?> card, [
+  Map<String, Object?> badge = const {},
+]) => switch (badge['show_state']) {
+  final bool own => own,
+  _ => card['show_state'] != false,
+};
+
+/// Whether a badge of a Badges card shows its name: its own `show_name`,
+/// else the card's. While neither is set, the name shows in the place of
+/// a hidden state, as badges saved before `show_name: false` was read
+/// were drawn.
+bool badgeShowsName(
+  Map<String, Object?> card, [
+  Map<String, Object?> badge = const {},
+]) => switch ((badge['show_name'], card['show_name'])) {
+  (final bool own, _) => own,
+  (_, final bool all) => all,
+  _ => !badgeShowsState(card, badge),
+};
+
+/// Whether a badge of a Badges card shows its icon or picture: its own
+/// `show_icon`, else the card's, on unless turned off.
+bool badgeShowsIcon(
+  Map<String, Object?> card, [
+  Map<String, Object?> badge = const {},
+]) => switch (badge['show_icon']) {
+  final bool own => own,
+  _ => card['show_icon'] != false,
+};
+
+/// The card types whose color rules color each entity of their list.
+const rowRuledCardTypes = {'entities', 'glance', 'badges'};
 
 /// The card types that hold cards of their own under `cards`.
 const holderCardTypes = {
@@ -697,6 +818,8 @@ bool fitsInside(String holder, String type) => switch (holder) {
 String? defaultTapKind(String type, String? entity) {
   // A badge opens its entity's more info, as in Home Assistant.
   if (type == 'badges') return 'more-info';
+  // A plugin's card with a popup of its own opens it.
+  if (dashboardPluginCards[type]?.popup != null) return 'popup';
   if (type == 'picture' || entity == null || entity.isEmpty) return null;
   // A Calendar and a Shopping list are touched row by row, and a Music
   // player by its own buttons.

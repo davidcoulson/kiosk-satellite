@@ -20,12 +20,13 @@ class PluginCardSetting {
     this.min,
     this.max,
     this.step = 1,
+    this.list,
   });
 
   final String key;
 
   /// `text`, `number`, `switch`, `entity`, `entities`, `select`, `color`,
-  /// `icon` or `template`.
+  /// `icon`, `template` or `list`.
   final String type;
   final String name;
   final Object? defaultValue;
@@ -39,6 +40,31 @@ class PluginCardSetting {
   final int? min;
   final int? max;
   final int step;
+
+  /// A `list` setting as the list editors take it, the same as a plugin's
+  /// own list setting: its `fields`, `row`, `addTitle`, `maxItems`,
+  /// `minItems` and `duplicate`, with the setting's name as its `title`.
+  final Map<String, Object?>? list;
+
+  /// [rows] as a `list` setting keeps them on the card: maps holding only
+  /// its fields' keys, no more of them than `maxItems`. Null when empty.
+  List<Map<String, Object?>>? cleanRows(Object? rows) {
+    final spec = list;
+    if (spec == null || rows is! List) return null;
+    final keys = {
+      for (final f in (spec['fields'] as List? ?? const []))
+        if (f is Map) '${f['key']}',
+    };
+    final most = spec['maxItems'] is int ? spec['maxItems'] as int : 32;
+    final out = [
+      for (final row in rows.whereType<Map>().take(most))
+        {
+          for (final e in row.entries)
+            if (keys.contains(e.key)) '${e.key}': e.value,
+        },
+    ];
+    return out.isEmpty ? null : out;
+  }
 
   static PluginCardSetting? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -60,6 +86,22 @@ class PluginCardSetting {
       min: whole(json['min']),
       max: whole(json['max']),
       step: whole(json['step']) ?? 1,
+      list: type == 'list' && json['fields'] is List
+          ? {
+              'key': key,
+              'type': 'list',
+              'title': name,
+              for (final k in const [
+                'fields',
+                'row',
+                'addTitle',
+                'maxItems',
+                'minItems',
+                'duplicate',
+              ])
+                if (json[k] != null) k: json[k],
+            }
+          : null,
     );
   }
 }
@@ -77,8 +119,10 @@ class PluginCard {
     this.group = 'information',
     this.columns,
     this.rows,
+    this.autoRows = false,
     this.settings = const [],
     this.asset,
+    this.popup,
   });
 
   /// `plugin:<plugin id>/<key>`, the card's `type` on a dashboard.
@@ -96,10 +140,18 @@ class PluginCard {
   /// Its size on a section's 12 column grid when added.
   final int? columns;
   final int? rows;
+
+  /// Its manifest sets `rows` to `auto`: the card is as tall as what its
+  /// template draws, unless a dashboard gives it rows.
+  final bool autoRows;
   final List<PluginCardSetting> settings;
 
   /// The registry key of an image under the plugin's assets.
   final String Function(String name)? asset;
+
+  /// The card's own popup, opened by the `popup` action: a second template
+  /// drawn in a sheet with the card's settings. Null when it brings none.
+  final PluginCardPopup? popup;
 
   /// The card's settings with each one it leaves out at its default.
   Map<String, Object?> withDefaults(Map<String, Object?> config) => {
@@ -124,6 +176,7 @@ class PluginCard {
     Object? json,
     Map<String, Object?> template, {
     String Function(String name)? asset,
+    Map<String, Object?>? popupTemplate,
   }) {
     if (json is! Map || json['key'] is! String || json['name'] is! String) {
       return null;
@@ -143,14 +196,47 @@ class PluginCard {
       template: template,
       columns: part('columns'),
       rows: part('rows'),
+      autoRows: size is Map && size['rows'] == 'auto',
       settings: [
         for (final s in (json['settings'] as List? ?? const []))
           ?PluginCardSetting.fromJson(s),
       ],
       asset: asset,
+      popup: popupTemplate == null
+          ? null
+          : PluginCardPopup(
+              template: popupTemplate,
+              name: switch (json['popup']) {
+                {'name': final String n} when n.trim().isNotEmpty => n,
+                _ => json['name'] as String,
+              },
+              icon: switch (json['popup']) {
+                {'icon': final String i} => i,
+                _ => json['icon'] as String?,
+              },
+            ),
     );
   }
 }
+
+/// A plugin card's own popup: what its sheet draws and what its header
+/// says.
+@immutable
+class PluginCardPopup {
+  const PluginCardPopup({
+    required this.template,
+    required this.name,
+    this.icon,
+  });
+
+  final Map<String, Object?> template;
+  final String name;
+  final String? icon;
+}
+
+/// The key a card carries while it is drawn in its plugin's popup, set by
+/// the app alone: no setting can be named so.
+const pluginPopupKey = '#popup';
 
 /// The cards the enabled plugins bring, by their type.
 class PluginCardRegistry extends ChangeNotifier {

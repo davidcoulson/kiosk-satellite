@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/locale_dates.dart';
 import '../../l10n/messages.dart';
+import '../../managers/home_assistant/forecast.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
@@ -1062,6 +1063,129 @@ Color temperatureColor(double celsius) {
   return stops.last.$2;
 }
 
+/// A clock's time, in light digits of [size]: with [seconds], they stand
+/// small after the minutes with their tops on the tops of the digits, and
+/// [amPm] under them. Without seconds, AM or PM follows the minutes small.
+class ClockTime extends StatelessWidget {
+  const ClockTime({
+    super.key,
+    required this.time,
+    required this.size,
+    required this.color,
+    this.seconds,
+    this.amPm,
+  });
+
+  final String time;
+  final String? seconds;
+  final String? amPm;
+  final double size;
+  final Color color;
+
+  /// How tall digits stand over the baseline, for a size of 1.
+  static const _digitHeight = .72;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: size,
+      fontWeight: FontWeight.w300,
+      color: color,
+      height: 1,
+      // Digits of one width, so the clock holds still as they change.
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final seconds = this.seconds;
+    if (seconds == null) {
+      return Text.rich(
+        TextSpan(
+          text: time,
+          children: [
+            if (amPm != null)
+              TextSpan(
+                text: ' $amPm',
+                style: TextStyle(fontSize: size * .36),
+              ),
+          ],
+        ),
+        maxLines: 1,
+        style: style,
+      );
+    }
+    final small = size * .42;
+    final secondsStyle = style.copyWith(fontSize: small);
+    final amPmStyle = style.copyWith(
+      fontSize: size * .3,
+      fontWeight: FontWeight.w400,
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    // Measured in the style the text draws in, the inherited font included.
+    final inherited = DefaultTextStyle.of(context).style;
+    double width(String? text, TextStyle style) {
+      if (text == null) return 0;
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: inherited.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(time, maxLines: 1, style: style),
+        SizedBox(width: size * .06),
+        // On the time's baseline, then raised by the difference of the two
+        // digit heights: the tops of the seconds meet the tops of the time.
+        // AM or PM hangs under them and takes no height of the row, which
+        // stays the time's own.
+        Transform.translate(
+          offset: Offset(0, -(size - small) * _digitHeight),
+          // As wide as the widest two digits, or as AM or PM where that is
+          // wider: the clock holds still as the seconds change, also in a
+          // font whose digits differ in width.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: [
+                width(amPm, amPmStyle),
+                for (var d = 0; d < 10; d++) width('$d$d', secondsStyle),
+              ].reduce(math.max),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Text(
+                  seconds,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: secondsStyle,
+                ),
+                if (amPm != null)
+                  Positioned(
+                    left: 0,
+                    top: small + size * .06,
+                    child: Text(
+                      amPm!,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: amPmStyle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A Clock and weather card: the weather now as a big icon beside the
 /// time, then a row for each day ahead with its icon, its low, a bar from
 /// its low to its high on the week's scale and its high, today's marked
@@ -1079,15 +1203,27 @@ class ClockWeatherCard extends StatefulWidget {
 
 class _ClockWeatherCardState extends State<ClockWeatherCard> {
   Timer? _tick;
+  bool _shown = true;
   String? _forecastOf;
   ValueListenable<List<Map>?>? _forecast;
 
   String? get _entity => widget.card.entity;
 
+  /// Seconds after the minutes, on a card that shows its clock.
+  bool get _seconds =>
+      widget.card.config['show_seconds'] == true &&
+      widget.card.config['hide_clock'] != true;
+
   @override
   void initState() {
     super.initState();
     _watch();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shown = TickerMode.valuesOf(context).enabled;
     _scheduleTick();
   }
 
@@ -1095,6 +1231,10 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
   void didUpdateWidget(ClockWeatherCard old) {
     super.didUpdateWidget(old);
     if ((_forecasting ? _entity : null) != _forecastOf) _watch();
+    if (old.card.config['show_seconds'] != widget.card.config['show_seconds'] ||
+        old.card.config['hide_clock'] != widget.card.config['hide_clock']) {
+      _scheduleTick();
+    }
   }
 
   @override
@@ -1117,17 +1257,24 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         : widget.scope.manager.watchForecast(_forecastOf!);
   }
 
-  /// Redraws at each minute's turn, for the clock.
+  /// Redraws at each minute's turn for the clock, or each second while
+  /// it shows seconds. None while the card is out of sight.
   void _scheduleTick() {
+    _tick?.cancel();
+    _tick = null;
+    if (!_shown) return;
     final now = DateTime.now();
-    _tick = Timer(
-      Duration(seconds: 60 - now.second, milliseconds: -now.millisecond + 5),
-      () {
-        if (!mounted) return;
-        setState(() {});
-        _scheduleTick();
-      },
-    );
+    final wait = _seconds
+        ? Duration(milliseconds: 1000 - now.millisecond + 5)
+        : Duration(
+            seconds: 60 - now.second,
+            milliseconds: -now.millisecond + 5,
+          );
+    _tick = Timer(wait, () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleTick();
+    });
   }
 
   @override
@@ -1151,13 +1298,16 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         final nowTemp =
             double.tryParse(sensor == null ? '' : store[sensor]?.state ?? '') ??
             (weather?.attributes['temperature'] as num?)?.toDouble();
+        // A day with a low and no high is the night left of today, from
+        // an integration with a twice daily forecast.
         final days = [
           for (final f in _forecast?.value ?? const <Map>[])
-            if (f['datetime'] is String && f['temperature'] is num)
+            if (f['datetime'] is String &&
+                (f['temperature'] is num || f['templow'] is num))
               (
-                day: DateTime.tryParse(f['datetime'] as String)?.toLocal(),
+                day: forecastDay(f['datetime']),
                 condition: f['condition'] as String?,
-                high: (f['temperature'] as num).toDouble(),
+                high: (f['temperature'] as num?)?.toDouble(),
                 low: (f['templow'] as num?)?.toDouble(),
               ),
         ].where((d) => d.day != null).take(rowsWanted).toList();
@@ -1173,6 +1323,9 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
         final amPm = h24 || config['hide_am_pm'] == true
             ? null
             : DateFormat('a').format(now);
+        // Seconds small and high after the minutes, as Home Assistant's
+        // clock shows them.
+        final seconds = _seconds ? DateFormat('ss').format(now) : null;
         // The weather now in Home Assistant's words, and the temperature.
         final current =
             z.weather && config['show_current'] == true && condition != null
@@ -1183,7 +1336,7 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
             : null;
         // The week's scale for the bars, with today's temperature in it.
         final temps = [
-          for (final d in days) ...[d.high, ?d.low],
+          for (final d in days) ...[?d.high, ?d.low],
           ?nowTemp,
         ];
         final lo = temps.isEmpty ? 0.0 : temps.reduce(math.min);
@@ -1287,26 +1440,12 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                         ),
                                       ],
                                     ] else
-                                      Text.rich(
-                                        TextSpan(
-                                          text: time,
-                                          children: [
-                                            if (amPm != null)
-                                              TextSpan(
-                                                text: ' $amPm',
-                                                style: TextStyle(
-                                                  fontSize: z.timeFont * .36,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontSize: z.timeFont,
-                                          fontWeight: FontWeight.w300,
-                                          color: t.text.withValues(alpha: .8),
-                                          height: 1,
-                                        ),
+                                      ClockTime(
+                                        time: time,
+                                        seconds: seconds,
+                                        amPm: amPm,
+                                        size: z.timeFont,
+                                        color: t.text.withValues(alpha: .8),
                                       ),
                                     if (current != null) ...[
                                       SizedBox(height: z.rowFont * .45),
@@ -1377,8 +1516,8 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                                     painter: _TemperatureBar(
                                       lo: lo,
                                       hi: hi,
-                                      low: d.low ?? d.high,
-                                      high: d.high,
+                                      low: (d.low ?? d.high)!,
+                                      high: (d.high ?? d.low)!,
                                       now: i == 0 ? nowTemp : null,
                                       track: t.box,
                                       color: (v) =>

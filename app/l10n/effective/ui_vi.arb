@@ -1085,7 +1085,7 @@
       ]
     }
   },
-  "androidAccessibilityHelp": "Đóng ngăn thông báo và màn hình ứng dụng gần đây bất cứ khi nào chúng mở ra trong lúc Chế độ kiosk hoặc Chế độ khóa chặt đang bảo vệ màn hình. Kiosk Satellite không đọc bất kỳ nội dung nào trên màn hình.",
+  "androidAccessibilityHelp": "Closes the notification shade and the recents screen whenever they open while Kiosk Mode or Lockdown Mode is protecting the screen. Kiosk Satellite reads screen content only to answer a vendor power dialog named in its settings.",
   "@androidAccessibilityHelp": {
     "context": "Android Settings > Accessibility > Kiosk Satellite",
     "description": "Service description displayed by Android in its own language.",
@@ -2560,6 +2560,100 @@
       "name": {
         "type": "String",
         "description": "The person's name, such as Maya."
+      }
+    }
+  },
+  "calendarMoreToday": "{count} more today",
+  "@calendarMoreToday": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, under their next event: how many more events they have later today.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many more events, such as 3."
+      }
+    }
+  },
+  "calendarFreeNow": "Free now",
+  "@calendarFreeNow": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, when nothing is on now and nothing more today.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "calendarFreeUntil": "Free until {time}",
+  "@calendarFreeUntil": {
+    "context": "Calendar",
+    "description": "On a person's tile in the Now and next calendar card, when nothing is on now: until their next event today. {time} is its start, such as 1:10 PM.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 1:10 PM."
+      }
+    }
+  },
+  "calendarLeaveBy": "{minutes} min · Leave by {time}",
+  "@calendarLeaveBy": {
+    "context": "Calendar",
+    "description": "Under an event in the Calendar card: the drive from home in minutes, and when to leave to be there on time. {time} is such as 2:10 PM.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "description": "Minutes of driving, such as 18."
+      },
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 2:10 PM."
+      }
+    }
+  },
+  "calendarNowUntil": "Now, until {time}",
+  "@calendarNowUntil": {
+    "context": "Calendar",
+    "description": "Above the event happening now on a tile of the Now and next calendar card. {time} is when it ends, such as 3:00 PM.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 3:00 PM."
+      }
+    }
+  },
+  "calendarUpdatedAt": "Updated {time}",
+  "@calendarUpdatedAt": {
+    "context": "Calendar",
+    "description": "Under the date on the Agenda and Now and next calendar cards when the last refresh failed: when the events shown were read. {time} is a time of day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "The time of day, such as 10:02 AM."
       }
     }
   },
@@ -5647,6 +5741,16 @@
       ]
     }
   },
+  "fleetAgentTag": "Agent",
+  "@fleetAgentTag": {
+    "context": "Fleet switcher",
+    "description": "Tag on a kiosk in the switcher that runs in agent mode.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Switch kiosk"
+      ]
+    }
+  },
   "fleetAddAKiosk": "Thêm kiosk",
   "@fleetAddAKiosk": {
     "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
@@ -5974,6 +6078,105 @@
       ],
       "remoteAdmin": [
         "Fleet Management > Add a kiosk > Add by IP"
+      ]
+    }
+  },
+  "fleetAnnouncedAtAddress": "Announced at {address}",
+  "@fleetAnnouncedAtAddress": {
+    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
+    "description": "Tag on a follower when another address announces its id.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Add a kiosk and device invitation prompt"
+      ]
+    },
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
+  },
+  "fleetAnnouncedAtHelp": "Something at another address announces this kiosk's id. Its fleet token keeps going to the address above until you confirm the move.",
+  "@fleetAnnouncedAtHelp": {
+    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
+    "description": "Tooltip on that tag.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Add a kiosk and device invitation prompt"
+      ]
+    }
+  },
+  "fleetUseTheAnnouncedAddress": "Use the announced address",
+  "@fleetUseTheAnnouncedAddress": {
+    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
+    "description": "Menu item that moves a follower to the announced address.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Add a kiosk and device invitation prompt"
+      ]
+    }
+  },
+  "fleetMoveNameToAddress": "Move {name} to {address}?",
+  "@fleetMoveNameToAddress": {
+    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
+    "description": "Confirmation dialog title.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Add a kiosk and device invitation prompt"
+      ]
+    },
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
+  },
+  "fleetMoveTokenWarning": "Its fleet token will go to {address} from now on. Confirm only if you know the kiosk moved there, for example after a new DHCP lease: anything on the network can announce a kiosk's id.",
+  "@fleetMoveTokenWarning": {
+    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
+    "description": "Confirmation dialog message.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Add a kiosk and device invitation prompt"
+      ]
+    },
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
+  },
+  "fleetMove": "Move",
+  "@fleetMove": {
+    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
+    "description": "Confirmation dialog button.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Add a kiosk and device invitation prompt"
       ]
     }
   },
@@ -8628,6 +8831,58 @@
       ]
     }
   },
+  "gestureTheaterToggle": "Toggle theater mode",
+  "@gestureTheaterToggle": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gestureTheaterOn": "Turn theater mode on",
+  "@gestureTheaterOn": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gestureTheaterOff": "Turn theater mode off",
+  "@gestureTheaterOff": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
+  "gestureTheaterPeek": "Brighten theater mode for a moment",
+  "@gestureTheaterPeek": {
+    "context": "Settings > Gestures > Add gesture > Choose an action",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture > Choose an action"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture > Choose an action"
+      ]
+    }
+  },
   "gestureVoiceWake": "Bắt đầu lệnh thoại",
   "@gestureVoiceWake": {
     "context": "Settings > Gestures > Add gesture > Choose an action",
@@ -9111,6 +9366,44 @@
     },
     "placeholders": {
       "value": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
+  "gestureDescribeRemoteKey": "Press the {key} key",
+  "@gestureDescribeRemoteKey": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
+  "gestureDescribeRemoteKeyLong": "Long press the {key} key",
+  "@gestureDescribeRemoteKeyLong": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "key": {
         "type": "String"
       }
     },
@@ -10389,6 +10682,19 @@
       ]
     }
   },
+  "gestureRemoteKey": "Remote key",
+  "@gestureRemoteKey": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
   "gesturePluginTriggerField": "Trình kích hoạt",
   "@gesturePluginTriggerField": {
     "context": "Settings > Gestures > Add gesture",
@@ -10402,8 +10708,112 @@
       ]
     }
   },
+  "gestureKey": "Key",
+  "@gestureKey": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
   "gesturePluginTriggerHelp": "Hãy bật một plugin có trình kích hoạt trong Trình quản lý plugin trước.",
   "@gesturePluginTriggerHelp": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureKeyNone": "No key yet",
+  "@gestureKeyNone": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureKeyCapture": "Capture key",
+  "@gestureKeyCapture": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureKeyWaiting": "Press the key on the remote…",
+  "@gestureKeyWaiting": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureKeyMissed": "No key was pressed.",
+  "@gestureKeyMissed": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureKeyError": "Capture a key first.",
+  "@gestureKeyError": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureLongPress": "Long press",
+  "@gestureLongPress": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureLongPressHelp": "Runs when the key is held for half a second. While a key has a long press action, a short press runs only its own action, if it has one.",
+  "@gestureLongPressHelp": {
     "context": "Settings > Gestures > Add gesture",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -18442,6 +18852,36 @@
       }
     }
   },
+  "overviewEsphomeAdd": "Add to Home Assistant",
+  "@overviewEsphomeAdd": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewEsphomeAddHelp": "Home Assistant has not connected to this kiosk. In Home Assistant, open Settings > Devices & services > Add integration > ESPHome, enter host {host} and port {port}, then paste this encryption key.",
+  "@overviewEsphomeAddHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "port": {
+        "type": "String"
+      }
+    }
+  },
   "overviewQuick": "Điều khiển nhanh",
   "@overviewQuick": {
     "context": "Remote admin > Overview > Quick controls",
@@ -19454,6 +19894,39 @@
   },
   "overviewScreenOffState": "Màn hình đang tắt",
   "@overviewScreenOffState": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
+  "overviewTheaterDim": "Theater mode, dimmed",
+  "@overviewTheaterDim": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
+  "overviewTheaterPeek": "Theater mode, bright for a moment",
+  "@overviewTheaterPeek": {
+    "context": "Remote admin > Overview > Screenshot",
+    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Screenshot"
+      ]
+    }
+  },
+  "overviewTheaterBlack": "Theater mode, black",
+  "@overviewTheaterBlack": {
     "context": "Remote admin > Overview > Screenshot",
     "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
     "x-locations": {
@@ -24621,6 +25094,240 @@
       ],
       "remoteAdmin": [
         "Camera Streams > Views"
+      ]
+    }
+  },
+  "settingRemoteKeysReportTitle": "Send remote keys to Home Assistant",
+  "@settingRemoteKeysReportTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingRemoteKeysReportDescription": "Fire the Remote key event in Home Assistant for each key pressed on the remote: navigation, media, volume, colour and function keys, never letters or digits. Needs the accessibility service.",
+  "@settingRemoteKeysReportDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingNowPlayingTitle": "Report what is playing",
+  "@settingNowPlayingTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingNowPlayingDescription": "Publish the app, title, artist and state of whatever plays on this device to Home Assistant, with play, pause and skip controls. Needs notification access, which Kiosk Satellite turns on itself when it holds WRITE_SECURE_SETTINGS.",
+  "@settingNowPlayingDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHomeAppTitle": "Home app",
+  "@settingHomeAppTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHomeAppDescription": "The package this device should normally show, such as com.spocky.projengmenu. Empty for none.",
+  "@settingHomeAppDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHomeAppAtBootTitle": "Open the home app at boot",
+  "@settingHomeAppAtBootTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHomeAppAtBootDescription": "Start the home app once the device has booted.",
+  "@settingHomeAppAtBootDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHomeAppIdleMinutesTitle": "Return to the home app when idle",
+  "@settingHomeAppIdleMinutesTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHomeAppIdleMinutesDescription": "After this many minutes with no remote key pressed and nothing playing, bring the home app back to the front. 0 turns it off.",
+  "@settingHomeAppIdleMinutesDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingRebootTimeTitle": "Daily restart",
+  "@settingRebootTimeTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingRebootTimeDescription": "Restart the device every day at this time (24-hour, HH:MM). Empty for never. Needs Kiosk Satellite to be able to restart the device (device owner).",
+  "@settingRebootTimeDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHotThresholdTitle": "Running hot above",
+  "@settingHotThresholdTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingHotThresholdDescription": "The Running hot sensor turns on while the CPU is hotter than this.",
+  "@settingHotThresholdDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingPowerDialogPackageTitle": "Power dialog app",
+  "@settingPowerDialogPackageTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingPowerDialogPackageDescription": "The Android package of a vendor power-off dialog this device shows when its power key is pressed, such as com.htc.closedialog on an HY260 projector. Empty does nothing.",
+  "@settingPowerDialogPackageDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingPowerDialogChoiceTitle": "Power dialog answer",
+  "@settingPowerDialogChoiceTitle": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
+      ]
+    }
+  },
+  "settingPowerDialogChoiceDescription": "What Kiosk Satellite does the moment that dialog appears: sleep closes it and puts the device to sleep (Android 9 or later), dismiss only closes it, and anything else is the view id (without the package prefix) of a button to tap, such as rl_reboot. A dialog that appears right after the screen wakes is only dismissed. Needs the accessibility service.",
+  "@settingPowerDialogChoiceDescription": {
+    "context": "Settings > Device > Agent mode",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Agent mode"
+      ],
+      "remoteAdmin": [
+        "Device > Agent mode"
       ]
     }
   },
@@ -30396,6 +31103,58 @@
       ]
     }
   },
+  "settingAgentModeTitle": "Agent mode",
+  "@settingAgentModeTitle": {
+    "context": "Settings:Device:User Interface",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > User Interface"
+      ],
+      "remoteAdmin": [
+        "Device > User Interface"
+      ]
+    }
+  },
+  "settingAgentModeDescription": "Run as a management agent instead of a kiosk: no dashboard, screensaver, voice or cameras, but still a Home Assistant device with its sensors, the remote admin, updates and fleet membership. For a projector, a media box or anything that is not a wall panel. Takes a restart.",
+  "@settingAgentModeDescription": {
+    "context": "Settings:Device:User Interface",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > User Interface"
+      ],
+      "remoteAdmin": [
+        "Device > User Interface"
+      ]
+    }
+  },
+  "settingKeepAccessibilityTitle": "Keep accessibility service on",
+  "@settingKeepAccessibilityTitle": {
+    "context": "Settings > Gestures",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Remote keys"
+      ],
+      "remoteAdmin": [
+        "Gestures > Remote keys"
+      ]
+    }
+  },
+  "settingKeepAccessibilityDescription": "Turn the Kiosk Satellite accessibility service back on whenever something turns it off. Needs android.permission.WRITE_SECURE_SETTINGS granted over adb; does nothing without it.",
+  "@settingKeepAccessibilityDescription": {
+    "context": "Settings > Gestures",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Remote keys"
+      ],
+      "remoteAdmin": [
+        "Gestures > Remote keys"
+      ]
+    }
+  },
   "settingDlnaEnabledTitle": "Bật trình kết xuất DLNA",
   "@settingDlnaEnabledTitle": {
     "context": "Settings > DLNA Renderer",
@@ -31309,6 +32068,84 @@
   "@esphomeBluetoothBuildUnsupported": {
     "context": "Settings > ESPHome > Bluetooth Proxy",
     "description": "Interface label or status message.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Bluetooth Proxy"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Bluetooth Proxy"
+      ]
+    }
+  },
+  "settingBtproxyMinAdvertiseRssiTitle": "Only relay devices this close",
+  "@settingBtproxyMinAdvertiseRssiTitle": {
+    "context": "Settings > ESPHome > Bluetooth Proxy",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Bluetooth Proxy"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Bluetooth Proxy"
+      ]
+    }
+  },
+  "settingBtproxyMinAdvertiseRssiDescription": "Drop advertisements heard weaker than this instead of relaying them to Home Assistant, so the panel reports what is in front of it rather than the whole building. Devices that report no signal strength are dropped too, since their distance cannot be judged. Scanning itself is unchanged.",
+  "@settingBtproxyMinAdvertiseRssiDescription": {
+    "context": "Settings > ESPHome > Bluetooth Proxy",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Bluetooth Proxy"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Bluetooth Proxy"
+      ]
+    }
+  },
+  "settingBtproxyFilterTitle": "Advertisement filter",
+  "@settingBtproxyFilterTitle": {
+    "context": "Settings > ESPHome > Bluetooth Proxy",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Bluetooth Proxy"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Bluetooth Proxy"
+      ]
+    }
+  },
+  "settingBtproxyFilterDescription": "JSON filter deciding which devices reach Home Assistant: identity keys (IRKs) for your own phones and watches, address and service UUID allowlists, iBeacon and FindMy rules, and manufacturer or name blocklists, each with its own signal limit. Empty relays everything.",
+  "@settingBtproxyFilterDescription": {
+    "context": "Settings > ESPHome > Bluetooth Proxy",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Bluetooth Proxy"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Bluetooth Proxy"
+      ]
+    }
+  },
+  "settingBtproxyFilterIrksTitle": "Identity keys (IRKs)",
+  "@settingBtproxyFilterIrksTitle": {
+    "context": "Settings > ESPHome > Bluetooth Proxy",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > Bluetooth Proxy"
+      ],
+      "remoteAdmin": [
+        "ESPHome > Bluetooth Proxy"
+      ]
+    }
+  },
+  "settingBtproxyFilterIrksDescription": "JSON array of Identity Resolving Keys for your own phones and watches. With any listed, a rotating private address resolving to none of them is dropped as somebody else's. Empty relays them all and leaves identity to Home Assistant.",
+  "@settingBtproxyFilterIrksDescription": {
+    "context": "Settings > ESPHome > Bluetooth Proxy",
+    "description": "Help below the setting.",
     "x-locations": {
       "device": [
         "Settings > ESPHome > Bluetooth Proxy"
@@ -32869,6 +33706,58 @@
       "seconds": {
         "type": "String"
       }
+    }
+  },
+  "settingGestureRemoteKeysTitle": "Remote keys",
+  "@settingGestureRemoteKeysTitle": {
+    "context": "Settings > Gestures",
+    "description": "Setting title.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Remote keys"
+      ],
+      "remoteAdmin": [
+        "Gestures > Remote keys"
+      ]
+    }
+  },
+  "settingGestureRemoteKeysDescription": "Run the actions mapped to keys on the remote, whatever app is in front.",
+  "@settingGestureRemoteKeysDescription": {
+    "context": "Settings > Gestures",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Remote keys"
+      ],
+      "remoteAdmin": [
+        "Gestures > Remote keys"
+      ]
+    }
+  },
+  "gestureRemoteKeysServiceOff": "Remote keys need the Kiosk Satellite accessibility service. Enable it in Android Accessibility settings.",
+  "@gestureRemoteKeysServiceOff": {
+    "context": "Settings > Gestures",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Remote keys"
+      ],
+      "remoteAdmin": [
+        "Gestures > Remote keys"
+      ]
+    }
+  },
+  "gestureRemoteKeysHelp": "A mapped key runs its action whatever app is in front, and does nothing else.",
+  "@gestureRemoteKeysHelp": {
+    "context": "Settings > Gestures",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Remote keys"
+      ],
+      "remoteAdmin": [
+        "Gestures > Remote keys"
+      ]
     }
   },
   "gestureGroundControlVisionMatch": "Ground Control Vision Match",
@@ -35182,6 +36071,97 @@
   "@haChooseView": {
     "context": "Settings:Home Assistant Setup",
     "description": "Connection status, action or dashboard picker text.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageTitle": "Start page",
+  "@haStartPageTitle": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Card heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageHelp": "The page this panel opens on launch and returns to on Go to dashboard.",
+  "@haStartPageHelp": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Help under the heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageHa": "Home Assistant dashboard",
+  "@haStartPageHa": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Choice label.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageCustom": "Custom URL",
+  "@haStartPageCustom": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Choice label.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageField": "Custom page address",
+  "@haStartPageField": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Text field label.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageOpenNow": "Open now",
+  "@haStartPageOpenNow": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Button label.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup"
+      ]
+    }
+  },
+  "haStartPageInvalid": "Enter a full http:// or https:// address",
+  "@haStartPageInvalid": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error under the field.",
     "x-locations": {
       "device": [
         "Settings > Home Assistant Setup"
@@ -39855,6 +40835,32 @@
   },
   "settingSendspinPlayerDescription": "Trình phát của nguồn đó để hiển thị và điều khiển.",
   "@settingSendspinPlayerDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinShowBluetoothTitle": "Hiển thị Bluetooth",
+  "@settingSendspinShowBluetoothTitle": {
+    "context": "Settings > Media Player",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
+  "settingSendspinShowBluetoothDescription": "Hiển thị hoạt động trong trình phát đa phương tiện khi ngõ vào Bluetooth đang hoạt động.",
+  "@settingSendspinShowBluetoothDescription": {
     "context": "Settings > Media Player",
     "description": "Help below this setting.",
     "x-locations": {
@@ -46336,6 +47342,325 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsLightStudio": "Light studio",
+  "@nativeDashboardsLightStudio": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Light studio card in the card picker and its settings: one light with a brightness dial, presets and warmth, color and effect tabs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsLightStudioHint": "A brightness dial with presets, warmth, color and effects.",
+  "@nativeDashboardsLightStudioHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Light studio in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMusicDial": "Music dial",
+  "@nativeDashboardsMusicDial": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the Music dial card in the card picker and its settings: a media player with a volume dial around its album art.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMusicDialHint": "A volume dial around the album art, with the track and its buttons.",
+  "@nativeDashboardsMusicDialHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Music dial in the card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayout": "Layout",
+  "@nativeDashboardsStudioLayout": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: how it is laid out.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayoutDial": "Dial",
+  "@nativeDashboardsStudioLayoutDial": {
+    "context": "Native Dashboards:Editor",
+    "description": "Light studio card layout: a brightness dial beside the presets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayoutStudio": "Studio",
+  "@nativeDashboardsStudioLayoutStudio": {
+    "context": "Native Dashboards:Editor",
+    "description": "Light studio card layout: an output panel with the brightness in large numbers beside the presets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioLayoutCompact": "Compact",
+  "@nativeDashboardsStudioLayoutCompact": {
+    "context": "Native Dashboards:Editor",
+    "description": "Light studio card layout: the header, a brightness slider and a row of preset buttons.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioParts": "Other parts of the bulb",
+  "@nativeDashboardsStudioParts": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: more lights that are parts of the same bulb, such as a white centre and a colour ring, which are never on together.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioSubtitle": "Subtitle",
+  "@nativeDashboardsStudioSubtitle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: text shown after the light's state under its name.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioPresets": "Presets",
+  "@nativeDashboardsStudioPresets": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio card: one preset per line, a name, a brightness and a warmth, a color or an effect, separated by |.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMusicFavorites": "Favorites",
+  "@nativeDashboardsMusicFavorites": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Music dial card: one button per line that starts something playing, a name, a media content ID and a type, separated by |.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioTheme": "Look",
+  "@nativeDashboardsStudioTheme": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio and Music dial cards: the look of the card, the dashboard skin or one of the card's own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeSkin": "Dashboard skin",
+  "@nativeDashboardsStudioThemeSkin": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: the same as the dashboard's skin.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeAuto": "Automatic",
+  "@nativeDashboardsStudioThemeAuto": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: Midnight in the dark theme, Paper in the light theme.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeHoliday": "US holidays",
+  "@nativeDashboardsStudioThemeHoliday": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: Thanksgiving, Christmas, New Year or Winter by the date, and Automatic the rest of the year.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeGlass": "Graphite",
+  "@nativeDashboardsStudioThemeGlass": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: a dark grey gradient.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeMidnight": "Midnight",
+  "@nativeDashboardsStudioThemeMidnight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: near black.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemePaper": "Paper",
+  "@nativeDashboardsStudioThemePaper": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: light cream with dark text.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeEmber": "Ember",
+  "@nativeDashboardsStudioThemeEmber": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: warm brown.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeOcean": "Ocean",
+  "@nativeDashboardsStudioThemeOcean": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: blue-teal.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeForest": "Forest",
+  "@nativeDashboardsStudioThemeForest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: dark green.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeContrast": "High contrast",
+  "@nativeDashboardsStudioThemeContrast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Look of a Light studio or Music dial card: black with white outlines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeThanksgiving": "Thanksgiving",
+  "@nativeDashboardsStudioThemeThanksgiving": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: falling leaves and a pumpkin.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeChristmas": "Christmas",
+  "@nativeDashboardsStudioThemeChristmas": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: snow over a row of lit trees, and Santa.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeWinter": "Winter",
+  "@nativeDashboardsStudioThemeWinter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: falling snow and a snow-capped dial.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeNewYear": "New Year",
+  "@nativeDashboardsStudioThemeNewYear": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: gold confetti and the New Year's Eve ball.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioThemeBirthday": "Birthday",
+  "@nativeDashboardsStudioThemeBirthday": {
+    "context": "Native Dashboards:Editor",
+    "description": "Seasonal look of a Light studio or Music dial card: party confetti and a balloon.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsStudioBirthdays": "Birthdays",
+  "@nativeDashboardsStudioBirthdays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Light studio and Music dial cards: dates as MM-DD, separated by commas, on which the card wears the Birthday look.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsThermostatHint": "Núm xoay cho thực thể điều hòa khí hậu.",
   "@nativeDashboardsThermostatHint": {
     "context": "Native Dashboards:Editor",
@@ -48371,6 +49696,748 @@
       ]
     }
   },
+  "nativeDashboardsMusicPlayer": "Music player",
+  "@nativeDashboardsMusicPlayer": {
+    "context": "Native Dashboards:Editor",
+    "description": "The name of the Music player card, which shows and controls a Home Assistant media player, in the Add card picker and its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsMusicPlayerHint": "A Home Assistant media player, with its controls",
+  "@nativeDashboardsMusicPlayerHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Music player card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarHint": "The next events of one or more calendars",
+  "@nativeDashboardsCalendarHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Calendar card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShoppingList": "Shopping list",
+  "@nativeDashboardsShoppingList": {
+    "context": "Native Dashboards:Editor",
+    "description": "The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsShoppingListHint": "A to-do list to tick off and add to",
+  "@nativeDashboardsShoppingListHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Shopping list card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherHint": "The weather now and the forecast",
+  "@nativeDashboardsWeatherHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Weather card shows, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsAddItem": "Add item",
+  "@nativeDashboardsAddItem": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder of the field at the bottom of a Shopping list card where a new item is typed.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsHideCompleted": "Hide completed items",
+  "@nativeDashboardsHideCompleted": {
+    "context": "Native Dashboards:Editor",
+    "description": "Shopping list card setting: leave ticked items off the card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsForecastDaily": "Daily",
+  "@nativeDashboardsForecastDaily": {
+    "context": "Native Dashboards:Editor",
+    "description": "Weather card setting: show the forecast day by day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsForecastHourly": "Hourly",
+  "@nativeDashboardsForecastHourly": {
+    "context": "Native Dashboards:Editor",
+    "description": "Weather card setting: show the forecast hour by hour.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarAgenda": "Agenda",
+  "@nativeDashboardsCalendarAgenda": {
+    "context": "Native Dashboards:Editor",
+    "description": "A Calendar card layout: the date, then one list of every calendar's events by day, with a colored dot for each calendar an event is on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarNowNext": "Now and next",
+  "@nativeDashboardsCalendarNowNext": {
+    "context": "Native Dashboards:Editor",
+    "description": "A Calendar card layout: the date and time, the family calendar's next event, then each person's event now and next today, and the next few days.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarShared": "Family calendar",
+  "@nativeDashboardsCalendarShared": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: which of its calendars is the one the whole family shares. Its events show as wide bars and in a banner.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarDriveTime": "Show drive time",
+  "@nativeDashboardsCalendarDriveTime": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: under an event with a street address, show the drive time from home and when to leave.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCalendarLeaveBuffer": "Leave-by buffer (min)",
+  "@nativeDashboardsCalendarLeaveBuffer": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: minutes of margin taken off the leave-by time, on top of the drive.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsMoreRows": "+{count} more",
+  "@nativeDashboardsMoreRows": {
+    "context": "Native Dashboards",
+    "description": "Under the rows of a dashboard card, such as a calendar or a shopping list, when more rows do not fit: how many more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many more, such as 3."
+      }
+    }
+  },
+  "nativeDashboardsAddFailed": "Couldn't add it. Try again.",
+  "@nativeDashboardsAddFailed": {
+    "context": "Native Dashboards",
+    "description": "Under the Add item field of a Shopping list card when Home Assistant did not take the new item. The typed words stay in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherHigh": "High {temperature}",
+  "@nativeDashboardsWeatherHigh": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: today's high temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "temperature": {
+        "type": "String",
+        "description": "A temperature with its unit, such as 61°F."
+      }
+    }
+  },
+  "nativeDashboardsWeatherLow": "Low {temperature}",
+  "@nativeDashboardsWeatherLow": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: today's low temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "temperature": {
+        "type": "String",
+        "description": "A temperature with its unit, such as 34°F."
+      }
+    }
+  },
+  "nativeDashboardsWeatherHumidity": "Humidity {percent}",
+  "@nativeDashboardsWeatherHumidity": {
+    "context": "Native Dashboards",
+    "description": "On a Weather forecast card: the humidity now.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "description": "A percentage, such as 67%."
+      }
+    }
+  },
+  "nativeDashboardsFloorPlan": "Floor plan",
+  "@nativeDashboardsFloorPlan": {
+    "context": "Native Dashboards",
+    "description": "The name of the Floor plan card in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanHint": "A house plan with the room of each tracked person, pet or device lit up",
+  "@nativeDashboardsFloorPlanHint": {
+    "context": "Native Dashboards",
+    "description": "What the Floor plan card is, under its name in the Add card picker.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanAttribute": "Room attribute",
+  "@nativeDashboardsFloorPlanAttribute": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the attribute that holds the room, such as area_id. Empty reads the entity state.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanRooms": "Rooms",
+  "@nativeDashboardsFloorPlanRooms": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the rooms as JSON, each area id or name with its corner points.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardPopupFailed": "This popup could not be drawn. Tap to close it.",
+  "@nativeDashboardPopupFailed": {
+    "context": "Native Dashboards",
+    "description": "Shown in place of a native dashboard popup that failed to draw; a tap closes it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanUpload": "Upload picture",
+  "@nativeDashboardsFloorPlanUpload": {
+    "context": "Native Dashboards",
+    "description": "Button beside a Floor plan card's picture address: choose a picture file to keep on the kiosk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanDraw": "Draw rooms",
+  "@nativeDashboardsFloorPlanDraw": {
+    "context": "Native Dashboards",
+    "description": "Button that opens the room drawing tool for a Floor plan card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanRoomName": "Area id or name",
+  "@nativeDashboardsFloorPlanRoomName": {
+    "context": "Native Dashboards",
+    "description": "Field for the name of the room being drawn on a Floor plan card, such as great_room.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanFinishRoom": "Finish room",
+  "@nativeDashboardsFloorPlanFinishRoom": {
+    "context": "Native Dashboards",
+    "description": "Button that closes the room being drawn and keeps it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanUndo": "Undo point",
+  "@nativeDashboardsFloorPlanUndo": {
+    "context": "Native Dashboards",
+    "description": "Button that removes the last corner point drawn.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanDrawHelp": "Click the corners of a room on the picture, give it the area id or name, then Finish room.",
+  "@nativeDashboardsFloorPlanDrawHelp": {
+    "context": "Native Dashboards",
+    "description": "Help above the room drawing tool.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanNoPicture": "Set the picture first: upload one, or give a full http or https address.",
+  "@nativeDashboardsFloorPlanNoPicture": {
+    "context": "Native Dashboards",
+    "description": "Shown when the room drawing tool has no picture it can load.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanImageBlue": "Blue picture",
+  "@nativeDashboardsFloorPlanImageBlue": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the address of the same plan drawn white on blue, shown on a dark skin or when the look is Blue.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLook": "Look",
+  "@nativeDashboardsFloorPlanLook": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: whether the plan is drawn black on white or white on blue.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLookAuto": "Follow the skin",
+  "@nativeDashboardsFloorPlanLookAuto": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: blue on a dark skin and white on a light one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLookWhite": "White",
+  "@nativeDashboardsFloorPlanLookWhite": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the plan on a white background.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanLookBlue": "Blue",
+  "@nativeDashboardsFloorPlanLookBlue": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the plan white on a blue background.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsFloorPlanFloors": "Floors",
+  "@nativeDashboardsFloorPlanFloors": {
+    "context": "Native Dashboards",
+    "description": "On a Floor plan card: the floors as JSON, each name with its picture and rooms.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsThemeWood": "Gỗ",
+  "@nativeDashboardsThemeWood": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Wood skin of native dashboards: cards cut from a sheet of wood, lying on a wooden page. The material, not a forest. A skin name, so in the gender of the word for skin.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsColorRules": "Màu theo trạng thái",
+  "@nativeDashboardsColorRules": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group in a native dashboard card's settings: a list of colors, each with conditions such as an entity's state. The card wears a color while its conditions are met, for example a window's card that is green while closed and amber while open.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorRulesHint": "Hiển thị màu đầu tiên có điều kiện được đáp ứng.",
+  "@nativeDashboardsColorRulesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardEntity": "Thực thể của thẻ",
+  "@nativeDashboardsCardEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in a native dashboard card's settings, shown while no entity is picked: the condition is then about the entity the card itself shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEachEntity": "Từng thực thể của thẻ",
+  "@nativeDashboardsEachEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in the settings of a native dashboard card that lists several entities, such as a Badges card, shown while no entity is picked: the condition is then checked for each entity of the card's list on its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsTimersHint": "Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh",
+  "@nativeDashboardsTimersHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsQuickTimers": "Hẹn giờ nhanh",
+  "@nativeDashboardsQuickTimers": {
+    "context": "Native Dashboards:Editor",
+    "description": "Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerInput": "Cách nhập hẹn giờ",
+  "@nativeDashboardsTimerInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerKeypad": "Bàn phím số",
+  "@nativeDashboardsTimerKeypad": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerMinutes": "{count} phút",
+  "@nativeDashboardsTimerMinutes": {
+    "context": "Native Dashboards:Editor",
+    "description": "A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsTimerHours": "{count} giờ",
+  "@nativeDashboardsTimerHours": {
+    "context": "Native Dashboards:Editor",
+    "description": "A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsConfirmAction": "Hỏi xác nhận",
+  "@nativeDashboardsConfirmAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch under a card's Tap or Hold action: a dialog with Cancel and Confirm asks before the action runs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmQuestion": "Câu hỏi",
+  "@nativeDashboardsConfirmQuestion": {
+    "context": "Native Dashboards:Editor",
+    "description": "Field under a card action's Ask to confirm switch: the question the dialog asks before the action runs, such as Lock all doors?",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmDefault": "Bạn có chắc không?",
+  "@nativeDashboardsConfirmDefault": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "The question a native dashboard card's action asks before it runs when it has none of its own, over Cancel and Confirm buttons. Also the placeholder of the Question field in the card's settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Action confirmation dialog",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDashboardSettings": "Cài đặt bảng điều khiển",
+  "@nativeDashboardsDashboardSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "Editor button, item in the edit bar view menu on narrow screens and the title of the panel it opens: the settings of the whole dashboard, next to View settings for one view.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnToView": "Quay về một chế độ xem",
+  "@nativeDashboardsReturnToView": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings group: the dashboard goes back to one of its views after nobody has used it for a while.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnWhenIdle": "Quay về khi không hoạt động",
+  "@nativeDashboardsReturnWhenIdle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings switch: after a period with no touch, the dashboard goes back to the view picked under it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnWhenIdleHint": "Quay về chế độ xem đã chọn sau một khoảng thời gian không hoạt động.",
+  "@nativeDashboardsReturnWhenIdleHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under the Return when idle switch in Dashboard settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsReturnAfter": "Quay về sau",
+  "@nativeDashboardsReturnAfter": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings stepper under Return when idle: how long nobody uses the dashboard before it goes back to the picked view. Its value is shown in seconds, as 120 s.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "settingAdaptiveBrightnessTitle": "Độ sáng thích ứng",
   "@settingAdaptiveBrightnessTitle": {
     "context": "Settings:Screen & Audio:Adaptive brightness",
@@ -50361,6 +52428,305 @@
       ],
       "remoteAdmin": [
         "Screen & Audio > Screen"
+      ]
+    }
+  },
+  "settingTheaterBacklightTitle": "Backlight while dimmed",
+  "@settingTheaterBacklightTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterBacklightDescription": "Screen brightness in theater mode. 0 is the lowest the panel can go; the dimming layer takes it darker still.",
+  "@settingTheaterBacklightDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterOverlayOpacityTitle": "Dimming",
+  "@settingTheaterOverlayOpacityTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterOverlayOpacityDescription": "How much a black layer darkens the page in theater mode, below what the backlight can do on its own.",
+  "@settingTheaterOverlayOpacityDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterPeekBrightnessTitle": "Brightness when touched",
+  "@settingTheaterPeekBrightnessTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterPeekBrightnessDescription": "Screen brightness while the panel is woken by a touch or an alert.",
+  "@settingTheaterPeekBrightnessDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterPeekSecondsTitle": "Stay bright for",
+  "@settingTheaterPeekSecondsTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterPeekSecondsDescription": "How long the panel stays bright after the last touch.",
+  "@settingTheaterPeekSecondsDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterBlackAfterMinutesTitle": "Go black after",
+  "@settingTheaterBlackAfterMinutesTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterBlackAfterMinutesDescription": "Turn the dimmed panel fully black after this long without a touch. The screen stays on, so the next touch shows a current page. 0 never goes black.",
+  "@settingTheaterBlackAfterMinutesDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterFirstTouchWakesTitle": "First touch only wakes the screen",
+  "@settingTheaterFirstTouchWakesTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterFirstTouchWakesDescription": "While dimmed, the first touch brightens the panel and is not passed to the page, so a finger landing on a button in the dark presses nothing.",
+  "@settingTheaterFirstTouchWakesDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterIgnoreAmbientWakeTitle": "Ignore people moving",
+  "@settingTheaterIgnoreAmbientWakeTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterIgnoreAmbientWakeDescription": "Motion, face, proximity and person detection do not brighten the panel in theater mode. Home Assistant still sees them.",
+  "@settingTheaterIgnoreAmbientWakeDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterPeekOnAlertsTitle": "Brighten for alerts",
+  "@settingTheaterPeekOnAlertsTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterPeekOnAlertsDescription": "Announcements, notifications, camera views, voice turns and the intercom brighten the panel while they show.",
+  "@settingTheaterPeekOnAlertsDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterMuteWakeWordTitle": "Mute the wake word",
+  "@settingTheaterMuteWakeWordTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterMuteWakeWordDescription": "Stop listening for the wake word in theater mode, so a film cannot set it off. It comes back when theater mode ends.",
+  "@settingTheaterMuteWakeWordDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterMaxHoursTitle": "Turn off after",
+  "@settingTheaterMaxHoursTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterMaxHoursDescription": "Theater mode turns itself off after this long however it was turned on, so a lost \"off\" never leaves the panel dark for days.",
+  "@settingTheaterMaxHoursDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "screenAudioTheaterMode": "Theater mode",
+  "@screenAudioTheaterMode": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Section heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Screen"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Screen"
+      ]
+    }
+  },
+  "settingTheaterFrameUrlTitle": "Page allowed from a frame",
+  "@settingTheaterFrameUrlTitle": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
+      ]
+    }
+  },
+  "settingTheaterFrameUrlDescription": "A page shown in a frame on a Home Assistant dashboard, such as a Webpage dashboard, that may turn theater mode on and off. Only that exact site is allowed. Leave empty for none.",
+  "@settingTheaterFrameUrlDescription": {
+    "context": "Settings:Screen & Audio:Screen",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Theater mode"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Theater mode"
       ]
     }
   },
@@ -64925,15 +67291,109 @@
       "remoteAdmin": []
     }
   },
-  "settingVoiceTimerPillsViewTitle": "Hiển thị bộ hẹn giờ dạng thẻ nổi",
-  "@settingVoiceTimerPillsViewTitle": {
-    "context": "Settings > Voice Satellite > Timers",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  "settingTimersDisplayTitle": "Hiển thị bộ hẹn giờ dạng",
+  "@settingTimersDisplayTitle": {
+    "context": "Settings > Timers",
+    "description": "Label of a pick with three choices: Full screen view, Pills and Audio only. It decides how running and finished timers show on the kiosk's screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
   },
-  "settingVoiceTimerPillsViewDescription": "Bộ hẹn giờ hiển thị nổi trên màn hình thay vì mở chế độ xem toàn màn hình.",
-  "@settingVoiceTimerPillsViewDescription": {
-    "context": "Settings > Voice Satellite > Timers",
-    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  "settingTimersDisplayDescription": "Cách bộ hẹn giờ hiển thị trên màn hình. Với Chỉ âm thanh, bộ hẹn giờ đổ chuông và không hiển thị gì.",
+  "@settingTimersDisplayDescription": {
+    "context": "Settings > Timers",
+    "description": "Help under Show timers as. Audio only is the third choice of the pick and must read as that choice does. With it, no timer is drawn on the screen and a finished timer still sounds its alert.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersDisplayFullScreen": "Chế độ xem toàn màn hình",
+  "@timersDisplayFullScreen": {
+    "context": "Settings > Timers",
+    "description": "Option of Show timers as: timers open the Timers view, which fills the screen. Also the name of the settings page that shows with that option.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersDisplayAudioOnly": "Chỉ âm thanh",
+  "@timersDisplayAudioOnly": {
+    "context": "Settings > Timers",
+    "description": "Option of Show timers as: no timer is drawn on the screen. A finished timer still sounds its alert.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageFullScreenHint": "Khi nào chế độ xem Bộ hẹn giờ mở, trình bảo vệ màn hình",
+  "@timersPageFullScreenHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Full screen view page's row on the Timers page: a list of what the page holds. It sets when the Timers view opens by itself and whether the screensaver waits while a timer runs.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPagePillsHint": "Tên bộ hẹn giờ, kích thước, bộ hẹn giờ đã kết thúc",
+  "@timersPagePillsHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Pills page's row on the Timers page: a list of what the page holds. It sets whether a pill shows the timer's name, the size of the pills and whether finished timers show a pill.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageSharedHint": "Bộ hẹn giờ trên kiosk khác, bộ hẹn giờ chúng chia sẻ",
+  "@timersPageSharedHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the Shared timers page's row on the Timers page: a list of what the page holds. It sets whether this kiosk's timers also run on other kiosks, on which ones, and whether the timers other kiosks share show here.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
+  },
+  "timersPageEndsHint": "Âm thanh, tắt tiếng và đóng, câu thông báo",
+  "@timersPageEndsHint": {
+    "context": "Settings > Timers",
+    "description": "Short summary under the When a timer ends page's row on the Timers page: a list of what the page holds. It sets the alert sound, when the alert goes quiet or is dismissed by itself and the phrase spoken with it.",
+    "x-locations": {
+      "device": [
+        "Settings > Timers"
+      ],
+      "remoteAdmin": [
+        "Timers"
+      ]
+    }
   },
   "settingVoiceTimerNameInPillTitle": "Hiển thị tên bộ hẹn giờ",
   "@settingVoiceTimerNameInPillTitle": {
@@ -69697,2094 +72157,6 @@
       ],
       "remoteAdmin": [
         "Timers"
-      ]
-    }
-  },
-  "calendarMoreToday": "{count} more today",
-  "@calendarMoreToday": {
-    "context": "Calendar",
-    "description": "On a person's tile in the Now and next calendar card, under their next event: how many more events they have later today.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "description": "How many more events, such as 3."
-      }
-    }
-  },
-  "calendarFreeNow": "Free now",
-  "@calendarFreeNow": {
-    "context": "Calendar",
-    "description": "On a person's tile in the Now and next calendar card, when nothing is on now and nothing more today.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    }
-  },
-  "calendarFreeUntil": "Free until {time}",
-  "@calendarFreeUntil": {
-    "context": "Calendar",
-    "description": "On a person's tile in the Now and next calendar card, when nothing is on now: until their next event today. {time} is its start, such as 1:10 PM.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "description": "The time of day, such as 1:10 PM."
-      }
-    }
-  },
-  "calendarLeaveBy": "{minutes} min · Leave by {time}",
-  "@calendarLeaveBy": {
-    "context": "Calendar",
-    "description": "Under an event in the Calendar card: the drive from home in minutes, and when to leave to be there on time. {time} is such as 2:10 PM.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "minutes": {
-        "type": "String",
-        "description": "Minutes of driving, such as 18."
-      },
-      "time": {
-        "type": "String",
-        "description": "The time of day, such as 2:10 PM."
-      }
-    }
-  },
-  "calendarNowUntil": "Now, until {time}",
-  "@calendarNowUntil": {
-    "context": "Calendar",
-    "description": "Above the event happening now on a tile of the Now and next calendar card. {time} is when it ends, such as 3:00 PM.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "description": "The time of day, such as 3:00 PM."
-      }
-    }
-  },
-  "calendarUpdatedAt": "Updated {time}",
-  "@calendarUpdatedAt": {
-    "context": "Calendar",
-    "description": "Under the date on the Agenda and Now and next calendar cards when the last refresh failed: when the events shown were read. {time} is a time of day.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "description": "The time of day, such as 10:02 AM."
-      }
-    }
-  },
-  "fleetAgentTag": "Agent",
-  "@fleetAgentTag": {
-    "context": "Fleet switcher",
-    "description": "Tag on a kiosk in the switcher that runs in agent mode.",
-    "x-locations": {
-      "remoteAdmin": [
-        "Switch kiosk"
-      ]
-    }
-  },
-  "fleetAnnouncedAtAddress": "Announced at {address}",
-  "@fleetAnnouncedAtAddress": {
-    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
-    "description": "Tag on a follower when another address announces its id.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > Add a kiosk and device invitation prompt"
-      ]
-    },
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    },
-    "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
-  },
-  "fleetAnnouncedAtHelp": "Something at another address announces this kiosk's id. Its fleet token keeps going to the address above until you confirm the move.",
-  "@fleetAnnouncedAtHelp": {
-    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
-    "description": "Tooltip on that tag.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > Add a kiosk and device invitation prompt"
-      ]
-    }
-  },
-  "fleetUseTheAnnouncedAddress": "Use the announced address",
-  "@fleetUseTheAnnouncedAddress": {
-    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
-    "description": "Menu item that moves a follower to the announced address.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > Add a kiosk and device invitation prompt"
-      ]
-    }
-  },
-  "fleetMoveNameToAddress": "Move {name} to {address}?",
-  "@fleetMoveNameToAddress": {
-    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
-    "description": "Confirmation dialog title.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > Add a kiosk and device invitation prompt"
-      ]
-    },
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "address": {
-        "type": "String"
-      }
-    },
-    "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
-  },
-  "fleetMoveTokenWarning": "Its fleet token will go to {address} from now on. Confirm only if you know the kiosk moved there, for example after a new DHCP lease: anything on the network can announce a kiosk's id.",
-  "@fleetMoveTokenWarning": {
-    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
-    "description": "Confirmation dialog message.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > Add a kiosk and device invitation prompt"
-      ]
-    },
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    },
-    "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
-  },
-  "fleetMove": "Move",
-  "@fleetMove": {
-    "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
-    "description": "Confirmation dialog button.",
-    "x-locations": {
-      "device": [
-        "Settings > Fleet Management > Add a kiosk and device invitation prompt"
-      ],
-      "remoteAdmin": [
-        "Fleet Management > Add a kiosk and device invitation prompt"
-      ]
-    }
-  },
-  "gestureTheaterToggle": "Toggle theater mode",
-  "@gestureTheaterToggle": {
-    "context": "Settings > Gestures > Add gesture > Choose an action",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture > Choose an action"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture > Choose an action"
-      ]
-    }
-  },
-  "gestureTheaterOn": "Turn theater mode on",
-  "@gestureTheaterOn": {
-    "context": "Settings > Gestures > Add gesture > Choose an action",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture > Choose an action"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture > Choose an action"
-      ]
-    }
-  },
-  "gestureTheaterOff": "Turn theater mode off",
-  "@gestureTheaterOff": {
-    "context": "Settings > Gestures > Add gesture > Choose an action",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture > Choose an action"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture > Choose an action"
-      ]
-    }
-  },
-  "gestureTheaterPeek": "Brighten theater mode for a moment",
-  "@gestureTheaterPeek": {
-    "context": "Settings > Gestures > Add gesture > Choose an action",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture > Choose an action"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture > Choose an action"
-      ]
-    }
-  },
-  "gestureDescribeRemoteKey": "Press the {key} key",
-  "@gestureDescribeRemoteKey": {
-    "context": "Settings > Gestures > Configured gestures",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Configured gestures"
-      ],
-      "remoteAdmin": [
-        "Gestures > Configured gestures"
-      ]
-    },
-    "placeholders": {
-      "key": {
-        "type": "String"
-      }
-    },
-    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
-  },
-  "gestureDescribeRemoteKeyLong": "Long press the {key} key",
-  "@gestureDescribeRemoteKeyLong": {
-    "context": "Settings > Gestures > Configured gestures",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Configured gestures"
-      ],
-      "remoteAdmin": [
-        "Gestures > Configured gestures"
-      ]
-    },
-    "placeholders": {
-      "key": {
-        "type": "String"
-      }
-    },
-    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
-  },
-  "gestureRemoteKey": "Remote key",
-  "@gestureRemoteKey": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureKey": "Key",
-  "@gestureKey": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureKeyNone": "No key yet",
-  "@gestureKeyNone": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureKeyCapture": "Capture key",
-  "@gestureKeyCapture": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureKeyWaiting": "Press the key on the remote…",
-  "@gestureKeyWaiting": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureKeyMissed": "No key was pressed.",
-  "@gestureKeyMissed": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureKeyError": "Capture a key first.",
-  "@gestureKeyError": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureLongPress": "Long press",
-  "@gestureLongPress": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "gestureLongPressHelp": "Runs when the key is held for half a second. While a key has a long press action, a short press runs only its own action, if it has one.",
-  "@gestureLongPressHelp": {
-    "context": "Settings > Gestures > Add gesture",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Add gesture"
-      ],
-      "remoteAdmin": [
-        "Gestures > Add gesture"
-      ]
-    }
-  },
-  "overviewEsphomeAdd": "Add to Home Assistant",
-  "@overviewEsphomeAdd": {
-    "context": "Remote admin > Overview > Needs attention",
-    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Needs attention"
-      ]
-    }
-  },
-  "overviewEsphomeAddHelp": "Home Assistant has not connected to this kiosk. In Home Assistant, open Settings > Devices & services > Add integration > ESPHome, enter host {host} and port {port}, then paste this encryption key.",
-  "@overviewEsphomeAddHelp": {
-    "context": "Remote admin > Overview > Needs attention",
-    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Needs attention"
-      ]
-    },
-    "placeholders": {
-      "host": {
-        "type": "String"
-      },
-      "port": {
-        "type": "String"
-      }
-    }
-  },
-  "overviewTheaterDim": "Theater mode, dimmed",
-  "@overviewTheaterDim": {
-    "context": "Remote admin > Overview > Screenshot",
-    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Screenshot"
-      ]
-    }
-  },
-  "overviewTheaterPeek": "Theater mode, bright for a moment",
-  "@overviewTheaterPeek": {
-    "context": "Remote admin > Overview > Screenshot",
-    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Screenshot"
-      ]
-    }
-  },
-  "overviewTheaterBlack": "Theater mode, black",
-  "@overviewTheaterBlack": {
-    "context": "Remote admin > Overview > Screenshot",
-    "description": "Translate the interface text. Keep external names, versions and technical details unchanged.",
-    "x-locations": {
-      "device": [],
-      "remoteAdmin": [
-        "Overview > Screenshot"
-      ]
-    }
-  },
-  "settingRemoteKeysReportTitle": "Send remote keys to Home Assistant",
-  "@settingRemoteKeysReportTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingRemoteKeysReportDescription": "Fire the Remote key event in Home Assistant for each key pressed on the remote: navigation, media, volume, colour and function keys, never letters or digits. Needs the accessibility service.",
-  "@settingRemoteKeysReportDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingNowPlayingTitle": "Report what is playing",
-  "@settingNowPlayingTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingNowPlayingDescription": "Publish the app, title, artist and state of whatever plays on this device to Home Assistant, with play, pause and skip controls. Needs notification access, which Kiosk Satellite turns on itself when it holds WRITE_SECURE_SETTINGS.",
-  "@settingNowPlayingDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHomeAppTitle": "Home app",
-  "@settingHomeAppTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHomeAppDescription": "The package this device should normally show, such as com.spocky.projengmenu. Empty for none.",
-  "@settingHomeAppDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHomeAppAtBootTitle": "Open the home app at boot",
-  "@settingHomeAppAtBootTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHomeAppAtBootDescription": "Start the home app once the device has booted.",
-  "@settingHomeAppAtBootDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHomeAppIdleMinutesTitle": "Return to the home app when idle",
-  "@settingHomeAppIdleMinutesTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHomeAppIdleMinutesDescription": "After this many minutes with no remote key pressed and nothing playing, bring the home app back to the front. 0 turns it off.",
-  "@settingHomeAppIdleMinutesDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingRebootTimeTitle": "Daily restart",
-  "@settingRebootTimeTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingRebootTimeDescription": "Restart the device every day at this time (24-hour, HH:MM). Empty for never. Needs Kiosk Satellite to be able to restart the device (device owner).",
-  "@settingRebootTimeDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHotThresholdTitle": "Running hot above",
-  "@settingHotThresholdTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingHotThresholdDescription": "The Running hot sensor turns on while the CPU is hotter than this.",
-  "@settingHotThresholdDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingPowerDialogPackageTitle": "Power dialog app",
-  "@settingPowerDialogPackageTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingPowerDialogPackageDescription": "The Android package of a vendor power-off dialog this device shows when its power key is pressed, such as com.htc.closedialog on an HY260 projector. Empty does nothing.",
-  "@settingPowerDialogPackageDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingPowerDialogChoiceTitle": "Power dialog answer",
-  "@settingPowerDialogChoiceTitle": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingPowerDialogChoiceDescription": "What Kiosk Satellite does the moment that dialog appears: sleep closes it and puts the device to sleep (Android 9 or later), dismiss only closes it, and anything else is the view id (without the package prefix) of a button to tap, such as rl_reboot. A dialog that appears right after the screen wakes is only dismissed. Needs the accessibility service.",
-  "@settingPowerDialogChoiceDescription": {
-    "context": "Settings > Device > Agent mode",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > Agent mode"
-      ],
-      "remoteAdmin": [
-        "Device > Agent mode"
-      ]
-    }
-  },
-  "settingAgentModeTitle": "Agent mode",
-  "@settingAgentModeTitle": {
-    "context": "Settings:Device:User Interface",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > User Interface"
-      ],
-      "remoteAdmin": [
-        "Device > User Interface"
-      ]
-    }
-  },
-  "settingAgentModeDescription": "Run as a management agent instead of a kiosk: no dashboard, screensaver, voice or cameras, but still a Home Assistant device with its sensors, the remote admin, updates and fleet membership. For a projector, a media box or anything that is not a wall panel. Takes a restart.",
-  "@settingAgentModeDescription": {
-    "context": "Settings:Device:User Interface",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Device > User Interface"
-      ],
-      "remoteAdmin": [
-        "Device > User Interface"
-      ]
-    }
-  },
-  "settingKeepAccessibilityTitle": "Keep accessibility service on",
-  "@settingKeepAccessibilityTitle": {
-    "context": "Settings > Gestures",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Remote keys"
-      ],
-      "remoteAdmin": [
-        "Gestures > Remote keys"
-      ]
-    }
-  },
-  "settingKeepAccessibilityDescription": "Turn the Kiosk Satellite accessibility service back on whenever something turns it off. Needs android.permission.WRITE_SECURE_SETTINGS granted over adb; does nothing without it.",
-  "@settingKeepAccessibilityDescription": {
-    "context": "Settings > Gestures",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Remote keys"
-      ],
-      "remoteAdmin": [
-        "Gestures > Remote keys"
-      ]
-    }
-  },
-  "settingBtproxyMinAdvertiseRssiTitle": "Only relay devices this close",
-  "@settingBtproxyMinAdvertiseRssiTitle": {
-    "context": "Settings > ESPHome > Bluetooth Proxy",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > ESPHome > Bluetooth Proxy"
-      ],
-      "remoteAdmin": [
-        "ESPHome > Bluetooth Proxy"
-      ]
-    }
-  },
-  "settingBtproxyMinAdvertiseRssiDescription": "Drop advertisements heard weaker than this instead of relaying them to Home Assistant, so the panel reports what is in front of it rather than the whole building. Devices that report no signal strength are dropped too, since their distance cannot be judged. Scanning itself is unchanged.",
-  "@settingBtproxyMinAdvertiseRssiDescription": {
-    "context": "Settings > ESPHome > Bluetooth Proxy",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > ESPHome > Bluetooth Proxy"
-      ],
-      "remoteAdmin": [
-        "ESPHome > Bluetooth Proxy"
-      ]
-    }
-  },
-  "settingBtproxyFilterTitle": "Advertisement filter",
-  "@settingBtproxyFilterTitle": {
-    "context": "Settings > ESPHome > Bluetooth Proxy",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > ESPHome > Bluetooth Proxy"
-      ],
-      "remoteAdmin": [
-        "ESPHome > Bluetooth Proxy"
-      ]
-    }
-  },
-  "settingBtproxyFilterDescription": "JSON filter deciding which devices reach Home Assistant: identity keys (IRKs) for your own phones and watches, address and service UUID allowlists, iBeacon and FindMy rules, and manufacturer or name blocklists, each with its own signal limit. Empty relays everything.",
-  "@settingBtproxyFilterDescription": {
-    "context": "Settings > ESPHome > Bluetooth Proxy",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > ESPHome > Bluetooth Proxy"
-      ],
-      "remoteAdmin": [
-        "ESPHome > Bluetooth Proxy"
-      ]
-    }
-  },
-  "settingBtproxyFilterIrksTitle": "Identity keys (IRKs)",
-  "@settingBtproxyFilterIrksTitle": {
-    "context": "Settings > ESPHome > Bluetooth Proxy",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > ESPHome > Bluetooth Proxy"
-      ],
-      "remoteAdmin": [
-        "ESPHome > Bluetooth Proxy"
-      ]
-    }
-  },
-  "settingBtproxyFilterIrksDescription": "JSON array of Identity Resolving Keys for your own phones and watches. With any listed, a rotating private address resolving to none of them is dropped as somebody else's. Empty relays them all and leaves identity to Home Assistant.",
-  "@settingBtproxyFilterIrksDescription": {
-    "context": "Settings > ESPHome > Bluetooth Proxy",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > ESPHome > Bluetooth Proxy"
-      ],
-      "remoteAdmin": [
-        "ESPHome > Bluetooth Proxy"
-      ]
-    }
-  },
-  "settingGestureRemoteKeysTitle": "Remote keys",
-  "@settingGestureRemoteKeysTitle": {
-    "context": "Settings > Gestures",
-    "description": "Setting title.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Remote keys"
-      ],
-      "remoteAdmin": [
-        "Gestures > Remote keys"
-      ]
-    }
-  },
-  "settingGestureRemoteKeysDescription": "Run the actions mapped to keys on the remote, whatever app is in front.",
-  "@settingGestureRemoteKeysDescription": {
-    "context": "Settings > Gestures",
-    "description": "Help below this setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Remote keys"
-      ],
-      "remoteAdmin": [
-        "Gestures > Remote keys"
-      ]
-    }
-  },
-  "gestureRemoteKeysServiceOff": "Remote keys need the Kiosk Satellite accessibility service. Enable it in Android Accessibility settings.",
-  "@gestureRemoteKeysServiceOff": {
-    "context": "Settings > Gestures",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Remote keys"
-      ],
-      "remoteAdmin": [
-        "Gestures > Remote keys"
-      ]
-    }
-  },
-  "gestureRemoteKeysHelp": "A mapped key runs its action whatever app is in front, and does nothing else.",
-  "@gestureRemoteKeysHelp": {
-    "context": "Settings > Gestures",
-    "description": "Label or guidance in this section.",
-    "x-locations": {
-      "device": [
-        "Settings > Gestures > Remote keys"
-      ],
-      "remoteAdmin": [
-        "Gestures > Remote keys"
-      ]
-    }
-  },
-  "haStartPageTitle": "Start page",
-  "@haStartPageTitle": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Card heading.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "haStartPageHelp": "The page this panel opens on launch and returns to on Go to dashboard.",
-  "@haStartPageHelp": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Help under the heading.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "haStartPageHa": "Home Assistant dashboard",
-  "@haStartPageHa": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Choice label.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "haStartPageCustom": "Custom URL",
-  "@haStartPageCustom": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Choice label.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "haStartPageField": "Custom page address",
-  "@haStartPageField": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Text field label.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "haStartPageOpenNow": "Open now",
-  "@haStartPageOpenNow": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Button label.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "haStartPageInvalid": "Enter a full http:// or https:// address",
-  "@haStartPageInvalid": {
-    "context": "Settings:Home Assistant Setup",
-    "description": "Validation error under the field.",
-    "x-locations": {
-      "device": [
-        "Settings > Home Assistant Setup"
-      ],
-      "remoteAdmin": [
-        "Home Assistant Setup"
-      ]
-    }
-  },
-  "nativeDashboardsLightStudio": "Light studio",
-  "@nativeDashboardsLightStudio": {
-    "context": "Native Dashboards:Editor",
-    "description": "Name of the Light studio card in the card picker and its settings: one light with a brightness dial, presets and warmth, color and effect tabs.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsLightStudioHint": "A brightness dial with presets, warmth, color and effects.",
-  "@nativeDashboardsLightStudioHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "Under Light studio in the card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMusicDial": "Music dial",
-  "@nativeDashboardsMusicDial": {
-    "context": "Native Dashboards:Editor",
-    "description": "Name of the Music dial card in the card picker and its settings: a media player with a volume dial around its album art.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMusicDialHint": "A volume dial around the album art, with the track and its buttons.",
-  "@nativeDashboardsMusicDialHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "Under Music dial in the card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioLayout": "Layout",
-  "@nativeDashboardsStudioLayout": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Light studio card: how it is laid out.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioLayoutDial": "Dial",
-  "@nativeDashboardsStudioLayoutDial": {
-    "context": "Native Dashboards:Editor",
-    "description": "Light studio card layout: a brightness dial beside the presets.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioLayoutStudio": "Studio",
-  "@nativeDashboardsStudioLayoutStudio": {
-    "context": "Native Dashboards:Editor",
-    "description": "Light studio card layout: an output panel with the brightness in large numbers beside the presets.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioLayoutCompact": "Compact",
-  "@nativeDashboardsStudioLayoutCompact": {
-    "context": "Native Dashboards:Editor",
-    "description": "Light studio card layout: the header, a brightness slider and a row of preset buttons.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioParts": "Other parts of the bulb",
-  "@nativeDashboardsStudioParts": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Light studio card: more lights that are parts of the same bulb, such as a white centre and a colour ring, which are never on together.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioSubtitle": "Subtitle",
-  "@nativeDashboardsStudioSubtitle": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Light studio card: text shown after the light's state under its name.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioPresets": "Presets",
-  "@nativeDashboardsStudioPresets": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Light studio card: one preset per line, a name, a brightness and a warmth, a color or an effect, separated by |.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMusicFavorites": "Favorites",
-  "@nativeDashboardsMusicFavorites": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Music dial card: one button per line that starts something playing, a name, a media content ID and a type, separated by |.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioTheme": "Look",
-  "@nativeDashboardsStudioTheme": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Light studio and Music dial cards: the look of the card, the dashboard skin or one of the card's own.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeSkin": "Dashboard skin",
-  "@nativeDashboardsStudioThemeSkin": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: the same as the dashboard's skin.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeAuto": "Automatic",
-  "@nativeDashboardsStudioThemeAuto": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: Midnight in the dark theme, Paper in the light theme.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeHoliday": "US holidays",
-  "@nativeDashboardsStudioThemeHoliday": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: Thanksgiving, Christmas, New Year or Winter by the date, and Automatic the rest of the year.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeGlass": "Graphite",
-  "@nativeDashboardsStudioThemeGlass": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: a dark grey gradient.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeMidnight": "Midnight",
-  "@nativeDashboardsStudioThemeMidnight": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: near black.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemePaper": "Paper",
-  "@nativeDashboardsStudioThemePaper": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: light cream with dark text.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeEmber": "Ember",
-  "@nativeDashboardsStudioThemeEmber": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: warm brown.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeOcean": "Ocean",
-  "@nativeDashboardsStudioThemeOcean": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: blue-teal.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeForest": "Forest",
-  "@nativeDashboardsStudioThemeForest": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: dark green.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeContrast": "High contrast",
-  "@nativeDashboardsStudioThemeContrast": {
-    "context": "Native Dashboards:Editor",
-    "description": "Look of a Light studio or Music dial card: black with white outlines.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeThanksgiving": "Thanksgiving",
-  "@nativeDashboardsStudioThemeThanksgiving": {
-    "context": "Native Dashboards:Editor",
-    "description": "Seasonal look of a Light studio or Music dial card: falling leaves and a pumpkin.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeChristmas": "Christmas",
-  "@nativeDashboardsStudioThemeChristmas": {
-    "context": "Native Dashboards:Editor",
-    "description": "Seasonal look of a Light studio or Music dial card: snow over a row of lit trees, and Santa.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeWinter": "Winter",
-  "@nativeDashboardsStudioThemeWinter": {
-    "context": "Native Dashboards:Editor",
-    "description": "Seasonal look of a Light studio or Music dial card: falling snow and a snow-capped dial.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeNewYear": "New Year",
-  "@nativeDashboardsStudioThemeNewYear": {
-    "context": "Native Dashboards:Editor",
-    "description": "Seasonal look of a Light studio or Music dial card: gold confetti and the New Year's Eve ball.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioThemeBirthday": "Birthday",
-  "@nativeDashboardsStudioThemeBirthday": {
-    "context": "Native Dashboards:Editor",
-    "description": "Seasonal look of a Light studio or Music dial card: party confetti and a balloon.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsStudioBirthdays": "Birthdays",
-  "@nativeDashboardsStudioBirthdays": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of the Light studio and Music dial cards: dates as MM-DD, separated by commas, on which the card wears the Birthday look.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMusicPlayer": "Music player",
-  "@nativeDashboardsMusicPlayer": {
-    "context": "Native Dashboards:Editor",
-    "description": "The name of the Music player card, which shows and controls a Home Assistant media player, in the Add card picker and its settings.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsMusicPlayerHint": "A Home Assistant media player, with its controls",
-  "@nativeDashboardsMusicPlayerHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "What the Music player card shows, under its name in the Add card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsCalendarHint": "The next events of one or more calendars",
-  "@nativeDashboardsCalendarHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "What the Calendar card shows, under its name in the Add card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsShoppingList": "Shopping list",
-  "@nativeDashboardsShoppingList": {
-    "context": "Native Dashboards:Editor",
-    "description": "The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsShoppingListHint": "A to-do list to tick off and add to",
-  "@nativeDashboardsShoppingListHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "What the Shopping list card shows, under its name in the Add card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsWeatherHint": "The weather now and the forecast",
-  "@nativeDashboardsWeatherHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "What the Weather card shows, under its name in the Add card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsAddItem": "Add item",
-  "@nativeDashboardsAddItem": {
-    "context": "Native Dashboards:Editor",
-    "description": "Placeholder of the field at the bottom of a Shopping list card where a new item is typed.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsHideCompleted": "Hide completed items",
-  "@nativeDashboardsHideCompleted": {
-    "context": "Native Dashboards:Editor",
-    "description": "Shopping list card setting: leave ticked items off the card.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsForecastDaily": "Daily",
-  "@nativeDashboardsForecastDaily": {
-    "context": "Native Dashboards:Editor",
-    "description": "Weather card setting: show the forecast day by day.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsForecastHourly": "Hourly",
-  "@nativeDashboardsForecastHourly": {
-    "context": "Native Dashboards:Editor",
-    "description": "Weather card setting: show the forecast hour by hour.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsCalendarAgenda": "Agenda",
-  "@nativeDashboardsCalendarAgenda": {
-    "context": "Native Dashboards:Editor",
-    "description": "A Calendar card layout: the date, then one list of every calendar's events by day, with a colored dot for each calendar an event is on.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsCalendarNowNext": "Now and next",
-  "@nativeDashboardsCalendarNowNext": {
-    "context": "Native Dashboards:Editor",
-    "description": "A Calendar card layout: the date and time, the family calendar's next event, then each person's event now and next today, and the next few days.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsCalendarShared": "Family calendar",
-  "@nativeDashboardsCalendarShared": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of a Calendar card: which of its calendars is the one the whole family shares. Its events show as wide bars and in a banner.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsCalendarDriveTime": "Show drive time",
-  "@nativeDashboardsCalendarDriveTime": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of a Calendar card: under an event with a street address, show the drive time from home and when to leave.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsCalendarLeaveBuffer": "Leave-by buffer (min)",
-  "@nativeDashboardsCalendarLeaveBuffer": {
-    "context": "Native Dashboards:Editor",
-    "description": "Setting of a Calendar card: minutes of margin taken off the leave-by time, on top of the drive.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsMoreRows": "+{count} more",
-  "@nativeDashboardsMoreRows": {
-    "context": "Native Dashboards",
-    "description": "Under the rows of a dashboard card, such as a calendar or a shopping list, when more rows do not fit: how many more.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "description": "How many more, such as 3."
-      }
-    }
-  },
-  "nativeDashboardsAddFailed": "Couldn't add it. Try again.",
-  "@nativeDashboardsAddFailed": {
-    "context": "Native Dashboards",
-    "description": "Under the Add item field of a Shopping list card when Home Assistant did not take the new item. The typed words stay in the field.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    }
-  },
-  "nativeDashboardsWeatherHigh": "High {temperature}",
-  "@nativeDashboardsWeatherHigh": {
-    "context": "Native Dashboards",
-    "description": "On a Weather forecast card: today's high temperature.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "temperature": {
-        "type": "String",
-        "description": "A temperature with its unit, such as 61°F."
-      }
-    }
-  },
-  "nativeDashboardsWeatherLow": "Low {temperature}",
-  "@nativeDashboardsWeatherLow": {
-    "context": "Native Dashboards",
-    "description": "On a Weather forecast card: today's low temperature.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "temperature": {
-        "type": "String",
-        "description": "A temperature with its unit, such as 34°F."
-      }
-    }
-  },
-  "nativeDashboardsWeatherHumidity": "Humidity {percent}",
-  "@nativeDashboardsWeatherHumidity": {
-    "context": "Native Dashboards",
-    "description": "On a Weather forecast card: the humidity now.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    },
-    "placeholders": {
-      "percent": {
-        "type": "String",
-        "description": "A percentage, such as 67%."
-      }
-    }
-  },
-  "nativeDashboardsFloorPlan": "Floor plan",
-  "@nativeDashboardsFloorPlan": {
-    "context": "Native Dashboards",
-    "description": "The name of the Floor plan card in the Add card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanHint": "A house plan with the room of each tracked person, pet or device lit up",
-  "@nativeDashboardsFloorPlanHint": {
-    "context": "Native Dashboards",
-    "description": "What the Floor plan card is, under its name in the Add card picker.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanAttribute": "Room attribute",
-  "@nativeDashboardsFloorPlanAttribute": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: the attribute that holds the room, such as area_id. Empty reads the entity state.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanRooms": "Rooms",
-  "@nativeDashboardsFloorPlanRooms": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: the rooms as JSON, each area id or name with its corner points.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardPopupFailed": "This popup could not be drawn. Tap to close it.",
-  "@nativeDashboardPopupFailed": {
-    "context": "Native Dashboards",
-    "description": "Shown in place of a native dashboard popup that failed to draw; a tap closes it.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanUpload": "Upload picture",
-  "@nativeDashboardsFloorPlanUpload": {
-    "context": "Native Dashboards",
-    "description": "Button beside a Floor plan card's picture address: choose a picture file to keep on the kiosk.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanDraw": "Draw rooms",
-  "@nativeDashboardsFloorPlanDraw": {
-    "context": "Native Dashboards",
-    "description": "Button that opens the room drawing tool for a Floor plan card.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanRoomName": "Area id or name",
-  "@nativeDashboardsFloorPlanRoomName": {
-    "context": "Native Dashboards",
-    "description": "Field for the name of the room being drawn on a Floor plan card, such as great_room.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanFinishRoom": "Finish room",
-  "@nativeDashboardsFloorPlanFinishRoom": {
-    "context": "Native Dashboards",
-    "description": "Button that closes the room being drawn and keeps it.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanUndo": "Undo point",
-  "@nativeDashboardsFloorPlanUndo": {
-    "context": "Native Dashboards",
-    "description": "Button that removes the last corner point drawn.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanDrawHelp": "Click the corners of a room on the picture, give it the area id or name, then Finish room.",
-  "@nativeDashboardsFloorPlanDrawHelp": {
-    "context": "Native Dashboards",
-    "description": "Help above the room drawing tool.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanNoPicture": "Set the picture first: upload one, or give a full http or https address.",
-  "@nativeDashboardsFloorPlanNoPicture": {
-    "context": "Native Dashboards",
-    "description": "Shown when the room drawing tool has no picture it can load.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanImageBlue": "Blue picture",
-  "@nativeDashboardsFloorPlanImageBlue": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: the address of the same plan drawn white on blue, shown on a dark skin or when the look is Blue.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanLook": "Look",
-  "@nativeDashboardsFloorPlanLook": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: whether the plan is drawn black on white or white on blue.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanLookAuto": "Follow the skin",
-  "@nativeDashboardsFloorPlanLookAuto": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: blue on a dark skin and white on a light one.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanLookWhite": "White",
-  "@nativeDashboardsFloorPlanLookWhite": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: the plan on a white background.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanLookBlue": "Blue",
-  "@nativeDashboardsFloorPlanLookBlue": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: the plan white on a blue background.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "nativeDashboardsFloorPlanFloors": "Floors",
-  "@nativeDashboardsFloorPlanFloors": {
-    "context": "Native Dashboards",
-    "description": "On a Floor plan card: the floors as JSON, each name with its picture and rooms.",
-    "x-locations": {
-      "device": [
-        "Native dashboard"
-      ],
-      "remoteAdmin": [
-        "Native dashboard editor"
-      ]
-    }
-  },
-  "settingTheaterBacklightTitle": "Backlight while dimmed",
-  "@settingTheaterBacklightTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterBacklightDescription": "Screen brightness in theater mode. 0 is the lowest the panel can go; the dimming layer takes it darker still.",
-  "@settingTheaterBacklightDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterOverlayOpacityTitle": "Dimming",
-  "@settingTheaterOverlayOpacityTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterOverlayOpacityDescription": "How much a black layer darkens the page in theater mode, below what the backlight can do on its own.",
-  "@settingTheaterOverlayOpacityDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterPeekBrightnessTitle": "Brightness when touched",
-  "@settingTheaterPeekBrightnessTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterPeekBrightnessDescription": "Screen brightness while the panel is woken by a touch or an alert.",
-  "@settingTheaterPeekBrightnessDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterPeekSecondsTitle": "Stay bright for",
-  "@settingTheaterPeekSecondsTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterPeekSecondsDescription": "How long the panel stays bright after the last touch.",
-  "@settingTheaterPeekSecondsDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterBlackAfterMinutesTitle": "Go black after",
-  "@settingTheaterBlackAfterMinutesTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterBlackAfterMinutesDescription": "Turn the dimmed panel fully black after this long without a touch. The screen stays on, so the next touch shows a current page. 0 never goes black.",
-  "@settingTheaterBlackAfterMinutesDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterFirstTouchWakesTitle": "First touch only wakes the screen",
-  "@settingTheaterFirstTouchWakesTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterFirstTouchWakesDescription": "While dimmed, the first touch brightens the panel and is not passed to the page, so a finger landing on a button in the dark presses nothing.",
-  "@settingTheaterFirstTouchWakesDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterIgnoreAmbientWakeTitle": "Ignore people moving",
-  "@settingTheaterIgnoreAmbientWakeTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterIgnoreAmbientWakeDescription": "Motion, face, proximity and person detection do not brighten the panel in theater mode. Home Assistant still sees them.",
-  "@settingTheaterIgnoreAmbientWakeDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterPeekOnAlertsTitle": "Brighten for alerts",
-  "@settingTheaterPeekOnAlertsTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterPeekOnAlertsDescription": "Announcements, notifications, camera views, voice turns and the intercom brighten the panel while they show.",
-  "@settingTheaterPeekOnAlertsDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterMuteWakeWordTitle": "Mute the wake word",
-  "@settingTheaterMuteWakeWordTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterMuteWakeWordDescription": "Stop listening for the wake word in theater mode, so a film cannot set it off. It comes back when theater mode ends.",
-  "@settingTheaterMuteWakeWordDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterMaxHoursTitle": "Turn off after",
-  "@settingTheaterMaxHoursTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterMaxHoursDescription": "Theater mode turns itself off after this long however it was turned on, so a lost \"off\" never leaves the panel dark for days.",
-  "@settingTheaterMaxHoursDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "screenAudioTheaterMode": "Theater mode",
-  "@screenAudioTheaterMode": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Section heading.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Screen"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Screen"
-      ]
-    }
-  },
-  "settingTheaterFrameUrlTitle": "Page allowed from a frame",
-  "@settingTheaterFrameUrlTitle": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Setting label.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
-      ]
-    }
-  },
-  "settingTheaterFrameUrlDescription": "A page shown in a frame on a Home Assistant dashboard, such as a Webpage dashboard, that may turn theater mode on and off. Only that exact site is allowed. Leave empty for none.",
-  "@settingTheaterFrameUrlDescription": {
-    "context": "Settings:Screen & Audio:Screen",
-    "description": "Help below the setting.",
-    "x-locations": {
-      "device": [
-        "Settings > Screen & Audio > Theater mode"
-      ],
-      "remoteAdmin": [
-        "Screen & Audio > Theater mode"
       ]
     }
   }

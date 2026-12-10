@@ -18896,6 +18896,18 @@ abstract class UiStrings {
   /// Setting label.
   ///
   /// In en, this message translates to:
+  /// **'Show Bluetooth'**
+  String get settingSendspinShowBluetoothTitle;
+
+  /// Help below this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show activity in the media player when the Bluetooth input is active.'**
+  String get settingSendspinShowBluetoothDescription;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
   /// **'Duck volume during voice interactions'**
   String get settingSendspinDuckPercentTitle;
 
@@ -23356,6 +23368,120 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Floors'**
   String get nativeDashboardsFloorPlanFloors;
+
+  /// The name of the Wood skin of native dashboards: cards cut from a sheet of wood, lying on a wooden page. The material, not a forest. A skin name, so in the gender of the word for skin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wood'**
+  String get nativeDashboardsThemeWood;
+
+  /// Group in a native dashboard card's settings: a list of colors, each with conditions such as an entity's state. The card wears a color while its conditions are met, for example a window's card that is green while closed and amber while open.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors by state'**
+  String get nativeDashboardsColorRules;
+
+  /// Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.
+  ///
+  /// In en, this message translates to:
+  /// **'The first color whose conditions are met shows.'**
+  String get nativeDashboardsColorRulesHint;
+
+  /// Placeholder in the Entity field of a condition under Colors by state in a native dashboard card's settings, shown while no entity is picked: the condition is then about the entity the card itself shows.
+  ///
+  /// In en, this message translates to:
+  /// **'The card\'s entity'**
+  String get nativeDashboardsCardEntity;
+
+  /// Placeholder in the Entity field of a condition under Colors by state in the settings of a native dashboard card that lists several entities, such as a Badges card, shown while no entity is picked: the condition is then checked for each entity of the card's list on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Each of the card\'s entities'**
+  String get nativeDashboardsEachEntity;
+
+  /// What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk\'s timers, with quick ones to start'**
+  String get nativeDashboardsTimersHint;
+
+  /// Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick timers'**
+  String get nativeDashboardsQuickTimers;
+
+  /// Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer input'**
+  String get nativeDashboardsTimerInput;
+
+  /// Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get nativeDashboardsTimerKeypad;
+
+  /// A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String nativeDashboardsTimerMinutes(String count);
+
+  /// A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String nativeDashboardsTimerHours(String count);
+
+  /// Switch under a card's Tap or Hold action: a dialog with Cancel and Confirm asks before the action runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to confirm'**
+  String get nativeDashboardsConfirmAction;
+
+  /// Field under a card action's Ask to confirm switch: the question the dialog asks before the action runs, such as Lock all doors?
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get nativeDashboardsConfirmQuestion;
+
+  /// The question a native dashboard card's action asks before it runs when it has none of its own, over Cancel and Confirm buttons. Also the placeholder of the Question field in the card's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get nativeDashboardsConfirmDefault;
+
+  /// Editor button, item in the edit bar view menu on narrow screens and the title of the panel it opens: the settings of the whole dashboard, next to View settings for one view.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard settings'**
+  String get nativeDashboardsDashboardSettings;
+
+  /// Dashboard settings group: the dashboard goes back to one of its views after nobody has used it for a while.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to view'**
+  String get nativeDashboardsReturnToView;
+
+  /// Dashboard settings switch: after a period with no touch, the dashboard goes back to the view picked under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Return when idle'**
+  String get nativeDashboardsReturnWhenIdle;
+
+  /// Hint under the Return when idle switch in Dashboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to a chosen view after a period of inactivity.'**
+  String get nativeDashboardsReturnWhenIdleHint;
+
+  /// Dashboard settings stepper under Return when idle: how long nobody uses the dashboard before it goes back to the picked view. Its value is shown in seconds, as 120 s.
+  ///
+  /// In en, this message translates to:
+  /// **'Return after'**
+  String get nativeDashboardsReturnAfter;
 
   /// Setting label.
   ///
@@ -31913,17 +32039,53 @@ abstract class UiStrings {
   /// **'Play last 10 seconds'**
   String get voiceTesterPlayRecent;
 
-  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  /// Label of a pick with three choices: Full screen view, Pills and Audio only. It decides how running and finished timers show on the kiosk's screen.
   ///
   /// In en, this message translates to:
-  /// **'Show timers as pills'**
-  String get settingVoiceTimerPillsViewTitle;
+  /// **'Show timers as'**
+  String get settingTimersDisplayTitle;
 
-  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  /// Help under Show timers as. Audio only is the third choice of the pick and must read as that choice does. With it, no timer is drawn on the screen and a finished timer still sounds its alert.
   ///
   /// In en, this message translates to:
-  /// **'Timers float over the screen instead of opening the full screen view.'**
-  String get settingVoiceTimerPillsViewDescription;
+  /// **'How timers show on screen. With Audio only, they ring and show nothing.'**
+  String get settingTimersDisplayDescription;
+
+  /// Option of Show timers as: timers open the Timers view, which fills the screen. Also the name of the settings page that shows with that option.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen view'**
+  String get timersDisplayFullScreen;
+
+  /// Option of Show timers as: no timer is drawn on the screen. A finished timer still sounds its alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio only'**
+  String get timersDisplayAudioOnly;
+
+  /// Short summary under the Full screen view page's row on the Timers page: a list of what the page holds. It sets when the Timers view opens by itself and whether the screensaver waits while a timer runs.
+  ///
+  /// In en, this message translates to:
+  /// **'When the Timers view opens, screensaver'**
+  String get timersPageFullScreenHint;
+
+  /// Short summary under the Pills page's row on the Timers page: a list of what the page holds. It sets whether a pill shows the timer's name, the size of the pills and whether finished timers show a pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer name, size, finished timers'**
+  String get timersPagePillsHint;
+
+  /// Short summary under the Shared timers page's row on the Timers page: a list of what the page holds. It sets whether this kiosk's timers also run on other kiosks, on which ones, and whether the timers other kiosks share show here.
+  ///
+  /// In en, this message translates to:
+  /// **'Timers on other kiosks, timers they share'**
+  String get timersPageSharedHint;
+
+  /// Short summary under the When a timer ends page's row on the Timers page: a list of what the page holds. It sets the alert sound, when the alert goes quiet or is dismissed by itself and the phrase spoken with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound, silence and dismiss, spoken phrase'**
+  String get timersPageEndsHint;
 
   /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
   ///

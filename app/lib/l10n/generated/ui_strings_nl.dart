@@ -10933,6 +10933,13 @@ class UiStringsNl extends UiStrings {
       'De speler van die bron die moet worden getoond en bediend.';
 
   @override
+  String get settingSendspinShowBluetoothTitle => 'Bluetooth tonen';
+
+  @override
+  String get settingSendspinShowBluetoothDescription =>
+      'Toon activiteit in de mediaspeler wanneer de Bluetooth-ingang actief is.';
+
+  @override
   String get settingSendspinDuckPercentTitle =>
       'Volume verlagen tijdens spraakinteracties';
 
@@ -13407,6 +13414,70 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsFloorPlanFloors => 'Floors';
+
+  @override
+  String get nativeDashboardsThemeWood => 'Hout';
+
+  @override
+  String get nativeDashboardsColorRules => 'Kleuren per status';
+
+  @override
+  String get nativeDashboardsColorRulesHint =>
+      'De eerste kleur waarvan aan de voorwaarden is voldaan, wordt getoond.';
+
+  @override
+  String get nativeDashboardsCardEntity => 'De entiteit van de kaart';
+
+  @override
+  String get nativeDashboardsEachEntity => 'Elke entiteit van de kaart';
+
+  @override
+  String get nativeDashboardsTimersHint =>
+      'De timers van deze kiosk, met snelle timers om te starten';
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Snelle timers';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Timerinvoer';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Numeriek toetsenblok';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count u';
+  }
+
+  @override
+  String get nativeDashboardsConfirmAction => 'Om bevestiging vragen';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Vraag';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Weet je het zeker?';
+
+  @override
+  String get nativeDashboardsDashboardSettings => 'Dashboardinstellingen';
+
+  @override
+  String get nativeDashboardsReturnToView => 'Terugkeren naar een weergave';
+
+  @override
+  String get nativeDashboardsReturnWhenIdle => 'Terugkeren bij inactiviteit';
+
+  @override
+  String get nativeDashboardsReturnWhenIdleHint =>
+      'Keer na een periode van inactiviteit terug naar de gekozen weergave.';
+
+  @override
+  String get nativeDashboardsReturnAfter => 'Terugkeren na';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Adaptieve helderheid';
@@ -18386,11 +18457,32 @@ class UiStringsNl extends UiStrings {
   String get voiceTesterPlayRecent => 'Laatste 10 seconden afspelen';
 
   @override
-  String get settingVoiceTimerPillsViewTitle => 'Timers als labels tonen';
+  String get settingTimersDisplayTitle => 'Timers tonen als';
 
   @override
-  String get settingVoiceTimerPillsViewDescription =>
-      'Timers verschijnen als labels op het scherm in plaats van de schermvullende weergave te openen.';
+  String get settingTimersDisplayDescription =>
+      'Hoe timers op het scherm verschijnen. Met Alleen audio gaan ze af en wordt er niets getoond.';
+
+  @override
+  String get timersDisplayFullScreen => 'Schermvullende weergave';
+
+  @override
+  String get timersDisplayAudioOnly => 'Alleen audio';
+
+  @override
+  String get timersPageFullScreenHint =>
+      'Wanneer de timerweergave opent, schermbeveiliging';
+
+  @override
+  String get timersPagePillsHint => 'Timernaam, grootte, afgelopen timers';
+
+  @override
+  String get timersPageSharedHint =>
+      'Timers op andere kiosken, timers die zij delen';
+
+  @override
+  String get timersPageEndsHint =>
+      'Geluid, dempen en sluiten, uitgesproken zin';
 
   @override
   String get settingVoiceTimerNameInPillTitle => 'De timernaam tonen';
