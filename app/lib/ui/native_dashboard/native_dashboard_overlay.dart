@@ -18,6 +18,7 @@ import 'dashboard_layout.dart';
 import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'probe_banner.dart';
 import 'top_strip.dart';
 
 /// Whether the screensaver's view [view] covers a native dashboard, which
@@ -360,6 +361,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                               final num k => k.toDouble().clamp(.3, .9),
                               _ => .65,
                             },
+                            probes: meatProbes(strip['probes']),
                           ),
                         Expanded(
                           child: editor != null

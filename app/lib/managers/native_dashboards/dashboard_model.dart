@@ -123,10 +123,15 @@ class NativeDashboard {
   };
 
   /// Every entity the docks' cards and conditions read, and the top
-  /// strip's weather, alarm and feels-like sensor.
+  /// strip's weather, alarm, feels-like sensor and meat probes.
   Set<String> get dockEntityIds => {
     for (final key in const ['weather', 'alarm', 'feels_like'])
       if (topStrip?[key] case final String id) id,
+    if (topStrip?['probes'] case final List probes)
+      for (final p in probes)
+        if (p is Map)
+          for (final key in const ['temperature', 'target', 'food'])
+            if (p[key] case final String id) id,
     for (final dock in docks) ...[
       for (final card in dock.cards) ...card.entityIds,
       ...conditionEntities(dock.raw['visibility']),

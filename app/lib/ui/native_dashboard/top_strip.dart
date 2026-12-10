@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'home_cards.dart';
+import 'probe_banner.dart';
 
 /// How many top strips are on screen. While one is, the notification
 /// overlay hangs ordinary notices from the top edge into it as a tab
@@ -27,6 +28,7 @@ class TopStrip extends StatefulWidget {
     this.alarm,
     this.alarmSize = .65,
     this.feelsLike,
+    this.probes = const [],
   });
 
   final CardScope scope;
@@ -41,6 +43,9 @@ class TopStrip extends StatefulWidget {
   /// A sensor with the feels-like temperature (`feels_like`), for a
   /// weather entity without `apparent_temperature`.
   final String? feelsLike;
+
+  /// Meat probes whose cook shows in the strip's middle (`probes`).
+  final List<MeatProbe> probes;
 
   @override
   State<TopStrip> createState() => _TopStripState();
@@ -100,7 +105,9 @@ class _TopStripState extends State<TopStrip> {
   @override
   Widget build(BuildContext context) {
     final scope = widget.scope, t = scope.theme, m = scope.metrics;
-    final height = topStripHeight(MediaQuery.sizeOf(context));
+    final screen = MediaQuery.sizeOf(context);
+    final height = topStripHeight(screen);
+    final cook = probeBannerFor(scope, widget.probes, screen, height);
     final big = TextStyle(
       fontSize: height * .62,
       height: 1,
@@ -114,7 +121,7 @@ class _TopStripState extends State<TopStrip> {
         : DateFormat('h:mm'));
     final store = scope.manager.entities;
     final entity = widget.weather;
-    return SizedBox(
+    final strip = SizedBox(
       height: height,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: m.inset * 2),
@@ -206,6 +213,14 @@ class _TopStripState extends State<TopStrip> {
         ),
       ),
     );
+    return cook == null
+        ? strip
+        : Stack(
+            children: [
+              strip,
+              Positioned.fill(child: cook),
+            ],
+          );
   }
 }
 
