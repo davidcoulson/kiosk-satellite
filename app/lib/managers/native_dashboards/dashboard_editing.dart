@@ -565,6 +565,100 @@ Map<String, Object?> withIdleReturn(
   return next;
 }
 
+/// [doc] with its close button shown or not when it is opened over the
+/// kiosk. Only a hidden one is written (`close_button: false`), so a
+/// dashboard that never changed it keeps its document.
+Map<String, Object?> withCloseButton(Map<String, Object?> doc, bool shown) {
+  final next = copyDashboardDoc(doc);
+  if (shown) {
+    next.remove('close_button');
+  } else {
+    next['close_button'] = false;
+  }
+  return next;
+}
+
+/// The `confirmation` of a cover's own buttons ([raw], see
+/// [coverConfirmation]) with its `open`, `close` or `text` ([key]) set to
+/// [value]. Null once neither button asks, so a cover that asks nothing
+/// keeps no question either.
+Map<String, Object?>? withCoverConfirmation(
+  Object? raw,
+  String key,
+  Object? value,
+) {
+  final next = withField(
+    raw is Map ? raw.cast<String, Object?>() : const {},
+    key,
+    value == false ? null : value,
+  );
+  return next['open'] == true || next['close'] == true ? next : null;
+}
+
+/// [doc] with its popups in the middle of the screen or against the bottom
+/// edge. Only the middle is written (`popup_position: center`), so a
+/// dashboard that never changed it keeps its document.
+Map<String, Object?> withPopupPosition(
+  Map<String, Object?> doc, {
+  required bool centered,
+}) {
+  final next = copyDashboardDoc(doc);
+  if (centered) {
+    next['popup_position'] = 'center';
+  } else {
+    next.remove('popup_position');
+  }
+  return next;
+}
+
+/// The color a dashboard's or a view's own background starts as when its
+/// kind becomes Color: the one Settings > Native Dashboards starts with.
+const ownBackgroundColor = '#1e3a8a';
+
+/// A dashboard's or a view's `background` once its kind is [kind]: null,
+/// for none of its own, with a kind that is not one of
+/// [ownBackgroundKinds]. A color keeps the one [old] had or starts as
+/// [ownBackgroundColor], and an image keeps the address [old] had.
+Map<String, Object?>? backgroundOfKind(Object? old, String kind) {
+  String? had(String key) => switch (old) {
+    final Map m when m[key] is String => m[key] as String,
+    _ => null,
+  };
+  return switch (kind) {
+    'skin' => {'type': 'skin'},
+    'color' => {'type': 'color', 'color': had('color') ?? ownBackgroundColor},
+    'image' => {'type': 'image', 'image': ?had('image')},
+    _ => null,
+  };
+}
+
+/// A dashboard's or a view's `background` ([old]) with the color or the
+/// address of its kind ([key]: `color` or `image`) set to [value], or
+/// without it when [value] is empty.
+Map<String, Object?>? backgroundWith(Object? old, String key, Object? value) {
+  if (old is! Map) return null;
+  final text = value is String ? value.trim() : '';
+  return {
+    for (final e in old.entries)
+      if (e.key != key) '${e.key}': e.value,
+    if (text.isNotEmpty) key: text,
+  };
+}
+
+/// [doc] with [background] as the dashboard's own, or with none.
+Map<String, Object?> withDashboardBackground(
+  Map<String, Object?> doc,
+  Map<String, Object?>? background,
+) {
+  final next = copyDashboardDoc(doc);
+  if (background == null) {
+    next.remove('background');
+  } else {
+    next['background'] = background;
+  }
+  return next;
+}
+
 /// [doc] with the view at [view] one place earlier ([by] -1) or later (1),
 /// or null at the start or end.
 Map<String, Object?>? moveView(Map<String, Object?> doc, int view, int by) {
@@ -653,6 +747,7 @@ const editableCardTypes = [
   'button',
   'entities',
   'sensor',
+  'statistic',
   'mini-graph',
   'clock-weather',
   'clock',
@@ -672,6 +767,7 @@ const editableCardTypes = [
   'weather-forecast',
   'vertical-stack',
   'horizontal-stack',
+  'grid',
   'gauge',
   'floor-plan',
   'separator',
@@ -688,7 +784,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'music-dial' => const ['media_player'],
   'thermostat' => const ['climate'],
   'sensor' => const ['sensor', 'binary_sensor'],
-  'mini-graph' => const ['sensor'],
+  'mini-graph' || 'statistic' => const ['sensor'],
   'gauge' => const ['sensor', 'number', 'input_number', 'counter'],
   'clock-weather' => const ['weather'],
   'picture-entity' => const ['camera'],
@@ -708,6 +804,7 @@ bool cardNeedsEntity(String type) => const {
   'music-dial',
   'thermostat',
   'sensor',
+  'statistic',
   'gauge',
   'pill',
   'clock-weather',
@@ -740,8 +837,11 @@ Map<String, Object?> newCard(String type) => switch (type) {
   // A cover card shows its buttons to begin with.
   'cover' => {'type': 'cover', 'show_buttons_control': true},
   'heading' => {'type': 'heading', 'heading': ''},
+  // A Statistic card starts on today.
+  'statistic' => {'type': 'statistic', 'period': statisticPeriodOf('today')},
   'vertical-stack' ||
   'horizontal-stack' ||
+  'grid' ||
   'popup' ||
   'swipe' ||
   'tabs' => {'type': type, 'cards': <Object?>[]},
@@ -761,14 +861,46 @@ Map<String, Object?>? _pluginCard(String type) {
   return withGrid({'type': type}, card.columns ?? 12, card.rows ?? 2);
 }
 
-/// The feature types a tile of [entity] offers in its settings.
-List<String> tileFeaturesFor(String? entity) =>
-    switch (entity?.split('.').first) {
-      'light' => const ['light-brightness'],
-      'cover' => const ['cover-open-close'],
-      'input_select' || 'select' => const ['select-options'],
-      _ => const [],
-    };
+/// The feature types a tile of [entity] offers in its settings, in the
+/// order the tile draws them. With the entity's [attributes], a feature
+/// the entity cannot do is left out: a color temperature for a light with
+/// none, a position for a cover that only opens and closes.
+List<String> tileFeaturesFor(
+  String? entity, [
+  Map<String, Object?>? attributes,
+]) {
+  final supported = switch (attributes?['supported_features']) {
+    final int f => f,
+    _ => null,
+  };
+  final colorModes = attributes?['supported_color_modes'];
+  return switch (entity?.split('.').first) {
+    'light' => [
+      'light-brightness',
+      if (colorModes is! List || colorModes.contains('color_temp'))
+        'light-color-temp',
+      'toggle',
+    ],
+    'cover' => [
+      'cover-open-close',
+      // Home Assistant's SET_POSITION.
+      if (supported == null || supported & 4 != 0) 'cover-position',
+    ],
+    'fan' => const ['fan-speed', 'toggle'],
+    'input_select' || 'select' => const ['select-options'],
+    'climate' => const ['climate-hvac-modes', 'target-temperature'],
+    'lock' => const ['lock-commands'],
+    'alarm_control_panel' => const ['alarm-modes'],
+    'number' || 'input_number' => const ['numeric-input'],
+    'media_player' => const ['media-player-volume-slider'],
+    'switch' ||
+    'input_boolean' ||
+    'humidifier' ||
+    'siren' ||
+    'automation' => const ['toggle'],
+    _ => const [],
+  };
+}
 
 /// [card] with its size on the section's 12 column grid.
 Map<String, Object?> withGrid(
@@ -789,6 +921,21 @@ Map<String, Object?> withContentHeight(
   ...card,
   'grid_options': {'columns': columns.clamp(1, 12)},
 };
+
+/// What Show name writes on a Tile card, a Light card or a row of an
+/// Entities card: `show_name: false` to hide the name, which keeps a name
+/// of its own for when it shows again, and nothing to show it. A `name`
+/// of no text hides the name too (see [showsOwnName]), so it goes when the
+/// name is to show.
+Map<String, Object?> withNameShown(Map<String, Object?> config, bool shown) {
+  final next = {...config};
+  if (!shown) return next..['show_name'] = false;
+  next.remove('show_name');
+  if (next['name'] case final String name when name.trim().isEmpty) {
+    next.remove('name');
+  }
+  return next;
+}
 
 /// [card] with [key] set to [value], or without it when [value] is null or
 /// empty.

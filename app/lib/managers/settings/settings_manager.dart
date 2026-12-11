@@ -982,6 +982,13 @@ class SettingsManager extends Manager {
   bool get companionScreen =>
       !Headless.active && get(voiceEnabled) && get(voiceCompanionMode);
 
+  /// Something can start the wake word engine: the native satellite while
+  /// it is on, or the integration's engine on a dashboard runtime. With
+  /// Voice Satellite off or on a companion screen nothing listens.
+  bool get wakeWordInUse =>
+      get(wakeWordEnabled) &&
+      (get(voiceRuntime) == 'dashboard' || voiceSatelliteOn);
+
   T get<T>(SettingDef<T> def) {
     final raw = def.secret
         ? _secretValue(_prefix + def.key)

@@ -708,6 +708,30 @@ const pullToRefreshClearCache = SettingDef<bool>(
   offNote: 'settingOffUnderCompass',
 );
 
+/// The share of the screen's resolution a web page is drawn at (issue
+/// #1846). Below 100 the dashboard page, a page opened over it and the
+/// Website screensaver are laid out smaller and painted back up to their
+/// place on the screen (RenderScaleBox), so a canvas, a 3D scene or a large
+/// repaint costs the GPU that much less on a 2.5K or 4K panel. The page
+/// keeps its layout: the viewport scale takes the factor in and
+/// devicePixelRatio reports it (render_scale_script.dart). Read when a
+/// WebView is created, so a change rebuilds it.
+const browserRenderScale = SettingDef<num>(
+  key: 'browser.render_scale',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'Render scale',
+  description:
+      'Draws dashboards and web pages at a lower resolution and scales them '
+      'up to fill the screen. Lower values reduce GPU load and heat on high '
+      'resolution screens and make text softer. Changing it reloads the page.',
+  category: 'Browser',
+  min: 50,
+  max: 100,
+  step: 5,
+  unit: '%',
+);
+
 const browserZoom = SettingDef<num>(
   key: 'browser.zoom',
   type: SettingType.number,
@@ -9352,6 +9376,113 @@ const voiceMatchEndOnOtherVoice = SettingDef<bool>(
   dependsOn: 'voice_match.enabled',
 );
 
+/// The Wake Word Verifier: Ground Control checks that the wake word was
+/// really said and stops the session when it wasn't, when the Wake Word
+/// Verifier is on in its own settings too. Sent with each Trimming session
+/// as `wake_word_verifier`.
+const voiceMatchWakeWordVerifier = SettingDef<bool>(
+  key: 'voice_match.wake_word_verifier',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Wake Word Verifier',
+  description:
+      'The wake word is checked a moment after the kiosk wakes up. If '
+      'something else woke it up, like a voice on TV or a phrase that sounds '
+      'like the wake word, it stops listening without a sound. Needs the '
+      'Wake Word Verifier on in Ground Control.',
+  category: 'Ground Control',
+  subpage: 'Voice Match',
+  section: 'Wake Word Verifier',
+  dependsOn: 'voice_match.end_on_other_voice',
+);
+
+/// Whether the Wake Word Verifier lets a wake word in the voice of someone
+/// enrolled pass whatever the check says. Off by default: a phrase that only
+/// sounds like the wake word passes too when someone enrolled says it. Sent
+/// as `verifier_trusts_enrolled`.
+const voiceMatchVerifierTrustEnrolled = SettingDef<bool>(
+  key: 'voice_match.verifier_trust_enrolled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Trust enrolled voices',
+  description:
+      'A wake word in the voice of someone enrolled always passes the check, '
+      'however unclear it was. More wake words said over a loud TV are kept. '
+      'A phrase that only sounds like the wake word passes too when someone '
+      'enrolled says it.',
+  category: 'Ground Control',
+  subpage: 'Voice Match',
+  section: 'Wake Word Verifier',
+  dependsOn: 'voice_match.wake_word_verifier',
+);
+
+/// How close to the wake word a phrase has to sound for the Wake Word
+/// Verifier, for this kiosk: Ground Control's own Strictness setting or one
+/// of its five steps. Sent as `verifier_strictness`, from 1 (lenient) to 5
+/// (strict), when the kiosk sets its own.
+const voiceMatchVerifierStrictness = SettingDef<String>(
+  key: 'voice_match.verifier_strictness',
+  type: SettingType.select,
+  defaultValue: 'ground_control',
+  title: 'Strictness',
+  description:
+      'How close to the wake word a phrase has to sound. A stricter setting '
+      'stops more phrases that only sound like the wake word and more real '
+      'wake words said unclearly or over noise. Ground Control\'s setting '
+      'follows the Strictness set in Ground Control.',
+  category: 'Ground Control',
+  subpage: 'Voice Match',
+  section: 'Wake Word Verifier',
+  options: verifierStrictnessSteps,
+  optionLabels: {
+    'ground_control': 'Ground Control\'s setting',
+    'lenient': 'Lenient',
+    'fairly_lenient': 'Fairly lenient',
+    'medium': 'Medium',
+    'fairly_strict': 'Fairly strict',
+    'strict': 'Strict',
+  },
+  dependsOn: 'voice_match.wake_word_verifier',
+);
+
+/// The values of [voiceMatchVerifierStrictness]: Ground Control's own
+/// setting, then its five steps in order.
+const verifierStrictnessSteps = [
+  'ground_control',
+  'lenient',
+  'fairly_lenient',
+  'medium',
+  'fairly_strict',
+  'strict',
+];
+
+/// The step Ground Control is asked for, from 1 (lenient) to 5 (strict).
+/// Null for its own setting.
+int? verifierStrictnessStep(String value) {
+  final i = verifierStrictnessSteps.indexOf(value);
+  return i < 1 ? null : i;
+}
+
+/// Wait for wake word verification: the kiosk asks Ground Control about the
+/// wake word before anything about the turn shows, chimes or reaches the
+/// assistant, and goes back to listening when it wasn't said. Off, the
+/// session starts at once and Ground Control stops it a moment in. Told to
+/// Ground Control as `verifier_waits`.
+const voiceMatchVerifierWait = SettingDef<bool>(
+  key: 'voice_match.verifier_wait',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Wait for wake word verification',
+  description:
+      'The wake word is verified before the chime plays and the voice '
+      'session shows on the screen. This reduces false wake word positives '
+      'but can add a small delay before the voice session starts.',
+  category: 'Ground Control',
+  subpage: 'Voice Match',
+  section: 'Wake Word Verifier',
+  dependsOn: 'voice_match.wake_word_verifier',
+);
+
 /// The Wake Word Aligner: with Talk right after the wake word on, Ground
 /// Control leaves the end of the wake word out of the command, when the
 /// Wake Word Aligner is on in its own settings too. Sent with each Trimming
@@ -14446,8 +14577,10 @@ const alarmsSunriseMinutes = SettingDef<String>(
   description: 'How long the screen takes to brighten before a sunrise alarm.',
   category: 'Alarms',
   section: 'Defaults',
-  options: ['10', '15', '20', '25', '30'],
+  options: ['1', '5', '10', '15', '20', '25', '30'],
   optionLabels: {
+    '1': '1 minute',
+    '5': '5 minutes',
     '10': '10 minutes',
     '15': '15 minutes',
     '20': '20 minutes',
@@ -14940,6 +15073,8 @@ const fleetDefaultExcluded = {
   // The native dashboards' sizing is this screen's, as Scale UI is.
   'dashboards.ui_scale',
   'dashboards.text_scale',
+  // The render scale answers this panel's resolution and its GPU.
+  'browser.render_scale',
 };
 
 /// What [fleetDefaultExcluded] used to be, oldest first: a profile still on
@@ -15371,6 +15506,59 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'intercom.answer_mode',
     'voice.mute',
     'voice.tts_output',
+  },
+  // Before the render scale joined (issue #1846).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
   },
 ];
 
@@ -17138,6 +17326,7 @@ const List<SettingDef<Object>> allSettings = [
   autoReloadOnError,
   pullToRefresh,
   pullToRefreshClearCache,
+  browserRenderScale,
   browserZoom,
   pinchToZoom,
   disableScrolling,
@@ -17648,6 +17837,10 @@ const List<SettingDef<Object>> allSettings = [
   voiceMatchShowSpeaker,
   voiceMatchAllowEnroll,
   voiceMatchEndOnOtherVoice,
+  voiceMatchWakeWordVerifier,
+  voiceMatchVerifierTrustEnrolled,
+  voiceMatchVerifierStrictness,
+  voiceMatchVerifierWait,
   voiceMatchWakeWordAligner,
   voiceMatchIsolation,
   visionMatchEnabled,

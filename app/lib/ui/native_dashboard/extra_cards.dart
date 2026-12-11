@@ -69,9 +69,12 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
 /// The icon color of an entity row of an Entities, Glance or Badges
 /// [card]: the row's own color while the entity is on, else the state's.
 /// While it is off the icon is muted, unless the card's
-/// `color_when_off` keeps the row's own color then too. [ruled] is the
-/// color the card's color rules give the row, which shows whatever the
-/// state.
+/// `color_when_off` keeps the row's own color then too. An entity that is
+/// neither on nor off, such as a sensor, shows the row's own color
+/// whatever it reads ([entityTurnsOnAndOff]). A lock and a
+/// battery are never muted: they wear their state's color off as well
+/// (see [wearsStateColor]). [ruled] is the color the card's color rules
+/// give the row, which shows whatever the state.
 Color rowIconColor(
   DashboardTheme t,
   Map<String, Object?> card,
@@ -83,7 +86,13 @@ Color rowIconColor(
   if (held != null) return held;
   final own = settingColor(row['color']);
   if (entityIsActive(s)) return own ?? t.domainColor(s);
-  return own != null && card['color_when_off'] == true ? own : t.muted;
+  if (own != null && card['color_when_off'] == true) return own;
+  // A sensor has no off for its color to wait out.
+  if (own != null && s != null && !s.unavailable && !entityTurnsOnAndOff(s)) {
+    return own;
+  }
+  // A locked lock and a battery wear their state's color, on or not.
+  return wearsStateColor(s) ? t.domainColor(s) : t.muted;
 }
 
 /// Several entities at a glance, as Home Assistant's Glance card: a grid
@@ -209,7 +218,7 @@ class _GlanceItem extends StatelessWidget {
                 for (final (i, part) in [
                   if (names)
                     Text(
-                      row['name'] as String? ?? s?.friendlyName ?? id,
+                      textOf(row['name']) ?? s?.friendlyName ?? id,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -242,8 +251,7 @@ class _GlanceItem extends StatelessWidget {
                       )
                     else
                       MdiIcon(
-                        name:
-                            row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+                        name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
                         size: 24,
                         color: rowIconColor(
                           scope.theme,
@@ -281,6 +289,10 @@ class _GlanceItem extends StatelessWidget {
 /// A picture, as Home Assistant's Picture card: an image from a URL or a
 /// Home Assistant path such as `/local/plan.png` (`image`), or the picture
 /// of an entity (`image_entity`), filling the card, with a tap action.
+/// With an `entity` it is Home Assistant's Picture entity card: a band
+/// across the picture's foot has the entity's name and state, unless
+/// `show_name` and `show_state` turn them off, and a tap opens its more
+/// info.
 class PictureCard extends StatelessWidget {
   const PictureCard({super.key, required this.card, required this.scope});
 
@@ -290,7 +302,7 @@ class PictureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = scope.theme;
-    final entity = card.config['image_entity'] as String?;
+    final entity = textOf(card.config['image_entity']);
     // `show_card: false`: the picture alone, as a show's title logo over
     // its text, inset like a card's text, and nothing when it fails.
     final bare = card.config['show_card'] == false;
@@ -326,31 +338,49 @@ class PictureCard extends StatelessWidget {
       );
     }
 
-    final tap = card.config['tap_action'];
-    final hold = card.config['hold_action'];
+    // The entity whose name and state the card shows, and the one its
+    // actions are about: that one, else the one the picture is of.
+    final shown = card.entity;
+    final about = shown ?? entity;
+    final showName = shown != null && card.config['show_name'] != false;
+    final showState = shown != null && card.config['show_state'] != false;
+    final image = SizedBox.expand(
+      child: entity == null
+          ? picture(textOf(card.config['image']))
+          : ValueListenableBuilder<EntityState?>(
+              valueListenable: scope.manager.entities.watch(entity),
+              builder: (context, s, _) => picture(
+                s?.attributes['entity_picture'] as String? ??
+                    textOf(card.config['image']),
+              ),
+            ),
+    );
     final body = Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: runCardAction(
-          scope,
-          tap is Map ? tap.cast<String, Object?>() : const {'action': 'none'},
-          entity,
-        ),
-        onLongPress: runCardAction(
-          scope,
-          hold is Map ? hold.cast<String, Object?>() : const {'action': 'none'},
-          entity,
-        ),
+        onTap: runCardAction(scope, tapAction(card, shown), about),
+        onLongPress: runCardAction(scope, holdAction(card, shown), about),
         child: SizedBox.expand(
-          child: entity == null
-              ? picture(card.config['image'] as String?)
-              : ValueListenableBuilder<EntityState?>(
-                  valueListenable: scope.manager.entities.watch(entity),
-                  builder: (context, s, _) => picture(
-                    s?.attributes['entity_picture'] as String? ??
-                        card.config['image'] as String?,
-                  ),
-                ),
+          child: showName || showState
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _PictureFooter(
+                        card: card,
+                        scope: scope,
+                        entity: shown,
+                        showName: showName,
+                        showState: showState,
+                      ),
+                    ),
+                  ],
+                )
+              : image,
         ),
       ),
     );
@@ -364,6 +394,59 @@ class PictureCard extends StatelessWidget {
       );
     }
     return CardShell(scope: scope, child: body);
+  }
+}
+
+/// The band across a picture's foot with its entity's name and state, as
+/// Home Assistant's Picture entity card draws it: the name at the start
+/// and the state at the end, or the one of them shown in the middle.
+class _PictureFooter extends StatelessWidget {
+  const _PictureFooter({
+    required this.card,
+    required this.scope,
+    required this.entity,
+    required this.showName,
+    required this.showState,
+  });
+
+  final DashboardCard card;
+  final CardScope scope;
+  final String entity;
+  final bool showName;
+  final bool showState;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = scope.metrics;
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: scope.manager.entities.watch(entity),
+      builder: (context, s, _) {
+        final name = card.name ?? s?.friendlyName ?? entity;
+        final state = s == null ? '' : stateText(scope, s);
+        return Container(
+          color: const Color(0x4D000000),
+          padding: EdgeInsets.symmetric(horizontal: m.inset, vertical: 10),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: m.name,
+              color: Colors.white,
+              shadows: const [],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            child: showName && showState
+                ? Row(
+                    children: [
+                      Expanded(child: Text(name)),
+                      const SizedBox(width: 12),
+                      Text(state),
+                    ],
+                  )
+                : Text(showName ? name : state, textAlign: TextAlign.center),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -490,15 +573,36 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The card's color rules give the badge its colors by its entity.
-    if (card.colorRules.isEmpty) {
+    // The badge's own color rules give it its colors, then the card's, by
+    // the badge's entity. Each color is the first one a rule gives.
+    final own = colorRulesOf(row['color_rules']);
+    if (card.colorRules.isEmpty && own.isEmpty) {
       return _draw(context, const (color: null, background: null));
     }
     final id = row['entity'] as String;
-    return ValueListenableBuilder<EntityState?>(
-      valueListenable: scope.manager.entities.watch(id),
-      builder: (context, _, _) =>
-          _draw(context, scope.rowColors(context, card, id)),
+    final manager = scope.manager;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        manager.entities.watch(id),
+        // What the badge's own rules read besides its entity.
+        if (own.isNotEmpty)
+          manager.conditionChanges([
+            for (final rule in own) rule['conditions'],
+          ], subject: id),
+      ]),
+      builder: (context, _) {
+        final cards = scope.rowColors(context, card, id);
+        if (own.isEmpty) return _draw(context, cards);
+        final mine = ruledColors(
+          own,
+          id,
+          manager.visibilityInputs(MediaQuery.sizeOf(context).width),
+        );
+        return _draw(context, (
+          color: mine.color ?? cards.color,
+          background: mine.background ?? cards.background,
+        ));
+      },
     );
   }
 
@@ -533,12 +637,12 @@ class _Badge extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) {
-        final name = row['name'] as String? ?? s?.friendlyName ?? id;
+        final name = textOf(row['name']) ?? s?.friendlyName ?? id;
         final state = stateText(scope, s);
         final glyphSize = m.rowHeight < 56 ? 20.0 : 22.0;
         final pictureSize = m.rowHeight < 56 ? 26.0 : 30.0;
         final glyph = MdiIcon(
-          name: row['icon'] as String? ?? s?.icon ?? domainIcon(s),
+          name: textOf(row['icon']) ?? s?.icon ?? domainIcon(s),
           size: glyphSize,
           color: rowIconColor(
             scope.theme,

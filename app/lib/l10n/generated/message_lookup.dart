@@ -64,6 +64,7 @@ final _messages = <String, String Function(UiStrings)>{
   'alarmsRinging': (s) => s.alarmsRinging,
   'alarmsSnoozed': (s) => s.alarmsSnoozed,
   'alarmsSunriseRunning': (s) => s.alarmsSunriseRunning,
+  'alarmsSunriseHintOneMinute': (s) => s.alarmsSunriseHintOneMinute,
   'alarmsDeleteFailed': (s) => s.alarmsDeleteFailed,
   'alarmsEaseIn': (s) => s.alarmsEaseIn,
   'alarmsSpeak': (s) => s.alarmsSpeak,
@@ -3847,6 +3848,23 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsLightBrightness': (s) => s.nativeDashboardsLightBrightness,
   'nativeDashboardsCoverOpenClose': (s) => s.nativeDashboardsCoverOpenClose,
   'nativeDashboardsSelectOptions': (s) => s.nativeDashboardsSelectOptions,
+  'nativeDashboardsFanSpeed': (s) => s.nativeDashboardsFanSpeed,
+  'nativeDashboardsFeatureLightColorTemp': (s) =>
+      s.nativeDashboardsFeatureLightColorTemp,
+  'nativeDashboardsFeatureCoverPosition': (s) =>
+      s.nativeDashboardsFeatureCoverPosition,
+  'nativeDashboardsFeatureToggle': (s) => s.nativeDashboardsFeatureToggle,
+  'nativeDashboardsFeatureTargetTemperature': (s) =>
+      s.nativeDashboardsFeatureTargetTemperature,
+  'nativeDashboardsFeatureLockCommands': (s) =>
+      s.nativeDashboardsFeatureLockCommands,
+  'nativeDashboardsFeatureAlarmModes': (s) =>
+      s.nativeDashboardsFeatureAlarmModes,
+  'nativeDashboardsFeatureNumericInput': (s) =>
+      s.nativeDashboardsFeatureNumericInput,
+  'nativeDashboardsFeatureVolumeSlider': (s) =>
+      s.nativeDashboardsFeatureVolumeSlider,
+  'nativeDashboardsEnterCode': (s) => s.nativeDashboardsEnterCode,
   'nativeDashboardsHvacModes': (s) => s.nativeDashboardsHvacModes,
   'nativeDashboardsEmptyView': (s) => s.nativeDashboardsEmptyView,
   'nativeDashboardsAddDock': (s) => s.nativeDashboardsAddDock,
@@ -3911,6 +3929,11 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,
   'nativeDashboardsNavigate': (s) => s.nativeDashboardsNavigate,
   'nativeDashboardsActionData': (s) => s.nativeDashboardsActionData,
+  'nativeDashboardsConfirmAction': (s) => s.nativeDashboardsConfirmAction,
+  'nativeDashboardsConfirmQuestion': (s) => s.nativeDashboardsConfirmQuestion,
+  'nativeDashboardsConfirmOpen': (s) => s.nativeDashboardsConfirmOpen,
+  'nativeDashboardsConfirmClose': (s) => s.nativeDashboardsConfirmClose,
+  'nativeDashboardsConfirmDefault': (s) => s.nativeDashboardsConfirmDefault,
   'nativeDashboardsActionDataInvalid': (s) =>
       s.nativeDashboardsActionDataInvalid,
   'nativeDashboardsFleetShared': (s) => s.nativeDashboardsFleetShared,
@@ -3952,8 +3975,8 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowArtworkBackground': (s) =>
       s.nativeDashboardsShowArtworkBackground,
   'nativeDashboardsSkin': (s) => s.nativeDashboardsSkin,
-  'settingsMenuNativeDashboardsSkinSummary': (s) =>
-      s.settingsMenuNativeDashboardsSkinSummary,
+  'settingsMenuNativeDashboardsSummary': (s) =>
+      s.settingsMenuNativeDashboardsSummary,
   'nativeDashboardsUserInterfaceSkinHint': (s) =>
       s.nativeDashboardsUserInterfaceSkinHint,
   'settingNativeDashboardsTapSoundSkinDescription': (s) =>
@@ -4067,9 +4090,6 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
-  'nativeDashboardsConfirmAction': (s) => s.nativeDashboardsConfirmAction,
-  'nativeDashboardsConfirmQuestion': (s) => s.nativeDashboardsConfirmQuestion,
-  'nativeDashboardsConfirmDefault': (s) => s.nativeDashboardsConfirmDefault,
   'nativeDashboardsDashboardSettings': (s) =>
       s.nativeDashboardsDashboardSettings,
   'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
@@ -4077,6 +4097,49 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsReturnWhenIdleHint': (s) =>
       s.nativeDashboardsReturnWhenIdleHint,
   'nativeDashboardsReturnAfter': (s) => s.nativeDashboardsReturnAfter,
+  'nativeDashboardsCloseButton': (s) => s.nativeDashboardsCloseButton,
+  'nativeDashboardsShowCloseButton': (s) => s.nativeDashboardsShowCloseButton,
+  'nativeDashboardsShowCloseButtonHint': (s) =>
+      s.nativeDashboardsShowCloseButtonHint,
+  'nativeDashboardsPopupPosition': (s) => s.nativeDashboardsPopupPosition,
+  'nativeDashboardsPopupPositionDashboard': (s) =>
+      s.nativeDashboardsPopupPositionDashboard,
+  'nativeDashboardsEditCode': (s) => s.nativeDashboardsEditCode,
+  'nativeDashboardsCodeDashboard': (s) => s.nativeDashboardsCodeDashboard,
+  'nativeDashboardsCodeView': (s) => s.nativeDashboardsCodeView,
+  'nativeDashboardsCodeCard': (s) => s.nativeDashboardsCodeCard,
+  'nativeDashboardsCodeNote': (s) => s.nativeDashboardsCodeNote,
+  'nativeDashboardsCodePreview': (s) => s.nativeDashboardsCodePreview,
+  'nativeDashboardsCodeNoProblems': (s) => s.nativeDashboardsCodeNoProblems,
+  'nativeDashboardsCodeDraft': (s) => s.nativeDashboardsCodeDraft,
+  'nativeDashboardsCodeSaved': (s) => s.nativeDashboardsCodeSaved,
+  'nativeDashboardsCodeChanged': (s) => s.nativeDashboardsCodeChanged,
+  'nativeDashboardsCodeReload': (s) => s.nativeDashboardsCodeReload,
+  'nativeDashboardsCodeDiscardTitle': (s) => s.nativeDashboardsCodeDiscardTitle,
+  'nativeDashboardsCodeDiscardMessage': (s) =>
+      s.nativeDashboardsCodeDiscardMessage,
+  'nativeDashboardsCodeTooLarge': (s) => s.nativeDashboardsCodeTooLarge,
+  'nativeDashboardsCodeTooDeep': (s) => s.nativeDashboardsCodeTooDeep,
+  'nativeDashboardsCodeAlias': (s) => s.nativeDashboardsCodeAlias,
+  'nativeDashboardsCodeKeyNotText': (s) => s.nativeDashboardsCodeKeyNotText,
+  'nativeDashboardsCodeBadNumber': (s) => s.nativeDashboardsCodeBadNumber,
+  'nativeDashboardsCodeRootNotMap': (s) => s.nativeDashboardsCodeRootNotMap,
+  'nativeDashboardsImageEntity': (s) => s.nativeDashboardsImageEntity,
+  'nativeDashboardsStatistic': (s) => s.nativeDashboardsStatistic,
+  'nativeDashboardsStatisticHint': (s) => s.nativeDashboardsStatisticHint,
+  'nativeDashboardsStatisticChange': (s) => s.nativeDashboardsStatisticChange,
+  'nativeDashboardsStatisticPeriod': (s) => s.nativeDashboardsStatisticPeriod,
+  'nativeDashboardsPeriodYesterday': (s) => s.nativeDashboardsPeriodYesterday,
+  'nativeDashboardsPeriodThisWeek': (s) => s.nativeDashboardsPeriodThisWeek,
+  'nativeDashboardsPeriodLastWeek': (s) => s.nativeDashboardsPeriodLastWeek,
+  'nativeDashboardsPeriodThisMonth': (s) => s.nativeDashboardsPeriodThisMonth,
+  'nativeDashboardsPeriodLastMonth': (s) => s.nativeDashboardsPeriodLastMonth,
+  'nativeDashboardsPeriodThisYear': (s) => s.nativeDashboardsPeriodThisYear,
+  'nativeDashboardsPeriodLastYear': (s) => s.nativeDashboardsPeriodLastYear,
+  'nativeDashboardsGrid': (s) => s.nativeDashboardsGrid,
+  'nativeDashboardsGridHint': (s) => s.nativeDashboardsGridHint,
+  'nativeDashboardsBadgeEntity': (s) => s.nativeDashboardsBadgeEntity,
+  'nativeDashboardsGridSquare': (s) => s.nativeDashboardsGridSquare,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,
@@ -5820,6 +5883,7 @@ final _messages = <String, String Function(UiStrings)>{
   'voiceSectionSpeaker': (s) => s.voiceSectionSpeaker,
   'voiceSectionRecognition': (s) => s.voiceSectionRecognition,
   'voiceSectionTrimming': (s) => s.voiceSectionTrimming,
+  'voiceSectionWakeWordVerifier': (s) => s.voiceSectionWakeWordVerifier,
   'voiceSectionWakeWordAligner': (s) => s.voiceSectionWakeWordAligner,
   'voiceSectionIsolation': (s) => s.voiceSectionIsolation,
   'voiceSectionWakeCommand': (s) => s.voiceSectionWakeCommand,
@@ -6145,6 +6209,32 @@ final _messages = <String, String Function(UiStrings)>{
   'settingVoiceMatchTrimmingTitle': (s) => s.settingVoiceMatchTrimmingTitle,
   'settingVoiceMatchTrimmingDescription': (s) =>
       s.settingVoiceMatchTrimmingDescription,
+  'settingVoiceMatchWakeWordVerifierTitle': (s) =>
+      s.settingVoiceMatchWakeWordVerifierTitle,
+  'settingVoiceMatchWakeWordVerifierDescription': (s) =>
+      s.settingVoiceMatchWakeWordVerifierDescription,
+  'settingVoiceMatchVerifierTrustEnrolledTitle': (s) =>
+      s.settingVoiceMatchVerifierTrustEnrolledTitle,
+  'settingVoiceMatchVerifierTrustEnrolledDescription': (s) =>
+      s.settingVoiceMatchVerifierTrustEnrolledDescription,
+  'settingVoiceMatchVerifierStrictnessTitle': (s) =>
+      s.settingVoiceMatchVerifierStrictnessTitle,
+  'settingVoiceMatchVerifierStrictnessDescription': (s) =>
+      s.settingVoiceMatchVerifierStrictnessDescription,
+  'voiceMatchOptionStrictnessGroundControl': (s) =>
+      s.voiceMatchOptionStrictnessGroundControl,
+  'voiceMatchOptionStrictnessLenient': (s) =>
+      s.voiceMatchOptionStrictnessLenient,
+  'voiceMatchOptionStrictnessFairlyLenient': (s) =>
+      s.voiceMatchOptionStrictnessFairlyLenient,
+  'voiceMatchOptionStrictnessMedium': (s) => s.voiceMatchOptionStrictnessMedium,
+  'voiceMatchOptionStrictnessFairlyStrict': (s) =>
+      s.voiceMatchOptionStrictnessFairlyStrict,
+  'voiceMatchOptionStrictnessStrict': (s) => s.voiceMatchOptionStrictnessStrict,
+  'settingVoiceMatchVerifierWaitTitle': (s) =>
+      s.settingVoiceMatchVerifierWaitTitle,
+  'settingVoiceMatchVerifierWaitDescription': (s) =>
+      s.settingVoiceMatchVerifierWaitDescription,
   'settingVoiceMatchWakeWordAlignerTitle': (s) =>
       s.settingVoiceMatchWakeWordAlignerTitle,
   'settingVoiceMatchWakeWordAlignerDescription': (s) =>
@@ -6275,6 +6365,9 @@ final _messages = <String, String Function(UiStrings)>{
       s.settingPullToRefreshClearCacheTitle,
   'settingPullToRefreshClearCacheDescription': (s) =>
       s.settingPullToRefreshClearCacheDescription,
+  'settingBrowserRenderScaleTitle': (s) => s.settingBrowserRenderScaleTitle,
+  'settingBrowserRenderScaleDescription': (s) =>
+      s.settingBrowserRenderScaleDescription,
   'settingBrowserZoomTitle': (s) => s.settingBrowserZoomTitle,
   'settingBrowserZoomDescription': (s) => s.settingBrowserZoomDescription,
   'settingPinchToZoomTitle': (s) => s.settingPinchToZoomTitle,

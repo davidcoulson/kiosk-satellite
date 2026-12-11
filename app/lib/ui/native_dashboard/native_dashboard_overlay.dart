@@ -180,6 +180,7 @@ class NativeDashboardScreen extends StatefulWidget {
   final ValueNotifier<String?> viewPath;
 
   /// Closes it. Null for the start dashboard, which has no close button.
+  /// A dashboard with [NativeDashboard.closeButton] off draws none either.
   final VoidCallback? onClose;
 
   @override
@@ -540,8 +541,12 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                       ],
                     );
                     // A dashboard opened over the kiosk: a small close button
-                    // in the corner rather than a bar.
-                    final page = editor == null && widget.onClose != null
+                    // in the corner rather than a bar, unless its settings
+                    // turn the button off.
+                    final page =
+                        editor == null &&
+                            widget.onClose != null &&
+                            dashboard.closeButton
                         ? Stack(
                             children: [
                               Positioned.fill(child: column),
@@ -578,10 +583,25 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
               fit: StackFit.expand,
               children: [
                 GlassSource(
-                  child: DashboardBackdrop(
-                    theme: theme,
-                    own: widget.manager.background.value,
-                    fetch: widget.manager.backgroundFetch.value,
+                  // The view on screen can have a background of its own,
+                  // and so can its dashboard, as it is being edited too.
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      widget.viewPath,
+                      ?widget.editor,
+                    ]),
+                    builder: (context, _) {
+                      final dashboard =
+                          widget.editor?.dashboard ?? widget.dashboard;
+                      return DashboardBackdrop.of(
+                        theme: theme,
+                        dashboard: dashboard,
+                        view: dashboard.view(widget.viewPath.value),
+                        settings: widget.manager.background.value,
+                        fetch: widget.manager.backgroundFetch.value,
+                        image: widget.manager.haImage,
+                      );
+                    },
                   ),
                 ),
                 page,

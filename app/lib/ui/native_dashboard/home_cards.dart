@@ -2211,31 +2211,34 @@ class _TodoListCardState extends State<TodoListCard> {
                     ),
                     if (add && !scope.preview) SizedBox(height: m.gap * .75),
                     if (add && !scope.preview)
-                      TextField(
-                        controller: _adding,
-                        onSubmitted: (_) => _add(),
-                        style: scope.bodyText,
-                        cursorColor: t.primary,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: l.nativeDashboardsAddItem,
-                          errorText: _addFailed
-                              ? l.nativeDashboardsAddFailed
-                              : null,
-                          hintStyle: scope.secondaryText,
-                          filled: true,
-                          fillColor: t.box,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              (m.radius * .6).clamp(4, 14),
+                      Material(
+                        type: MaterialType.transparency,
+                        child: TextField(
+                          controller: _adding,
+                          onSubmitted: (_) => _add(),
+                          style: scope.bodyText,
+                          cursorColor: t.primary,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: l.nativeDashboardsAddItem,
+                            errorText: _addFailed
+                                ? l.nativeDashboardsAddFailed
+                                : null,
+                            hintStyle: scope.secondaryText,
+                            filled: true,
+                            fillColor: t.box,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                (m.radius * .6).clamp(4, 14),
+                              ),
+                              borderSide: BorderSide.none,
                             ),
-                            borderSide: BorderSide.none,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: l.commonAdd,
-                            icon: Icon(Icons.add, color: t.primary),
-                            onPressed: scope.tapped(_add),
+                            suffixIcon: IconButton(
+                              tooltip: l.commonAdd,
+                              icon: Icon(Icons.add, color: t.primary),
+                              onPressed: scope.tapped(_add),
+                            ),
                           ),
                         ),
                       ),

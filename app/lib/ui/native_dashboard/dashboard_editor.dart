@@ -37,6 +37,7 @@ String cardTypeName(BuildContext context, String type) {
   final l = l10n(context);
   return switch (type) {
     'vertical-stack' || 'horizontal-stack' => l.nativeDashboardsStack,
+    'grid' => l.nativeDashboardsGrid,
     'tile' => l.nativeDashboardsTile,
     'light' => l.nativeDashboardsLightCard,
     'light-studio' => l.nativeDashboardsLightStudio,
@@ -45,6 +46,7 @@ String cardTypeName(BuildContext context, String type) {
     'button' => l.gestureButton,
     'entities' => l.settingScreensaverGlanceEntitiesTitle,
     'sensor' => l.esphomeTypeSensorGroup,
+    'statistic' => l.nativeDashboardsStatistic,
     'gauge' => l.nativeDashboardsGauge,
     'map' => l.nativeDashboardsMap,
     'separator' => l.nativeDashboardsSeparator,
@@ -80,6 +82,7 @@ String _cardTypeHint(BuildContext context, String type) {
   final l = l10n(context);
   return switch (type) {
     'vertical-stack' || 'horizontal-stack' => l.nativeDashboardsStackHint,
+    'grid' => l.nativeDashboardsGridHint,
     'tile' => l.nativeDashboardsTileHint,
     'light' => l.nativeDashboardsLightHint,
     'light-studio' => l.nativeDashboardsLightStudioHint,
@@ -88,6 +91,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'button' => l.nativeDashboardsButtonHint,
     'entities' => l.nativeDashboardsEntitiesHint,
     'sensor' => l.nativeDashboardsSensorHint,
+    'statistic' => l.nativeDashboardsStatisticHint,
     'gauge' => l.nativeDashboardsGaugeHint,
     'map' => l.nativeDashboardsMapHint,
     'separator' => l.nativeDashboardsSeparatorHint,
@@ -127,6 +131,7 @@ String _cardTypeIcon(String type) =>
 const _cardTypeIcons = {
   'vertical-stack': 'mdi:view-agenda-outline',
   'horizontal-stack': 'mdi:view-agenda-outline',
+  'grid': 'mdi:grid-large',
   'tile': 'mdi:card-outline',
   'light': 'mdi:lightbulb',
   'light-studio': 'mdi:lightbulb-on-outline',
@@ -135,6 +140,7 @@ const _cardTypeIcons = {
   'button': 'mdi:gesture-tap-button',
   'entities': 'mdi:format-list-bulleted',
   'sensor': 'mdi:eye',
+  'statistic': 'mdi:chart-box-outline',
   'gauge': 'mdi:gauge',
   'map': 'mdi:map-outline',
   'separator': 'mdi:minus',
@@ -181,6 +187,7 @@ const cardTypeGroups = {
   ],
   'information': [
     'sensor',
+    'statistic',
     'gauge',
     'entities',
     'mini-graph',
@@ -202,6 +209,7 @@ const cardTypeGroups = {
     'picture',
     'markdown',
     'vertical-stack',
+    'grid',
     'swipe',
     'tabs',
     'popup',
@@ -3427,6 +3435,7 @@ class _SchemaRowState extends State<_SchemaRow> {
                           own: _entityName(row, '${e['entity']}'),
                           icons: row.rowIcons,
                           colors: row.colors && row.rowIcons,
+                          names: row.rowNames,
                         ),
                       );
                       if (next == null) return;
@@ -4820,12 +4829,17 @@ class _EntityRowDialog extends StatefulWidget {
     required this.own,
     required this.icons,
     required this.colors,
+    this.names = false,
   });
 
   final Map<String, Object?> entry;
   final String own;
   final bool icons;
   final bool colors;
+
+  /// Whether the entity takes a Show name switch, as an Entities card's
+  /// rows do.
+  final bool names;
 
   @override
   State<_EntityRowDialog> createState() => _EntityRowDialogState();
@@ -4837,6 +4851,7 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
   );
   late String? _icon = widget.entry['icon'] as String?;
   late String? _color = widget.entry['color'] as String?;
+  late bool _shown = showsOwnName(widget.entry);
 
   @override
   void dispose() {
@@ -4863,6 +4878,12 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
                   decoration: InputDecoration(hintText: widget.own),
                 ),
               ),
+              if (widget.names)
+                _SwitchRow(
+                  title: l.nativeDashboardsShowName,
+                  value: _shown,
+                  onChanged: (v) => setState(() => _shown = v),
+                ),
               if (widget.icons)
                 IconField(
                   value: _icon,
@@ -4892,6 +4913,7 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
             );
             if (widget.icons) next = withField(next, 'icon', _icon);
             if (widget.colors) next = withField(next, 'color', _color);
+            if (widget.names) next = withNameShown(next, _shown);
             Navigator.pop(context, next);
           },
           child: Text(l.commonSave),

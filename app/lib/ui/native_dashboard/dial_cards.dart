@@ -453,7 +453,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
         rows.add(
           row([
             for (final mode in modes)
-              _ModeButton(
+              ModeButton(
                 scope: scope,
                 icon: hvacModeIcon(mode),
                 label: mgr.stateWord('climate', mode),
@@ -514,7 +514,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
       rows.add(
         row([
           for (final (i, mode) in modes.indexed)
-            _ModeButton(
+            ModeButton(
               scope: scope,
               icon: withIcons ? icons[i]! : null,
               text: withIcons
@@ -1061,8 +1061,11 @@ class ModeDropdown extends StatelessWidget {
   }
 }
 
-class _ModeButton extends StatelessWidget {
-  const _ModeButton({
+/// One of a row of buttons that pick among modes or speeds: its icon, or
+/// its word, filled in [color] while it is the one picked.
+class ModeButton extends StatelessWidget {
+  const ModeButton({
+    super.key,
     required this.scope,
     required this.icon,
     required this.label,

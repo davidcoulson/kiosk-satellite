@@ -891,6 +891,16 @@
       }
     }
   },
+  "alarmsSunriseHintOneMinute": "L'écran s'éclaircit pendant 1 minute avant la sonnerie.",
+  "@alarmsSunriseHintOneMinute": {
+    "context": "Remote admin alarms",
+    "description": "Description of the Sunrise switch when Sunrise length is 1 minute.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Alarms > Set an alarm"
+      ]
+    }
+  },
   "alarmsDeleteFailed": "Impossible de supprimer l'alarme.",
   "@alarmsDeleteFailed": {
     "context": "Remote admin alarms",
@@ -47751,6 +47761,134 @@
       ]
     }
   },
+  "nativeDashboardsFanSpeed": "Vitesse du ventilateur",
+  "@nativeDashboardsFanSpeed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: buttons or a bar that set a fan's speed, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureLightColorTemp": "Température de couleur",
+  "@nativeDashboardsFeatureLightColorTemp": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a bar from warm white to cool white, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureCoverPosition": "Position du volet",
+  "@nativeDashboardsFeatureCoverPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a bar that sets how far a cover is open, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureToggle": "Basculer",
+  "@nativeDashboardsFeatureToggle": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: an off button and an on button, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureTargetTemperature": "Température cible",
+  "@nativeDashboardsFeatureTargetTemperature": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a thermostat's target temperature with a step down and a step up, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureLockCommands": "Commandes de la serrure",
+  "@nativeDashboardsFeatureLockCommands": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a lock button and an unlock button, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureAlarmModes": "Modes d'alarme",
+  "@nativeDashboardsFeatureAlarmModes": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a button for each mode an alarm arms in and one to disarm it, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureNumericInput": "Saisie numérique",
+  "@nativeDashboardsFeatureNumericInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a number's value with a step down and a step up or a slider, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureVolumeSlider": "Curseur de volume du lecteur multimédia",
+  "@nativeDashboardsFeatureVolumeSlider": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a bar that sets a media player's volume, as Home Assistant calls it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEnterCode": "Saisir le code",
+  "@nativeDashboardsEnterCode": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Title of the dialog with a keypad that asks for the code of an alarm or a lock before it arms, disarms, locks or unlocks, when Home Assistant has no name for what is done.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Action confirmation dialog"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsHvacModes": "Modes CVC",
   "@nativeDashboardsHvacModes": {
     "context": "Native Dashboards:Editor",
@@ -48456,6 +48594,72 @@
       ]
     }
   },
+  "nativeDashboardsConfirmAction": "Demander confirmation",
+  "@nativeDashboardsConfirmAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch under a card's Tap or Hold action: a dialog with Cancel and Confirm asks before the action runs.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmQuestion": "Question",
+  "@nativeDashboardsConfirmQuestion": {
+    "context": "Native Dashboards:Editor",
+    "description": "Field under a card action's Ask to confirm switch: the question the dialog asks before the action runs, such as Lock all doors?",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmOpen": "Demander avant d'ouvrir",
+  "@nativeDashboardsConfirmOpen": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Cover card's settings and under a Tile card's Cover open and close feature: the cover's Open button asks to confirm before it opens the cover, such as a garage door.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmClose": "Demander avant de fermer",
+  "@nativeDashboardsConfirmClose": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Cover card's settings and under a Tile card's Cover open and close feature: the cover's Close button asks to confirm before it closes the cover, such as a garage door.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsConfirmDefault": "Voulez-vous continuer ?",
+  "@nativeDashboardsConfirmDefault": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "The question a native dashboard card's action asks before it runs when it has none of its own, over Cancel and Confirm buttons. Also the placeholder of the Question field in the card's settings.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Action confirmation dialog",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
   "nativeDashboardsActionDataInvalid": "Les données doivent être un objet JSON.",
   "@nativeDashboardsActionDataInvalid": {
     "context": "Native Dashboards:Editor",
@@ -48958,10 +49162,10 @@
       ]
     }
   },
-  "settingsMenuNativeDashboardsSkinSummary": "Habillage, vibrations et sons d'appui",
-  "@settingsMenuNativeDashboardsSkinSummary": {
+  "settingsMenuNativeDashboardsSummary": "Tableaux de bord et interface utilisateur",
+  "@settingsMenuNativeDashboardsSummary": {
     "context": "Settings:Native Dashboards",
-    "description": "Second line of the Native Dashboards entry in the settings list. Skin is the look of native dashboards (Default, Glass or Notebook), the same word as for Voice Satellite skins.",
+    "description": "Second line of the Native Dashboards entry in the settings list. The page holds the list of native dashboards and their User Interface settings.",
     "x-locations": {
       "device": [
         "Settings > Native Dashboards"
@@ -50333,46 +50537,6 @@
       }
     }
   },
-  "nativeDashboardsConfirmAction": "Demander confirmation",
-  "@nativeDashboardsConfirmAction": {
-    "context": "Native Dashboards:Editor",
-    "description": "Switch under a card's Tap or Hold action: a dialog with Cancel and Confirm asks before the action runs.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsConfirmQuestion": "Question",
-  "@nativeDashboardsConfirmQuestion": {
-    "context": "Native Dashboards:Editor",
-    "description": "Field under a card action's Ask to confirm switch: the question the dialog asks before the action runs, such as Lock all doors?",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsConfirmDefault": "Voulez-vous continuer ?",
-  "@nativeDashboardsConfirmDefault": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "The question a native dashboard card's action asks before it runs when it has none of its own, over Cancel and Confirm buttons. Also the placeholder of the Question field in the card's settings.",
-    "x-locations": {
-      "device": [
-        "Native dashboard > Action confirmation dialog",
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsDashboardSettings": "Réglages du tableau de bord",
   "@nativeDashboardsDashboardSettings": {
     "context": "Native Dashboards:Editor",
@@ -50429,6 +50593,1155 @@
   "@nativeDashboardsReturnAfter": {
     "context": "Native Dashboards:Editor",
     "description": "Dashboard settings stepper under Return when idle: how long nobody uses the dashboard before it goes back to the picked view. Its value is shown in seconds, as 120 s.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCloseButton": "Bouton de fermeture",
+  "@nativeDashboardsCloseButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of Dashboard settings for the close button, the X in the corner of a dashboard opened over another page.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowCloseButton": "Afficher le bouton de fermeture",
+  "@nativeDashboardsShowCloseButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings switch: draw the X in the corner of this dashboard when it is opened over another page. On by default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowCloseButtonHint": "Le X d'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.",
+  "@nativeDashboardsShowCloseButtonHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under the Show close button switch in Dashboard settings. Back is the device's back button or gesture.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupPosition": "Position",
+  "@nativeDashboardsPopupPosition": {
+    "context": "Native Dashboards:Editor",
+    "description": "Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupPositionDashboard": "Comme le tableau de bord",
+  "@nativeDashboardsPopupPositionDashboard": {
+    "context": "Native Dashboards:Editor",
+    "description": "First choice of the Position list in a Popup card's settings, before Bottom and Center: this popup opens where the Position row of Dashboard settings puts the dashboard's popups. It is not about the kiosk's default dashboard.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEditCode": "Modifier en code",
+  "@nativeDashboardsEditCode": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Button at the top of a settings panel of the remote dashboard editor: opens the dashboard, the view or the card as YAML code.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeDashboard": "Code du tableau de bord",
+  "@nativeDashboardsCodeDashboard": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the code editor of the remote dashboard editor when it is open on the whole dashboard.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeView": "Code de la vue",
+  "@nativeDashboardsCodeView": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the code editor of the remote dashboard editor when it is open on one view.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeCard": "Code de la carte",
+  "@nativeDashboardsCodeCard": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the code editor of the remote dashboard editor when it is open on one card.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeNote": "Les clés peuvent changer d'une version à l'autre. Les tableaux de bord enregistrés sont mis à jour automatiquement.",
+  "@nativeDashboardsCodeNote": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Note under the code editor of the remote dashboard editor. Keys are the names in key: value lines of the YAML code.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodePreview": "Aperçu",
+  "@nativeDashboardsCodePreview": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Button of the code editor: draws the typed code in the picture beside it without saving it.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeNoProblems": "Aucun problème trouvé.",
+  "@nativeDashboardsCodeNoProblems": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Shown under the code editor when the kiosk checked the typed code and found nothing wrong.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeLine": "Ligne {line}",
+  "@nativeDashboardsCodeLine": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Before each problem listed under the code editor: the line of the code it is on. {line} is the line number.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDraft": "Aperçu d'un code qui n'est pas encore enregistré.",
+  "@nativeDashboardsCodeDraft": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Shown under the picture of the remote dashboard editor while it shows typed code that was not saved.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeSaved": "Code enregistré",
+  "@nativeDashboardsCodeSaved": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Toast after the code editor saved the typed code.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeChanged": "Le tableau de bord a été modifié ailleurs. Rechargez le code pour continuer.",
+  "@nativeDashboardsCodeChanged": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Banner in the code editor when the dashboard was changed on a kiosk or in another browser while code was being typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeReload": "Recharger",
+  "@nativeDashboardsCodeReload": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Button of the banner in the code editor: reads the code again from the kiosk.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeDiscardTitle": "Abandonner les modifications du code ?",
+  "@nativeDashboardsCodeDiscardTitle": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Title of the question asked when the code editor is left with code that was not saved.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeDiscardMessage": "Le code que vous avez saisi n'est pas enregistré.",
+  "@nativeDashboardsCodeDiscardMessage": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Message of the question asked when the code editor is left with code that was not saved.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeTooLarge": "Le code est trop volumineux.",
+  "@nativeDashboardsCodeTooLarge": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: it is longer or holds more cards than the editor takes.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeTooDeep": "Trop de niveaux d'imbrication.",
+  "@nativeDashboardsCodeTooDeep": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: lists and objects are inside one another too many times.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeAlias": "Les ancres et les alias (& et *) ne sont pas pris en charge. Écrivez la partie en entier là où elle est utilisée.",
+  "@nativeDashboardsCodeAlias": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: it uses a YAML anchor and alias to repeat a part.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeKeyNotText": "Une clé doit être du texte. Mettez-la entre guillemets.",
+  "@nativeDashboardsCodeKeyNotText": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key of a key: value line is a number or true or false.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeBadNumber": "Ce nombre n'est pas pris en charge.",
+  "@nativeDashboardsCodeBadNumber": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a number such as infinity.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeUnknownKey": "Clé inconnue « {key} ».",
+  "@nativeDashboardsCodeUnknownKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key the app does not read. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownKeySuggest": "Clé inconnue « {key} ». Vouliez-vous dire « {suggestion} » ?",
+  "@nativeDashboardsCodeUnknownKeySuggest": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key the app does not read, with the key it resembles. {key} is the key as typed. {suggestion} is the key the app knows.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "suggestion": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownCardType": "Il n'existe pas de carte de type « {type} ».",
+  "@nativeDashboardsCodeUnknownCardType": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a card type the app does not have. {type} is the type as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeCannotHold": "Une carte {holder} ne peut pas contenir une carte {type}.",
+  "@nativeDashboardsCodeCannotHold": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a card inside a card that cannot hold it. {holder} and {type} are card types as written in code, such as vertical-stack and tabs.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "holder": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectText": "« {key} » doit être du texte.",
+  "@nativeDashboardsCodeExpectText": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not text. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectNumber": "« {key} » doit être un nombre.",
+  "@nativeDashboardsCodeExpectNumber": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not a number. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectWhole": "« {key} » doit être un nombre entier.",
+  "@nativeDashboardsCodeExpectWhole": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not a whole number. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectFlag": "« {key} » doit être true ou false.",
+  "@nativeDashboardsCodeExpectFlag": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not true or false. true and false are written as they are in code. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectList": "« {key} » doit être une liste.",
+  "@nativeDashboardsCodeExpectList": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not a list. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeExpectMap": "« {key} » doit être composé de lignes clé: valeur.",
+  "@nativeDashboardsCodeExpectMap": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is not an object of key: value lines. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeWrongValue": "« {key} » a une valeur du mauvais type.",
+  "@nativeDashboardsCodeWrongValue": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the value of a key is of a kind the key does not take. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownValue": "« {key} » n'accepte pas « {value} ». Valeurs acceptées : {values}.",
+  "@nativeDashboardsCodeUnknownValue": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a key holds a text it does not know. {key} is the key as typed. {value} is the text typed and {values} the texts the key takes, separated by commas.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeRootNotMap": "Ceci doit être composé de lignes clé: valeur.",
+  "@nativeDashboardsCodeRootNotMap": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the dashboard, the view or the card is not an object of key: value lines.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCodeEntryNotMap": "Chaque élément de « {key} » doit être composé de lignes clé: valeur.",
+  "@nativeDashboardsCodeEntryNotMap": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: an entry of a list such as cards or views is not an object of key: value lines. {key} is the list key.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeReadOnlyKey": "« {key} » est défini par l'application. Supprimez-le.",
+  "@nativeDashboardsCodeReadOnlyKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key the app sets itself, such as id. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadPath": "« {key} » accepte les lettres minuscules, les chiffres et les tirets.",
+  "@nativeDashboardsCodeBadPath": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the path of a dashboard or a view has other characters. {key} is the key, path.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeRepeatedViewPath": "Une autre vue a le chemin « {path} ».",
+  "@nativeDashboardsCodeRepeatedViewPath": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: two views of the dashboard have the same path. {path} is the path.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeRetiredKey": "« {key} » n'est plus utilisé et est ignoré.",
+  "@nativeDashboardsCodeRetiredKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a key an older version of the app read. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDrawFailed": "Le kiosque n'a pas pu dessiner ceci : {detail}",
+  "@nativeDashboardsCodeDrawFailed": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found when the kiosk drew typed dashboard code before saving it. {detail} is the error in English.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDrawFailedCard": "Le kiosque n'a pas pu dessiner la carte {type} : {detail}",
+  "@nativeDashboardsCodeDrawFailedCard": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found when the kiosk drew typed dashboard code before saving it. {type} is the card type as written in code and {detail} the error in English.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnused": "Lignes inutilisées dans ce tableau de bord : {count}",
+  "@nativeDashboardsCodeUnused": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Line under the code editor that opens a list of the lines the dashboard already held before anything was typed and that do nothing, such as keys the app does not read. {count} is how many there are.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeEmptyValue": "« {key} » n'a pas de valeur. Donnez-lui une valeur ou supprimez la ligne.",
+  "@nativeDashboardsCodeEmptyValue": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key with nothing after its colon. {key} is the key as typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeEmptyEntry": "« {key} » a un élément sans valeur.",
+  "@nativeDashboardsCodeEmptyEntry": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a list has a dash with nothing after it. {key} is the key of the list.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeOutOfRange": "« {key} » accepte de {min} à {max}.",
+  "@nativeDashboardsCodeOutOfRange": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a number is outside what the key takes. {key} is the key as typed, {min} and {max} the least and the most.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeTooSmall": "« {key} » doit être au moins {min}.",
+  "@nativeDashboardsCodeTooSmall": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a number is under the least the key takes. {key} is the key as typed and {min} the least.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeMissingKey": "Il manque {keys}.",
+  "@nativeDashboardsCodeMissingKey": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a card, a condition, an action or an entry of a list lacks a key it cannot do without. {keys} is the key, or the keys of which one is enough, separated by slashes.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadEntity": "« {value} » n'est pas un ID d'entité. Un ID d'entité ressemble à light.kitchen.",
+  "@nativeDashboardsCodeBadEntity": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a key that takes a Home Assistant entity holds other text. {value} is the text typed. light.kitchen is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownEntity": "Home Assistant n'a pas d'entité « {value} ».",
+  "@nativeDashboardsCodeUnknownEntity": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: the entity named does not exist in Home Assistant. {value} is the entity ID typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeWrongDomain": "Une carte {type} accepte une entité de {domains}.",
+  "@nativeDashboardsCodeWrongDomain": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: the entity of a card is of a kind the card does not show. {type} is the card type as written in code, {domains} the Home Assistant domains it takes, such as climate, separated by commas.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadService": "« {value} » n'est pas une action de Home Assistant. Une action ressemble à light.turn_on.",
+  "@nativeDashboardsCodeBadService": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: perform_action holds text that is no Home Assistant action. {value} is the text typed. light.turn_on is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadTime": "« {key} » doit être une heure comme 08:30.",
+  "@nativeDashboardsCodeBadTime": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the after or before of a time condition is no time of day. {key} is the key.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownColor": "« {value} » n'est pas une couleur connue de l'application.",
+  "@nativeDashboardsCodeUnknownColor": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a color is neither a name the app knows nor a hex color. {value} is the text typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadIcon": "« {value} » n'est pas un nom d'icône. Une icône ressemble à mdi:home.",
+  "@nativeDashboardsCodeBadIcon": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: an icon key holds text that is no icon name. {value} is the text typed. mdi:home is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeBadMediaQuery": "« {key} » a besoin d'une partie comme (min-width: 768px).",
+  "@nativeDashboardsCodeBadMediaQuery": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the media_query of a screen condition has no width part. {key} is the key. (min-width: 768px) is an example and stays as it is.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownView": "Aucune vue n'a le chemin « {path} ».",
+  "@nativeDashboardsCodeUnknownView": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a button or the return when idle goes to a view the dashboard does not have. {path} is the path typed.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeUnknownPopup": "Aucun popup ne s'ouvre avec « {hash} ».",
+  "@nativeDashboardsCodeUnknownPopup": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: a button opens a popup the dashboard does not have. {hash} is what was typed, starting with #.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeStillUsed": "D'autres parties du tableau de bord mènent à « {target} », que ce changement supprime. Modifiez-les d'abord dans le code du tableau de bord.",
+  "@nativeDashboardsCodeStillUsed": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed code of a view or a card: its path or popup hash was changed while buttons elsewhere in the dashboard still go to the old one. {target} is the old view path or the old popup hash.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeLinksStop": "Les liens vers la vue « {path} » ne fonctionneront plus.",
+  "@nativeDashboardsCodeLinksStop": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Warning about typed dashboard code: a view was removed or its path changed, so links to it from outside the dashboard no longer open it. {path} is the old path.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeDuplicateId": "Une autre partie du tableau de bord a l'id « {id} ».",
+  "@nativeDashboardsCodeDuplicateId": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: two cards, two sections or two docks have the same id. {id} is the id.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsCodeEarlier": "Problèmes déjà présents dans ce tableau de bord : {count}",
+  "@nativeDashboardsCodeEarlier": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Line under the code editor that opens a list of the issues the dashboard already had before anything was typed, such as a card with no entity. {count} is how many there are.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDashboardsImageEntity": "Entité de l'image",
+  "@nativeDashboardsImageEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Row in an Image card's settings on a native dashboard, over an entity picker: the entity whose own picture the card shows in place of the image at Image URL, such as a person's photo. It is not the entity whose name and state show across the picture, which is the Entity row under it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsStatistic": "Statistique",
+  "@nativeDashboardsStatistic": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Statistic card in Add card, as Home Assistant's statistic card: one number from an entity's long term statistics over a period. Also the title of the row in the card's settings that picks which number: Average, Min, Max or Change.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsStatisticHint": "La moyenne, le minimum, le maximum ou la variation d'une entité sur une période.",
+  "@nativeDashboardsStatisticHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Statistic card shows, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsStatisticChange": "Variation",
+  "@nativeDashboardsStatisticChange": {
+    "context": "Native Dashboards:Editor",
+    "description": "A noun. Choice of the Statistic row in a Statistic card's settings, after Average, Min and Max: the card shows how much the entity's value changed over the period, such as the energy used today. It is not the verb.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsStatisticPeriod": "Période",
+  "@nativeDashboardsStatisticPeriod": {
+    "context": "Native Dashboards:Editor",
+    "description": "Row in a Statistic card's settings, over a list of periods of time: Today, Yesterday, This week, Last week, This month, Last month, This year and Last year. The card's number covers the period picked.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodYesterday": "Hier",
+  "@nativeDashboardsPeriodYesterday": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the whole day before today.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodThisWeek": "Cette semaine",
+  "@nativeDashboardsPeriodThisWeek": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the calendar week so far.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodLastWeek": "Semaine dernière",
+  "@nativeDashboardsPeriodLastWeek": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the whole calendar week before this one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodThisMonth": "Ce mois-ci",
+  "@nativeDashboardsPeriodThisMonth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the calendar month so far.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodLastMonth": "Mois dernier",
+  "@nativeDashboardsPeriodLastMonth": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the whole calendar month before this one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodThisYear": "Cette année",
+  "@nativeDashboardsPeriodThisYear": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the calendar year so far.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPeriodLastYear": "Année dernière",
+  "@nativeDashboardsPeriodLastYear": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Period list in a Statistic card's settings: the whole calendar year before this one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGrid": "Grille",
+  "@nativeDashboardsGrid": {
+    "context": "Native Dashboards:Editor",
+    "description": "The Grid card in Add card, as Home Assistant's grid card: several cards kept together as one card, in rows of a set number of columns.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGridHint": "Des cartes en lignes de colonnes égales, réunies en une seule carte.",
+  "@nativeDashboardsGridHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Grid card does, under its name in Add card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsBadgeEntity": "L'entité du badge",
+  "@nativeDashboardsBadgeEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in the settings of one badge of a Badges card, shown while no entity is picked: the condition is then about the entity of that badge.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGridSquare": "Cellules carrées",
+  "@nativeDashboardsGridSquare": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Grid card's settings on a native dashboard, under Columns: each cell of the grid is as tall as it is wide, so the cards in it are squares. Off, a row is as tall as its tallest card.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -66067,6 +67380,11 @@
     "context": "Settings > Voice Satellite > Ground Control Voice Match",
     "description": "A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English."
   },
+  "voiceSectionWakeWordVerifier": "Wake Word Verifier",
+  "@voiceSectionWakeWordVerifier": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English."
+  },
   "voiceSectionWakeWordAligner": "Wake Word Aligner",
   "@voiceSectionWakeWordAligner": {
     "context": "Settings > Voice Satellite > Ground Control Voice Match",
@@ -68215,6 +69533,188 @@
       ]
     }
   },
+  "settingVoiceMatchWakeWordVerifierTitle": "Activer Wake Word Verifier",
+  "@settingVoiceMatchWakeWordVerifierTitle": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
+      ]
+    }
+  },
+  "settingVoiceMatchWakeWordVerifierDescription": "Le mot de réveil est vérifié un instant après le réveil du kiosque. Si autre chose l'a réveillé, comme une voix à la télévision ou une phrase qui ressemble au mot de réveil, il cesse d'écouter sans émettre de son. Nécessite Wake Word Verifier activé dans Ground Control.",
+  "@settingVoiceMatchWakeWordVerifierDescription": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
+      ]
+    }
+  },
+  "settingVoiceMatchVerifierTrustEnrolledTitle": "Faire confiance aux voix enregistrées",
+  "@settingVoiceMatchVerifierTrustEnrolledTitle": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
+      ]
+    }
+  },
+  "settingVoiceMatchVerifierTrustEnrolledDescription": "Un mot de réveil prononcé avec la voix d'une personne enregistrée passe toujours la vérification, même s'il était peu clair. Davantage de mots de réveil prononcés par-dessus une télévision forte sont conservés. Une phrase qui ressemble seulement au mot de réveil passe aussi lorsqu'une personne enregistrée la prononce.",
+  "@settingVoiceMatchVerifierTrustEnrolledDescription": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
+      ]
+    }
+  },
+  "settingVoiceMatchVerifierStrictnessTitle": "Sévérité",
+  "@settingVoiceMatchVerifierStrictnessTitle": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "settingVoiceMatchVerifierStrictnessDescription": "À quel point une phrase doit ressembler au mot de réveil. Un réglage plus strict arrête davantage de phrases qui ressemblent seulement au mot de réveil et davantage de vrais mots de réveil prononcés peu clairement ou dans le bruit. Avec Réglage de Ground Control, la sévérité choisie dans Ground Control s'applique.",
+  "@settingVoiceMatchVerifierStrictnessDescription": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "voiceMatchOptionStrictnessGroundControl": "Réglage de Ground Control",
+  "@voiceMatchOptionStrictnessGroundControl": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "voiceMatchOptionStrictnessLenient": "Indulgent",
+  "@voiceMatchOptionStrictnessLenient": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "voiceMatchOptionStrictnessFairlyLenient": "Plutôt indulgent",
+  "@voiceMatchOptionStrictnessFairlyLenient": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "voiceMatchOptionStrictnessMedium": "Moyen",
+  "@voiceMatchOptionStrictnessMedium": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "voiceMatchOptionStrictnessFairlyStrict": "Plutôt strict",
+  "@voiceMatchOptionStrictnessFairlyStrict": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "voiceMatchOptionStrictnessStrict": "Strict",
+  "@voiceMatchOptionStrictnessStrict": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
+      ]
+    }
+  },
+  "settingVoiceMatchVerifierWaitTitle": "Attendre la vérification du mot de réveil",
+  "@settingVoiceMatchVerifierWaitTitle": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
+      ]
+    }
+  },
+  "settingVoiceMatchVerifierWaitDescription": "Le mot de réveil est vérifié avant que le carillon retentisse et que la session vocale s'affiche à l'écran. Cela réduit les faux déclenchements du mot de réveil, mais peut ajouter un léger délai avant le début de la session vocale.",
+  "@settingVoiceMatchVerifierWaitDescription": {
+    "context": "Settings > Voice Satellite > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
+      ]
+    }
+  },
   "settingVoiceMatchWakeWordAlignerTitle": "Activer Wake Word Aligner",
   "@settingVoiceMatchWakeWordAlignerTitle": {
     "context": "Settings > Voice Satellite > Ground Control Voice Match",
@@ -69439,6 +70939,32 @@
       ],
       "remoteAdmin": [
         "Web Browsing > Clear cache when pulling to refresh"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleTitle": "Échelle de rendu",
+  "@settingBrowserRenderScaleTitle": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
+      ]
+    }
+  },
+  "settingBrowserRenderScaleDescription": "Dessine les tableaux de bord et les pages web à une résolution plus faible, puis les agrandit pour remplir l'écran. Les valeurs basses réduisent la charge du GPU et la chaleur sur les écrans haute résolution et rendent le texte moins net. Un changement recharge la page.",
+  "@settingBrowserRenderScaleDescription": {
+    "context": "Settings > Web Browsing > Render scale",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Web Browsing > Render scale"
+      ],
+      "remoteAdmin": [
+        "Web Browsing > Render scale"
       ]
     }
   },

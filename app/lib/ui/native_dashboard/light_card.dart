@@ -182,7 +182,12 @@ class _LightCardState extends State<LightCard> {
         final live = _live(s);
         if (_sent != null && (live - _sent!).abs() < .02) _sent = null;
         final value = _drag ?? _sent ?? live;
-        final name = card.name ?? s?.friendlyName ?? id;
+        // A `name` of no text hides the name and names nothing, so the
+        // buttons' labels say the entity's.
+        final own = card.name;
+        final name = own != null && own.isNotEmpty
+            ? own
+            : s?.friendlyName ?? id;
         final scenes = lightScenes(card);
         final temperature =
             card.config['show_color_temp_control'] != false &&
@@ -252,7 +257,7 @@ class _LightCardState extends State<LightCard> {
           );
         }
 
-        final extra = card.config['toggle_entity'] as String?;
+        final extra = textOf(card.config['toggle_entity']);
         return Opacity(
           opacity: unavailable ? .5 : 1,
           child: CardShell(
@@ -298,8 +303,12 @@ class _LightCardState extends State<LightCard> {
                                   ),
                                   SizedBox(width: m.inset - 2),
                                   Expanded(
+                                    // No name with Show name off or a
+                                    // `name` of no text. The buttons
+                                    // keep their place, and their labels
+                                    // still say the name.
                                     child: Text(
-                                      name,
+                                      showsOwnName(card.config) ? name : '',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: scope.titleText,
@@ -318,7 +327,7 @@ class _LightCardState extends State<LightCard> {
                             ),
                             builder: (context, x, _) => roundButton(
                               icon:
-                                  card.config['toggle_icon'] as String? ??
+                                  textOf(card.config['toggle_icon']) ??
                                   x?.icon ??
                                   domainIcon(x),
                               lit: entityIsActive(x),
@@ -699,14 +708,14 @@ class _SceneChip extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   MdiIcon(
-                    name: row['icon'] as String? ?? s?.icon ?? 'mdi:palette',
+                    name: textOf(row['icon']) ?? s?.icon ?? 'mdi:palette',
                     size: h * .5,
                     color: color,
                     fallback: Icons.palette_outlined,
                   ),
                   SizedBox(width: h * .18),
                   Text(
-                    row['name'] as String? ?? s?.friendlyName ?? id,
+                    textOf(row['name']) ?? s?.friendlyName ?? id,
                     maxLines: 1,
                     style: scope.captionText,
                   ),

@@ -246,6 +246,10 @@ class UiStringsFr extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'L\'écran s\'éclaircit pendant 1 minute avant la sonnerie.';
+
+  @override
   String get alarmsDeleteFailed => 'Impossible de supprimer l\'alarme.';
 
   @override
@@ -12837,6 +12841,37 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Options de sélection';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Vitesse du ventilateur';
+
+  @override
+  String get nativeDashboardsFeatureLightColorTemp => 'Température de couleur';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Position du volet';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Basculer';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Température cible';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Commandes de la serrure';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Modes d\'alarme';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Saisie numérique';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Curseur de volume du lecteur multimédia';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Saisir le code';
+
+  @override
   String get nativeDashboardsHvacModes => 'Modes CVC';
 
   @override
@@ -13031,6 +13066,21 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsActionData => 'Données (facultatif)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Demander confirmation';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Question';
+
+  @override
+  String get nativeDashboardsConfirmOpen => 'Demander avant d\'ouvrir';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Demander avant de fermer';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Voulez-vous continuer ?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Les données doivent être un objet JSON.';
 
@@ -13161,8 +13211,8 @@ class UiStringsFr extends UiStrings {
   String get nativeDashboardsSkin => 'Habillage';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Habillage, vibrations et sons d\'appui';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Tableaux de bord et interface utilisateur';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>
@@ -13530,15 +13580,6 @@ class UiStringsFr extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsConfirmAction => 'Demander confirmation';
-
-  @override
-  String get nativeDashboardsConfirmQuestion => 'Question';
-
-  @override
-  String get nativeDashboardsConfirmDefault => 'Voulez-vous continuer ?';
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Réglages du tableau de bord';
 
   @override
@@ -13553,6 +13594,344 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get nativeDashboardsReturnAfter => 'Revenir après';
+
+  @override
+  String get nativeDashboardsCloseButton => 'Bouton de fermeture';
+
+  @override
+  String get nativeDashboardsShowCloseButton =>
+      'Afficher le bouton de fermeture';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Le X d\'un tableau de bord ouvert par-dessus une autre page. Sans lui, le bouton retour ferme le tableau de bord.';
+
+  @override
+  String get nativeDashboardsPopupPosition => 'Position';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard =>
+      'Comme le tableau de bord';
+
+  @override
+  String get nativeDashboardsEditCode => 'Modifier en code';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Code du tableau de bord';
+
+  @override
+  String get nativeDashboardsCodeView => 'Code de la vue';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Code de la carte';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Les clés peuvent changer d\'une version à l\'autre. Les tableaux de bord enregistrés sont mis à jour automatiquement.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Aperçu';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'Aucun problème trouvé.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Ligne $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft =>
+      'Aperçu d\'un code qui n\'est pas encore enregistré.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Code enregistré';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'Le tableau de bord a été modifié ailleurs. Rechargez le code pour continuer.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Recharger';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle =>
+      'Abandonner les modifications du code ?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage =>
+      'Le code que vous avez saisi n\'est pas enregistré.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'Le code est trop volumineux.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => 'Trop de niveaux d\'imbrication.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Les ancres et les alias (& et *) ne sont pas pris en charge. Écrivez la partie en entier là où elle est utilisée.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'Une clé doit être du texte. Mettez-la entre guillemets.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber =>
+      'Ce nombre n\'est pas pris en charge.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Clé inconnue « $key ».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Clé inconnue « $key ». Vouliez-vous dire « $suggestion » ?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'Il n\'existe pas de carte de type « $type ».';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'Une carte $holder ne peut pas contenir une carte $type.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '« $key » doit être du texte.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '« $key » doit être un nombre.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '« $key » doit être un nombre entier.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '« $key » doit être true ou false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '« $key » doit être une liste.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '« $key » doit être composé de lignes clé: valeur.';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '« $key » a une valeur du mauvais type.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '« $key » n\'accepte pas « $value ». Valeurs acceptées : $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'Ceci doit être composé de lignes clé: valeur.';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Chaque élément de « $key » doit être composé de lignes clé: valeur.';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '« $key » est défini par l\'application. Supprimez-le.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '« $key » accepte les lettres minuscules, les chiffres et les tirets.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'Une autre vue a le chemin « $path ».';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '« $key » n\'est plus utilisé et est ignoré.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Le kiosque n\'a pas pu dessiner ceci : $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Le kiosque n\'a pas pu dessiner la carte $type : $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Lignes inutilisées dans ce tableau de bord : $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '« $key » n\'a pas de valeur. Donnez-lui une valeur ou supprimez la ligne.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '« $key » a un élément sans valeur.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '« $key » accepte de $min à $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '« $key » doit être au moins $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'Il manque $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '« $value » n\'est pas un ID d\'entité. Un ID d\'entité ressemble à light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant n\'a pas d\'entité « $value ».';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'Une carte $type accepte une entité de $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '« $value » n\'est pas une action de Home Assistant. Une action ressemble à light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '« $key » doit être une heure comme 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '« $value » n\'est pas une couleur connue de l\'application.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '« $value » n\'est pas un nom d\'icône. Une icône ressemble à mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '« $key » a besoin d\'une partie comme (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'Aucune vue n\'a le chemin « $path ».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'Aucun popup ne s\'ouvre avec « $hash ».';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'D\'autres parties du tableau de bord mènent à « $target », que ce changement supprime. Modifiez-les d\'abord dans le code du tableau de bord.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Les liens vers la vue « $path » ne fonctionneront plus.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'Une autre partie du tableau de bord a l\'id « $id ».';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Problèmes déjà présents dans ce tableau de bord : $count';
+  }
+
+  @override
+  String get nativeDashboardsImageEntity => 'Entité de l\'image';
+
+  @override
+  String get nativeDashboardsStatistic => 'Statistique';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'La moyenne, le minimum, le maximum ou la variation d\'une entité sur une période.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Variation';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Période';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Hier';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Cette semaine';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Semaine dernière';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Ce mois-ci';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Mois dernier';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Cette année';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Année dernière';
+
+  @override
+  String get nativeDashboardsGrid => 'Grille';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Des cartes en lignes de colonnes égales, réunies en une seule carte.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'L\'entité du badge';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Cellules carrées';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Luminosité adaptative';
@@ -17950,6 +18329,9 @@ class UiStringsFr extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18883,6 +19265,56 @@ class UiStringsFr extends UiStrings {
       'Les autres voix, comme une télé ou d\'autres personnes, sont coupées entre les mots de la personne qui a dit le mot d\'activation, et la commande se termine quand elle s\'arrête.';
 
   @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Activer Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Le mot de réveil est vérifié un instant après le réveil du kiosque. Si autre chose l\'a réveillé, comme une voix à la télévision ou une phrase qui ressemble au mot de réveil, il cesse d\'écouter sans émettre de son. Nécessite Wake Word Verifier activé dans Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Faire confiance aux voix enregistrées';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Un mot de réveil prononcé avec la voix d\'une personne enregistrée passe toujours la vérification, même s\'il était peu clair. Davantage de mots de réveil prononcés par-dessus une télévision forte sont conservés. Une phrase qui ressemble seulement au mot de réveil passe aussi lorsqu\'une personne enregistrée la prononce.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Sévérité';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'À quel point une phrase doit ressembler au mot de réveil. Un réglage plus strict arrête davantage de phrases qui ressemblent seulement au mot de réveil et davantage de vrais mots de réveil prononcés peu clairement ou dans le bruit. Avec Réglage de Ground Control, la sévérité choisie dans Ground Control s\'applique.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Réglage de Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Indulgent';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Plutôt indulgent';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Moyen';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Plutôt strict';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Strict';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Attendre la vérification du mot de réveil';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Le mot de réveil est vérifié avant que le carillon retentisse et que la session vocale s\'affiche à l\'écran. Cela réduit les faux déclenchements du mot de réveil, mais peut ajouter un léger délai avant le début de la session vocale.';
+
+  @override
   String get settingVoiceMatchWakeWordAlignerTitle =>
       'Activer Wake Word Aligner';
 
@@ -19331,6 +19763,13 @@ class UiStringsFr extends UiStrings {
   @override
   String get settingPullToRefreshClearCacheDescription =>
       'Ce geste vide aussi le cache web et les modèles de mot de réveil avant le rechargement, pour que tout revienne à jour. La connexion et les données de page enregistrées sont conservées.';
+
+  @override
+  String get settingBrowserRenderScaleTitle => 'Échelle de rendu';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Dessine les tableaux de bord et les pages web à une résolution plus faible, puis les agrandit pour remplir l\'écran. Les valeurs basses réduisent la charge du GPU et la chaleur sur les écrans haute résolution et rendent le texte moins net. Un changement recharge la page.';
 
   @override
   String get settingBrowserZoomTitle => 'Niveau de zoom';

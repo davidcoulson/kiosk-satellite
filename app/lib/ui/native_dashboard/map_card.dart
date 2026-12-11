@@ -195,7 +195,16 @@ String mapInitials(String name) => [
     if (w.isNotEmpty) w.characters.first,
 ].take(3).join().toUpperCase();
 
-num? _number(Object? v) => v is num ? v : num.tryParse('${v ?? ''}');
+num? _number(Object? v) {
+  final n = v is num ? v : num.tryParse('${v ?? ''}');
+  return n != null && n.isFinite ? n : null;
+}
+
+/// Whether [s] says where it is: a `latitude` and a `longitude`.
+bool mapHasPosition(EntityState? s) =>
+    s != null &&
+    _number(s.attributes['latitude']) != null &&
+    _number(s.attributes['longitude']) != null;
 
 /// One entity on a map: where it is, and how it draws.
 class MapPlace {
@@ -281,7 +290,7 @@ MapPlace _place(
     name: name,
     label: label is String && label.isNotEmpty ? label : mapInitials(name),
     icon:
-        row['icon'] as String? ??
+        textOf(row['icon']) ??
         s.icon ??
         (zone ? 'mdi:map-marker-radius' : domainIcon(s)),
     color:
@@ -623,11 +632,13 @@ class MapCard extends StatelessWidget {
 
 /// [card]'s map over the whole screen, always panned and zoomed by hand,
 /// with a button that closes it. It starts with the [trails] its card drew.
+/// [tappable] is whether a tap on a marker opens its more info.
 Future<void> showFullscreenMap(
   BuildContext context,
   DashboardCard card,
   CardScope scope, {
   Map<String, List<Offset>>? trails,
+  bool tappable = true,
 }) {
   final theme = dashboardMaterialTheme(Theme.of(context), scope.theme);
   return Navigator.of(context, rootNavigator: true).push<void>(
@@ -645,7 +656,7 @@ Future<void> showFullscreenMap(
             card: card,
             scope: scope,
             interactive: true,
-            tappable: true,
+            tappable: tappable,
             trails: trails,
             onClose: () => Navigator.of(route).maybePop(),
           ),
@@ -676,7 +687,8 @@ class MapView extends StatefulWidget {
   /// Whether a finger pans and zooms it.
   final bool interactive;
 
-  /// Whether a tap on a marker opens its more info: not in the editor.
+  /// Whether a tap on a marker opens its more info: not in the editor, and
+  /// not in the more info that marker would open.
   final bool tappable;
 
   /// Whether it has a button that opens it full screen.
@@ -733,7 +745,10 @@ class _MapViewState extends State<MapView> {
 
   Map<String, Object?> get _config => widget.card.config;
 
-  int get _hours => _number(_config['hours_to_show'])?.round() ?? 0;
+  int get _hours => (_number(_config['hours_to_show'])?.round() ?? 0).clamp(
+    0,
+    maxHistoryHours,
+  );
 
   List<String> get _trackIds => [
     for (final row in widget.card.entityRows)
@@ -1010,6 +1025,7 @@ class _MapViewState extends State<MapView> {
                         widget.card,
                         scope,
                         trails: _trails.isEmpty ? null : _trails,
+                        tappable: widget.tappable,
                       ),
                     ),
                   ),

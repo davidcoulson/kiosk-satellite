@@ -241,6 +241,9 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute => '屏幕会在闹钟响铃前的 1 分钟内逐渐变亮。';
+
+  @override
   String get alarmsDeleteFailed => '无法删除闹钟。';
 
   @override
@@ -12097,6 +12100,36 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSelectOptions => '选择选项';
 
   @override
+  String get nativeDashboardsFanSpeed => '风扇速度';
+
+  @override
+  String get nativeDashboardsFeatureLightColorTemp => '灯光色温';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => '窗帘位置';
+
+  @override
+  String get nativeDashboardsFeatureToggle => '切换';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => '目标温度';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => '门锁命令';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => '警报模式';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => '数值输入';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider => '媒体播放器音量滑块';
+
+  @override
+  String get nativeDashboardsEnterCode => '输入密码';
+
+  @override
   String get nativeDashboardsHvacModes => '空调模式';
 
   @override
@@ -12281,6 +12314,21 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsActionData => '数据（可选）';
 
   @override
+  String get nativeDashboardsConfirmAction => '执行前确认';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmOpen => '打开前确认';
+
+  @override
+  String get nativeDashboardsConfirmClose => '关闭前确认';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
+
+  @override
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
 
   @override
@@ -12401,7 +12449,7 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsSkin => '皮肤';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary => '皮肤、触觉反馈和点击音效';
+  String get settingsMenuNativeDashboardsSummary => '仪表盘和用户界面';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint => '皮肤、尺寸、振动和点按音';
@@ -12754,15 +12802,6 @@ class UiStringsZh extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsConfirmAction => '执行前确认';
-
-  @override
-  String get nativeDashboardsConfirmQuestion => '询问内容';
-
-  @override
-  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
-
-  @override
   String get nativeDashboardsDashboardSettings => '仪表板设置';
 
   @override
@@ -12776,6 +12815,331 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsReturnAfter => '返回等待时间';
+
+  @override
+  String get nativeDashboardsCloseButton => '关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButton => '显示关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsPopupPosition => '位置';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => '跟随仪表板';
+
+  @override
+  String get nativeDashboardsEditCode => '以代码编辑';
+
+  @override
+  String get nativeDashboardsCodeDashboard => '仪表板代码';
+
+  @override
+  String get nativeDashboardsCodeView => '视图代码';
+
+  @override
+  String get nativeDashboardsCodeCard => '卡片代码';
+
+  @override
+  String get nativeDashboardsCodeNote => '不同版本的键可能会变化。已保存的仪表板会自动更新。';
+
+  @override
+  String get nativeDashboardsCodePreview => '预览';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => '未发现问题。';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return '第 $line 行';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft => '尚未保存的代码预览。';
+
+  @override
+  String get nativeDashboardsCodeSaved => '代码已保存';
+
+  @override
+  String get nativeDashboardsCodeChanged => '仪表板已在别处被更改。请重新加载代码后继续编辑。';
+
+  @override
+  String get nativeDashboardsCodeReload => '重新加载';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => '要放弃代码更改吗？';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage => '你输入的代码尚未保存。';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => '代码过大。';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => '嵌套层级过深。';
+
+  @override
+  String get nativeDashboardsCodeAlias => '不支持锚点和别名（& 和 *）。请在使用处完整写出该部分。';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText => '键必须是文本。请用引号括起来。';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => '不支持此数字。';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return '未知的键“$key”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return '未知的键“$key”。你是指“$suggestion”吗？';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return '没有类型为“$type”的卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return '$holder 卡片不能包含 $type 卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '“$key”必须是文本。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '“$key”必须是数字。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '“$key”必须是整数。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '“$key”必须是 true 或 false。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '“$key”必须是列表。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '“$key”必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '“$key”的值类型不正确。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '“$key”不接受“$value”。可用的值为 $values。';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap => '此处必须由“键: 值”行组成。';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return '“$key”的每一项都必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '“$key”由应用设置。请将其删除。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '“$key”只能使用小写字母、数字和连字符。';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return '另一个视图已使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '“$key”已不再使用，将被忽略。';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Kiosk 设备无法绘制此内容：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Kiosk 设备无法绘制 $type 卡片：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return '此仪表板中未使用的行：$count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '“$key”没有值。请填写一个值或删除此行。';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '“$key”中有一项没有值。';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '“$key”的取值范围为 $min 到 $max。';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '“$key”不能小于 $min。';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return '此处缺少 $keys。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '“$value”不是实体 ID。实体 ID 的形式类似 light.kitchen。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant 中没有实体“$value”。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return '$type 卡片需要 $domains 类型的实体。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '“$value”不是 Home Assistant 的动作。动作的形式类似 light.turn_on。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '“$key”必须是时间，例如 08:30。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '“$value”不是应用可识别的颜色。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '“$value”不是图标名称。图标的形式类似 mdi:home。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '“$key”需要包含类似 (min-width: 768px) 的部分。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return '没有视图使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return '没有弹出窗口通过“$hash”打开。';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return '仪表板的其他部分指向“$target”，而此更改会将其移除。请先在仪表板代码中修改它们。';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return '指向视图“$path”的链接将失效。';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return '仪表板的另一部分已使用 id“$id”。';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return '此仪表板中原有的问题：$count';
+  }
+
+  @override
+  String get nativeDashboardsImageEntity => '图片实体';
+
+  @override
+  String get nativeDashboardsStatistic => '统计';
+
+  @override
+  String get nativeDashboardsStatisticHint => '实体在一段时间内的平均值、最小值、最大值或变化量。';
+
+  @override
+  String get nativeDashboardsStatisticChange => '变化量';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => '时间段';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => '昨天';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => '本周';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => '上周';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => '本月';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => '上月';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => '今年';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => '去年';
+
+  @override
+  String get nativeDashboardsGrid => '网格';
+
+  @override
+  String get nativeDashboardsGridHint => '按等宽的列排成多行的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsBadgeEntity => '徽章的实体';
+
+  @override
+  String get nativeDashboardsGridSquare => '正方形单元格';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -16784,6 +17148,9 @@ class UiStringsZh extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -17645,6 +18012,52 @@ class UiStringsZh extends UiStrings {
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
 
   @override
+  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如电视里的人声或听起来像唤醒词的短语，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      '由已录入的人的声音说出的唤醒词始终通过检查，无论说得多么不清楚。这样可以保留更多在电视声音很大时说出的唤醒词。只是听起来像唤醒词的短语，如果由已录入的人说出，也会通过检查。';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => '严格程度';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      '短语听起来必须与唤醒词有多接近。设置越严格，被拦下的仅仅听起来像唤醒词的短语越多，说得不清楚或在噪音中说出的真实唤醒词也会被拦下更多。选择“Ground Control 的设置”时，使用在 Ground Control 中设定的严格程度。';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl => 'Ground Control 的设置';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => '宽松';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => '较宽松';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => '中等';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => '较严格';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => '严格';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
+
+  @override
   String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';
 
   @override
@@ -18055,6 +18468,13 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingPullToRefreshClearCacheDescription =>
       '下拉刷新前，清除网页缓存和唤醒词模型，再重新加载内容。登录状态和已保存的网页数据保留。';
+
+  @override
+  String get settingBrowserRenderScaleTitle => '渲染比例';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      '以较低分辨率绘制仪表盘和网页，再放大到整个屏幕。数值越低，高分辨率屏幕上的 GPU 负载和发热越小，文字也会变得更柔和。更改后页面会重新加载。';
 
   @override
   String get settingBrowserZoomTitle => '缩放级别';
@@ -19166,6 +19586,9 @@ class UiStringsZhCn extends UiStringsZh {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute => '屏幕会在闹钟响铃前的 1 分钟内逐渐变亮。';
+
+  @override
   String get alarmsDeleteFailed => '无法删除闹钟。';
 
   @override
@@ -31022,6 +31445,36 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsSelectOptions => '选择选项';
 
   @override
+  String get nativeDashboardsFanSpeed => '风扇速度';
+
+  @override
+  String get nativeDashboardsFeatureLightColorTemp => '灯光色温';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => '窗帘位置';
+
+  @override
+  String get nativeDashboardsFeatureToggle => '切换';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => '目标温度';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => '门锁命令';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => '警报模式';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => '数值输入';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider => '媒体播放器音量滑块';
+
+  @override
+  String get nativeDashboardsEnterCode => '输入密码';
+
+  @override
   String get nativeDashboardsHvacModes => '空调模式';
 
   @override
@@ -31206,6 +31659,21 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsActionData => '数据（可选）';
 
   @override
+  String get nativeDashboardsConfirmAction => '执行前确认';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => '询问内容';
+
+  @override
+  String get nativeDashboardsConfirmOpen => '打开前确认';
+
+  @override
+  String get nativeDashboardsConfirmClose => '关闭前确认';
+
+  @override
+  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
+
+  @override
   String get nativeDashboardsActionDataInvalid => '数据必须是 JSON 对象。';
 
   @override
@@ -31326,7 +31794,7 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsSkin => '皮肤';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary => '皮肤、触觉反馈和点击音效';
+  String get settingsMenuNativeDashboardsSummary => '仪表盘和用户界面';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint => '皮肤、尺寸、振动和点按音';
@@ -31679,15 +32147,6 @@ class UiStringsZhCn extends UiStringsZh {
   }
 
   @override
-  String get nativeDashboardsConfirmAction => '执行前确认';
-
-  @override
-  String get nativeDashboardsConfirmQuestion => '询问内容';
-
-  @override
-  String get nativeDashboardsConfirmDefault => '确定要继续吗？';
-
-  @override
   String get nativeDashboardsDashboardSettings => '仪表板设置';
 
   @override
@@ -31701,6 +32160,331 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsReturnAfter => '返回等待时间';
+
+  @override
+  String get nativeDashboardsCloseButton => '关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButton => '显示关闭按钮';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsPopupPosition => '位置';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => '跟随仪表板';
+
+  @override
+  String get nativeDashboardsEditCode => '以代码编辑';
+
+  @override
+  String get nativeDashboardsCodeDashboard => '仪表板代码';
+
+  @override
+  String get nativeDashboardsCodeView => '视图代码';
+
+  @override
+  String get nativeDashboardsCodeCard => '卡片代码';
+
+  @override
+  String get nativeDashboardsCodeNote => '不同版本的键可能会变化。已保存的仪表板会自动更新。';
+
+  @override
+  String get nativeDashboardsCodePreview => '预览';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => '未发现问题。';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return '第 $line 行';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft => '尚未保存的代码预览。';
+
+  @override
+  String get nativeDashboardsCodeSaved => '代码已保存';
+
+  @override
+  String get nativeDashboardsCodeChanged => '仪表板已在别处被更改。请重新加载代码后继续编辑。';
+
+  @override
+  String get nativeDashboardsCodeReload => '重新加载';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => '要放弃代码更改吗？';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage => '你输入的代码尚未保存。';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => '代码过大。';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => '嵌套层级过深。';
+
+  @override
+  String get nativeDashboardsCodeAlias => '不支持锚点和别名（& 和 *）。请在使用处完整写出该部分。';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText => '键必须是文本。请用引号括起来。';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => '不支持此数字。';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return '未知的键“$key”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return '未知的键“$key”。你是指“$suggestion”吗？';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return '没有类型为“$type”的卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return '$holder 卡片不能包含 $type 卡片。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '“$key”必须是文本。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '“$key”必须是数字。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '“$key”必须是整数。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '“$key”必须是 true 或 false。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '“$key”必须是列表。';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '“$key”必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '“$key”的值类型不正确。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '“$key”不接受“$value”。可用的值为 $values。';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap => '此处必须由“键: 值”行组成。';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return '“$key”的每一项都必须由“键: 值”行组成。';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '“$key”由应用设置。请将其删除。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '“$key”只能使用小写字母、数字和连字符。';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return '另一个视图已使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '“$key”已不再使用，将被忽略。';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Kiosk 设备无法绘制此内容：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Kiosk 设备无法绘制 $type 卡片：$detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return '此仪表板中未使用的行：$count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '“$key”没有值。请填写一个值或删除此行。';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '“$key”中有一项没有值。';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '“$key”的取值范围为 $min 到 $max。';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '“$key”不能小于 $min。';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return '此处缺少 $keys。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '“$value”不是实体 ID。实体 ID 的形式类似 light.kitchen。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant 中没有实体“$value”。';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return '$type 卡片需要 $domains 类型的实体。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '“$value”不是 Home Assistant 的动作。动作的形式类似 light.turn_on。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '“$key”必须是时间，例如 08:30。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '“$value”不是应用可识别的颜色。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '“$value”不是图标名称。图标的形式类似 mdi:home。';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '“$key”需要包含类似 (min-width: 768px) 的部分。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return '没有视图使用路径“$path”。';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return '没有弹出窗口通过“$hash”打开。';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return '仪表板的其他部分指向“$target”，而此更改会将其移除。请先在仪表板代码中修改它们。';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return '指向视图“$path”的链接将失效。';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return '仪表板的另一部分已使用 id“$id”。';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return '此仪表板中原有的问题：$count';
+  }
+
+  @override
+  String get nativeDashboardsImageEntity => '图片实体';
+
+  @override
+  String get nativeDashboardsStatistic => '统计';
+
+  @override
+  String get nativeDashboardsStatisticHint => '实体在一段时间内的平均值、最小值、最大值或变化量。';
+
+  @override
+  String get nativeDashboardsStatisticChange => '变化量';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => '时间段';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => '昨天';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => '本周';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => '上周';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => '本月';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => '上月';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => '今年';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => '去年';
+
+  @override
+  String get nativeDashboardsGrid => '网格';
+
+  @override
+  String get nativeDashboardsGridHint => '按等宽的列排成多行的卡片，组合成一张卡片。';
+
+  @override
+  String get nativeDashboardsBadgeEntity => '徽章的实体';
+
+  @override
+  String get nativeDashboardsGridSquare => '正方形单元格';
 
   @override
   String get settingAdaptiveBrightnessTitle => '自适应亮度';
@@ -35709,6 +36493,9 @@ class UiStringsZhCn extends UiStringsZh {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -36570,6 +37357,52 @@ class UiStringsZhCn extends UiStringsZh {
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
 
   @override
+  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如电视里的人声或听起来像唤醒词的短语，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      '由已录入的人的声音说出的唤醒词始终通过检查，无论说得多么不清楚。这样可以保留更多在电视声音很大时说出的唤醒词。只是听起来像唤醒词的短语，如果由已录入的人说出，也会通过检查。';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => '严格程度';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      '短语听起来必须与唤醒词有多接近。设置越严格，被拦下的仅仅听起来像唤醒词的短语越多，说得不清楚或在噪音中说出的真实唤醒词也会被拦下更多。选择“Ground Control 的设置”时，使用在 Ground Control 中设定的严格程度。';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl => 'Ground Control 的设置';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => '宽松';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => '较宽松';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => '中等';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => '较严格';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => '严格';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
+
+  @override
   String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';
 
   @override
@@ -36980,6 +37813,13 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingPullToRefreshClearCacheDescription =>
       '下拉刷新前，清除网页缓存和唤醒词模型，再重新加载内容。登录状态和已保存的网页数据保留。';
+
+  @override
+  String get settingBrowserRenderScaleTitle => '渲染比例';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      '以较低分辨率绘制仪表盘和网页，再放大到整个屏幕。数值越低，高分辨率屏幕上的 GPU 负载和发热越小，文字也会变得更柔和。更改后页面会重新加载。';
 
   @override
   String get settingBrowserZoomTitle => '缩放级别';

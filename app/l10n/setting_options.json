@@ -410,6 +410,8 @@
     "30": "alarmsOption30Minutes"
   },
   "alarms.sunrise_minutes": {
+    "1": "calendarIdle1Minute",
+    "5": "alarmsOption5Minutes",
     "10": "alarmsOption10Minutes",
     "15": "alarmsOption15Minutes",
     "20": "alarmsOption20Minutes",
@@ -643,6 +645,14 @@
   "voice_match.policy": {
     "anyone": "voiceMatchOptionAnyone",
     "people": "voiceMatchOptionPeople"
+  },
+  "voice_match.verifier_strictness": {
+    "ground_control": "voiceMatchOptionStrictnessGroundControl",
+    "lenient": "voiceMatchOptionStrictnessLenient",
+    "fairly_lenient": "voiceMatchOptionStrictnessFairlyLenient",
+    "medium": "voiceMatchOptionStrictnessMedium",
+    "fairly_strict": "voiceMatchOptionStrictnessFairlyStrict",
+    "strict": "voiceMatchOptionStrictnessStrict"
   },
   "voice_match.rejected": {
     "quiet": "voiceMatchOptionQuiet",

@@ -18,6 +18,7 @@ import '../browser/rotation_fade_script.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'camera_signaling.dart';
+import 'custom_icons.dart';
 import 'custom_pages.dart';
 import 'dashboard_list.dart';
 import 'entity_list.dart';
@@ -46,6 +47,14 @@ class HomeAssistantManager extends Manager {
           ? const RemoteStatusChanged('voice')
           : PluginHaStateChanged(owner, id, state),
     ),
+  );
+
+  /// The icon sets Home Assistant's frontend loads beside Material Design
+  /// Icons, for an icon such as "phu:nanoleaf" (custom_icons.dart).
+  late final iconSets = CustomIconSets.http(
+    origin: () => configured ? baseUrl : '',
+    listResources: () => _wsCommand({'type': 'lovelace/resources'}),
+    log: log,
   );
 
   /// One "minute" of the hold auto-release clock; injectable so tests can
@@ -127,6 +136,7 @@ class HomeAssistantManager extends Manager {
     connectionOk.addListener(() {
       bus.publish(const RemoteStatusChanged('ha'));
       if (connectionOk.value) unawaited(_leaveDashboardRuntime());
+      if (connectionOk.value) iconSets.homeAssistantBack();
     });
     commands.register(
       Command(
@@ -1958,8 +1968,8 @@ class HomeAssistantManager extends Manager {
   /// [onForecast] receives [forecastEntity]'s daily forecast, as the raw
   /// list `weather/subscribe_forecast` sends, each time it changes. An
   /// integration with no daily forecast gives its `twice_daily` one as
-  /// days through [foldTwiceDaily] (issue #1823), and one with neither
-  /// never calls it.
+  /// days through [foldTwiceDaily] (issue #1823), or else its `hourly` one
+  /// through [foldHourly], and one with none of them never calls it.
   Future<GlanceSubscription?> subscribeEntities(
     List<String> entityIds,
     void Function(String entityId, Map<String, Object?> state) onState, {
@@ -2211,9 +2221,7 @@ class HomeAssistantManager extends Manager {
               case 'event' when msg['id'] == 2:
                 final event = msg['event'];
                 final forecast = event is Map ? event['forecast'] : null;
-                onForecast!(
-                  forecastType == 'daily' ? forecast : foldTwiceDaily(forecast),
-                );
+                onForecast!(forecastDays(forecastType, forecast));
               case 'event':
                 _handleEntityEvent(msg['event'], onState);
             }
@@ -2622,7 +2630,8 @@ class HomeAssistantManager extends Manager {
 
   /// The forecast that gives weather entity [entity]'s days, read from its
   /// `supported_features` (issue #1823): `daily`, or `twice_daily` for an
-  /// integration with no daily forecast, as the National Weather Service's.
+  /// integration with no daily forecast, as the National Weather Service's,
+  /// or `hourly` for one with neither, as OpenWeatherMap's free forecast.
   /// `daily` as before when the entity cannot be read.
   Future<String> _daysForecastType(String entity) async {
     try {
@@ -3551,6 +3560,7 @@ class HomeAssistantManager extends Manager {
     _returnHomeTimer?.cancel();
     _holdReleaseTimer?.cancel();
     _cameraSignaling.close();
+    await iconSets.dispose();
     WidgetsBinding.instance.removeObserver(_brightnessWatch);
   }
 }

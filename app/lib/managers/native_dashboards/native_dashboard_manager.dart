@@ -637,14 +637,40 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return question._answer.future;
   }
 
+  /// Asks for the code an alarm or a lock wants before it arms, disarms,
+  /// locks or unlocks, in the dialog a `confirmation` shows: a keypad for
+  /// a code of [digits], else a text field. [title] names what the code
+  /// is for. The code typed, or null when the dialog was left. A question
+  /// still up counts as refused. Null in edit mode, where no dialog shows.
+  Future<String?> askCode({String? title, bool digits = true}) async {
+    if (editor.value != null) return null;
+    answerConfirmation(false);
+    final question = ActionConfirmation._(
+      title,
+      code: digits ? 'number' : 'text',
+    );
+    confirmation.value = question;
+    _confirmationTimer = Timer(
+      confirmationTimeout,
+      () => answerConfirmation(false, question),
+    );
+    return await question._answer.future ? question._code ?? '' : null;
+  }
+
   /// Answers the question on screen, or [question] alone when given, and
-  /// takes it down. The action runs when [yes].
-  void answerConfirmation(bool yes, [ActionConfirmation? question]) {
+  /// takes it down. The action runs when [yes]. [code] is what was typed
+  /// into a question that asks for a code.
+  void answerConfirmation(
+    bool yes, [
+    ActionConfirmation? question,
+    String? code,
+  ]) {
     final asked = confirmation.value;
     if (asked == null || (question != null && question != asked)) return;
     _confirmationTimer?.cancel();
     _confirmationTimer = null;
     confirmation.value = null;
+    asked._code = code;
     asked._answer.complete(yes);
   }
 
@@ -1225,7 +1251,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     // However the views changed, in an editor, from a file or over the
     // API: a dashboard that went back to a view it no longer has stops
     // going back, and its document says so.
-    final d = NativeDashboard.fromJson(withoutLostIdleReturn(doc));
+    // The same for a document typed as code, read from an old file or put
+    // back from a backup: what a later version retired is dropped, so it
+    // is saved as this version writes it.
+    final d = NativeDashboard.fromJson(upToDateDashboard(doc));
     final token = _fleetToken;
     final transport = fleetTransport;
     if (token != null && transport != null) {
@@ -1924,6 +1953,44 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  Set<String>? _entityIds;
+  DateTime? _entityIdsAt;
+  Future<Set<String>?>? _entityIdsAsked;
+
+  /// Every entity ID Home Assistant has, for the code editor to say which
+  /// typed one it does not know. Asked at most every two minutes while it
+  /// is wanted. Null when Home Assistant has never answered.
+  Future<Set<String>?> entityIds() {
+    final at = _entityIdsAt;
+    if (_entityIds != null &&
+        at != null &&
+        DateTime.now().difference(at) < const Duration(minutes: 2)) {
+      return Future.value(_entityIds);
+    }
+    return _entityIdsAsked ??= _askEntityIds().whenComplete(
+      () => _entityIdsAsked = null,
+    );
+  }
+
+  Future<Set<String>?> _askEntityIds() async {
+    try {
+      if (!await socket.open()) return _entityIds;
+      final states = await socket.call({'type': 'get_states'});
+      if (states?['result'] case final List list) {
+        _entityIds = {
+          for (final e in list)
+            if (e is Map && e['entity_id'] is String) e['entity_id'] as String,
+        };
+        _entityIdsAt = DateTime.now();
+      }
+    } catch (_) {
+      // The last answer stands.
+    } finally {
+      socket.close();
+    }
+    return _entityIds;
+  }
+
   /// A path for a new dashboard called [title], free among the stored ones.
   String newPath(String title) => _newPath(title);
 
@@ -1975,6 +2042,65 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     };
   }
 
+  /// What [statistic] last brought for [entity]'s [type] over [period],
+  /// while it is under five minutes old, so a card drawn again shows its
+  /// number at once. Null when there is none to show yet.
+  ({double? value})? statisticNow(
+    String entity,
+    String type,
+    Map<String, Object?> period,
+  ) {
+    final kept = _statistics[_statisticKey(entity, type, period)];
+    if (kept == null ||
+        DateTime.now().difference(kept.at) >= const Duration(minutes: 5)) {
+      return null;
+    }
+    return (value: kept.value);
+  }
+
+  static String _statisticKey(
+    String entity,
+    String type,
+    Map<String, Object?> period,
+  ) => '$entity|$type|${jsonEncode(period)}';
+
+  final _statistics = <String, ({DateTime at, double? value})>{};
+
+  /// [entity]'s [type] (`mean`, `min`, `max` or `change`) over [period],
+  /// from Home Assistant's long term statistics, as its statistic card
+  /// asks for it: [period] holds a `calendar` period, such as
+  /// `{calendar: {period: day, offset: -1}}` for yesterday, a
+  /// `fixed_period` or a `rolling_window`. The value is null when Home
+  /// Assistant has no such statistic for the entity. The answer itself is
+  /// null while Home Assistant does not answer.
+  Future<({double? value})?> statistic(
+    String entity,
+    String type,
+    Map<String, Object?> period,
+  ) async {
+    final reply = await socket.call({
+      'type': 'recorder/statistic_during_period',
+      'statistic_id': entity,
+      'types': [type],
+      for (final key in const ['calendar', 'fixed_period', 'rolling_window'])
+        if (period[key] is Map) key: period[key],
+    }, timeout: const Duration(seconds: 20));
+    final result = reply?['result'];
+    if (reply?['success'] == false || result is! Map) return null;
+    final value = switch (result[type]) {
+      final num n when n.isFinite => n.toDouble(),
+      _ => null,
+    };
+    // A few cards at most ask, and each key is asked again every five
+    // minutes: old answers are let go so the list stays small.
+    final now = DateTime.now();
+    _statistics.removeWhere(
+      (_, kept) => now.difference(kept.at) > const Duration(minutes: 30),
+    );
+    _statistics[_statisticKey(entity, type, period)] = (at: now, value: value);
+    return (value: value);
+  }
+
   /// Where each of [ids] was over the last [span], oldest first, from
   /// Home Assistant's history of their `latitude` and `longitude`, for a
   /// Map card's trails. Points in a row at the same spot are one. Empty
@@ -2019,7 +2145,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       <String, ({ValueNotifier<List<Map>?> value, int handle, int refs})>{};
 
   /// The `twice_daily` subscription of each forecast whose entity has no
-  /// daily one, by entity.
+  /// daily one, or the `hourly` one where it has neither, by entity.
   final _forecastHalves = <String, int>{};
 
   /// When each forecast no card watches any more was let go. It is kept
@@ -2158,10 +2284,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   ///
   /// An entity with no daily forecast, as the National Weather Service's,
   /// gives its `twice_daily` one as days through [foldTwiceDaily] (issue
-  /// #1823). Home Assistant refuses the daily subscription for it, and the
-  /// refusal opens the other. The daily one stays asked for on every
-  /// reconnect, so an entity that was unavailable the first time still
-  /// gets its daily forecast.
+  /// #1823), and one with neither, as OpenWeatherMap's free forecast, its
+  /// `hourly` one through [foldHourly]. Home Assistant refuses the daily
+  /// subscription for it, and the refusal opens the next. The daily one
+  /// stays asked for on every reconnect, so an entity that was unavailable
+  /// the first time still gets its daily forecast.
   ValueListenable<List<Map>?> watchForecast(
     String entity, {
     String type = 'daily',
@@ -2227,15 +2354,51 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           ? null
           : (_) {
               if (_forecasts[key]?.value != value) return;
-              _forecastHalves[key] ??= socket.subscribe({
-                'type': 'weather/subscribe_forecast',
-                'entity_id': twiceDailyFor,
-                'forecast_type': 'twice_daily',
-              }, (event) => value.value = foldTwiceDaily(event['forecast']));
+              _forecastHalves[key] ??= _watchFolded(
+                key,
+                twiceDailyFor,
+                value,
+                'twice_daily',
+              );
             },
     );
     _forecasts[key] = (value: value, handle: handle, refs: 1);
     return value;
+  }
+
+  /// Opens [entity]'s forecast of [type], `twice_daily` or `hourly`, whose
+  /// days go to [value], the list watched as [key]. A refused twice daily
+  /// one opens the hourly one in its place. A refused hourly one ends with
+  /// nothing open, so the next reconnect starts over from the daily
+  /// forecast.
+  int _watchFolded(
+    String key,
+    String entity,
+    ValueNotifier<List<Map>?> value,
+    String type,
+  ) {
+    late final int handle;
+    handle = socket.subscribe(
+      {
+        'type': 'weather/subscribe_forecast',
+        'entity_id': entity,
+        'forecast_type': type,
+      },
+      (event) {
+        final days = forecastDays(type, event['forecast']);
+        if (days is List<Map>) value.value = days;
+      },
+      onError: (_) {
+        if (_forecastHalves[key] != handle) return;
+        socket.unsubscribe(handle);
+        if (type == 'twice_daily' && _forecasts[key]?.value == value) {
+          _forecastHalves[key] = _watchFolded(key, entity, value, 'hourly');
+        } else {
+          _forecastHalves.remove(key);
+        }
+      },
+    );
+    return handle;
   }
 
   void _releaseList(String key) {
@@ -2537,9 +2700,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       case 'player':
         await _player(action);
       case 'more-info':
-        final id = action['entity'] as String? ?? entity;
+        final id = textOf(action['entity']) ?? entity;
         if (id != null) {
-          showMoreInfo(id, opens: action['cover_opens'] as String?);
+          showMoreInfo(id, opens: textOf(action['cover_opens']));
         }
       // A plugin card's own popup: `card` is the card's settings, which
       // the card's template or its default tap put there.
@@ -3251,6 +3414,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 }
 
+/// [doc] as this version saves it, however it came: without the fields a
+/// later version retired ([withoutRetiredFields]) and without a return to
+/// a view it no longer has ([withoutLostIdleReturn]). A key renamed in a
+/// later version is moved here, so a dashboard on a kiosk, one in a file
+/// and code someone kept all follow with the same step.
+Map<String, Object?> upToDateDashboard(Map<String, Object?> doc) =>
+    withoutLostIdleReturn(withoutRetiredFields(doc) ?? doc);
+
 /// [doc] without the per-kiosk values of the retired "Each kiosk picks"
 /// (`per_kiosk` and `kiosk_values` on its cards), or null when it has none.
 Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
@@ -3278,9 +3449,14 @@ Map<String, Object?>? withoutRetiredFields(Map<String, Object?> doc) {
 /// A question an action asks before it runs, as its `confirmation` sets
 /// it: [text] is the action's own question, or null for the app's.
 class ActionConfirmation {
-  ActionConfirmation._(this.text);
+  ActionConfirmation._(this.text, {this.code});
 
   final String? text;
+
+  /// The code the question asks for: `number` for one typed on a keypad,
+  /// `text` for one typed on the keyboard, null for a plain yes or no.
+  final String? code;
+  String? _code;
   final _answer = Completer<bool>();
 }
 

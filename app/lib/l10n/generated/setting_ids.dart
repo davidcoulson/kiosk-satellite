@@ -618,8 +618,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "screensaver.screen_off_wake_to_screensaver": {
     "title": "settingScreensaverScreenOffWakeToScreensaverTitle",
-    "description":
-        "settingScreensaverScreenOffWakeToScreensaverDescriptionSources",
+    "description": "settingScreensaverScreenOffWakeToScreensaverDescriptionSources",
   },
   "screensaver.schedule_enabled": {
     "title": "settingScreensaverScheduleEnabledTitle",
@@ -1023,8 +1022,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "screensaver.dismiss_on_proximity_screen_off_only": {
     "title": "settingScreensaverDismissOnProximityScreenOffOnlyTitle",
-    "description":
-        "settingScreensaverDismissOnProximityScreenOffOnlyDescription",
+    "description": "settingScreensaverDismissOnProximityScreenOffOnlyDescription",
   },
   "screensaver.postpone_on_proximity": {
     "title": "settingScreensaverPostponeOnProximityTitle",
@@ -1197,6 +1195,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "browser.pull_to_refresh_clear_cache": {
     "title": "settingPullToRefreshClearCacheTitle",
     "description": "settingPullToRefreshClearCacheDescription",
+  },
+  "browser.render_scale": {
+    "title": "settingBrowserRenderScaleTitle",
+    "description": "settingBrowserRenderScaleDescription",
   },
   "browser.zoom": {
     "title": "settingBrowserZoomTitle",
@@ -1672,8 +1674,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "fleet.auto_update": {
     "title": "fleetKeepFollowersOnThisVersion",
-    "description":
-        "fleetAutomaticallyUpdateAllFollowersToTheKioskSatelliteVersion",
+    "description": "fleetAutomaticallyUpdateAllFollowersToTheKioskSatelliteVersion",
   },
   "lockdown.enabled": {
     "title": "settingLockdownEnabledTitle",
@@ -2211,8 +2212,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceWakeArbitrationOffsetTitle",
     "description": "settingVoiceWakeArbitrationOffsetDescription",
   },
-  "voice.skin": {"title": "voiceSkin1", "description": "voiceSkin1Help"},
-  "voice.skin_2": {"title": "voiceSkin2", "description": "voiceSkin2Help"},
+  "voice.skin": {
+    "title": "voiceSkin1",
+    "description": "voiceSkin1Help",
+  },
+  "voice.skin_2": {
+    "title": "voiceSkin2",
+    "description": "voiceSkin2Help",
+  },
   "voice.theme": {
     "title": "settingVoiceThemeTitle",
     "description": "settingVoiceThemeDescription",
@@ -3048,6 +3055,22 @@ const settingMessageIds = <String, Map<String, String>>{
   "voice_match.end_on_other_voice": {
     "title": "settingVoiceMatchTrimmingTitle",
     "description": "settingVoiceMatchTrimmingDescription",
+  },
+  "voice_match.wake_word_verifier": {
+    "title": "settingVoiceMatchWakeWordVerifierTitle",
+    "description": "settingVoiceMatchWakeWordVerifierDescription",
+  },
+  "voice_match.verifier_trust_enrolled": {
+    "title": "settingVoiceMatchVerifierTrustEnrolledTitle",
+    "description": "settingVoiceMatchVerifierTrustEnrolledDescription",
+  },
+  "voice_match.verifier_strictness": {
+    "title": "settingVoiceMatchVerifierStrictnessTitle",
+    "description": "settingVoiceMatchVerifierStrictnessDescription",
+  },
+  "voice_match.verifier_wait": {
+    "title": "settingVoiceMatchVerifierWaitTitle",
+    "description": "settingVoiceMatchVerifierWaitDescription",
   },
   "voice_match.wake_word_aligner": {
     "title": "settingVoiceMatchWakeWordAlignerTitle",

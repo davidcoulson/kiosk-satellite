@@ -246,6 +246,10 @@ class UiStringsVi extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Màn hình sáng dần trong 1 phút trước khi reo.';
+
+  @override
   String get alarmsDeleteFailed => 'Không thể xóa báo thức.';
 
   @override
@@ -12703,6 +12707,37 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Tùy chọn lựa chọn';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Tốc độ quạt';
+
+  @override
+  String get nativeDashboardsFeatureLightColorTemp => 'Nhiệt độ màu đèn';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Vị trí rèm';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Bật/tắt';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Nhiệt độ mục tiêu';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Lệnh khóa';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Chế độ báo động';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Nhập số';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Thanh trượt âm lượng trình phát đa phương tiện';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Nhập mã';
+
+  @override
   String get nativeDashboardsHvacModes => 'Chế độ HVAC';
 
   @override
@@ -12897,6 +12932,21 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsActionData => 'Dữ liệu (tùy chọn)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Hỏi xác nhận';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Câu hỏi';
+
+  @override
+  String get nativeDashboardsConfirmOpen => 'Hỏi trước khi mở';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Hỏi trước khi đóng';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Bạn có chắc không?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Dữ liệu phải là một đối tượng JSON.';
 
@@ -13027,8 +13077,8 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsSkin => 'Giao diện trang trí';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Giao diện trang trí, phản hồi xúc giác và âm thanh chạm';
+  String get settingsMenuNativeDashboardsSummary =>
+      'Bảng điều khiển và giao diện người dùng';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>
@@ -13394,15 +13444,6 @@ class UiStringsVi extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsConfirmAction => 'Hỏi xác nhận';
-
-  @override
-  String get nativeDashboardsConfirmQuestion => 'Câu hỏi';
-
-  @override
-  String get nativeDashboardsConfirmDefault => 'Bạn có chắc không?';
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Cài đặt bảng điều khiển';
 
   @override
@@ -13417,6 +13458,339 @@ class UiStringsVi extends UiStrings {
 
   @override
   String get nativeDashboardsReturnAfter => 'Quay về sau';
+
+  @override
+  String get nativeDashboardsCloseButton => 'Nút đóng';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Hiển thị nút đóng';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại.';
+
+  @override
+  String get nativeDashboardsPopupPosition => 'Vị trí';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Theo bảng điều khiển';
+
+  @override
+  String get nativeDashboardsEditCode => 'Chỉnh sửa dưới dạng mã';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Mã bảng điều khiển';
+
+  @override
+  String get nativeDashboardsCodeView => 'Mã chế độ xem';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Mã thẻ';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Các khóa có thể thay đổi giữa các phiên bản. Bảng điều khiển đã lưu được cập nhật tự động.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Xem trước';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'Không tìm thấy vấn đề nào.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Dòng $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft => 'Bản xem trước của mã chưa được lưu.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Đã lưu mã';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'Bảng điều khiển đã bị thay đổi ở nơi khác. Hãy tải lại mã để tiếp tục chỉnh sửa.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Tải lại';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => 'Hủy bỏ thay đổi mã?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage =>
+      'Mã bạn đã nhập chưa được lưu.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'Mã quá lớn.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep => 'Mã được lồng quá sâu.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Không hỗ trợ neo và bí danh (& và *). Hãy viết đầy đủ phần đó tại nơi sử dụng.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'Khóa phải là văn bản. Hãy đặt khóa trong dấu ngoặc kép.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => 'Không hỗ trợ số này.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Khóa không xác định \"$key\".';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Khóa không xác định \"$key\". Ý bạn là \"$suggestion\"?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'Không có thẻ nào thuộc loại \"$type\".';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'Thẻ $holder không thể chứa thẻ $type.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '\"$key\" phải là văn bản.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '\"$key\" phải là một số.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '\"$key\" phải là một số nguyên.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '\"$key\" phải là true hoặc false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '\"$key\" phải là một danh sách.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '\"$key\" phải gồm các dòng khóa: giá trị.';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return '\"$key\" có giá trị không đúng kiểu.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '\"$key\" không nhận \"$value\". Giá trị hợp lệ: $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'Phần này phải gồm các dòng khóa: giá trị.';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Mỗi mục của \"$key\" phải gồm các dòng khóa: giá trị.';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '\"$key\" do ứng dụng đặt. Hãy xóa khóa này.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '\"$key\" chỉ nhận chữ thường, chữ số và dấu gạch nối.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'Một chế độ xem khác đã có đường dẫn \"$path\".';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '\"$key\" không còn được dùng và bị bỏ qua.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Kiosk không thể vẽ nội dung này: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Kiosk không thể vẽ thẻ $type: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Dòng không được dùng trong bảng điều khiển này: $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return '\"$key\" không có giá trị. Hãy nhập giá trị hoặc xóa dòng này.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return '\"$key\" có một mục không có giá trị.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '\"$key\" nhận giá trị từ $min đến $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '\"$key\" phải ít nhất là $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'Phần này thiếu $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '\"$value\" không phải là ID thực thể. ID thực thể có dạng light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'Home Assistant không có thực thể \"$value\".';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'Thẻ $type nhận thực thể thuộc $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '\"$value\" không phải là hành động của Home Assistant. Hành động có dạng light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '\"$key\" phải là giờ, ví dụ 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '\"$value\" không phải là màu mà ứng dụng nhận biết.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '\"$value\" không phải là tên biểu tượng. Biểu tượng có dạng mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '\"$key\" cần có một phần như (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'Không có chế độ xem nào có đường dẫn \"$path\".';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'Không có cửa sổ bật lên nào mở bằng \"$hash\".';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'Các phần khác của bảng điều khiển dẫn đến \"$target\", mà thay đổi này sẽ loại bỏ. Hãy sửa chúng trong mã bảng điều khiển trước.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Các liên kết đến chế độ xem \"$path\" sẽ ngừng hoạt động.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'Một phần khác của bảng điều khiển đã có id \"$id\".';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Vấn đề đã có sẵn trong bảng điều khiển này: $count';
+  }
+
+  @override
+  String get nativeDashboardsImageEntity => 'Thực thể hình ảnh';
+
+  @override
+  String get nativeDashboardsStatistic => 'Thống kê';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Giá trị trung bình, thấp nhất, cao nhất hoặc mức thay đổi của một thực thể trong một khoảng thời gian.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Thay đổi';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Khoảng thời gian';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Hôm qua';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Tuần này';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Tuần trước';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Tháng này';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Tháng trước';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Năm nay';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Năm ngoái';
+
+  @override
+  String get nativeDashboardsGrid => 'Lưới';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Các thẻ xếp thành hàng với các cột bằng nhau, gộp lại thành một thẻ.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Thực thể của huy hiệu';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Ô vuông';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Độ sáng thích ứng';
@@ -17756,6 +18130,9 @@ class UiStringsVi extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18682,6 +19059,54 @@ class UiStringsVi extends UiStrings {
       'Các giọng nói khác, như TV hoặc người khác, sẽ bị cắt bỏ giữa các từ của người đã nói từ đánh thức và câu lệnh sẽ kết thúc khi họ ngừng nói.';
 
   @override
+  String get settingVoiceMatchWakeWordVerifierTitle => 'Bật Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Từ đánh thức được kiểm tra ngay sau khi kiosk thức dậy. Nếu thứ khác đã đánh thức kiosk, như giọng nói trên TV hoặc một cụm từ nghe giống từ đánh thức, kiosk sẽ ngừng nghe mà không phát ra âm thanh nào. Cần bật Wake Word Verifier trong Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Tin tưởng giọng nói đã đăng ký';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Từ đánh thức được nói bằng giọng của người đã đăng ký luôn vượt qua bước kiểm tra, dù nói không rõ đến đâu. Nhờ đó giữ lại được nhiều từ đánh thức hơn khi nói trong lúc TV đang mở to. Một cụm từ chỉ nghe giống từ đánh thức cũng sẽ vượt qua khi người đã đăng ký nói ra.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Mức độ nghiêm ngặt';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Một cụm từ phải nghe giống từ đánh thức đến mức nào. Cài đặt nghiêm ngặt hơn sẽ chặn nhiều cụm từ chỉ nghe giống từ đánh thức hơn và cũng chặn nhiều từ đánh thức thật được nói không rõ hoặc trong tiếng ồn hơn. Cài đặt của Ground Control sẽ dùng mức độ nghiêm ngặt đã đặt trong Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Cài đặt của Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Dễ';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Khá dễ';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Trung bình';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Khá nghiêm ngặt';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Nghiêm ngặt';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle => 'Chờ xác minh từ đánh thức';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Từ đánh thức được xác minh trước khi âm báo phát và phiên giọng nói hiển thị trên màn hình. Điều này giảm kích hoạt nhầm từ đánh thức nhưng có thể thêm một chút độ trễ trước khi phiên giọng nói bắt đầu.';
+
+  @override
   String get settingVoiceMatchWakeWordAlignerTitle => 'Bật Wake Word Aligner';
 
   @override
@@ -19116,6 +19541,13 @@ class UiStringsVi extends UiStrings {
   @override
   String get settingPullToRefreshClearCacheDescription =>
       'Thao tác kéo cũng sẽ xóa bộ nhớ đệm web và các mô hình từ đánh thức trước khi tải lại, giúp mọi thứ tải mới hoàn toàn. Dữ liệu đăng nhập và dữ liệu trang đã lưu vẫn được giữ lại.';
+
+  @override
+  String get settingBrowserRenderScaleTitle => 'Tỷ lệ kết xuất';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Vẽ bảng điều khiển và trang web ở độ phân giải thấp hơn rồi phóng to cho vừa màn hình. Giá trị thấp hơn giúp giảm tải GPU và nhiệt trên màn hình độ phân giải cao, đồng thời làm chữ kém sắc nét hơn. Thay đổi giá trị sẽ tải lại trang.';
 
   @override
   String get settingBrowserZoomTitle => 'Mức thu phóng';

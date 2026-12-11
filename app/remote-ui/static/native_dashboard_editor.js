@@ -2,6 +2,7 @@ import { haText, t } from './localization.js';
 import { cmd } from './core.js';
 import { messageBox, modalShell, showToast } from './widgets.js';
 import { settingsPanel } from './native_dashboard_settings.js';
+import { codePanel } from './native_dashboard_code.js';
 import { iconPaths } from './plugin_lists.js';
 import { watchUpdates } from './live.js';
 
@@ -12,7 +13,9 @@ import { watchUpdates } from './live.js';
    landed. This page lays its clicks and drags over that picture and
    changes the dashboard through dashboardEdit, the same edits the kiosk's
    own editor makes. Each edit is saved at once and shows on the kiosk too.
-   Undo and Redo walk the edits made on this page. */
+   Undo and Redo walk the edits made on this page. The dashboard, a view
+   or a card also opens as code (native_dashboard_code.js), which is saved
+   only when asked and once the kiosk has checked and drawn it. */
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
@@ -42,11 +45,12 @@ const ICONS = {
 // their names, what they show and their icons.
 const CARD_GROUPS = [
   ['controls', 'nativeDashboardsControls', ['tile', 'pill', 'light', 'light-studio', 'thermostat', 'cover', 'button', 'media-control', 'mini-media-player', 'music-dial', 'todo-list', 'timers']],
-  ['information', 'nativeDashboardsInformation', ['sensor', 'gauge', 'entities', 'mini-graph', 'weather-forecast', 'clock-weather', 'calendar', 'clock', 'picture-entity', 'glance', 'badges', 'map', 'template', 'floor-plan']],
-  ['layout', 'nativeDashboardsLayout', ['heading', 'separator', 'navigation', 'picture', 'markdown', 'vertical-stack', 'swipe', 'tabs', 'popup']],
+  ['information', 'nativeDashboardsInformation', ['sensor', 'statistic', 'gauge', 'entities', 'mini-graph', 'weather-forecast', 'clock-weather', 'calendar', 'clock', 'picture-entity', 'glance', 'badges', 'map', 'template', 'floor-plan']],
+  ['layout', 'nativeDashboardsLayout', ['heading', 'separator', 'navigation', 'picture', 'markdown', 'vertical-stack', 'grid', 'swipe', 'tabs', 'popup']],
 ];
 const CARD_TEXT = {
   'vertical-stack': ['nativeDashboardsStack', 'nativeDashboardsStackHint'],
+  grid: ['nativeDashboardsGrid', 'nativeDashboardsGridHint'],
   tile: ['nativeDashboardsTile', 'nativeDashboardsTileHint'],
   light: ['nativeDashboardsLightCard', 'nativeDashboardsLightHint'],
   'light-studio': ['nativeDashboardsLightStudio', 'nativeDashboardsLightStudioHint'],
@@ -55,6 +59,7 @@ const CARD_TEXT = {
   cover: ['nativeDashboardsCover', 'nativeDashboardsCoverHint'],
   button: ['gestureButton', 'nativeDashboardsButtonHint'],
   sensor: ['esphomeTypeSensorGroup', 'nativeDashboardsSensorHint'],
+  statistic: ['nativeDashboardsStatistic', 'nativeDashboardsStatisticHint'],
   gauge: ['nativeDashboardsGauge', 'nativeDashboardsGaugeHint'],
   map: ['nativeDashboardsMap', 'nativeDashboardsMapHint'],
   separator: ['nativeDashboardsSeparator', 'nativeDashboardsSeparatorHint'],
@@ -88,6 +93,8 @@ const CARD_ICONS = {
   'calendar': 'M9,10V12H7V10H9M13,10V12H11V10H13M17,10V12H15V10H17M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H6V1H8V3H16V1H18V3H19M19,19V8H5V19H19M9,14V16H7V14H9M13,14V16H11V14H13M17,14V16H15V14H17Z',
   'todo-list': 'M17,18A2,2 0 0,1 19,20A2,2 0 0,1 17,22C15.89,22 15,21.1 15,20C15,18.89 15.89,18 17,18M1,2H4.27L5.21,4H20A1,1 0 0,1 21,5C21,5.17 20.95,5.34 20.88,5.5L17.3,11.97C16.96,12.58 16.3,13 15.55,13H8.1L7.2,14.63L7.17,14.75A0.25,0.25 0 0,0 7.42,15H19V17H7C5.89,17 5,16.1 5,15C5,14.65 5.09,14.32 5.24,14.04L6.6,11.59L3,4H1V2M7,18A2,2 0 0,1 9,20A2,2 0 0,1 7,22C5.89,22 5,21.1 5,20C5,18.89 5.89,18 7,18M16,11L18.78,6H6.14L8.5,11H16Z',
   'weather-forecast': 'M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z',
+  grid: 'M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4C2.92,22 2,21.1 2,20V4A2,2 0 0,1 4,2M4,4V11H11V4H4M4,20H11V13H4V20M20,20V13H13V20H20M20,4H13V11H20V4Z',
+  statistic: 'M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17M19 19H5V5H19V19.1M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3Z',
   map: 'M20.5,3L20.34,3.03L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21L3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19.03 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3M10,5.47L14,6.87V18.53L10,17.13V5.47M5,6.46L8,5.45V17.15L5,18.31V6.46M19,17.54L16,18.55V6.86L19,5.7V17.54Z',
   separator: 'M19,13H5V11H19V13Z',
   pill: 'M4.22,11.29L11.29,4.22C13.64,1.88 17.43,1.88 19.78,4.22C22.12,6.56 22.12,10.36 19.78,12.71L12.71,19.78C10.36,22.12 6.56,22.12 4.22,19.78C1.88,17.43 1.88,13.64 4.22,11.29M5.64,12.71C4.59,13.75 4.24,15.24 4.6,16.57L10.59,10.59L14.83,14.83L18.36,11.29C19.93,9.73 19.93,7.2 18.36,5.64C16.8,4.07 14.27,4.07 12.71,5.64L5.64,12.71Z',
@@ -372,9 +379,9 @@ function askSize(w, h) {
 /// type. The type, or null when dismissed.
 // [inside] is the type of the card a new card goes into: the picker then
 // leaves out what may not go inside it, as the kiosk's fitsInside does.
-const HOLDERS = ['vertical-stack', 'horizontal-stack', 'popup', 'swipe', 'tabs'];
+const HOLDERS = ['vertical-stack', 'horizontal-stack', 'grid', 'popup', 'swipe', 'tabs'];
 function fitsInside(holder, type) {
-  if (holder === 'vertical-stack' || holder === 'horizontal-stack') return !HOLDERS.includes(type);
+  if (holder === 'vertical-stack' || holder === 'horizontal-stack' || holder === 'grid') return !HOLDERS.includes(type);
   return type !== 'popup';
 }
 export async function pickCardType({ inside = null } = {}) {
@@ -539,6 +546,13 @@ export async function openDashboardEditor(d, { onClose } = {}) {
   let closing = false;
   async function close({ fromHistory = false } = {}) {
     if (closing) return;
+    // Code typed and not saved is asked about first. Back had already
+    // left the editor's place in the history, so staying takes it again.
+    if (s.panel?.code && !(await s.panel.leave())) {
+      if (fromHistory) history.pushState({ nde: marker }, '', location.href);
+      return;
+    }
+    if (closing) return;
     closing = true;
     window.removeEventListener('popstate', onPop);
     // What is still being typed or saved reaches the kiosk first.
@@ -565,6 +579,7 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     if (document.querySelector('.modal-back')) return;
     if (typing(e.target)) return;
     if (e.key === 'Escape') { if (s.selected) { s.selected = null; paintLayer(); } else close(); }
+    if (s.panel?.code) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   };
   window.addEventListener('keydown', onKey);
@@ -656,10 +671,16 @@ export async function openDashboardEditor(d, { onClose } = {}) {
       value: themeNow[0],
       onPick: (v) => { s.dark = v; render(); },
     });
+    // While code is open the picture is only looked at: an edit under it
+    // would leave the code about a dashboard that has moved on.
+    const coding = !!s.panel?.code;
+    viewSel.disabled = coding && s.panel.kind !== 'dashboard';
+    viewSettings.disabled = coding;
+    dashboardSettings.disabled = coding;
     const undoBtn = iconButton(ICONS.undo, t('gestureUndo'), undo);
-    undoBtn.disabled = !s.undo.length;
+    undoBtn.disabled = coding || !s.undo.length;
     const redoBtn = iconButton(ICONS.redo, t('nativeDashboardsRedo'), redo);
-    redoBtn.disabled = !s.redo.length;
+    redoBtn.disabled = coding || !s.redo.length;
     // Every Add in one menu.
     const addBtn = menuButton(ICONS.plus, t('commonAdd'), [
       [ICONS.addCard, t('nativeDashboardsAddCard'), () => addCard()],
@@ -668,9 +689,10 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     ]);
     // Every change is saved as it is made: Discard changes puts the
     // dashboard back as it was when the editor opened.
+    addBtn.disabled = coding;
     const discardBtn = el('button', 'btn-text nde-discard', t('nativeDashboardsDiscard'));
     discardBtn.type = 'button';
-    discardBtn.disabled = !s.start || (!s.foreign && JSON.stringify(s.doc) === JSON.stringify(s.start));
+    discardBtn.disabled = coding || !s.start || (!s.foreign && JSON.stringify(s.doc) === JSON.stringify(s.start));
     discardBtn.addEventListener('click', () => discard());
     const done = el('button', 'btn-primary nde-done', t('dashboardPickerDone'));
     done.type = 'button';
@@ -713,6 +735,15 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     const k = fit();
     const v = viewIndex();
     const parts = [];
+    // With code open the picture takes no clicks, and the card the code
+    // is about keeps its ring while the picture is the stored one.
+    if (s.panel?.code) {
+      const at = s.panel.kind === 'card' && !p.draft ? s.panel.at : null;
+      const c = at && (p.cards || []).find((o) => sameAt({ view: o.view, section: o.section, card: o.card }, at));
+      if (c) { const ring = el('div', 'nde-ring'); place(ring, c, k); parts.push(ring); }
+      layer.replaceChildren(...parts);
+      return;
+    }
     for (const slot of p.addCard || []) {
       const b = el('button', 'nde-slot');
       b.type = 'button';
@@ -1179,16 +1210,99 @@ export async function openDashboardEditor(d, { onClose } = {}) {
           : null,
       pickCard: (holder) => pickCardType({ inside: holder }),
       open: p.open ?? null,
+      // The dashboard, a view or a card as code. A badge and a section
+      // are edited in the code of the card and the view they are part of.
+      onCode: ['dashboard', 'view', 'card'].includes(p.kind) && p.badge == null ? () => openCode(p) : null,
     });
     s.panel = { ...p, root: panel.root, refresh: panel.refresh, flush: panel.flush };
     side.replaceChildren(panel.root);
     root.classList.add('with-panel');
+    root.classList.remove('coding');
+    paintBar();
+    paintLayer();
   }
 
   function closePanel() {
+    const coded = s.panel?.code;
     s.panel = null;
     side.replaceChildren();
-    root.classList.remove('with-panel');
+    root.classList.remove('with-panel', 'coding');
+    // A picture of code that was not saved gives way to the stored one.
+    if (coded && s.preview?.draft) render();
+    else { paintBar(); paintLayer(); }
+  }
+
+  // What the code editor's commands are about: the dashboard, the view on
+  // screen or a card, as the kiosk names them.
+  function codeTarget(p) {
+    if (p.kind === 'card') return { scope: 'card', at: p.at, ...(p.child != null ? { child: p.child } : {}) };
+    if (p.kind === 'view') return { scope: 'view', view: p.view };
+    return { scope: 'dashboard' };
+  }
+
+  // Opens the part a settings panel is about as code, in its place. What
+  // is typed stays in the panel until Save: the kiosk checks it, draws it
+  // off screen and only then stores it, as one step for Undo.
+  async function openCode(from) {
+    await s.panel?.flush?.();
+    await Promise.allSettled([...saving]);
+    // A view is held by its place, so the code stays about the same view
+    // when its path is typed anew.
+    const p = from.kind === 'view' ? { kind: 'view', view: viewIndex() } : { ...from, open: null };
+    const target = codeTarget(p);
+    s.panel?.root.remove();
+    const panel = codePanel({
+      title: t(p.kind === 'card' ? 'nativeDashboardsCodeCard'
+        : p.kind === 'view' ? 'nativeDashboardsCodeView' : 'nativeDashboardsCodeDashboard'),
+      load: async () => {
+        const r = await cmd('dashboardCode', { id: s.id, ...target });
+        if (!r?.ok) { say(r); return null; }
+        return r.data;
+      },
+      check: async (yaml) => {
+        const r = await cmd('dashboardCodeCheck', { id: s.id, ...target, yaml });
+        return r?.ok ? r.data : null;
+      },
+      preview: (yaml) => renderDraft(target, yaml),
+      save: (yaml) => saveCode(target, yaml),
+      onBack: () => openPanel(from.kind === 'view' ? { kind: 'view' } : from),
+      onClose: closePanel,
+    });
+    s.panel = { ...p, code: true, root: panel.root, refresh: panel.refresh, flush: panel.flush, leave: panel.leave };
+    s.selected = null;
+    side.replaceChildren(panel.root);
+    root.classList.add('with-panel', 'coding');
+    paintBar();
+    paintLayer();
+  }
+
+  // Saves typed code on the kiosk. What it refuses comes back as errors,
+  // and a dashboard changed elsewhere meanwhile as stale.
+  async function saveCode(target, yaml) {
+    if (s.busy) return null;
+    s.busy = true;
+    const before = s.doc;
+    try {
+      const r = await track(cmd('dashboardCodeSave', { id: s.id, rev: s.rev, ...target, yaml }));
+      if (!r?.ok) {
+        if (changedElsewhere(r)) { if (fleetChanged(r)) say(r); return { stale: true }; }
+        say(r);
+        return null;
+      }
+      if (!r.data.saved) return r.data;
+      s.undo.push(before);
+      s.redo = [];
+      s.doc = r.data.doc;
+      s.rev = r.data.rev;
+      s.mine.add(s.rev);
+      if (target.scope === 'view' && r.data.view != null) s.view = r.data.view;
+      showToast({ title: t('nativeDashboardsCodeSaved') });
+      // Not awaited: the panel has its answer, and the picture follows.
+      render();
+      return r.data;
+    } finally {
+      s.busy = false;
+    }
   }
 
   // After an edit elsewhere, the panel reads its part again, or closes
@@ -1308,15 +1422,47 @@ export async function openDashboardEditor(d, { onClose } = {}) {
 
   // Asks the kiosk for the picture, sharp for this screen. Only the newest
   // of overlapping asks is drawn.
+  // What a picture is asked with: the view, the size and the theme.
+  function pictureParams() {
+    const size = sizeAsked();
+    const params = { id: s.id, view: s.view || undefined, ratio: Math.min(2, Math.max(1, window.devicePixelRatio || 1)) };
+    if (size) { params.width = size[0]; params.height = size[1]; }
+    if (s.dark) params.dark = s.dark === 'dark';
+    return params;
+  }
+
+  // Draws typed code without saving it: the picture shows it, marked as
+  // not saved, and takes no clicks. Answers with what the kiosk could not
+  // draw.
+  async function renderDraft(target, yaml) {
+    const ticket = ++s.asked;
+    status.textContent = '';
+    root.classList.add('loading');
+    const r = await cmd('dashboardPreview', { ...pictureParams(), ...target, yaml }).catch(() => null);
+    if (ticket !== s.asked) return null;
+    root.classList.remove('loading');
+    if (!r?.ok) {
+      if (r?.error !== 'superseded') status.textContent = t('nativeDashboardsPreviewFailed');
+      return null;
+    }
+    const next = new Image();
+    next.src = `data:image/${r.data.format || 'png'};base64,${r.data.image}`;
+    try { await next.decode(); } catch (_) {}
+    if (ticket !== s.asked) return null;
+    s.preview = r.data;
+    img.src = next.src;
+    stage.classList.remove('waiting');
+    status.textContent = t('nativeDashboardsCodeDraft');
+    paintLayer();
+    return { ok: true, failures: r.data.failures || [] };
+  }
+
   async function render() {
     paintBar();
     const ticket = ++s.asked;
     status.textContent = '';
     root.classList.add('loading');
-    const size = sizeAsked();
-    const params = { id: s.id, view: s.view || undefined, ratio: Math.min(2, Math.max(1, window.devicePixelRatio || 1)) };
-    if (size) { params.width = size[0]; params.height = size[1]; }
-    if (s.dark) params.dark = s.dark === 'dark';
+    const params = pictureParams();
     // A picture that fails is asked for twice more before the page says
     // so: a busy kiosk can miss one, and the editor is empty without it.
     let r = null;
@@ -1419,6 +1565,8 @@ export async function openDashboardEditor(d, { onClose } = {}) {
     // elsewhere is taken with it.
     await render();
     if (closing || s.doc === before) return;
+    // Code open on the dashboard follows, or says it changed.
+    if (s.panel?.code) { afterEdit(); return; }
     // The pick stays while the card in its place is the same card, of the
     // same type for the same entity, as when only its settings changed.
     // The open panel reads its part again, or closes when the part is gone.

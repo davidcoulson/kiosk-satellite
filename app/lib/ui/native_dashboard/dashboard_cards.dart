@@ -37,8 +37,10 @@ import 'light_studio_card.dart';
 import 'media_card.dart';
 import 'music_dial_card.dart';
 import 'skin_material.dart';
+import 'statistic_card.dart';
 import 'template_cards.dart';
 import 'template_view.dart';
+import 'tile_features.dart';
 import 'timers_card.dart';
 import 'wood_material.dart';
 
@@ -245,10 +247,12 @@ class DashboardCardView extends StatelessWidget {
 
   Widget _builtIn(CardScope scope) => switch (card.type) {
     'vertical-stack' ||
-    'horizontal-stack' => StackCard(card: card, scope: scope),
+    'horizontal-stack' ||
+    'grid' => StackCard(card: card, scope: scope),
     'heading' => _HeadingCard(card, scope),
     'button' => _ButtonCard(card, scope),
     'sensor' => _SensorCard(card, scope),
+    'statistic' => StatisticCard(card: card, scope: scope),
     'gauge' => GaugeCard(card: card, scope: scope),
     'map' => MapCard(card: card, scope: scope),
     'separator' => SeparatorCard(card: card, scope: scope),
@@ -739,10 +743,14 @@ class _TileCard extends StatelessWidget {
       'input_button',
     }.contains(card.entity?.split('.').first);
     // A lock wears its state's color, locked or not: green locked, red
-    // unlocked, as Home Assistant's tile.
-    final locked = s?.domain == 'lock' && !(s?.unavailable ?? true);
-    final active = entityIsActive(s) || (runs && own != null) || locked;
-    final features = card.features.where(_drawn.contains).take(2).toList();
+    // unlocked, as Home Assistant's tile. A battery wears its level's.
+    final active =
+        entityIsActive(s) || (runs && own != null) || wearsStateColor(s);
+    final features = [
+      if (card.config['features'] case final List list)
+        for (final f in list)
+          if (f is Map && _drawn.contains(f['type'])) f.cast<String, Object?>(),
+    ].take(maxTileFeatures).toList();
     // The first feature beside the name, as Home Assistant's
     // features_position: inline, the others left out as it does.
     final inline = card.featuresInline && features.isNotEmpty;
@@ -777,12 +785,16 @@ class _TileCard extends StatelessWidget {
             size: m.disc,
             fallback: icon,
           );
-    final name = Text(
-      card.name ?? s?.friendlyName ?? card.entity ?? '',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: scope.titleText,
-    );
+    // No name with Show name off or a `name` of no text, as Home
+    // Assistant's tile draws `name: ""`: the state stands alone.
+    final name = !showsOwnName(card.config)
+        ? null
+        : Text(
+            card.name ?? s?.friendlyName ?? card.entity ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: scope.titleText,
+          );
     final info = secondary == null
         ? null
         : Text(
@@ -800,11 +812,12 @@ class _TileCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 disc,
-                SizedBox(height: m.gap),
-                DefaultTextStyle.merge(
-                  textAlign: TextAlign.center,
-                  child: name,
-                ),
+                if (name != null || info != null) SizedBox(height: m.gap),
+                if (name != null)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: name,
+                  ),
                 if (info != null)
                   DefaultTextStyle.merge(
                     textAlign: TextAlign.center,
@@ -821,7 +834,7 @@ class _TileCard extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [name, ?info],
+                  children: [?name, ?info],
                 ),
               ),
             ],
@@ -917,34 +930,51 @@ class _TileCard extends StatelessWidget {
     'light-brightness',
     'cover-open-close',
     'select-options',
+    'fan-speed',
+    ...tileFeatureWidgets,
   };
 
-  Widget _feature(String type, EntityState? s, Color color) => switch (type) {
-    // Home Assistant's select options: the option now, which opens the
-    // list of the others.
-    'select-options' => ModeDropdown(
-      scope: scope,
-      modes: selectOptions(s),
-      current: s?.state,
-      label: (o) => o,
-      title: null,
-      featureIcon: 'mdi:format-list-bulleted',
-      onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
-      enabled: s != null && !s.unavailable,
-    ),
-    'light-brightness' => _BrightnessFeature(
-      scope: scope,
-      entity: card.entity,
-      state: s,
-      color: color,
-    ),
-    _ => _CoverFeature(
-      scope: scope,
-      entity: card.entity,
-      state: s,
-      color: color,
-    ),
-  };
+  Widget _feature(Map<String, Object?> feature, EntityState? s, Color color) =>
+      switch (feature['type']) {
+        final String type when tileFeatureWidgets.contains(type) => tileFeature(
+          scope,
+          feature,
+          card.entity,
+          s,
+          color,
+        ),
+        // Home Assistant's select options: the option now, which opens the
+        // list of the others.
+        'select-options' => ModeDropdown(
+          scope: scope,
+          modes: selectOptions(s),
+          current: s?.state,
+          label: (o) => o,
+          title: null,
+          featureIcon: 'mdi:format-list-bulleted',
+          onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
+          enabled: s != null && !s.unavailable,
+        ),
+        'light-brightness' => _BrightnessFeature(
+          scope: scope,
+          entity: card.entity,
+          state: s,
+          color: color,
+        ),
+        'fan-speed' => _FanSpeedFeature(
+          scope: scope,
+          entity: card.entity,
+          state: s,
+          color: color,
+        ),
+        _ => _CoverFeature(
+          scope: scope,
+          feature: feature,
+          entity: card.entity,
+          state: s,
+          color: color,
+        ),
+      };
 }
 
 /// Light brightness: drag or tap along the bar, the light getting one call
@@ -989,6 +1019,81 @@ class _BrightnessFeature extends StatelessWidget {
   );
 }
 
+/// Fan speed, as Home Assistant's fan-speed feature: a button for off and
+/// one for each speed while the fan has four or fewer, the one it runs at
+/// filled, and a bar to drag for a fan with more. A fan that takes no
+/// speed has off and on. A fan that runs in a preset mode, such as auto,
+/// reports no speed, and none is filled.
+class _FanSpeedFeature extends StatelessWidget {
+  const _FanSpeedFeature({
+    required this.scope,
+    required this.entity,
+    required this.state,
+    required this.color,
+  });
+  final CardScope scope;
+  final String? entity;
+  final EntityState? state;
+  final Color color;
+
+  void _set(int percentage) {
+    final id = entity;
+    if (id == null) return;
+    unawaited(scope.manager.runAction(fanSpeedAction(id, percentage)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final count = fanSpeedCount(s);
+    final now = fanPercentage(s);
+    final down = s == null || s.unavailable || entity == null;
+    if (count > 4) {
+      return FeatureSlider(
+        scope: scope,
+        value: (now ?? 0) / 100,
+        color: color,
+        // To the nearest of the fan's own speeds.
+        onSet: (fraction) =>
+            _set(fanSpeeds(count)[fanSpeedIndex(fraction * 100, count)]),
+      );
+    }
+    final speeds = fanSpeeds(count);
+    // None is picked while the fan runs at no speed of its own, as in a
+    // preset mode.
+    final current = down || now == null ? -1 : fanSpeedIndex(now, count);
+    return Row(
+      children: [
+        for (final (i, percentage) in speeds.indexed)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: ModeButton(
+                key: ValueKey('fan-speed-$percentage'),
+                scope: scope,
+                icon: i == 0
+                    ? 'mdi:fan-off'
+                    : count == 1
+                    ? 'mdi:fan'
+                    : i <= 3
+                    ? 'mdi:fan-speed-$i'
+                    : 'mdi:fan-plus',
+                label: i == 0
+                    ? scope.manager.stateWord('fan', 'off')
+                    : count == 1
+                    ? scope.manager.stateWord('fan', 'on')
+                    : '$percentage%',
+                on: i == current,
+                color: color,
+                onTap: down ? null : scope.tapped(() => _set(percentage)),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// A bar a card's control sets by a drag or a tap, in the theme's control
 /// look: a track, a fill in the color of what it drives and a knob. The
 /// bar follows the finger, with a tick each tenth, and [onSet] gets the
@@ -1000,6 +1105,9 @@ class FeatureSlider extends StatefulWidget {
     required this.value,
     required this.color,
     required this.onSet,
+    this.gradient,
+    this.unset = false,
+    this.enabled = true,
   });
   final CardScope scope;
 
@@ -1007,6 +1115,18 @@ class FeatureSlider extends StatefulWidget {
   final double value;
   final Color color;
   final ValueChanged<double> onSet;
+
+  /// The colors along the bar, such as a light's color temperatures from
+  /// warm to cool. The bar then shows them in place of a fill, with a
+  /// knob at the value.
+  final List<Color>? gradient;
+
+  /// Whether the value is not known, as a light's color temperature while
+  /// it shows a color: the bar then has no fill and no knob.
+  final bool unset;
+
+  /// Whether a drag or a tap sets the bar.
+  final bool enabled;
 
   @override
   State<FeatureSlider> createState() => _FeatureSliderState();
@@ -1032,6 +1152,9 @@ class _FeatureSliderState extends State<FeatureSlider> {
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
     final value = _dragging ?? widget.value;
+    final gradient = widget.gradient;
+    // A value not known shows once a finger gives the bar one.
+    final shown = _dragging != null || !widget.unset;
     // A drag on the slider moves it, never a Compass swipe.
     return CompassClaimTouches(
       child: LayoutBuilder(
@@ -1042,43 +1165,73 @@ class _FeatureSliderState extends State<FeatureSlider> {
             value: '${(value * 100).round()}%',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: (d) => _drag(at(d.localPosition)),
-              onHorizontalDragUpdate: (d) => _drag(at(d.localPosition)),
-              onHorizontalDragEnd: (_) {
-                _ticks.end();
-                _set(_dragging ?? value);
-              },
-              onTapUp: (d) {
-                widget.scope.feedback(TouchFeedback.tap);
-                _set(at(d.localPosition));
-              },
+              onHorizontalDragStart: !widget.enabled
+                  ? null
+                  : (d) => _drag(at(d.localPosition)),
+              onHorizontalDragUpdate: !widget.enabled
+                  ? null
+                  : (d) => _drag(at(d.localPosition)),
+              onHorizontalDragEnd: !widget.enabled
+                  ? null
+                  : (_) {
+                      _ticks.end();
+                      _set(_dragging ?? value);
+                    },
+              onTapUp: !widget.enabled
+                  ? null
+                  : (d) {
+                      widget.scope.feedback(TouchFeedback.tap);
+                      _set(at(d.localPosition));
+                    },
               child: ClipRRect(
                 borderRadius: ctl.corners(box.biggest),
                 child: Stack(
                   children: [
-                    Positioned.fill(child: ColoredBox(color: ctl.track)),
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: box.maxWidth * value,
-                      child: ColoredBox(color: ctl.sliderFill(widget.color)),
+                    Positioned.fill(
+                      child: gradient == null
+                          ? ColoredBox(color: ctl.track)
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: gradient),
+                              ),
+                            ),
                     ),
-                    Positioned(
-                      left: (box.maxWidth * value - 10).clamp(
-                        6,
-                        box.maxWidth - 10,
+                    if (gradient == null && !shown)
+                      const SizedBox.shrink()
+                    else if (gradient == null)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: box.maxWidth * value,
+                        child: ColoredBox(color: ctl.sliderFill(widget.color)),
                       ),
-                      top: 9,
-                      bottom: 9,
-                      width: 4,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: ctl.knob(widget.color),
-                          borderRadius: BorderRadius.circular(2),
+                    if (shown)
+                      Positioned(
+                        left: (box.maxWidth * value - 10).clamp(
+                          6,
+                          box.maxWidth - 10,
+                        ),
+                        top: gradient == null ? 9 : 6,
+                        bottom: gradient == null ? 9 : 6,
+                        width: gradient == null ? 4 : 5,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            // White with a dark edge reads on every color
+                            // of a gradient.
+                            color: gradient == null
+                                ? ctl.knob(widget.color)
+                                : const Color(0xFFFFFFFF),
+                            borderRadius: BorderRadius.circular(2.5),
+                            border: gradient == null
+                                ? null
+                                : Border.all(
+                                    color: const Color(0x8A000000),
+                                    width: 1,
+                                  ),
+                          ),
                         ),
                       ),
-                    ),
                     // The rim on top, so the fill stays inside it.
                     if (ctl.rim != null)
                       Positioned.fill(
@@ -1099,15 +1252,18 @@ class _FeatureSliderState extends State<FeatureSlider> {
   }
 }
 
-/// Cover open and close: open, stop and close side by side.
+/// Cover open and close: open, stop and close side by side. Open and
+/// Close ask first when the [feature]'s `confirmation` says so.
 class _CoverFeature extends StatelessWidget {
   const _CoverFeature({
     required this.scope,
+    required this.feature,
     required this.entity,
     required this.state,
     required this.color,
   });
   final CardScope scope;
+  final Map<String, Object?> feature;
   final String? entity;
   final EntityState? state;
   final Color color;
@@ -1133,6 +1289,10 @@ class _CoverFeature extends StatelessWidget {
                         'action': 'perform-action',
                         'perform_action': 'cover.$service',
                         'target': {'entity_id': entity},
+                        'confirmation': ?coverConfirmation(
+                          feature['confirmation'],
+                          service,
+                        ),
                       }),
                     ),
                   ),
@@ -1461,7 +1621,7 @@ class _EntitiesCard extends StatelessWidget {
                                 else
                                   MdiIcon(
                                     name:
-                                        row['icon'] as String? ??
+                                        textOf(row['icon']) ??
                                         s?.icon ??
                                         domainIcon(s),
                                     size: 24,
@@ -1478,10 +1638,14 @@ class _EntitiesCard extends StatelessWidget {
                                   ),
                                 SizedBox(width: m.inset - 2),
                                 Expanded(
+                                  // No name with the row's Show name
+                                  // off: its icon and its state stay.
                                   child: Text(
-                                    row['name'] as String? ??
-                                        s?.friendlyName ??
-                                        '',
+                                    !showsOwnName(row)
+                                        ? ''
+                                        : textOf(row['name']) ??
+                                              s?.friendlyName ??
+                                              '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: scope.bodyText,

@@ -245,6 +245,10 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
+  String get alarmsSunriseHintOneMinute =>
+      'Экран плавно светлеет в течение 1 мин перед звонком.';
+
+  @override
   String get alarmsDeleteFailed => 'Не удалось удалить будильник.';
 
   @override
@@ -12725,6 +12729,38 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSelectOptions => 'Варианты выбора';
 
   @override
+  String get nativeDashboardsFanSpeed => 'Скорость вентилятора';
+
+  @override
+  String get nativeDashboardsFeatureLightColorTemp =>
+      'Цветовая температура света';
+
+  @override
+  String get nativeDashboardsFeatureCoverPosition => 'Положение штор';
+
+  @override
+  String get nativeDashboardsFeatureToggle => 'Переключить';
+
+  @override
+  String get nativeDashboardsFeatureTargetTemperature => 'Целевая температура';
+
+  @override
+  String get nativeDashboardsFeatureLockCommands => 'Команды замка';
+
+  @override
+  String get nativeDashboardsFeatureAlarmModes => 'Режимы сигнализации';
+
+  @override
+  String get nativeDashboardsFeatureNumericInput => 'Числовой ввод';
+
+  @override
+  String get nativeDashboardsFeatureVolumeSlider =>
+      'Ползунок громкости медиаплеера';
+
+  @override
+  String get nativeDashboardsEnterCode => 'Введите код';
+
+  @override
   String get nativeDashboardsHvacModes => 'Режимы климата';
 
   @override
@@ -12916,6 +12952,21 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsActionData => 'Данные (необязательно)';
 
   @override
+  String get nativeDashboardsConfirmAction => 'Запрашивать подтверждение';
+
+  @override
+  String get nativeDashboardsConfirmQuestion => 'Вопрос';
+
+  @override
+  String get nativeDashboardsConfirmOpen => 'Спрашивать перед открытием';
+
+  @override
+  String get nativeDashboardsConfirmClose => 'Спрашивать перед закрытием';
+
+  @override
+  String get nativeDashboardsConfirmDefault => 'Вы уверены?';
+
+  @override
   String get nativeDashboardsActionDataInvalid =>
       'Данные должны быть объектом JSON.';
 
@@ -13046,8 +13097,7 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsSkin => 'Облик';
 
   @override
-  String get settingsMenuNativeDashboardsSkinSummary =>
-      'Облик, виброотклик и звук касаний';
+  String get settingsMenuNativeDashboardsSummary => 'Панели и интерфейс';
 
   @override
   String get nativeDashboardsUserInterfaceSkinHint =>
@@ -13413,15 +13463,6 @@ class UiStringsRu extends UiStrings {
   }
 
   @override
-  String get nativeDashboardsConfirmAction => 'Запрашивать подтверждение';
-
-  @override
-  String get nativeDashboardsConfirmQuestion => 'Вопрос';
-
-  @override
-  String get nativeDashboardsConfirmDefault => 'Вы уверены?';
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Настройки панели';
 
   @override
@@ -13436,6 +13477,340 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsReturnAfter => 'Возврат через';
+
+  @override
+  String get nativeDashboardsCloseButton => 'Кнопка закрытия';
+
+  @override
+  String get nativeDashboardsShowCloseButton => 'Показывать кнопку закрытия';
+
+  @override
+  String get nativeDashboardsShowCloseButtonHint =>
+      'Крестик панели, открытой поверх другой страницы. Без него панель закрывается кнопкой «Назад».';
+
+  @override
+  String get nativeDashboardsPopupPosition => 'Расположение';
+
+  @override
+  String get nativeDashboardsPopupPositionDashboard => 'Как у панели';
+
+  @override
+  String get nativeDashboardsEditCode => 'Редактировать как код';
+
+  @override
+  String get nativeDashboardsCodeDashboard => 'Код панели';
+
+  @override
+  String get nativeDashboardsCodeView => 'Код вида';
+
+  @override
+  String get nativeDashboardsCodeCard => 'Код карточки';
+
+  @override
+  String get nativeDashboardsCodeNote =>
+      'Ключи могут меняться от версии к версии. Сохранённые панели обновляются автоматически.';
+
+  @override
+  String get nativeDashboardsCodePreview => 'Предпросмотр';
+
+  @override
+  String get nativeDashboardsCodeNoProblems => 'Проблем не найдено.';
+
+  @override
+  String nativeDashboardsCodeLine(String line) {
+    return 'Строка $line';
+  }
+
+  @override
+  String get nativeDashboardsCodeDraft =>
+      'Предпросмотр кода, который ещё не сохранён.';
+
+  @override
+  String get nativeDashboardsCodeSaved => 'Код сохранён';
+
+  @override
+  String get nativeDashboardsCodeChanged =>
+      'Панель изменили в другом месте. Перезагрузите код, чтобы продолжить редактирование.';
+
+  @override
+  String get nativeDashboardsCodeReload => 'Перезагрузить';
+
+  @override
+  String get nativeDashboardsCodeDiscardTitle => 'Сбросить изменения в коде?';
+
+  @override
+  String get nativeDashboardsCodeDiscardMessage => 'Введённый код не сохранён.';
+
+  @override
+  String get nativeDashboardsCodeTooLarge => 'Код слишком большой.';
+
+  @override
+  String get nativeDashboardsCodeTooDeep =>
+      'Слишком много уровней вложенности.';
+
+  @override
+  String get nativeDashboardsCodeAlias =>
+      'Якоря и псевдонимы (& и *) не поддерживаются. Напишите эту часть полностью там, где она используется.';
+
+  @override
+  String get nativeDashboardsCodeKeyNotText =>
+      'Ключ должен быть текстом. Заключите его в кавычки.';
+
+  @override
+  String get nativeDashboardsCodeBadNumber => 'Это число не поддерживается.';
+
+  @override
+  String nativeDashboardsCodeUnknownKey(String key) {
+    return 'Неизвестный ключ «$key».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownKeySuggest(String key, String suggestion) {
+    return 'Неизвестный ключ «$key». Возможно, вы имели в виду «$suggestion»?';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownCardType(String type) {
+    return 'Нет карточки типа «$type».';
+  }
+
+  @override
+  String nativeDashboardsCodeCannotHold(String holder, String type) {
+    return 'Карточка $holder не может содержать карточку $type.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectText(String key) {
+    return '«$key» должен быть текстом.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectNumber(String key) {
+    return '«$key» должен быть числом.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectWhole(String key) {
+    return '«$key» должен быть целым числом.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectFlag(String key) {
+    return '«$key» должен быть true или false.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectList(String key) {
+    return '«$key» должен быть списком.';
+  }
+
+  @override
+  String nativeDashboardsCodeExpectMap(String key) {
+    return '«$key» должен состоять из строк вида «ключ: значение».';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongValue(String key) {
+    return 'У «$key» значение не того типа.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownValue(
+    String key,
+    String value,
+    String values,
+  ) {
+    return '«$key» не принимает «$value». Допустимые значения: $values.';
+  }
+
+  @override
+  String get nativeDashboardsCodeRootNotMap =>
+      'Здесь должны быть строки вида «ключ: значение».';
+
+  @override
+  String nativeDashboardsCodeEntryNotMap(String key) {
+    return 'Каждый элемент «$key» должен состоять из строк вида «ключ: значение».';
+  }
+
+  @override
+  String nativeDashboardsCodeReadOnlyKey(String key) {
+    return '«$key» задаёт приложение. Удалите этот ключ.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadPath(String key) {
+    return '«$key» принимает строчные буквы, цифры и дефисы.';
+  }
+
+  @override
+  String nativeDashboardsCodeRepeatedViewPath(String path) {
+    return 'У другого вида уже есть путь «$path».';
+  }
+
+  @override
+  String nativeDashboardsCodeRetiredKey(String key) {
+    return '«$key» больше не используется и пропускается.';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailed(String detail) {
+    return 'Киоску не удалось это нарисовать: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeDrawFailedCard(String type, String detail) {
+    return 'Киоску не удалось нарисовать карточку $type: $detail';
+  }
+
+  @override
+  String nativeDashboardsCodeUnused(String count) {
+    return 'Неиспользуемые строки этой панели: $count';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyValue(String key) {
+    return 'У «$key» нет значения. Укажите его или удалите строку.';
+  }
+
+  @override
+  String nativeDashboardsCodeEmptyEntry(String key) {
+    return 'В «$key» есть элемент без значения.';
+  }
+
+  @override
+  String nativeDashboardsCodeOutOfRange(String key, String min, String max) {
+    return '«$key» принимает от $min до $max.';
+  }
+
+  @override
+  String nativeDashboardsCodeTooSmall(String key, String min) {
+    return '«$key» должен быть не меньше $min.';
+  }
+
+  @override
+  String nativeDashboardsCodeMissingKey(String keys) {
+    return 'Здесь не хватает $keys.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadEntity(String value) {
+    return '«$value» не является идентификатором сущности. Идентификатор сущности выглядит как light.kitchen.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownEntity(String value) {
+    return 'В Home Assistant нет сущности «$value».';
+  }
+
+  @override
+  String nativeDashboardsCodeWrongDomain(String type, String domains) {
+    return 'Карточка $type принимает сущность из $domains.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadService(String value) {
+    return '«$value» не является действием Home Assistant. Действие выглядит как light.turn_on.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadTime(String key) {
+    return '«$key» должен быть временем, например 08:30.';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownColor(String value) {
+    return '«$value» не является цветом, известным приложению.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadIcon(String value) {
+    return '«$value» не является названием значка. Значок выглядит как mdi:home.';
+  }
+
+  @override
+  String nativeDashboardsCodeBadMediaQuery(String key) {
+    return '«$key» требует части вида (min-width: 768px).';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownView(String path) {
+    return 'Ни один вид не имеет пути «$path».';
+  }
+
+  @override
+  String nativeDashboardsCodeUnknownPopup(String hash) {
+    return 'Ни одно всплывающее окно не открывается через «$hash».';
+  }
+
+  @override
+  String nativeDashboardsCodeStillUsed(String target) {
+    return 'Другие части панели ведут к «$target», а это изменение его убирает. Сначала измените их в коде панели.';
+  }
+
+  @override
+  String nativeDashboardsCodeLinksStop(String path) {
+    return 'Ссылки на вид «$path» перестанут работать.';
+  }
+
+  @override
+  String nativeDashboardsCodeDuplicateId(String id) {
+    return 'У другой части панели уже есть id «$id».';
+  }
+
+  @override
+  String nativeDashboardsCodeEarlier(String count) {
+    return 'Проблемы, которые уже были в этой панели: $count';
+  }
+
+  @override
+  String get nativeDashboardsImageEntity => 'Сущность изображения';
+
+  @override
+  String get nativeDashboardsStatistic => 'Статистика';
+
+  @override
+  String get nativeDashboardsStatisticHint =>
+      'Среднее, минимум, максимум или изменение сущности за период.';
+
+  @override
+  String get nativeDashboardsStatisticChange => 'Изменение';
+
+  @override
+  String get nativeDashboardsStatisticPeriod => 'Период';
+
+  @override
+  String get nativeDashboardsPeriodYesterday => 'Вчера';
+
+  @override
+  String get nativeDashboardsPeriodThisWeek => 'Эта неделя';
+
+  @override
+  String get nativeDashboardsPeriodLastWeek => 'Прошлая неделя';
+
+  @override
+  String get nativeDashboardsPeriodThisMonth => 'Этот месяц';
+
+  @override
+  String get nativeDashboardsPeriodLastMonth => 'Прошлый месяц';
+
+  @override
+  String get nativeDashboardsPeriodThisYear => 'Этот год';
+
+  @override
+  String get nativeDashboardsPeriodLastYear => 'Прошлый год';
+
+  @override
+  String get nativeDashboardsGrid => 'Сетка';
+
+  @override
+  String get nativeDashboardsGridHint =>
+      'Карточки в строках из равных столбцов, собранные в одну карточку.';
+
+  @override
+  String get nativeDashboardsBadgeEntity => 'Сущность значка';
+
+  @override
+  String get nativeDashboardsGridSquare => 'Квадратные ячейки';
 
   @override
   String get settingAdaptiveBrightnessTitle => 'Адаптивная яркость';
@@ -17746,6 +18121,9 @@ class UiStringsRu extends UiStrings {
   String get voiceSectionTrimming => 'Trimming';
 
   @override
+  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
+
+  @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
 
   @override
@@ -18668,6 +19046,56 @@ class UiStringsRu extends UiStrings {
       'Другие голоса, например телевизор или другие люди, вырезаются между словами того, кто сказал слово активации, и команда заканчивается, когда он замолкает.';
 
   @override
+  String get settingVoiceMatchWakeWordVerifierTitle =>
+      'Включить Wake Word Verifier';
+
+  @override
+  String get settingVoiceMatchWakeWordVerifierDescription =>
+      'Слово пробуждения проверяется сразу после того, как киоск просыпается. Если его разбудило что-то другое, например голос из телевизора или фраза, похожая на слово пробуждения, он перестаёт слушать без единого звука. Нужно включить Wake Word Verifier в Ground Control.';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
+      'Доверять записанным голосам';
+
+  @override
+  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
+      'Слово пробуждения, сказанное голосом человека, чей голос записан, всегда проходит проверку, даже если оно прозвучало нечётко. Так сохраняется больше слов пробуждения, сказанных поверх громкого телевизора. Фраза, которая лишь похожа на слово пробуждения, тоже проходит проверку, если её говорит человек, чей голос записан.';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessTitle => 'Строгость';
+
+  @override
+  String get settingVoiceMatchVerifierStrictnessDescription =>
+      'Насколько фраза должна быть похожа на слово пробуждения. Более строгая настройка отсекает больше фраз, которые лишь похожи на слово пробуждения, и больше настоящих слов пробуждения, сказанных нечётко или в шуме. С вариантом Настройка Ground Control действует строгость, выбранная в Ground Control.';
+
+  @override
+  String get voiceMatchOptionStrictnessGroundControl =>
+      'Настройка Ground Control';
+
+  @override
+  String get voiceMatchOptionStrictnessLenient => 'Мягкая';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyLenient => 'Довольно мягкая';
+
+  @override
+  String get voiceMatchOptionStrictnessMedium => 'Средняя';
+
+  @override
+  String get voiceMatchOptionStrictnessFairlyStrict => 'Довольно строгая';
+
+  @override
+  String get voiceMatchOptionStrictnessStrict => 'Строгая';
+
+  @override
+  String get settingVoiceMatchVerifierWaitTitle =>
+      'Ждать проверки слова пробуждения';
+
+  @override
+  String get settingVoiceMatchVerifierWaitDescription =>
+      'Слово пробуждения проверяется до того, как прозвучит сигнал и голосовой сеанс появится на экране. Это уменьшает число ложных срабатываний слова пробуждения, но может добавить небольшую задержку перед началом голосового сеанса.';
+
+  @override
   String get settingVoiceMatchWakeWordAlignerTitle =>
       'Включить Wake Word Aligner';
 
@@ -19111,6 +19539,13 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingPullToRefreshClearCacheDescription =>
       'Потягивание также очищает веб-кэш и модели слова пробуждения перед перезагрузкой, чтобы всё вернулось свежим. Вход и сохранённые данные страницы остаются.';
+
+  @override
+  String get settingBrowserRenderScaleTitle => 'Масштаб рендеринга';
+
+  @override
+  String get settingBrowserRenderScaleDescription =>
+      'Рисует панели и веб-страницы в более низком разрешении и растягивает их на весь экран. Низкие значения снижают нагрузку на графический процессор и нагрев на экранах высокого разрешения, а текст становится менее чётким. При изменении страница перезагружается.';
 
   @override
   String get settingBrowserZoomTitle => 'Масштаб';
