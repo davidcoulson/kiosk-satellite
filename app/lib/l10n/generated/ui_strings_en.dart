@@ -3613,6 +3613,26 @@ class UiStringsEn extends UiStrings {
       'Grouped speakers play the same music in sync.';
 
   @override
+  String get libraryMove => 'Move';
+
+  @override
+  String get libraryMoveTo => 'Move music to';
+
+  @override
+  String get libraryMoveHint => 'The queue continues on the speaker you pick.';
+
+  @override
+  String get libraryMoveFailed => 'The music was not moved.';
+
+  @override
+  String get libraryMoved => 'Music moved';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Playing on $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }
@@ -17771,6 +17791,9 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get voiceCompanionNotPaired => 'Not paired';
+
+  @override
+  String get voiceCompanionScreen => 'Companion screen';
 
   @override
   String get voiceCompanionErrorVoiceOff =>

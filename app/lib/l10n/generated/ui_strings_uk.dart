@@ -3627,6 +3627,26 @@ class UiStringsUk extends UiStrings {
       'Згруповані динаміки синхронно відтворюють ту саму музику.';
 
   @override
+  String get libraryMove => 'Перемістити';
+
+  @override
+  String get libraryMoveTo => 'Перемістити музику на';
+
+  @override
+  String get libraryMoveHint => 'Черга продовжиться на вибраному динаміку.';
+
+  @override
+  String get libraryMoveFailed => 'Музику не переміщено.';
+
+  @override
+  String get libraryMoved => 'Музику переміщено';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Відтворюється на $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }
@@ -17947,6 +17967,9 @@ class UiStringsUk extends UiStrings {
 
   @override
   String get voiceCompanionNotPaired => 'Не пов\'язано';
+
+  @override
+  String get voiceCompanionScreen => 'Екран-компаньйон';
 
   @override
   String get voiceCompanionErrorVoiceOff =>

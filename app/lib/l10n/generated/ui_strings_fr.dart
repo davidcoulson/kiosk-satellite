@@ -3644,6 +3644,27 @@ class UiStringsFr extends UiStrings {
       'Les enceintes groupées lisent la même musique de façon synchronisée.';
 
   @override
+  String get libraryMove => 'Déplacer';
+
+  @override
+  String get libraryMoveTo => 'Déplacer la musique vers';
+
+  @override
+  String get libraryMoveHint =>
+      'La file d\'attente continue sur l\'enceinte choisie.';
+
+  @override
+  String get libraryMoveFailed => 'La musique n\'a pas été déplacée.';
+
+  @override
+  String get libraryMoved => 'Musique déplacée';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return 'Lecture sur $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }
@@ -18089,6 +18110,9 @@ class UiStringsFr extends UiStrings {
 
   @override
   String get voiceCompanionNotPaired => 'Non associé';
+
+  @override
+  String get voiceCompanionScreen => 'Écran compagnon';
 
   @override
   String get voiceCompanionErrorVoiceOff =>

@@ -3530,6 +3530,26 @@ class UiStringsZh extends UiStrings {
   String get libraryGroupHint => '编组的扬声器会同步播放同一音乐。';
 
   @override
+  String get libraryMove => '移动';
+
+  @override
+  String get libraryMoveTo => '将音乐移动到';
+
+  @override
+  String get libraryMoveHint => '队列会在你选择的扬声器上继续播放。';
+
+  @override
+  String get libraryMoveFailed => '音乐未移动。';
+
+  @override
+  String get libraryMoved => '音乐已移动';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return '正在播放于 $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }
@@ -16930,6 +16950,9 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get voiceCompanionNotPaired => '未配对';
+
+  @override
+  String get voiceCompanionScreen => '伴随屏幕';
 
   @override
   String get voiceCompanionErrorVoiceOff => '此 Kiosk 设备上的 Voice Satellite 已关闭';
@@ -22875,6 +22898,26 @@ class UiStringsZhCn extends UiStringsZh {
   String get libraryGroupHint => '编组的扬声器会同步播放同一音乐。';
 
   @override
+  String get libraryMove => '移动';
+
+  @override
+  String get libraryMoveTo => '将音乐移动到';
+
+  @override
+  String get libraryMoveHint => '队列会在你选择的扬声器上继续播放。';
+
+  @override
+  String get libraryMoveFailed => '音乐未移动。';
+
+  @override
+  String get libraryMoved => '音乐已移动';
+
+  @override
+  String libraryMovedTo(String speaker) {
+    return '正在播放于 $speaker';
+  }
+
+  @override
   String libraryGroupName(String speaker, String count) {
     return '$speaker + $count';
   }
@@ -36275,6 +36318,9 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get voiceCompanionNotPaired => '未配对';
+
+  @override
+  String get voiceCompanionScreen => '伴随屏幕';
 
   @override
   String get voiceCompanionErrorVoiceOff => '此 Kiosk 设备上的 Voice Satellite 已关闭';
