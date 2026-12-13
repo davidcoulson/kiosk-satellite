@@ -129,6 +129,17 @@ class CardScope {
           );
   }
 
+  /// This scope with [metrics] in place of its own, as for a view whose
+  /// rows fill the screen.
+  CardScope withMetrics(DashboardMetrics metrics) => CardScope(
+    manager,
+    theme,
+    metrics,
+    preview: preview,
+    dashboard: dashboard,
+    viewPath: viewPath,
+  );
+
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
     manager,

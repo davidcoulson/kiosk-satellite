@@ -603,7 +603,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                           return const SizedBox.shrink();
                                         }
                                       }
-                                      final layout = fittedLayout(
+                                      final (layout, fitted) = fittedLayout(
                                         v,
                                         box.maxWidth,
                                         box.maxHeight,
@@ -649,7 +649,12 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                                     child: DashboardCardView(
                                                       key: ValueKey(p.card.id),
                                                       card: p.card,
-                                                      scope: scope,
+                                                      scope:
+                                                          identical(fitted, m)
+                                                          ? scope
+                                                          : scope.withMetrics(
+                                                              fitted,
+                                                            ),
                                                     ),
                                                   ),
                                               ],

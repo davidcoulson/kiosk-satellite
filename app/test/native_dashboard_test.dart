@@ -536,7 +536,7 @@ void main() {
         ],
       }, 0);
       const height = 600.0;
-      final fitted = fittedLayout(kitchen(), 1440, height, m);
+      final (fitted, rows) = fittedLayout(kitchen(), 1440, height, m);
       final content = fitted.height - m.edge(kitchen(), 'bottom');
       // The tallest column ends a side margin above the bottom.
       expect(
@@ -551,13 +551,18 @@ void main() {
       final plain = layoutView(kitchen(fit: false), 1440, m);
       expect(plain.height, greaterThan(fitted.height));
       expect(fitted.cards.length, plain.cards.length);
+      // The cards count their rows at the fitted height: four rows are
+      // still large, so a Weather card keeps its forecast.
+      expect(rows.rowHeight, lessThan(m.rowHeight));
+      final four = fitted.cards.firstWhere((p) => p.card.entity == 'light.a');
+      expect(cardRoom(four.rect.height, rows), CardRoom.large);
       // Without fit_rows, or with no height to fit, nothing changes.
       expect(
-        fittedLayout(kitchen(fit: false), 1440, height, m).height,
+        fittedLayout(kitchen(fit: false), 1440, height, m).$1.height,
         plain.height,
       );
       expect(
-        fittedLayout(kitchen(), 1440, double.infinity, m).height,
+        fittedLayout(kitchen(), 1440, double.infinity, m).$1.height,
         plain.height,
       );
     });

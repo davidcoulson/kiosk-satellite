@@ -108,10 +108,11 @@ const minOwnColumnWidth = 240.0;
 /// gap at the bottom as wide as the view's side margin. The view keeps
 /// its rows; only their height changes. Cards sized to their content
 /// keep their height, which is why the row height is solved for rather
-/// than scaled.
+/// than scaled. The cards are drawn with the metrics returned, so one
+/// that shows more as it gets rows counts its rows at their new height.
 // shortcut: the editor lays the view out unfitted; fit it there too if
 // editing a fitted view at its real size matters.
-ViewLayout fittedLayout(
+(ViewLayout, DashboardMetrics) fittedLayout(
   DashboardView view,
   double width,
   double height,
@@ -119,7 +120,7 @@ ViewLayout fittedLayout(
   bool Function(Object? visibility)? shows,
 }) {
   final first = layoutView(view, width, m, shows: shows);
-  if (view.raw['fit_rows'] != true || !height.isFinite) return first;
+  if (view.raw['fit_rows'] != true || !height.isFinite) return (first, m);
   double content(DashboardMetrics at) =>
       layoutView(view, width, at, shows: shows).height -
       at.edge(view, 'bottom');
@@ -139,7 +140,8 @@ ViewLayout fittedLayout(
     r1 = next;
     h1 = content(m.withRowHeight(r1));
   }
-  return layoutView(view, width, m.withRowHeight(r1), shows: shows);
+  final fitted = m.withRowHeight(r1);
+  return (layoutView(view, width, fitted, shows: shows), fitted);
 }
 
 ViewLayout layoutView(
