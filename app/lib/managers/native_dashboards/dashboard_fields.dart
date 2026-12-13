@@ -323,6 +323,8 @@ const viewFields = <String, Field>{
   ),
   'max_columns': Field('i', min: 1, max: 4),
   'column_widths': Field('l', items: Field('n', min: 0.001)),
+  // This fork's: the rows are made as tall as fill the screen.
+  'fit_rows': _flag,
   'background': _ownBackground,
   'ui_scale': _ownScale,
   'text_scale': _ownScale,

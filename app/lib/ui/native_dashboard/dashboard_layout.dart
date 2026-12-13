@@ -103,6 +103,45 @@ const minOwnColumnWidth = 240.0;
 /// With [keepColumns], as the editor asks, a view whose columns are set by
 /// hand (widths, or sections placed in columns) keeps them however narrow,
 /// so a settings panel beside it does not shuffle its sections.
+/// [layoutView] for a view of this fork's `fit_rows: true`: its rows are
+/// made as tall as fills [height], the room under the top strip, with a
+/// gap at the bottom as wide as the view's side margin. The view keeps
+/// its rows; only their height changes. Cards sized to their content
+/// keep their height, which is why the row height is solved for rather
+/// than scaled.
+// shortcut: the editor lays the view out unfitted; fit it there too if
+// editing a fitted view at its real size matters.
+ViewLayout fittedLayout(
+  DashboardView view,
+  double width,
+  double height,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) {
+  final first = layoutView(view, width, m, shows: shows);
+  if (view.raw['fit_rows'] != true || !height.isFinite) return first;
+  double content(DashboardMetrics at) =>
+      layoutView(view, width, at, shows: shows).height -
+      at.edge(view, 'bottom');
+  final room = height - m.edge(view, 'top') - m.edge(view, 'left');
+  // The tallest column can change as the rows change, so the row height
+  // is found by a few secant steps rather than one.
+  var (r0, h0) = (m.rowHeight, first.height - m.edge(view, 'bottom'));
+  var r1 = m.rowHeight / 2;
+  var h1 = content(m.withRowHeight(r1));
+  for (var i = 0; i < 6 && (h1 - room).abs() > .01; i++) {
+    if ((h1 - h0).abs() < 1e-6) break;
+    final next = (r1 + (room - h1) * (r1 - r0) / (h1 - h0)).clamp(
+      m.rowHeight * .5,
+      m.rowHeight * 1.5,
+    );
+    (r0, h0) = (r1, h1);
+    r1 = next;
+    h1 = content(m.withRowHeight(r1));
+  }
+  return layoutView(view, width, m.withRowHeight(r1), shows: shows);
+}
+
 ViewLayout layoutView(
   DashboardView view,
   double width,

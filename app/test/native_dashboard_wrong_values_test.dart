@@ -835,6 +835,7 @@ void main() {
         'icon': 'mdi:home',
         'max_columns': 2,
         'column_widths': [60, 40],
+        'fit_rows': true,
         'margins': {'top': 8, 'left': 8, 'bottom': 8, 'right': 8},
         'background': {'type': 'image', 'image': '/local/wall.jpg'},
         'ui_scale': 125,

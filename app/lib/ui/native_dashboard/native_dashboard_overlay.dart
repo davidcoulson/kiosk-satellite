@@ -603,9 +603,10 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                           return const SizedBox.shrink();
                                         }
                                       }
-                                      final layout = layoutView(
+                                      final layout = fittedLayout(
                                         v,
                                         box.maxWidth,
+                                        box.maxHeight,
                                         m,
                                         shows: shows,
                                       );

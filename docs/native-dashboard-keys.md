@@ -48,6 +48,7 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `margins.right` | number, 0 to 400 |
 | `max_columns` | whole number, 1 to 4 |
 | `column_widths` | list of numbers, at least 0.001 |
+| `fit_rows` | `true` or `false` |
 | `background` | object. Needs `type`. |
 | `background.type` | `skin`, `color`, `image` |
 | `background.color` | color |

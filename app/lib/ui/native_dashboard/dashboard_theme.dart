@@ -160,6 +160,28 @@ class DashboardMetrics {
     );
   }
 
+  /// These metrics with rows [height] tall, as a view's `fit_rows` sets
+  /// them ([fittedLayout]). Nothing else changes.
+  DashboardMetrics withRowHeight(double height) => DashboardMetrics._(
+    rowHeight: height,
+    gap: gap,
+    padding: padding,
+    sectionGap: sectionGap,
+    columnGap: columnGap,
+    headingHeight: headingHeight,
+    radius: radius,
+    disc: disc,
+    featureHeight: featureHeight,
+    inset: inset,
+    title: title,
+    name: name,
+    state: state,
+    ring: ring,
+    big: big,
+    spread: spread,
+    textScale: textScale,
+  );
+
   /// These metrics for [card]: with its own Text scale when it has one
   /// ([DashboardCard.textScale]), else as they are.
   DashboardMetrics forCard(DashboardCard card) => switch (card.textScale) {

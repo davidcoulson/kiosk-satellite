@@ -27,7 +27,8 @@ import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_mana
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
 import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
-import 'package:kiosk_satellite/ui/native_dashboard/light_studio_look.dart' show StudioCardBox;
+import 'package:kiosk_satellite/ui/native_dashboard/light_studio_look.dart'
+    show StudioCardBox;
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
@@ -483,6 +484,82 @@ void main() {
       final m = DashboardMetrics.of(ScreenClass.regular);
       expect(layoutView(view, 1280, m).columns, 2);
       expect(layoutView(view, 390, m).columns, 1);
+    });
+
+    test('fit_rows makes the rows fill the screen with a side-wide gap', () {
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      // The kitchen's: three columns of ten rows, no margin at the bottom,
+      // and a column with a card sized to its content.
+      DashboardView kitchen({bool fit = true}) => DashboardView.fromJson({
+        'path': 'main',
+        'max_columns': 3,
+        'column_widths': [34, 33, 33],
+        'margins': {'top': 0, 'bottom': 0},
+        'fit_rows': fit,
+        'sections': [
+          {
+            'column': 0,
+            'cards': [
+              {
+                'type': 'tile',
+                'entity': 'light.a',
+                'grid_options': {'columns': 12, 'rows': 4},
+              },
+              {
+                'type': 'tile',
+                'entity': 'light.b',
+                'grid_options': {'columns': 12, 'rows': 6},
+              },
+            ],
+          },
+          {
+            'column': 1,
+            'cards': [
+              {'type': 'heading', 'heading': 'Lists'},
+              {
+                'type': 'tile',
+                'entity': 'light.c',
+                'grid_options': {'columns': 12, 'rows': 9},
+              },
+            ],
+          },
+          {
+            'column': 2,
+            'cards': [
+              {
+                'type': 'tile',
+                'entity': 'light.d',
+                'grid_options': {'columns': 12, 'rows': 10},
+              },
+            ],
+          },
+        ],
+      }, 0);
+      const height = 600.0;
+      final fitted = fittedLayout(kitchen(), 1440, height, m);
+      final content = fitted.height - m.edge(kitchen(), 'bottom');
+      // The tallest column ends a side margin above the bottom.
+      expect(
+        content,
+        closeTo(
+          height - m.edge(kitchen(), 'top') - m.edge(kitchen(), 'left'),
+          .01,
+        ),
+      );
+      expect(fitted.columns, 3);
+      // Rows got shorter here, and every card is still on its own rows.
+      final plain = layoutView(kitchen(fit: false), 1440, m);
+      expect(plain.height, greaterThan(fitted.height));
+      expect(fitted.cards.length, plain.cards.length);
+      // Without fit_rows, or with no height to fit, nothing changes.
+      expect(
+        fittedLayout(kitchen(fit: false), 1440, height, m).height,
+        plain.height,
+      );
+      expect(
+        fittedLayout(kitchen(), 1440, double.infinity, m).height,
+        plain.height,
+      );
     });
 
     test('equal widths and the same widths set by hand lay out alike', () {
@@ -10151,7 +10228,10 @@ void main() {
         expect(manager.cardPopup.value, same(before));
         manager.closeCardPopup();
         // A card whose plugin brings no popup opens none.
-        expect(manager.openPluginPopup({'type': 'plugin:doors/other'}), isFalse);
+        expect(
+          manager.openPluginPopup({'type': 'plugin:doors/other'}),
+          isFalse,
+        );
         expect(manager.openPluginPopup(config), isTrue);
         manager.closeCardPopup();
         await tester.pumpAndSettle();
