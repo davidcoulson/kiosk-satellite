@@ -3443,6 +3443,20 @@ class UiStringsDe extends UiStrings {
       'Größe der Kacheln in der Bibliothek. Kompakt zeigt mehr pro Reihe.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Titelreihenfolge in Playlists';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Reihenfolge der Titel in Music Assistant-Playlists, in der Liste und bei der Wiedergabe.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Playlist-Reihenfolge';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Neueste zuerst';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Quellenauswahl anzeigen';
 
   @override
@@ -13110,6 +13124,50 @@ class UiStringsDe extends UiStrings {
       'Was dieser Kiosk abspielt, mit Steuerung';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Die Timer dieses Kiosks, mit Schnellstart';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'Kommende Termine aus deinen Kalendern';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Wochenleiste';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Anzuzeigende Tage';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Anzuzeigende Termine';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'noch $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Schnelltimer';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Timer-Eingabe';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Ziffernblock';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count Min.';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count Std.';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton =>
       'Schaltfläche für die Musikbibliothek';
 
@@ -13478,11 +13536,14 @@ class UiStringsDe extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -13502,9 +13563,6 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -13616,29 +13674,6 @@ class UiStringsDe extends UiStrings {
   String get nativeDashboardsEachEntity => 'Jede Entität der Karte';
 
   @override
-  String get nativeDashboardsTimersHint =>
-      'Die Timer dieses Kiosks, mit Schnellstart';
-
-  @override
-  String get nativeDashboardsQuickTimers => 'Schnelltimer';
-
-  @override
-  String get nativeDashboardsTimerInput => 'Timer-Eingabe';
-
-  @override
-  String get nativeDashboardsTimerKeypad => 'Ziffernblock';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count Min.';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count Std.';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Dashboard-Einstellungen';
 
   @override
@@ -13664,6 +13699,22 @@ class UiStringsDe extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       'Das X eines Dashboards, das über einer anderen Seite geöffnet wurde. Ohne die Schaltfläche lässt sich das Dashboard mit der Zurück-Taste schließen.';
+
+  @override
+  String get nativeDashboardsEntityNames => 'Entitätsnamen';
+
+  @override
+  String get nativeDashboardsShortNames => 'Kurze Entitätsnamen';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Der eigene Name jeder Entität ohne den ihres Geräts, etwa Leistung statt Gefrierschrank Leistung. Eine Karte mit eigenem Namen behält ihn.';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => 'Wie in den Einstellungen';
+
+  @override
+  String get nativeDashboardsVisibility => 'Sichtbarkeit';
 
   @override
   String get nativeDashboardsPopupPosition => 'Position';
@@ -15462,6 +15513,47 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       'Berührungen, Tasten, Bewegung, Sensoren und Gesten anderer Personen schließen den Bildschirmschoner nicht mehr. Kiosk Satellite und Home Assistant können es weiterhin.';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Gesichter im Dunkeln suchen';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Sucht jede Sekunde nach Gesichtern, solange der Raum dunkel ist, auch wenn sich nichts bewegt.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Gesichtslicht';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Schaltet ein Licht ein, wenn ein Gesicht, das auf den Kiosk blickt, zu dunkel zum Erkennen ist.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Licht';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Das Bildschirmlicht wird über dem Bildschirmschoner angezeigt. Die Taschenlampe ist der Kamerablitz.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Bildschirmlicht';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Helligkeit des Bildschirmlichts';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Die höchste Helligkeit, die das Bildschirmlicht erreicht.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Einblenden des Bildschirmlichts';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Wie lange das Bildschirmlicht braucht, um seine Helligkeit zu erreichen.';
 
   @override
   String get settingFacePreviewTitle => 'Kameravorschau anzeigen';
@@ -17942,6 +18034,13 @@ class UiStringsDe extends UiStrings {
       'Eine Durchsage lässt den Lautsprecher seine Musik pausieren und fortsetzen. Normale Wiedergabe startet die Musik danach neu, für Lautsprecher, die Durchsagen ignorieren.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Durchsagelautstärke';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos- und Music-Assistant-Lautsprecher spielen die Töne mit dieser Lautstärke ab und kehren danach zu ihrer eigenen zurück. 0 behält die Lautstärke des Lautsprechers bei.';
+
+  @override
   String get voiceOptionAnnouncement => 'Durchsage';
 
   @override
@@ -18376,9 +18475,6 @@ class UiStringsDe extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -19305,56 +19401,6 @@ class UiStringsDe extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Andere Stimmen, etwa ein Fernseher oder andere Personen, werden zwischen den Wörtern der Person, die das Aktivierungswort gesagt hat, herausgeschnitten, und der Befehl endet, wenn sie aufhört zu sprechen.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Wake Word Verifier aktivieren';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Das Aktivierungswort wird kurz nach dem Aufwachen des Kiosks geprüft. Hat ihn etwas anderes geweckt, etwa eine Stimme im Fernsehen oder ein Ausdruck, der wie das Aktivierungswort klingt, hört er ohne einen Ton auf zuzuhören. Benötigt Wake Word Verifier in Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Eingelernten Stimmen vertrauen';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Ein Aktivierungswort in der Stimme einer eingelernten Person besteht die Prüfung immer, auch wenn es undeutlich war. So bleiben mehr Aktivierungswörter erhalten, die über einen lauten Fernseher hinweg gesagt wurden. Ein Ausdruck, der nur wie das Aktivierungswort klingt, besteht die Prüfung ebenfalls, wenn ihn eine eingelernte Person sagt.';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => 'Strenge';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      'Wie ähnlich ein Ausdruck dem Aktivierungswort klingen muss. Eine strengere Einstellung stoppt mehr Ausdrücke, die nur wie das Aktivierungswort klingen, und mehr echte Aktivierungswörter, die undeutlich oder bei Lärm gesagt wurden. Mit Einstellung von Ground Control gilt die in Ground Control gewählte Strenge.';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl =>
-      'Einstellung von Ground Control';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => 'Nachsichtig';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => 'Eher nachsichtig';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => 'Mittel';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => 'Eher streng';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => 'Streng';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Auf die Prüfung des Aktivierungsworts warten';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Das Aktivierungswort wird geprüft, bevor der Signalton ertönt und die Sprachinteraktion auf dem Bildschirm erscheint. Das verringert Fehlauslösungen des Aktivierungsworts, kann den Beginn der Sprachinteraktion aber leicht verzögern.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

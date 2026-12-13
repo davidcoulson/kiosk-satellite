@@ -595,6 +595,36 @@ Map<String, Object?>? withCoverConfirmation(
   return next['open'] == true || next['close'] == true ? next : null;
 }
 
+/// [doc] with its cards showing each entity's own name ([on]) or Home
+/// Assistant's full one. Only the short names are written (`short_names:
+/// true`), so a dashboard that never changed it keeps its document.
+Map<String, Object?> withShortNames(
+  Map<String, Object?> doc, {
+  required bool on,
+}) {
+  final next = copyDashboardDoc(doc);
+  if (on) {
+    next['short_names'] = true;
+  } else {
+    next.remove('short_names');
+  }
+  return next;
+}
+
+/// [doc] wearing [skin] in place of the skin under Settings > Native
+/// Dashboards, or that one again with null. Only a skin of its own is
+/// written (`skin: wood`), so a dashboard that never changed it keeps its
+/// document.
+Map<String, Object?> withSkin(Map<String, Object?> doc, String? skin) {
+  final next = copyDashboardDoc(doc);
+  if (skin != null && skin.trim().isNotEmpty) {
+    next['skin'] = skin.trim();
+  } else {
+    next.remove('skin');
+  }
+  return next;
+}
+
 /// [doc] with its popups in the middle of the screen or against the bottom
 /// edge. Only the middle is written (`popup_position: center`), so a
 /// dashboard that never changed it keeps its document.
@@ -753,6 +783,7 @@ const editableCardTypes = [
   'clock',
   'mini-media-player',
   'timers',
+  'calendar',
   'picture-entity',
   'heading',
   'navigation',
@@ -762,7 +793,7 @@ const editableCardTypes = [
   'markdown',
   'template',
   'media-control',
-  'calendar',
+  'ha-calendar',
   'todo-list',
   'weather-forecast',
   'vertical-stack',
@@ -790,7 +821,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'picture-entity' => const ['camera'],
   'cover' => const ['cover'],
   'media-control' => const ['media_player'],
-  'calendar' => const ['calendar'],
+  'ha-calendar' => const ['calendar'],
   'todo-list' => const ['todo'],
   'weather-forecast' => const ['weather'],
   _ => const [],
@@ -824,7 +855,7 @@ Map<String, Object?> newCard(String type) => switch (type) {
     ],
   },
   'entities' ||
-  'calendar' ||
+  'ha-calendar' ||
   'mini-graph' ||
   'glance' ||
   'map' ||
@@ -1271,6 +1302,17 @@ Map<String, Object?>? cardInside(Map<String, Object?> card, List<int> path) {
     at = (list[i] as Map).cast<String, Object?>();
   }
   return at;
+}
+
+/// The Text scale in percent the card at [path] inside [card] takes from
+/// the cards that hold it: the `text_scale` of the nearest one with its
+/// own. Null when none has one, and the card takes its view's.
+int? heldTextScale(Map<String, Object?> card, List<int> path) {
+  for (var n = path.length - 1; n >= 0; n--) {
+    final holder = cardInside(card, path.sublist(0, n));
+    if (ownScalePercent(holder?['text_scale']) case final own?) return own;
+  }
+  return null;
 }
 
 /// [card] with the card at [path] inside it replaced by [next].

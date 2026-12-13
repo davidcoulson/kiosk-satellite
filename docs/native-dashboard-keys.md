@@ -1,6 +1,6 @@
 # Native dashboard keys
 
-Every key the [code editor](native-dashboards.md#editing-as-code) of a native dashboard takes. A key under another is written with a dot, and a key of each entry of a list with `[]`: `grid_options.columns` and `entities[].name`. A key left out takes its default. Colors are a name such as `red` or `deep-orange`, `primary`, `accent`, `#rrggbb` or `#rrggbbaa`.
+Every key the [code editor](native-dashboards.md#editing-as-code) of a native dashboard takes. A key under another is written with a dot, and a key of each entry of a list with `[]`: `grid_options.columns` and `entities[].name`. A key left out takes its default. Colors are a name such as `red` or `deep-orange`, `#rrggbb` or `#rrggbbaa`. The `color` and `background_color` of a card and of its entities also take a [color of the skin](native-dashboards.md#colors): `text`, `primary`, `accent` or `disabled`.
 
 This page is written from the app, so it matches the version it ships with. Keys can change between versions. Saved dashboards are updated automatically.
 
@@ -20,6 +20,8 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
 | `popup_position` | `bottom`, `center` |
+| `short_names` | `true` or `false` |
+| `skin` | text |
 | `background` | object. Needs `type`. |
 | `background.type` | `skin`, `color`, `image` |
 | `background.color` | color |
@@ -98,6 +100,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `grid_options` | object |
 | `grid_options.columns` | whole number, 1 to 12 |
 | `grid_options.rows` | whole number, 1 to 12 or `auto` |
+| `text_scale` | whole number, 50 to 200 |
 | `tab_name` | text |
 | `tab_icon` | icon |
 
@@ -449,6 +452,7 @@ Takes any other key too, for its templates to read as `config`.
 | `time_format` | `12`, `24` |
 | `show_seconds` | `true` or `false` |
 | `show_date` | `true` or `false` |
+| `alignment` | `start`, `center`, `end` |
 
 ### Gauge
 
@@ -609,9 +613,9 @@ Takes any other key too, for its templates to read as `config`.
 | `frame` | `true` or `false` |
 | `gap` | number, at least 0 |
 
-### Calendar
+### Floor plan
 
-`type: calendar`
+`type: floor-plan`
 
 Takes any other key too: its keys are not listed here yet.
 
@@ -621,9 +625,9 @@ Takes any other key too: its keys are not listed here yet.
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
-### Floor plan
+### Home Assistant calendar
 
-`type: floor-plan`
+`type: ha-calendar`
 
 Takes any other key too: its keys are not listed here yet.
 
@@ -728,6 +732,22 @@ Takes any other key too: its keys are not listed here yet.
 | `layout` | `horizontal`, `vertical` |
 | `timer_input` | `buttons`, `keypad` |
 | `quick_timers` | list of numbers, 1 to 1439 or `true` or `false` |
+
+### Calendar
+
+`type: calendar`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `layout` | `agenda`, `up-next`, `week`, `compact` |
+| `calendars` | list of texts |
+| `days` | whole number, 1 to 7 |
+| `events` | whole number, 1 to 12 |
+| `show_location` | `true` or `false` |
+| `calendar_view` | `day`, `week`, `month`, `schedule` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
 
 ### Plugin cards
 

@@ -364,6 +364,12 @@
   "nativeDashboardsMiniMediaPlayer": "Mini-mediaspeler",
   "nativeDashboardsMiniMediaPlayerHint": "Wat deze kiosk afspeelt, met bediening",
   "nativeDashboardsTimersHint": "De timers van deze kiosk, met snelle timers om te starten",
+  "nativeDashboardsCalendarHint": "Komende afspraken uit je agenda's",
+  "nativeDashboardsCalendarAgenda": "Lijst",
+  "nativeDashboardsCalendarWeekStrip": "Weekstrook",
+  "nativeDashboardsCalendarDays": "Dagen om te tonen",
+  "nativeDashboardsCalendarEvents": "Afspraken om te tonen",
+  "nativeDashboardsCalendarTimeLeft": "nog {duration}",
   "nativeDashboardsQuickTimers": "Snelle timers",
   "nativeDashboardsTimerInput": "Timerinvoer",
   "nativeDashboardsTimerKeypad": "Numeriek toetsenblok",
@@ -555,5 +561,10 @@
   "nativeDashboardsGrid": "Raster",
   "nativeDashboardsGridHint": "Kaarten in rijen met gelijke kolommen, samen als één kaart.",
   "nativeDashboardsBadgeEntity": "De entiteit van de badge",
-  "nativeDashboardsGridSquare": "Vierkante cellen"
+  "nativeDashboardsGridSquare": "Vierkante cellen",
+  "nativeDashboardsEntityNames": "Entiteitsnamen",
+  "nativeDashboardsShortNames": "Korte entiteitsnamen",
+  "nativeDashboardsShortNamesHint": "De eigen naam van elke entiteit zonder die van het apparaat, zoals Vermogen in plaats van Vriezer Vermogen. Een kaart met een eigen naam houdt die.",
+  "nativeDashboardsSkinSameAsSettings": "Zelfde als Instellingen",
+  "nativeDashboardsVisibility": "Zichtbaarheid"
 }

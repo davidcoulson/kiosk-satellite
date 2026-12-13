@@ -17,6 +17,7 @@ import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/voice_timers/voice_timer_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_timers.dart';
@@ -56,6 +57,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/light_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/navigation_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/statistic_card.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/skins_worn.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/wood_material.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
@@ -1151,6 +1153,16 @@ void main() {
       rowIconColor(t, const {'color_when_off': true}, const {}, off),
       t.muted,
     );
+    // A color of the skin, which a rule holds whatever the state. For a
+    // row `disabled` is the muted color an off row has.
+    expect(rowIconColor(t, const {}, const {}, on, ruled: 'disabled'), t.muted);
+    expect(rowIconColor(t, const {}, const {}, off, ruled: 'text'), t.text);
+    expect(rowIconColor(t, const {}, const {}, on, ruled: 'accent'), t.primary);
+    expect(rowIconColor(t, const {}, const {'color': 'text'}, on), t.text);
+    expect(t.namedColor('text'), t.text);
+    expect(t.namedColor('disabled'), t.inactive ?? t.muted);
+    expect(t.skinColor('black'), isNull);
+    expect(isCardColor('text'), isTrue);
     expect(rowIconColor(t, const {}, const {}, on), t.domainColor(on));
   });
 
@@ -1529,6 +1541,94 @@ void main() {
         'script.scene_office_showcase',
         'cover.close_cover cover.office_curtains',
       ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a card with no name of its own shows Home Assistant\'s '
+        "full name, and its entity's own name on a dashboard with Short "
+        'entity names on (#1875)', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const rgb = 'light.woonkamer_vitrines_rgbw_ledcontroller_rgb';
+      const main = 'light.woonkamer_vitrines_rgbw_ledcontroller';
+      const device = 'Woonkamer Vitrines RGBW Ledcontroller';
+      Map<String, Object?> doc({required bool short}) => {
+        'schema': 1,
+        'id': 'names',
+        'path': 'names',
+        'title': 'Names',
+        'short_names': ?(short ? true : null),
+        'views': [
+          {
+            'path': 'main',
+            'title': 'Names',
+            'sections': [
+              {
+                'cards': [
+                  {'type': 'tile', 'entity': rgb},
+                  {'type': 'tile', 'entity': main},
+                  {'type': 'tile', 'entity': rgb, 'name': 'Typed'},
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      Future<void> show({required bool short}) async {
+        await tester.runAsync(() => manager.put(doc(short: short)));
+        manager.close();
+        expect(manager.open('names'), isTrue);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Stack(
+              children: [
+                NativeDashboardScreen(
+                  key: ValueKey(short),
+                  manager: manager,
+                  dashboard: manager.current.value!,
+                  viewPath: manager.viewPath,
+                  onClose: manager.close,
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      manager.entities.applyCompressed({
+        'a': {
+          rgb: {
+            's': 'on',
+            'a': {'friendly_name': '$device Vitrines RGB'},
+          },
+          main: {
+            's': 'on',
+            'a': {'friendly_name': device},
+          },
+        },
+      });
+      // The registry says the light's own name and that the main light
+      // has none.
+      manager.applyNames({rgb: 'Vitrines RGB', main: null});
+
+      // A dashboard that never set it, as it always was: the device's
+      // name and the entity's together.
+      await show(short: false);
+      expect(find.text('$device Vitrines RGB'), findsOneWidget);
+      expect(find.text('Vitrines RGB'), findsNothing);
+      expect(find.text(device), findsOneWidget);
+      expect(find.text('Typed'), findsOneWidget);
+
+      // Short entity names: the entity's own. An entity with no name of
+      // its own keeps its device's, and a name typed on the card stays.
+      await show(short: true);
+      expect(find.text('Vitrines RGB'), findsOneWidget);
+      expect(find.text('$device Vitrines RGB'), findsNothing);
+      expect(find.text(device), findsOneWidget);
+      expect(find.text('Typed'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -2118,6 +2218,113 @@ void main() {
       expect(card.dark, isFalse);
       final name = tester.renderObject<RenderParagraph>(find.text('Stained'));
       expect(name.text.style?.color?.computeLuminance(), greaterThan(.7));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a dashboard wears a skin of its own', (tester) async {
+      // Its own skin in place of the one of Settings, which the other
+      // dashboards keep wearing (#1883).
+      await tester.runAsync(
+        () => manager.put({...officeDoc(), 'skin': 'notebook'}),
+      );
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(manager.current.value!.skin, 'notebook');
+      expect(manager.skinOf(manager.current.value), 'notebook');
+      expect(manager.skinOnScreen, 'notebook');
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      expect(find.byType(WoodBackground), findsNothing);
+      expect(find.byType(WoodBody), findsNothing);
+      expect(skinsWorn.ids, {'notebook'});
+      // The skin of Settings changes under it and it stays as it is.
+      manager.themeId.value = 'glass';
+      await tester.pump();
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      expect(find.byType(GlassBackground), findsNothing);
+      expect(skinsWorn.ids, {'notebook'});
+      // Its more info dialog is drawn in its skin too.
+      manager.showMoreInfo('cover.office_curtains');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(MoreInfoDialog),
+          matching: find.byType(GlassBody),
+        ),
+        findsNothing,
+      );
+      manager.closeMoreInfo();
+      await tester.pumpAndSettle();
+      // Saved with no skin of its own, it follows Settings again.
+      await tester.runAsync(() => manager.put(officeDoc()));
+      manager.themeId.value = 'wood';
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(manager.current.value!.skin, isNull);
+      expect(find.byType(NotebookBackground), findsNothing);
+      expect(find.byType(WoodBackground), findsOneWidget);
+      expect(skinsWorn.ids, {'wood'});
+      // A screen that closes wears nothing.
+      await tester.pumpWidget(const SizedBox());
+      expect(skinsWorn.ids, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('two dashboards up at once each wear their skin', (
+      tester,
+    ) async {
+      // As a start dashboard under the Native Dashboard screensaver's.
+      await tester.runAsync(
+        () => manager.put({
+          ...officeDoc(),
+          'id': 'saver',
+          'path': 'saver',
+          'title': 'Saver',
+          'skin': 'notebook',
+        }),
+      );
+      manager.open('office');
+      seedStates();
+      manager.themeId.value = 'wood';
+      final saver = manager.byPath('saver')!;
+      final saverView = ValueNotifier<String?>(null);
+      addTearDown(saverView.dispose);
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget screens({required bool both}) => MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Stack(
+          children: [
+            NativeDashboardScreen(
+              key: const ValueKey('start'),
+              manager: manager,
+              dashboard: manager.current.value!,
+              viewPath: manager.viewPath,
+            ),
+            if (both)
+              NativeDashboardScreen(
+                key: const ValueKey('saver'),
+                manager: manager,
+                dashboard: saver,
+                viewPath: saverView,
+              ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(screens(both: true));
+      await tester.pump();
+      expect(find.byType(WoodBackground), findsOneWidget);
+      expect(find.byType(NotebookBackground), findsOneWidget);
+      expect(skinsWorn.ids, {'wood', 'notebook'});
+      // The one on top closes: the one under it keeps its skin.
+      await tester.pumpWidget(screens(both: false));
+      await tester.pump();
+      expect(find.byType(WoodBackground), findsOneWidget);
+      expect(find.byType(NotebookBackground), findsNothing);
+      expect(skinsWorn.ids, {'wood'});
+      await tester.pumpWidget(const SizedBox());
+      expect(skinsWorn.ids, isEmpty);
       expect(tester.takeException(), isNull);
     });
 
@@ -3043,6 +3250,99 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a color rule can name a color of the skin, on a card and '
+        'on a row (issue #1881)', (tester) async {
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      // On reads as off and off wears the skin's text color.
+      final rules = [
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'on'},
+          ],
+          'color': 'disabled',
+        },
+        {
+          'conditions': [
+            {'condition': 'state', 'state': 'off'},
+          ],
+          'color': 'text',
+        },
+      ];
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {
+          'type': 'tile',
+          'entity': 'binary_sensor.window',
+          'name': 'Window',
+          'color_rules': rules,
+        },
+        {
+          'type': 'entities',
+          'entities': [
+            {'entity': 'binary_sensor.window', 'name': 'Window row'},
+          ],
+          'color_rules': [rules.first],
+        },
+        {
+          'type': 'entities',
+          'entities': [
+            {
+              'entity': 'binary_sensor.door',
+              'name': 'Door row',
+              'color': 'primary',
+            },
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      setState('binary_sensor.window', 'on');
+      setState('binary_sensor.door', 'off');
+      Color iconOf(String name, [Type within = InkWell]) => tester
+          .widget<MdiIcon>(
+            find
+                .descendant(
+                  of: find
+                      .ancestor(
+                        of: find.text(name),
+                        matching: find.byType(within),
+                      )
+                      .first,
+                  matching: find.byType(MdiIcon),
+                )
+                .first,
+          )
+          .color!;
+      for (final id in ['default', 'wood']) {
+        manager.themeId.value = id;
+        setState('binary_sensor.window', 'on');
+        setState('binary_sensor.door', 'off');
+        await pumpScreen(tester, const Size(1280, 800));
+        final t = DashboardTheme.of(
+          tester.element(find.text('Window row')),
+          id: id,
+        );
+        // The window is open and looks off: the tile's icon as an off
+        // tile's, the row's as the off rows around it.
+        expect(
+          iconOf('Window', DashboardCardView),
+          t.inactive ?? t.muted,
+          reason: id,
+        );
+        expect(iconOf('Window row'), t.muted, reason: id);
+        // A row's own color waits for its entity to be on, a skin's too.
+        expect(iconOf('Door row'), t.muted, reason: id);
+
+        setState('binary_sensor.window', 'off');
+        setState('binary_sensor.door', 'on');
+        await tester.pump();
+        expect(iconOf('Window', DashboardCardView), t.text, reason: id);
+        expect(iconOf('Door row'), t.primary, reason: id);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Colors by state adds a color under the state the card\'s '
         'entity has', (tester) async {
       manager.edit('office');
@@ -3257,12 +3557,12 @@ void main() {
       final cards = [
         {'type': 'media-control', 'entity': 'media_player.den'},
         {
-          'type': 'calendar',
+          'type': 'ha-calendar',
           'entities': ['calendar.family'],
         },
         for (final layout in const ['agenda', 'now_next'])
           {
-            'type': 'calendar',
+            'type': 'ha-calendar',
             'layout': layout,
             'entities': [
               {'entity': 'calendar.family', 'shared': true},
@@ -3278,7 +3578,7 @@ void main() {
           for (final c in cards)
             for (final rows in const [1, 2, 4]) sized(c, rows),
         ], size: const Size(1280, 3000));
-        expect(find.byType(CalendarCard), findsNWidgets(9), reason: theme);
+        expect(find.byType(HaCalendarCard), findsNWidgets(9), reason: theme);
         expect(tester.takeException(), isNull, reason: theme);
       }
     });
@@ -3525,7 +3825,7 @@ void main() {
         },
       };
       const calendar = {
-        'type': 'calendar',
+        'type': 'ha-calendar',
         'entities': [
           'calendar.family',
           {'entity': 'calendar.bins', 'color': 'green'},
@@ -3561,7 +3861,7 @@ void main() {
       };
       await showCards(tester, [
         sized({
-          'type': 'calendar',
+          'type': 'ha-calendar',
           'layout': 'now_next',
           'entities': ['calendar.family'],
           'show_header': false,
@@ -3625,7 +3925,7 @@ void main() {
         'calendar.michelle': {'events': []},
       };
       Map<String, Object?> calendar(String layout) => {
-        'type': 'calendar',
+        'type': 'ha-calendar',
         'layout': layout,
         'entities': [
           {'entity': 'calendar.family', 'color': 'purple', 'shared': true},
@@ -3699,7 +3999,7 @@ void main() {
         tester.getTopLeft(find.text('Swim').first).dx,
       );
       final midnight = find.descendant(
-        of: find.byType(CalendarCard).first,
+        of: find.byType(HaCalendarCard).first,
         matching: find.text(DateFormat.jm().format(today)),
       );
       expect(midnight, findsNWidgets(2));
@@ -3730,7 +4030,7 @@ void main() {
         sized(calendar('agenda'), 4),
       ], size: const Size(1280, 2400));
       await tester.pump();
-      final box = tester.getRect(find.byType(CalendarCard));
+      final box = tester.getRect(find.byType(HaCalendarCard));
       var hidden = 0;
       for (final text in tester.widgetList<Text>(
         find.descendant(
@@ -3757,7 +4057,7 @@ void main() {
       expect(find.byType(WholeRows), findsNothing);
       expect(
         find.descendant(
-          of: find.byType(CalendarCard),
+          of: find.byType(HaCalendarCard),
           matching: find.byType(ListView),
         ),
         findsOneWidget,
@@ -3780,7 +4080,7 @@ void main() {
         },
       };
       const card = {
-        'type': 'calendar',
+        'type': 'ha-calendar',
         'layout': 'now_next',
         'entities': ['calendar.david'],
       };
@@ -7778,6 +8078,76 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a digital clock lines up its title, time and date', (
+      tester,
+    ) async {
+      // Centered until set, then on the card's left or right edge with
+      // the title, the time and the date on the same one (#1884).
+      const title = 'Kitchen time';
+      final time = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            RegExp(r'^\d\d:\d\d$').hasMatch(w.text.toPlainText()),
+      );
+      Future<List<Rect>> lines(String? alignment) async {
+        await pumpCard(tester, {
+          'type': 'clock',
+          'title': title,
+          'time_format': '24',
+          'show_date': true,
+          'alignment': ?alignment,
+        });
+        expect(time, findsOneWidget);
+        final card = tester.getRect(find.byType(DashboardCardView));
+        final date = find.text(fullDate(DateTime.now()));
+        expect(date, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        return [
+          card,
+          tester.getRect(find.text(title)),
+          tester.getRect(time),
+          tester.getRect(date),
+        ];
+      }
+
+      final inset = DashboardMetrics.of(ScreenClass.regular).inset;
+      for (final alignment in [null, 'center']) {
+        final [card, ...rows] = await lines(alignment);
+        for (final r in rows) {
+          expect(r.center.dx, moreOrLessEquals(card.center.dx, epsilon: 1));
+        }
+      }
+      final [card, ...left] = await lines('start');
+      for (final r in left) {
+        expect(r.left, moreOrLessEquals(card.left + inset, epsilon: 1));
+      }
+      final [_, ...right] = await lines('end');
+      for (final r in right) {
+        expect(r.right, moreOrLessEquals(card.right - inset, epsilon: 1));
+      }
+      // A time too wide for its card is made smaller and still starts at
+      // the edge.
+      await pumpCard(tester, {
+        'type': 'clock',
+        'clock_size': 'large',
+        'time_format': '24',
+        'show_seconds': true,
+        'alignment': 'start',
+      }, width: 120);
+      final wide = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            RegExp(r'^\d\d:\d\d:\d\d$').hasMatch(w.text.toPlainText()),
+      );
+      final narrow = tester.getRect(find.byType(DashboardCardView));
+      expect(
+        tester.getRect(wide).left,
+        moreOrLessEquals(narrow.left + inset, epsilon: 1),
+      );
+      expect(tester.getRect(wide).right, lessThanOrEqualTo(narrow.right));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card follows its clock options', (
       tester,
     ) async {
@@ -7837,6 +8207,18 @@ void main() {
         'show_seconds': true,
       });
       expect(twoDigits, findsNothing);
+      // Nor the weather now a second time: the temperature and the
+      // weather in words are in the clock's place, and show_current kept
+      // from when the card had its clock adds no line under them (#1886).
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.home',
+        'hide_clock': true,
+        'show_current': true,
+      });
+      expect(find.text('27°C'), findsOneWidget);
+      expect(find.text('Rainy'), findsOneWidget);
+      expect(find.text('Rainy · 27°C'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -8609,7 +8991,7 @@ void main() {
         ),
       );
       const card = {
-        'type': 'calendar',
+        'type': 'ha-calendar',
         'entities': [
           'calendar.a',
           {'entity': 'calendar.b', 'color': 'red', 'shared': true},

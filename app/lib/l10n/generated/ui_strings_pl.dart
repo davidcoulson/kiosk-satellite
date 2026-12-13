@@ -3422,6 +3422,20 @@ class UiStringsPl extends UiStrings {
       'Rozmiar kafelków w bibliotece. Opcja „Kompaktowa” mieści więcej kafelków w rzędzie.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Kolejność utworów w playlistach';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Kolejność utworów w playlistach Music Assistant, na liście i podczas odtwarzania.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Kolejność playlisty';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Najnowsze najpierw';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Pokazuj wybór źródła';
 
   @override
@@ -12992,6 +13006,50 @@ class UiStringsPl extends UiStrings {
       'Co odtwarza ten kiosk, wraz z elementami sterowania';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Minutniki tego kiosku, z szybkim uruchamianiem';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'Nadchodzące wydarzenia z twoich kalendarzy';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Pasek tygodnia';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Dni do pokazania';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Wydarzenia do pokazania';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'jeszcze $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Szybkie minutniki';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Ustawianie minutnika';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Klawiatura numeryczna';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count godz.';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Przycisk biblioteki muzycznej';
 
   @override
@@ -13356,11 +13414,14 @@ class UiStringsPl extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -13380,9 +13441,6 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -13494,29 +13552,6 @@ class UiStringsPl extends UiStrings {
   String get nativeDashboardsEachEntity => 'Każda encja karty';
 
   @override
-  String get nativeDashboardsTimersHint =>
-      'Minutniki tego kiosku, z szybkim uruchamianiem';
-
-  @override
-  String get nativeDashboardsQuickTimers => 'Szybkie minutniki';
-
-  @override
-  String get nativeDashboardsTimerInput => 'Ustawianie minutnika';
-
-  @override
-  String get nativeDashboardsTimerKeypad => 'Klawiatura numeryczna';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count min';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count godz.';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Ustawienia pulpitu';
 
   @override
@@ -13541,6 +13576,22 @@ class UiStringsPl extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       'Znak X na pulpicie otwartym nad inną stroną. Bez niego pulpit zamyka się przyciskiem „Wstecz”.';
+
+  @override
+  String get nativeDashboardsEntityNames => 'Nazwy encji';
+
+  @override
+  String get nativeDashboardsShortNames => 'Krótkie nazwy encji';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Własna nazwa każdej encji bez nazwy jej urządzenia, na przykład Moc zamiast Zamrażarka Moc. Karta z własną nazwą ją zachowuje.';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => 'Jak w ustawieniach';
+
+  @override
+  String get nativeDashboardsVisibility => 'Widoczność';
 
   @override
   String get nativeDashboardsPopupPosition => 'Położenie';
@@ -15330,6 +15381,47 @@ class UiStringsPl extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       'Dotyk, przyciski, ruch, czujniki i gesty innych osób nie zamykają już wygaszacza ekranu. Kiosk Satellite i Home Assistant nadal mogą.';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Szukaj twarzy w ciemności';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Szuka twarzy co sekundę, gdy w pokoju jest ciemno, nawet jeśli nic się nie porusza.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Światło dla twarzy';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Włącza światło, gdy twarz zwrócona w stronę kiosku jest zbyt ciemna, aby ją rozpoznać.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Światło';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Światło ekranu wyświetla się nad wygaszaczem ekranu. Latarka to lampa błyskowa kamery.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Światło ekranu';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Jasność światła ekranu';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Największa jasność, jaką osiąga światło ekranu.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Stopniowe włączanie światła ekranu';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Jak długo światło ekranu osiąga swoją jasność.';
 
   @override
   String get settingFacePreviewTitle => 'Pokazuj podgląd z kamery';
@@ -17787,6 +17879,13 @@ class UiStringsPl extends UiStrings {
       'Ogłoszenie pozwala głośnikowi wstrzymać muzykę i ją wznowić. Zwykłe odtwarzanie jest dla głośników, które ignorują ogłoszenia: muzyka jest potem uruchamiana ponownie.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Głośność ogłoszeń';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Głośniki Sonos i Music Assistant odtwarzają dźwięki z tą głośnością, a potem wracają do własnej. Ustaw 0, aby zachować głośność głośnika.';
+
+  @override
   String get voiceOptionAnnouncement => 'Ogłoszenie';
 
   @override
@@ -18212,9 +18311,6 @@ class UiStringsPl extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -19146,56 +19242,6 @@ class UiStringsPl extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Inne dźwięki, takie jak telewizor lub głosy innych osób, są wyciszane w przerwach między słowami osoby, która wypowiedziała słowo wybudzające, a polecenie kończy się, gdy ta osoba przestanie mówić.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Włącz Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Słowo wybudzające jest sprawdzane chwilę po wybudzeniu kiosku. Jeśli wybudziło go coś innego, na przykład głos z telewizora lub fraza brzmiąca jak słowo wybudzające, kiosk przestaje słuchać bez żadnego dźwięku. Wymaga włączenia Wake Word Verifier w Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Ufaj zarejestrowanym głosom';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Słowo wybudzające wypowiedziane głosem zarejestrowanej osoby zawsze przechodzi sprawdzenie, nawet jeśli było niewyraźne. Dzięki temu zachowywanych jest więcej słów wybudzających wypowiedzianych przy głośnym telewizorze. Fraza, która tylko brzmi jak słowo wybudzające, także przechodzi sprawdzenie, gdy wypowiada ją zarejestrowana osoba.';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => 'Rygor';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      'Jak bardzo fraza musi przypominać słowo wybudzające. Bardziej rygorystyczne ustawienie zatrzymuje więcej fraz, które tylko brzmią jak słowo wybudzające, oraz więcej prawdziwych słów wybudzających wypowiedzianych niewyraźnie lub w hałasie. Opcja Ustawienie Ground Control stosuje rygor wybrany w Ground Control.';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl =>
-      'Ustawienie Ground Control';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => 'Łagodny';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => 'Dość łagodny';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => 'Średni';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => 'Dość rygorystyczny';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => 'Rygorystyczny';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Czekaj na weryfikację słowa wybudzającego';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Słowo wybudzające jest weryfikowane, zanim zabrzmi sygnał i sesja głosowa pojawi się na ekranie. Zmniejsza to liczbę fałszywych wybudzeń, ale może dodać niewielkie opóźnienie przed rozpoczęciem sesji głosowej.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => 'Włącz Wake Word Aligner';

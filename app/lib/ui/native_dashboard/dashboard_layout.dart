@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import 'calendar_card.dart';
 import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
@@ -241,39 +242,45 @@ ViewLayout layoutView(
 /// The height of a card sized to its content at [width]: a Button's icon
 /// and name, a Mini graph's states over a graph as tall as its `height`
 /// asks at that width, and a Clock and weather card's time over its rows.
+/// A card with a Text scale of its own is measured at it, and so are the
+/// cards it holds.
 double cardAutoHeight(
   DashboardCard card,
   double width,
-  DashboardMetrics m, {
+  DashboardMetrics metrics, {
   bool Function(Object? visibility)? shows,
-}) => switch (card.type) {
-  'vertical-stack' ||
-  'horizontal-stack' ||
-  'grid' => stackLayout(card, width, m, shows: shows).height,
-  'separator' => separatorHeight(card, m),
-  'swipe' => swipeHeight(card, width, m, shows: shows),
-  'tabs' => tabsHeight(card, width, m, shows: shows),
-  'button' => buttonHeight(card, m),
-  'mini-graph' => miniGraphHeight(card, width, m),
-  'clock-weather' => clockWeatherHeight(card, m),
-  'picture-entity' || 'picture' => width / pictureAspectRatio(card),
-  'cover' => coverHeight(card, m),
-  'glance' => glanceHeight(card, width, m),
-  'light' => lightCardHeight(card, m),
-  'light-studio' => lightStudioHeight(card, width, m),
-  'music-dial' => musicDialHeight(card, width, m),
-  'entities' => entitiesHeight(card, m),
-  'clock' => clockHeight(card, m),
-  'mini-media-player' => miniPlayerHeight(card, m),
-  'timers' => timersCardHeight(card, width, m),
-  'badges' => badgesHeight(card, width, m, shows: shows),
-  'markdown' => markdownCardHeight(card, width, m),
-  // A plugin's card sized to its content: what its template measured
-  // once drawn, and two rows until then.
-  final type when isPluginCardType(type) =>
-    measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.gap,
-  _ => m.rowHeight,
-};
+}) {
+  final m = metrics.forCard(card);
+  return switch (card.type) {
+    'vertical-stack' ||
+    'horizontal-stack' ||
+    'grid' => stackLayout(card, width, m, shows: shows).height,
+    'separator' => separatorHeight(card, m),
+    'swipe' => swipeHeight(card, width, m, shows: shows),
+    'tabs' => tabsHeight(card, width, m, shows: shows),
+    'button' => buttonHeight(card, m),
+    'mini-graph' => miniGraphHeight(card, width, m),
+    'clock-weather' => clockWeatherHeight(card, m),
+    'picture-entity' || 'picture' => width / pictureAspectRatio(card),
+    'cover' => coverHeight(card, m),
+    'glance' => glanceHeight(card, width, m),
+    'light' => lightCardHeight(card, m),
+    'light-studio' => lightStudioHeight(card, width, m),
+    'music-dial' => musicDialHeight(card, width, m),
+    'entities' => entitiesHeight(card, m),
+    'clock' => clockHeight(card, m),
+    'mini-media-player' => miniPlayerHeight(card, m),
+    'timers' => timersCardHeight(card, width, m),
+    'calendar' => calendarCardHeight(card, width, m),
+    'badges' => badgesHeight(card, width, m, shows: shows),
+    'markdown' => markdownCardHeight(card, width, m),
+    // A plugin's card sized to its content: what its template measured
+    // once drawn, and two rows until then.
+    final type when isPluginCardType(type) =>
+      measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.gap,
+    _ => m.rowHeight,
+  };
+}
 
 /// A card's height at [width] as it stands in a stack: its content's, a
 /// heading's row, or the rows it sets.

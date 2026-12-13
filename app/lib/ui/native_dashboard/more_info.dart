@@ -113,7 +113,7 @@ class NativeDialogFrame extends StatelessWidget {
     final m = manager;
     final size = MediaQuery.sizeOf(context);
     final screen = screenClassOf(size);
-    final t = DashboardTheme.of(context, id: m.themeId.value);
+    final t = DashboardTheme.of(context, id: m.skinOnScreen);
     // The dialog is a card of the theme: its surface and its colors.
     final phone = screen == ScreenClass.phone;
     // Off center the dashboard beside it is not dimmed, so the panel stands
@@ -383,8 +383,9 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     final metrics = DashboardMetrics.of(
       screen,
     ).withTextScale(m.textScaleOf(m.viewOnScreen));
-    final t = DashboardTheme.of(context, id: m.themeId.value);
-    final scope = CardScope(m, t, metrics);
+    final t = DashboardTheme.of(context, id: m.skinOnScreen);
+    // The dashboard on screen, for the name its entities go by.
+    final scope = CardScope(m, t, metrics, dashboard: m.dashboardOnScreen);
     return NativeDialogFrame(
       manager: m,
       onClose: m.closeMoreInfo,
@@ -473,7 +474,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                 },
               ),
               Text(
-                s?.friendlyName ?? widget.entityId,
+                scope.nameOf(s) ?? widget.entityId,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

@@ -14,6 +14,8 @@
 /// when one writes a key that is not here.
 library;
 
+import '../settings/definitions.dart'
+    show isPluginDashboardSkin, nativeDashboardsTheme;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_model.dart';
 import 'dashboard_yaml.dart';
@@ -286,6 +288,8 @@ const dashboardFields = <String, Field>{
   ),
   'close_button': _flag,
   'popup_position': Field('s', values: ['bottom', 'center']),
+  'short_names': _flag,
+  'skin': Field('s', format: 'skin'),
   'background': _ownBackground,
   'top_strip': Field('m'),
   'created_size': Field(
@@ -357,6 +361,7 @@ const commonCardFields = <String, Field>{
   'visibility': _conditions,
   'color_rules': _colorRules,
   'grid_options': _gridOptions,
+  'text_scale': _ownScale,
   'tab_name': _text,
   'tab_icon': _icon,
 };
@@ -671,6 +676,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'time_format': _clockFormat,
     'show_seconds': _flag,
     'show_date': _flag,
+    'alignment': _ends,
   },
   'gauge': const {
     'entity': _entity,
@@ -816,12 +822,23 @@ final Map<String, Map<String, Field>> cardFields = {
     'timer_input': Field('s', values: ['buttons', 'keypad']),
     'quick_timers': Field('lb', items: Field('n', min: 1, max: 1439)),
   },
+  'calendar': const {
+    'title': _textOrNumber,
+    'layout': Field('s', values: ['agenda', 'up-next', 'week', 'compact']),
+    'calendars': Field('l', items: Field('s', format: 'entity')),
+    'days': Field('i', min: 1, max: 7),
+    'events': Field('i', min: 1, max: 12),
+    'show_location': _flag,
+    'calendar_view': Field('s', values: ['day', 'week', 'month', 'schedule']),
+    ..._tapAndHold,
+  },
 };
 
 /// The names a color can be given by, besides `#rrggbb` and `#rrggbbaa`.
 const cardColorNames = {
   'primary',
   'accent',
+  'text',
   'disabled',
   'state',
   'red',
@@ -858,8 +875,8 @@ const openCardTypes = {'markdown', 'template'};
 /// shortcut: their keys are open (any key passes), list them in [cardFields]
 /// if a typo in one should stop a save.
 const forkCardTypes = {
-  'calendar',
   'floor-plan',
+  'ha-calendar',
   'light-studio',
   'media-control',
   'music-dial',
@@ -1618,6 +1635,21 @@ class _Checker {
             at,
             where,
             args: {'value': value},
+          );
+        }
+      case 'skin':
+        // A plugin's skin is taken by its shape: the plugin may be on
+        // another kiosk of the fleet, and without it the dashboard wears
+        // the Default skin.
+        final builtIn = nativeDashboardsTheme.options ?? const <String>[];
+        if (!builtIn.contains(value) && !isPluginDashboardSkin(value)) {
+          final values = [...builtIn, 'plugin:id/key'].join(', ');
+          _add(
+            'unknownValue',
+            '"$key" does not take "$value". It takes $values.',
+            at,
+            where,
+            args: {'key': key, 'value': value, 'values': values},
           );
         }
       case 'time':

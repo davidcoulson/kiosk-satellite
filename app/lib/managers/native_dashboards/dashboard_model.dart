@@ -39,10 +39,11 @@ const nativeCardTypes = {
   'clock',
   'mini-media-player',
   'timers',
+  'calendar',
   'markdown',
   'template',
   'media-control',
-  'calendar',
+  'ha-calendar',
   'todo-list',
   'weather-forecast',
   'gauge',
@@ -292,6 +293,22 @@ class NativeDashboard {
   /// it.
   bool get closeButton => raw['close_button'] != false;
 
+  /// Whether a card with no name of its own shows its entity's own name
+  /// in place of Home Assistant's full one, from the dashboard's
+  /// `short_names`: "Power" for the entity Home Assistant calls "Freezer
+  /// Power". Only `true` does that, so a dashboard keeps the full names
+  /// until it asks for the short ones.
+  bool get shortNames => raw['short_names'] == true;
+
+  /// The skin the dashboard wears in place of the one under Settings >
+  /// Native Dashboards, from its `skin`: `default`, `glass`, `notebook`,
+  /// `wood` or a plugin's skin as the Skin setting stores it. Null takes
+  /// the one of Settings.
+  String? get skin => switch (raw['skin']) {
+    final String s when s.trim().isNotEmpty => s.trim(),
+    _ => null,
+  };
+
   /// Whether the dashboard's popups open in the middle of the screen, from
   /// its `popup_position`. Only `center` does that. With `bottom` or no
   /// value a popup is a sheet against the bottom edge. A popup with a
@@ -337,14 +354,15 @@ class NativeDashboard {
 /// The kinds of background a dashboard or a view can have of its own.
 const ownBackgroundKinds = ['skin', 'color', 'image'];
 
-/// The least and the most a view's own `ui_scale` and `text_scale` can be,
-/// in percent: the range of the two settings under Settings > Native
-/// Dashboards.
+/// The least and the most a view's own `ui_scale` and `text_scale` and a
+/// card's own `text_scale` can be, in percent: the range of the two
+/// settings under Settings > Native Dashboards.
 const ownScaleLeast = 50;
 const ownScaleMost = 200;
 
-/// A view's own `ui_scale` or `text_scale` ([raw]) as a whole percent from
-/// [ownScaleLeast] to [ownScaleMost], or null when it has none.
+/// A view's own `ui_scale` or `text_scale`, or a card's own `text_scale`
+/// ([raw]), as a whole percent from [ownScaleLeast] to [ownScaleMost], or
+/// null when it has none.
 int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownScaleMost)
     : null;
@@ -704,6 +722,16 @@ class DashboardCard {
   };
   String? get entity => _string(config['entity']);
   String? get name => _string(config['name'])?.trim();
+
+  /// The Text scale of this card alone as a fraction, from its
+  /// `text_scale` in percent, in place of its view's and of the one under
+  /// Settings > Native Dashboards. The cards a stack, a Swipe or a Tabs
+  /// card holds take it too, unless they have their own. Null takes the
+  /// scale of what the card is in.
+  double? get textScale => switch (ownScalePercent(config['text_scale'])) {
+    final int percent => percent / 100,
+    null => null,
+  };
   String? get icon => _string(config['icon']);
 
   /// The card's features, as Home Assistant's `features` list of
@@ -766,6 +794,7 @@ class DashboardCard {
     'clock',
     'mini-media-player',
     'timers',
+    'calendar',
     'markdown',
   };
 
@@ -825,6 +854,9 @@ class DashboardCard {
     // The kiosk's timers across the section, as tall as the timers it
     // lists.
     'timers' => (12, 2),
+    // The kiosk's calendars across the section, as tall as the events
+    // they list, or one row for the next event alone.
+    'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
@@ -843,7 +875,7 @@ class DashboardCard {
     // A Music player across the section; a Calendar, a Shopping list and
     // a Weather card show more the more room they get.
     'media-control' => (12, 3),
-    'calendar' || 'todo-list' => (6, 4),
+    'ha-calendar' || 'todo-list' => (6, 4),
     'weather-forecast' => (6, 2),
     // A house plan across the section, tall enough to read its rooms.
     'floor-plan' => (12, 6),
@@ -921,7 +953,7 @@ class DashboardCard {
       ?_string(config['gust_entity']),
     ],
     // A Calendar card's clock has the sun's arc under it.
-    if (type == 'calendar') 'sun.sun',
+    if (type == 'ha-calendar') 'sun.sun',
     if (type == 'clock-weather') ...[
       ?_string(config['temperature_sensor']),
       'sun.sun',
@@ -1047,13 +1079,15 @@ bool fitsInside(String holder, String type) => switch (holder) {
 };
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
-/// (a script or scene), `press` (a button), `more-info`, or null for
-/// nothing. Light and Thermostat cards open more info, as their controls
+/// (a script or scene), `press` (a button), `more-info`, `calendar` (the
+/// Calendar view), or null for nothing. Light and Thermostat cards open more info, as their controls
 /// are on the card. The cards run it and the editor names it, so the two
 /// never part.
 String? defaultTapKind(String type, String? entity) {
   // A badge opens its entity's more info, as in Home Assistant.
   if (type == 'badges') return 'more-info';
+  // A Calendar card opens the Calendar view.
+  if (type == 'calendar') return 'calendar';
   // A plugin's card with a popup of its own opens it.
   if (dashboardPluginCards[type]?.popup != null) return 'popup';
   if (entity == null || entity.isEmpty) return null;
@@ -1062,7 +1096,7 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'picture') return 'more-info';
   // A Calendar and a Shopping list are touched row by row, and a Music
   // player by its own buttons.
-  if (const {'markdown', 'calendar', 'todo-list'}.contains(type)) return null;
+  if (const {'markdown', 'ha-calendar', 'todo-list'}.contains(type)) return null;
   if (type == 'media-control') return 'more-info';
   if (type == 'template') return 'more-info';
   // A Cover card's own buttons move it: a tap opens its more info.

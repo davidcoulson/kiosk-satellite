@@ -885,6 +885,11 @@ final _messages = <String, String Function(UiStrings)>{
   'settingLibraryGridDensityTitle': (s) => s.settingLibraryGridDensityTitle,
   'settingLibraryGridDensityDescription': (s) =>
       s.settingLibraryGridDensityDescription,
+  'settingLibraryPlaylistOrderTitle': (s) => s.settingLibraryPlaylistOrderTitle,
+  'settingLibraryPlaylistOrderDescription': (s) =>
+      s.settingLibraryPlaylistOrderDescription,
+  'libraryPlaylistOrderPlaylist': (s) => s.libraryPlaylistOrderPlaylist,
+  'libraryPlaylistOrderNewest': (s) => s.libraryPlaylistOrderNewest,
   'settingLibrarySourcePickerTitle': (s) => s.settingLibrarySourcePickerTitle,
   'settingLibrarySourcePickerDescription': (s) =>
       s.settingLibrarySourcePickerDescription,
@@ -3929,6 +3934,16 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsMiniMediaPlayer': (s) => s.nativeDashboardsMiniMediaPlayer,
   'nativeDashboardsMiniMediaPlayerHint': (s) =>
       s.nativeDashboardsMiniMediaPlayerHint,
+  'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
+  'nativeDashboardsCalendarHint': (s) => s.nativeDashboardsCalendarHint,
+  'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
+  'nativeDashboardsCalendarWeekStrip': (s) =>
+      s.nativeDashboardsCalendarWeekStrip,
+  'nativeDashboardsCalendarDays': (s) => s.nativeDashboardsCalendarDays,
+  'nativeDashboardsCalendarEvents': (s) => s.nativeDashboardsCalendarEvents,
+  'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
+  'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
+  'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,
@@ -4043,15 +4058,15 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsImportFileHint': (s) => s.nativeDashboardsImportFileHint,
   'nativeDashboardsMusicPlayer': (s) => s.nativeDashboardsMusicPlayer,
   'nativeDashboardsMusicPlayerHint': (s) => s.nativeDashboardsMusicPlayerHint,
-  'nativeDashboardsCalendarHint': (s) => s.nativeDashboardsCalendarHint,
   'nativeDashboardsShoppingList': (s) => s.nativeDashboardsShoppingList,
+  'nativeDashboardsHaCalendar': (s) => s.nativeDashboardsHaCalendar,
+  'nativeDashboardsHaCalendarHint': (s) => s.nativeDashboardsHaCalendarHint,
   'nativeDashboardsShoppingListHint': (s) => s.nativeDashboardsShoppingListHint,
   'nativeDashboardsWeatherHint': (s) => s.nativeDashboardsWeatherHint,
   'nativeDashboardsAddItem': (s) => s.nativeDashboardsAddItem,
   'nativeDashboardsHideCompleted': (s) => s.nativeDashboardsHideCompleted,
   'nativeDashboardsForecastDaily': (s) => s.nativeDashboardsForecastDaily,
   'nativeDashboardsForecastHourly': (s) => s.nativeDashboardsForecastHourly,
-  'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
   'nativeDashboardsCalendarNowNext': (s) => s.nativeDashboardsCalendarNowNext,
   'nativeDashboardsCalendarShared': (s) => s.nativeDashboardsCalendarShared,
   'nativeDashboardsCalendarDriveTime': (s) =>
@@ -4091,10 +4106,6 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsColorRulesHint': (s) => s.nativeDashboardsColorRulesHint,
   'nativeDashboardsCardEntity': (s) => s.nativeDashboardsCardEntity,
   'nativeDashboardsEachEntity': (s) => s.nativeDashboardsEachEntity,
-  'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
-  'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
-  'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
-  'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
   'nativeDashboardsDashboardSettings': (s) =>
       s.nativeDashboardsDashboardSettings,
   'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
@@ -4106,6 +4117,12 @@ final _messages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowCloseButton': (s) => s.nativeDashboardsShowCloseButton,
   'nativeDashboardsShowCloseButtonHint': (s) =>
       s.nativeDashboardsShowCloseButtonHint,
+  'nativeDashboardsEntityNames': (s) => s.nativeDashboardsEntityNames,
+  'nativeDashboardsShortNames': (s) => s.nativeDashboardsShortNames,
+  'nativeDashboardsShortNamesHint': (s) => s.nativeDashboardsShortNamesHint,
+  'nativeDashboardsSkinSameAsSettings': (s) =>
+      s.nativeDashboardsSkinSameAsSettings,
+  'nativeDashboardsVisibility': (s) => s.nativeDashboardsVisibility,
   'nativeDashboardsPopupPosition': (s) => s.nativeDashboardsPopupPosition,
   'nativeDashboardsPopupPositionDashboard': (s) =>
       s.nativeDashboardsPopupPositionDashboard,
@@ -4752,6 +4769,26 @@ final _messages = <String, String Function(UiStrings)>{
   'settingScreensaverFaceLockTitle': (s) => s.settingScreensaverFaceLockTitle,
   'settingScreensaverFaceLockDescription': (s) =>
       s.settingScreensaverFaceLockDescription,
+  'settingScreensaverFaceDarkLooksTitle': (s) =>
+      s.settingScreensaverFaceDarkLooksTitle,
+  'settingScreensaverFaceDarkLooksDescription': (s) =>
+      s.settingScreensaverFaceDarkLooksDescription,
+  'settingScreensaverFaceLightTitle': (s) => s.settingScreensaverFaceLightTitle,
+  'settingScreensaverFaceLightDescription': (s) =>
+      s.settingScreensaverFaceLightDescription,
+  'settingScreensaverFaceLightSourceTitle': (s) =>
+      s.settingScreensaverFaceLightSourceTitle,
+  'settingScreensaverFaceLightSourceDescription': (s) =>
+      s.settingScreensaverFaceLightSourceDescription,
+  'screensaverFaceLightScreen': (s) => s.screensaverFaceLightScreen,
+  'settingScreensaverFaceLightBrightnessTitle': (s) =>
+      s.settingScreensaverFaceLightBrightnessTitle,
+  'settingScreensaverFaceLightBrightnessDescription': (s) =>
+      s.settingScreensaverFaceLightBrightnessDescription,
+  'settingScreensaverFaceLightFadeTitle': (s) =>
+      s.settingScreensaverFaceLightFadeTitle,
+  'settingScreensaverFaceLightFadeDescription': (s) =>
+      s.settingScreensaverFaceLightFadeDescription,
   'settingFacePreviewTitle': (s) => s.settingFacePreviewTitle,
   'settingFacePreviewDescription': (s) => s.settingFacePreviewDescription,
   'settingFacePreviewSecondsTitle': (s) => s.settingFacePreviewSecondsTitle,
@@ -5752,6 +5789,9 @@ final _messages = <String, String Function(UiStrings)>{
   'settingVoiceTtsOutputModeTitle': (s) => s.settingVoiceTtsOutputModeTitle,
   'settingVoiceTtsOutputModeDescription': (s) =>
       s.settingVoiceTtsOutputModeDescription,
+  'settingVoiceTtsOutputVolumeTitle': (s) => s.settingVoiceTtsOutputVolumeTitle,
+  'settingVoiceTtsOutputVolumeDescription': (s) =>
+      s.settingVoiceTtsOutputVolumeDescription,
   'voiceOptionAnnouncement': (s) => s.voiceOptionAnnouncement,
   'voiceOptionNormalPlayback': (s) => s.voiceOptionNormalPlayback,
   'voiceChimesPage': (s) => s.voiceChimesPage,
@@ -5889,7 +5929,6 @@ final _messages = <String, String Function(UiStrings)>{
   'voiceSectionSpeaker': (s) => s.voiceSectionSpeaker,
   'voiceSectionRecognition': (s) => s.voiceSectionRecognition,
   'voiceSectionTrimming': (s) => s.voiceSectionTrimming,
-  'voiceSectionWakeWordVerifier': (s) => s.voiceSectionWakeWordVerifier,
   'voiceSectionWakeWordAligner': (s) => s.voiceSectionWakeWordAligner,
   'voiceSectionIsolation': (s) => s.voiceSectionIsolation,
   'voiceSectionWakeCommand': (s) => s.voiceSectionWakeCommand,
@@ -6215,32 +6254,6 @@ final _messages = <String, String Function(UiStrings)>{
   'settingVoiceMatchTrimmingTitle': (s) => s.settingVoiceMatchTrimmingTitle,
   'settingVoiceMatchTrimmingDescription': (s) =>
       s.settingVoiceMatchTrimmingDescription,
-  'settingVoiceMatchWakeWordVerifierTitle': (s) =>
-      s.settingVoiceMatchWakeWordVerifierTitle,
-  'settingVoiceMatchWakeWordVerifierDescription': (s) =>
-      s.settingVoiceMatchWakeWordVerifierDescription,
-  'settingVoiceMatchVerifierTrustEnrolledTitle': (s) =>
-      s.settingVoiceMatchVerifierTrustEnrolledTitle,
-  'settingVoiceMatchVerifierTrustEnrolledDescription': (s) =>
-      s.settingVoiceMatchVerifierTrustEnrolledDescription,
-  'settingVoiceMatchVerifierStrictnessTitle': (s) =>
-      s.settingVoiceMatchVerifierStrictnessTitle,
-  'settingVoiceMatchVerifierStrictnessDescription': (s) =>
-      s.settingVoiceMatchVerifierStrictnessDescription,
-  'voiceMatchOptionStrictnessGroundControl': (s) =>
-      s.voiceMatchOptionStrictnessGroundControl,
-  'voiceMatchOptionStrictnessLenient': (s) =>
-      s.voiceMatchOptionStrictnessLenient,
-  'voiceMatchOptionStrictnessFairlyLenient': (s) =>
-      s.voiceMatchOptionStrictnessFairlyLenient,
-  'voiceMatchOptionStrictnessMedium': (s) => s.voiceMatchOptionStrictnessMedium,
-  'voiceMatchOptionStrictnessFairlyStrict': (s) =>
-      s.voiceMatchOptionStrictnessFairlyStrict,
-  'voiceMatchOptionStrictnessStrict': (s) => s.voiceMatchOptionStrictnessStrict,
-  'settingVoiceMatchVerifierWaitTitle': (s) =>
-      s.settingVoiceMatchVerifierWaitTitle,
-  'settingVoiceMatchVerifierWaitDescription': (s) =>
-      s.settingVoiceMatchVerifierWaitDescription,
   'settingVoiceMatchWakeWordAlignerTitle': (s) =>
       s.settingVoiceMatchWakeWordAlignerTitle,
   'settingVoiceMatchWakeWordAlignerDescription': (s) =>

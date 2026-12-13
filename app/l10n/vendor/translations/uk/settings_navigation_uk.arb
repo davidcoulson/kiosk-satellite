@@ -364,6 +364,12 @@
   "nativeDashboardsMiniMediaPlayer": "Міні-медіаплеєр",
   "nativeDashboardsMiniMediaPlayerHint": "Що відтворює цей кіоск, з керуванням",
   "nativeDashboardsTimersHint": "Таймери цього кіоску, зі швидким запуском",
+  "nativeDashboardsCalendarHint": "Найближчі події з ваших календарів",
+  "nativeDashboardsCalendarAgenda": "Список подій",
+  "nativeDashboardsCalendarWeekStrip": "Стрічка тижня",
+  "nativeDashboardsCalendarDays": "Днів для показу",
+  "nativeDashboardsCalendarEvents": "Подій для показу",
+  "nativeDashboardsCalendarTimeLeft": "ще {duration}",
   "nativeDashboardsQuickTimers": "Швидкі таймери",
   "nativeDashboardsTimerInput": "Введення таймера",
   "nativeDashboardsTimerKeypad": "Цифрова клавіатура",
@@ -555,5 +561,10 @@
   "nativeDashboardsGrid": "Сітка",
   "nativeDashboardsGridHint": "Картки в рядах із рівних стовпців, зібрані в одну картку.",
   "nativeDashboardsBadgeEntity": "Сутність значка",
-  "nativeDashboardsGridSquare": "Квадратні клітинки"
+  "nativeDashboardsGridSquare": "Квадратні клітинки",
+  "nativeDashboardsEntityNames": "Назви сутностей",
+  "nativeDashboardsShortNames": "Короткі назви сутностей",
+  "nativeDashboardsShortNamesHint": "Власна назва кожної сутності без назви її пристрою, наприклад «Потужність» замість «Морозильник Потужність». Картка з власною назвою зберігає її.",
+  "nativeDashboardsSkinSameAsSettings": "Як у налаштуваннях",
+  "nativeDashboardsVisibility": "Видимість"
 }

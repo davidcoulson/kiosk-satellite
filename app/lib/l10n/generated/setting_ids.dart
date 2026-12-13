@@ -2160,6 +2160,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceTtsOutputModeTitle",
     "description": "settingVoiceTtsOutputModeDescription",
   },
+  "voice.tts_output_volume": {
+    "title": "settingVoiceTtsOutputVolumeTitle",
+    "description": "settingVoiceTtsOutputVolumeDescription",
+  },
   "voice.wake_word_engine": {
     "title": "voiceWakeEngine",
     "description": "settingVoiceWakeWordEngineDescription",
@@ -2936,6 +2940,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "librarySource",
     "description": "settingLibrarySourceDescription",
   },
+  "library.playlist_order": {
+    "title": "settingLibraryPlaylistOrderTitle",
+    "description": "settingLibraryPlaylistOrderDescription",
+  },
   "library.now_playing_button": {
     "title": "settingLibraryNowPlayingButtonTitle",
     "description": "settingLibraryNowPlayingButtonDescription",
@@ -3060,22 +3068,6 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceMatchTrimmingTitle",
     "description": "settingVoiceMatchTrimmingDescription",
   },
-  "voice_match.wake_word_verifier": {
-    "title": "settingVoiceMatchWakeWordVerifierTitle",
-    "description": "settingVoiceMatchWakeWordVerifierDescription",
-  },
-  "voice_match.verifier_trust_enrolled": {
-    "title": "settingVoiceMatchVerifierTrustEnrolledTitle",
-    "description": "settingVoiceMatchVerifierTrustEnrolledDescription",
-  },
-  "voice_match.verifier_strictness": {
-    "title": "settingVoiceMatchVerifierStrictnessTitle",
-    "description": "settingVoiceMatchVerifierStrictnessDescription",
-  },
-  "voice_match.verifier_wait": {
-    "title": "settingVoiceMatchVerifierWaitTitle",
-    "description": "settingVoiceMatchVerifierWaitDescription",
-  },
   "voice_match.wake_word_aligner": {
     "title": "settingVoiceMatchWakeWordAlignerTitle",
     "description": "settingVoiceMatchWakeWordAlignerDescription",
@@ -3156,8 +3148,36 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverFaceLockTitle",
     "description": "settingScreensaverFaceLockDescription",
   },
+  "screensaver.face_dark_looks": {
+    "title": "settingScreensaverFaceDarkLooksTitle",
+    "description": "settingScreensaverFaceDarkLooksDescription",
+  },
+  "screensaver.face_light": {
+    "title": "settingScreensaverFaceLightTitle",
+    "description": "settingScreensaverFaceLightDescription",
+  },
+  "screensaver.face_light_source": {
+    "title": "settingScreensaverFaceLightSourceTitle",
+    "description": "settingScreensaverFaceLightSourceDescription",
+  },
+  "screensaver.face_light_brightness": {
+    "title": "settingScreensaverFaceLightBrightnessTitle",
+    "description": "settingScreensaverFaceLightBrightnessDescription",
+  },
+  "screensaver.face_light_fade": {
+    "title": "settingScreensaverFaceLightFadeTitle",
+    "description": "settingScreensaverFaceLightFadeDescription",
+  },
   "vision_match.link_screensaver_lock": {
     "title": "settingScreensaverFaceLockTitle",
+    "description": "settingVisionMatchLinkFaceWhoDescription",
+  },
+  "vision_match.link_face_dark_looks": {
+    "title": "settingScreensaverFaceDarkLooksTitle",
+    "description": "settingVisionMatchLinkFaceWhoDescription",
+  },
+  "vision_match.link_face_light": {
+    "title": "settingScreensaverFaceLightTitle",
     "description": "settingVisionMatchLinkFaceWhoDescription",
   },
   "kiosk.face_skip_pin": {

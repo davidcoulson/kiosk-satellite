@@ -31,6 +31,7 @@ import 'dashboard_theme.dart';
 import 'glass_material.dart';
 import 'home_template.dart';
 import 'settings_schema.dart';
+import 'skins_worn.dart';
 
 /// The tallest picture drawn, in logical pixels, so a long view cannot ask
 /// for an image without end.
@@ -145,6 +146,12 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       switch (p['target']) {
         case 'card':
           final a = p['at'] as Map;
+          // The view the card is on, whose Text scale the card's own
+          // starts from unless a card that holds it has one.
+          final view = switch ((a['view'] as num).toInt()) {
+            final int i when i >= 0 && i < d.views.length => d.views[i],
+            _ => null,
+          };
           final picked = cardAt(doc, (
             view: (a['view'] as num).toInt(),
             section: (a['section'] as num).toInt(),
@@ -176,6 +183,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
               context,
               card,
               h24: MediaQuery.alwaysUse24HourFormatOf(context),
+              textScale:
+                  heldTextScale(picked, path) ??
+                  (widget.manager.textScaleOf(view) * 100).round(),
               views: d.views,
               manager: widget.manager,
               holder: holder is String ? holder : null,
@@ -369,7 +379,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       final offer =
           skin != null &&
           dashboardSkins[skin] != null &&
-          manager.themeId.value != skin;
+          manager.skinOf(d) != skin;
       return CommandResult.ok({
         'id': d.id,
         'path': d.path,
@@ -399,7 +409,9 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       d.toJson(),
       entityIds: entityIds,
       appVersion: version,
-      skin: manager.themeId.value,
+      // The skin it is drawn in here. A skin of its own is in the
+      // dashboard too, so an import wears it without asking.
+      skin: manager.skinOf(d),
       kinds: {
         for (final e in states ?? const <TemplateEntity>[])
           e.id: (
@@ -504,7 +516,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       final offer =
           skin != null &&
           dashboardSkins[skin] != null &&
-          manager.themeId.value != skin;
+          manager.skinOf(d) != skin;
       return CommandResult.ok({
         'id': d.id,
         'path': d.path,
@@ -930,6 +942,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
           // loaded.
           final session = _PreviewSession(
             key: 'check',
+            skin: next.skin ?? manager.themeId.value,
             host: context,
             manager: manager,
             width: size.width,
@@ -1085,8 +1098,11 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       final bool b => b,
       _ => base.brightness == Brightness.dark,
     };
+    // The skin the picture is drawn in: the dashboard's own, as stored or
+    // as typed, else the one of Settings.
+    final skin = d.skin ?? manager.themeId.value;
     final key =
-        '${d.id}|$width|$screen|$ratio|$dark|${manager.themeId.value}|'
+        '${d.id}|$width|$screen|$ratio|$dark|$skin|'
         '${dashboardSkins.version}|${manager.textScaleOf(view)}';
     var session = _session;
     final fresh = session == null || session.key != key;
@@ -1094,6 +1110,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       session?.dispose();
       session = _session = _PreviewSession(
         key: key,
+        skin: skin,
         host: context,
         manager: manager,
         width: width,
@@ -1207,6 +1224,7 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
 class _PreviewSession {
   _PreviewSession({
     required this.key,
+    required this.skin,
     required BuildContext host,
     required this.manager,
     required this.width,
@@ -1267,9 +1285,14 @@ class _PreviewSession {
     _idle = Timer.periodic(const Duration(seconds: 30), (_) {
       if (DateTime.now().difference(used).inSeconds > 90) dispose();
     });
+    skinsWorn.wear(skin);
   }
 
   final String key;
+
+  /// The skin its picture is drawn in, worn while the session lives so
+  /// what the skin keeps in memory stays between pictures.
+  final String skin;
   final NativeDashboardManager manager;
   final double width;
   final double screen;
@@ -1423,6 +1446,7 @@ class _PreviewSession {
     if (_disposed) return;
     _disposed = true;
     _idle.cancel();
+    skinsWorn.shed(skin);
     if (!keepEntities) manager.previewEntities(const {});
     // Unmounts the cards, so their subscriptions and timers end.
     _input.value = null;
@@ -1461,8 +1485,12 @@ class _EditPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = DashboardTheme.of(context, id: manager.themeId.value);
     final editor = DashboardEditor(input.doc);
+    // In the skin of the dashboard drawn, its own or the one of Settings.
+    final theme = DashboardTheme.of(
+      context,
+      id: editor.dashboard.skin ?? manager.themeId.value,
+    );
     final view = editor.dashboard.view(input.path);
     final m0 = DashboardMetrics.of(
       screenClassOf(screen),

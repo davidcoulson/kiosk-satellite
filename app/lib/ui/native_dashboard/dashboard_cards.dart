@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../compass/compass_touch_claims.dart';
+import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
+import 'calendar_card.dart';
 import 'camera_card.dart';
 import 'card_picture.dart';
 import 'clock_card.dart';
@@ -74,6 +76,15 @@ class CardScope {
   final NativeDashboard? dashboard;
   final ValueListenable<String?>? viewPath;
 
+  /// What a card with no name of its own calls [state]'s entity: Home
+  /// Assistant's full name, or the entity's own on a dashboard with Short
+  /// entity names on ([NativeDashboard.shortNames]). Null with no state.
+  String? nameOf(EntityState? state) => state == null
+      ? null
+      : (dashboard?.shortNames ?? false)
+      ? state.shortName
+      : state.friendlyName;
+
   /// The type scale every card draws its words in, so a name or a state
   /// reads alike from card to card: [titleText] for a card's name or
   /// title, [bodyText] for an entity's name in a list, [captionText] for
@@ -101,6 +112,22 @@ class CardScope {
     fontWeight: FontWeight.w500,
     color: theme.text,
   );
+
+  /// This scope for [card]: with the card's own Text scale when it has
+  /// one, which the cards it holds then take too.
+  CardScope forCard(DashboardCard card) {
+    final own = metrics.forCard(card);
+    return identical(own, metrics)
+        ? this
+        : CardScope(
+            manager,
+            theme,
+            own,
+            preview: preview,
+            dashboard: dashboard,
+            viewPath: viewPath,
+          );
+  }
 
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
@@ -197,6 +224,8 @@ class DashboardCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A card of its own Text scale draws its words at it.
+    final scope = this.scope.forCard(card);
     // Its color rules pick its colors first, as what they read changes.
     if (card.ruled == null && card.colorRules.isNotEmpty) {
       return _ColorRuled(card: card, scope: scope);
@@ -279,11 +308,12 @@ class DashboardCardView extends StatelessWidget {
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),
+    'calendar' => CalendarCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'floor-plan' => FloorPlanCard(card: card, scope: scope),
     'template' => TemplateCard(card: card, scope: scope),
     'media-control' => MiniMediaPlayerCard(card: card, scope: scope),
-    'calendar' => CalendarCard(card: card, scope: scope),
+    'ha-calendar' => HaCalendarCard(card: card, scope: scope),
     'todo-list' => TodoListCard(card: card, scope: scope),
     'weather-forecast' => WeatherForecastCard(card: card, scope: scope),
     _ => CardShell(
@@ -376,6 +406,7 @@ class CardShell extends StatelessWidget {
     if (material != null) {
       SkinMaterialPainter.small = scope.manager.smallDevice;
       return SkinCardShell(
+        skin: scope.theme.id,
         material: material,
         radius: scope.metrics.radius,
         on: on,
@@ -624,13 +655,19 @@ String stateNumber(CardScope scope, EntityState s, {int? decimals}) {
 }
 
 /// The action a tap runs: the card's `tap_action`, else a toggle for what
-/// can be toggled or run and more info for the rest.
+/// can be toggled or run, the Calendar view for a Calendar card and more
+/// info for the rest.
 Map<String, Object?>? tapAction(DashboardCard card, String? entity) {
   final own = card.config['tap_action'];
   if (own is Map) return own.cast<String, Object?>();
   return switch (defaultTapKind(card.type, entity)) {
     null => null,
     'more-info' => const {'action': 'more-info'},
+    // The Calendar view, on the view the card names.
+    'calendar' => {
+      'action': 'navigate',
+      'navigation_path': calendarCardLink(card.config),
+    },
     // Its plugin's popup, with the card's settings. The card drawn in
     // that popup has none to open.
     'popup' =>
@@ -790,7 +827,7 @@ class _TileCard extends StatelessWidget {
     final name = !showsOwnName(card.config)
         ? null
         : Text(
-            card.name ?? s?.friendlyName ?? card.entity ?? '',
+            card.name ?? scope.nameOf(s) ?? card.entity ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: scope.titleText,
@@ -1363,7 +1400,7 @@ class _ButtonCard extends StatelessWidget {
     final nameWidget = card.config['show_name'] == false
         ? null
         : Text(
-            card.name ?? s?.friendlyName ?? '',
+            card.name ?? scope.nameOf(s) ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: horizontal ? TextAlign.start : TextAlign.center,
@@ -1500,7 +1537,7 @@ class _SensorCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  card.name ?? s?.friendlyName ?? '',
+                  card.name ?? scope.nameOf(s) ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: scope.secondaryText,
@@ -1644,7 +1681,7 @@ class _EntitiesCard extends StatelessWidget {
                                     !showsOwnName(row)
                                         ? ''
                                         : textOf(row['name']) ??
-                                              s?.friendlyName ??
+                                              scope.nameOf(s) ??
                                               '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

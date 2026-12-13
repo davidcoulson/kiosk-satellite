@@ -3400,6 +3400,19 @@ class UiStringsEn extends UiStrings {
       'Size of the tiles in the library. Compact fits more in a row.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => 'Playlist track order';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Order of the tracks in Music Assistant playlists, in the list and when played.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Playlist order';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Newest first';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Show source selection';
 
   @override
@@ -12848,6 +12861,50 @@ class UiStringsEn extends UiStrings {
       'What this kiosk plays, with its controls';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'This kiosk\'s timers, with quick ones to start';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'Coming events from your calendars';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Agenda';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Week strip';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Days to show';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Events to show';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return '$duration left';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Quick timers';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Timer input';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Keypad';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count h';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Music Library button';
 
   @override
@@ -13210,11 +13267,14 @@ class UiStringsEn extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -13234,9 +13294,6 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -13348,29 +13405,6 @@ class UiStringsEn extends UiStrings {
   String get nativeDashboardsEachEntity => 'Each of the card\'s entities';
 
   @override
-  String get nativeDashboardsTimersHint =>
-      'This kiosk\'s timers, with quick ones to start';
-
-  @override
-  String get nativeDashboardsQuickTimers => 'Quick timers';
-
-  @override
-  String get nativeDashboardsTimerInput => 'Timer input';
-
-  @override
-  String get nativeDashboardsTimerKeypad => 'Keypad';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count min';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count h';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Dashboard settings';
 
   @override
@@ -13395,6 +13429,22 @@ class UiStringsEn extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.';
+
+  @override
+  String get nativeDashboardsEntityNames => 'Entity names';
+
+  @override
+  String get nativeDashboardsShortNames => 'Short entity names';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Each entity\'s own name without its device\'s, such as Power in place of Freezer Power. A card with a name of its own keeps it.';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => 'Same as Settings';
+
+  @override
+  String get nativeDashboardsVisibility => 'Visibility';
 
   @override
   String get nativeDashboardsPopupPosition => 'Position';
@@ -15173,6 +15223,46 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       'Touch, buttons, motion, sensors and gestures from anyone else no longer dismiss the screensaver. Kiosk Satellite and Home Assistant still can.';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Look for faces in the dark';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Check for faces every second while the room is dark, even when nothing moves.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Face light';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Turn on a light when a face looking at the kiosk is too dark to recognize.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Light';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'The screen light shows over the screensaver. The flashlight is the camera flash.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Screen light';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Screen light brightness';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'The brightest the screen light gets.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle => 'Screen light fade-in';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'How long the screen light takes to reach its brightness.';
 
   @override
   String get settingFacePreviewTitle => 'Show camera preview';
@@ -17606,6 +17696,13 @@ class UiStringsEn extends UiStrings {
       'An announcement lets the speaker pause its music and resume it. Normal playback starts the music again afterward, for speakers that ignore announcements.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Announcement volume';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos and Music Assistant speakers play the sounds at this volume, then go back to their own. Set to 0 to keep the speaker volume.';
+
+  @override
   String get voiceOptionAnnouncement => 'Announcement';
 
   @override
@@ -18023,9 +18120,6 @@ class UiStringsEn extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -18943,56 +19037,6 @@ class UiStringsEn extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Enable Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a voice on TV or a phrase that sounds like the wake word, it stops listening without a sound. Needs the Wake Word Verifier on in Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Trust enrolled voices';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'A wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept. A phrase that only sounds like the wake word passes too when someone enrolled says it.';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => 'Strictness';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      'How close to the wake word a phrase has to sound. A stricter setting stops more phrases that only sound like the wake word and more real wake words said unclearly or over noise. Ground Control\'s setting follows the Strictness set in Ground Control.';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl =>
-      'Ground Control\'s setting';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => 'Lenient';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => 'Fairly lenient';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => 'Medium';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => 'Fairly strict';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => 'Strict';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Wait for wake word verification';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

@@ -13018,6 +13018,58 @@
       ]
     }
   },
+  "settingLibraryPlaylistOrderTitle": "Ordre des titres des playlists",
+  "@settingLibraryPlaylistOrderTitle": {
+    "context": "Music Library",
+    "description": "Setting label: the order in which the tracks of a Music Assistant playlist are listed and played.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryPlaylistOrderDescription": "Ordre des titres dans les playlists Music Assistant, dans la liste et à la lecture.",
+  "@settingLibraryPlaylistOrderDescription": {
+    "context": "Music Library",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "libraryPlaylistOrderPlaylist": "Ordre de la playlist",
+  "@libraryPlaylistOrderPlaylist": {
+    "context": "Music Library",
+    "description": "Playlist track order option: the order the playlist was saved in, oldest added track first. The default.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "libraryPlaylistOrderNewest": "Plus récents d’abord",
+  "@libraryPlaylistOrderNewest": {
+    "context": "Music Library",
+    "description": "Playlist track order option: the track added to the playlist last comes first.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibrarySourcePickerTitle": "Afficher le choix de la source",
   "@settingLibrarySourcePickerTitle": {
     "context": "Music Library",
@@ -48600,6 +48652,177 @@
       ]
     }
   },
+  "nativeDashboardsTimersHint": "Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un",
+  "@nativeDashboardsTimersHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarHint": "Les prochains événements de vos calendriers",
+  "@nativeDashboardsCalendarHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Calendar card shows, under its name in the Add card picker: the next events of the calendars set under Settings > Calendar.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarAgenda": "Agenda",
+  "@nativeDashboardsCalendarAgenda": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Calendar card's Layout setting: the coming days down the card, each with its date beside its events.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarWeekStrip": "Bandeau de la semaine",
+  "@nativeDashboardsCalendarWeekStrip": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Calendar card's Layout setting: a row of the next seven days, each with a dot for every calendar that has an event that day, over today's events.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarDays": "Jours à afficher",
+  "@nativeDashboardsCalendarDays": {
+    "context": "Native Dashboards:Editor",
+    "description": "Calendar card setting: how many days the Agenda layout lists, today counting as one. A number from 1 to 7.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarEvents": "Événements à afficher",
+  "@nativeDashboardsCalendarEvents": {
+    "context": "Native Dashboards:Editor",
+    "description": "Calendar card setting: the most events the card lists. The rest are counted in a line such as +3 more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCalendarTimeLeft": "Encore {duration}",
+  "@nativeDashboardsCalendarTimeLeft": {
+    "context": "Native Dashboards:Editor",
+    "description": "On the Calendar card, how much of the event that is on now is left. {duration} reads like 50 min or 2 h 10 min.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ]
+    },
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "description": "A span like 50 min."
+      }
+    }
+  },
+  "nativeDashboardsQuickTimers": "Minuteurs rapides",
+  "@nativeDashboardsQuickTimers": {
+    "context": "Native Dashboards:Editor",
+    "description": "Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerInput": "Saisie du minuteur",
+  "@nativeDashboardsTimerInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerKeypad": "Pavé numérique",
+  "@nativeDashboardsTimerKeypad": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerMinutes": "{count} min",
+  "@nativeDashboardsTimerMinutes": {
+    "context": "Native Dashboards:Editor",
+    "description": "A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsTimerHours": "{count} h",
+  "@nativeDashboardsTimerHours": {
+    "context": "Native Dashboards:Editor",
+    "description": "A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
   "nativeDashboardsLibraryButton": "Bouton de la bibliothèque musicale",
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",
@@ -49997,10 +50220,10 @@
       ]
     }
   },
-  "nativeDashboardsCalendarHint": "The next events of one or more calendars",
-  "@nativeDashboardsCalendarHint": {
+  "nativeDashboardsShoppingList": "Shopping list",
+  "@nativeDashboardsShoppingList": {
     "context": "Native Dashboards:Editor",
-    "description": "What the Calendar card shows, under its name in the Add card picker.",
+    "description": "The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -50010,10 +50233,23 @@
       ]
     }
   },
-  "nativeDashboardsShoppingList": "Shopping list",
-  "@nativeDashboardsShoppingList": {
+  "nativeDashboardsHaCalendar": "Home Assistant calendar",
+  "@nativeDashboardsHaCalendar": {
     "context": "Native Dashboards:Editor",
-    "description": "The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.",
+    "description": "Name of the card in the Add card picker that lists the events of Home Assistant calendar entities, with drive times.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native dashboard editor"
+      ]
+    }
+  },
+  "nativeDashboardsHaCalendarHint": "The next events of one or more calendars",
+  "@nativeDashboardsHaCalendarHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Home Assistant calendar card shows, under its name in the Add card picker.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -50099,17 +50335,6 @@
       "remoteAdmin": [
         "Native dashboard editor"
       ]
-    }
-  },
-  "nativeDashboardsCalendarAgenda": "Agenda",
-  "@nativeDashboardsCalendarAgenda": {
-    "context": "Native Dashboards:Editor",
-    "description": "A Calendar card layout: the date, then one list of every calendar's events by day, with a colored dot for each calendar an event is on.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
     }
   },
   "nativeDashboardsCalendarNowNext": "Now and next",
@@ -50518,96 +50743,6 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsTimersHint": "Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un",
-  "@nativeDashboardsTimersHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsQuickTimers": "Minuteurs rapides",
-  "@nativeDashboardsQuickTimers": {
-    "context": "Native Dashboards:Editor",
-    "description": "Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards editor"
-      ]
-    }
-  },
-  "nativeDashboardsTimerInput": "Saisie du minuteur",
-  "@nativeDashboardsTimerInput": {
-    "context": "Native Dashboards:Editor",
-    "description": "Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards editor"
-      ]
-    }
-  },
-  "nativeDashboardsTimerKeypad": "Pavé numérique",
-  "@nativeDashboardsTimerKeypad": {
-    "context": "Native Dashboards:Editor",
-    "description": "Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards editor"
-      ]
-    }
-  },
-  "nativeDashboardsTimerMinutes": "{count} min",
-  "@nativeDashboardsTimerMinutes": {
-    "context": "Native Dashboards:Editor",
-    "description": "A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards editor"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "5"
-      }
-    }
-  },
-  "nativeDashboardsTimerHours": "{count} h",
-  "@nativeDashboardsTimerHours": {
-    "context": "Native Dashboards:Editor",
-    "description": "A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards editor"
-      ]
-    },
-    "placeholders": {
-      "count": {
-        "type": "String",
-        "example": "5"
-      }
-    }
-  },
   "nativeDashboardsDashboardSettings": "Réglages du tableau de bord",
   "@nativeDashboardsDashboardSettings": {
     "context": "Native Dashboards:Editor",
@@ -50703,6 +50838,71 @@
   "@nativeDashboardsShowCloseButtonHint": {
     "context": "Native Dashboards:Editor",
     "description": "Hint under the Show close button switch in Dashboard settings. Back is the device's back button or gesture.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsEntityNames": "Noms des entités",
+  "@nativeDashboardsEntityNames": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group of Dashboard settings for what a card calls its entity when the card has no name of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShortNames": "Noms d'entité courts",
+  "@nativeDashboardsShortNames": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. Off by default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShortNamesHint": "Le nom propre de chaque entité sans celui de son appareil, comme Puissance au lieu de Congélateur Puissance. Une carte qui a son propre nom le garde.",
+  "@nativeDashboardsShortNamesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under the Short entity names switch in Dashboard settings. Power and Freezer Power are example names: a sensor called Power on a device called Freezer, which Home Assistant names Freezer Power. Translate both.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsSkinSameAsSettings": "Comme dans les paramètres",
+  "@nativeDashboardsSkinSameAsSettings": {
+    "context": "Native Dashboards:Editor",
+    "description": "First choice of the Skin list in a native dashboard's Dashboard settings: the dashboard has no skin of its own and wears the one picked under Settings > Native Dashboards. Settings is the app's Settings screen. The other choices are the skins: Default, Glass, Notebook, Wood and the ones plugins bring.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsVisibility": "Visibilité",
+  "@nativeDashboardsVisibility": {
+    "context": "Native Dashboards:Editor",
+    "description": "Title of the group in the settings of a card, section, view, dock or badge that holds the conditions under which it is shown, as in visible or hidden. Not visibility as in weather.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -57046,6 +57246,149 @@
   "@settingScreensaverFaceLockDescription": {
     "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
     "description": "Setting help. Buttons are the device's own keys. Keep Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceDarkLooksTitle": "Rechercher les visages dans le noir",
+  "@settingScreensaverFaceDarkLooksTitle": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting label, a switch: the kiosk checks for faces in a dark room without waiting for something to move.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceDarkLooksDescription": "Rechercher les visages chaque seconde tant que la pièce est sombre, même si rien ne bouge.",
+  "@settingScreensaverFaceDarkLooksDescription": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting help.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightTitle": "Éclairage du visage",
+  "@settingScreensaverFaceLightTitle": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting label, a switch: a light that helps Face Recognition with a dark face.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightDescription": "Allumer une lumière quand un visage tourné vers le kiosque est trop sombre pour être reconnu.",
+  "@settingScreensaverFaceLightDescription": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting help.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightSourceTitle": "Lumière",
+  "@settingScreensaverFaceLightSourceTitle": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting label. Which light the face light turns on: the screen light or the flashlight.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightSourceDescription": "L'éclairage par l'écran s'affiche par-dessus l'économiseur d'écran. La lampe torche est le flash de la caméra.",
+  "@settingScreensaverFaceLightSourceDescription": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting help.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "screensaverFaceLightScreen": "Éclairage par l'écran",
+  "@screensaverFaceLightScreen": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Option of the Light setting: the screen itself used as a soft light.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightBrightnessTitle": "Luminosité de l'éclairage par l'écran",
+  "@settingScreensaverFaceLightBrightnessTitle": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightBrightnessDescription": "La luminosité maximale de l'éclairage par l'écran.",
+  "@settingScreensaverFaceLightBrightnessDescription": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting help.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightFadeTitle": "Apparition progressive de l'éclairage par l'écran",
+  "@settingScreensaverFaceLightFadeTitle": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting label. How long the screen light takes to come on.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Face Detection > Ground Control Vision Match"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Face Detection > Ground Control Vision Match"
+      ]
+    }
+  },
+  "settingScreensaverFaceLightFadeDescription": "Le temps que met l'éclairage par l'écran à atteindre sa luminosité.",
+  "@settingScreensaverFaceLightFadeDescription": {
+    "context": "Settings > Screensaver > Face Detection > Ground Control Vision Match",
+    "description": "Setting help.",
     "x-locations": {
       "device": [
         "Settings > Screensaver > Face Detection > Ground Control Vision Match"
@@ -66061,6 +66404,16 @@
     "context": "Settings > Voice Satellite > Assistant",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "settingVoiceTtsOutputVolumeTitle": "Volume des annonces",
+  "@settingVoiceTtsOutputVolumeTitle": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceTtsOutputVolumeDescription": "Les enceintes Sonos et Music Assistant jouent les sons à ce volume, puis reviennent au leur. Réglez sur 0 pour garder le volume de l'enceinte.",
+  "@settingVoiceTtsOutputVolumeDescription": {
+    "context": "Settings > Voice Satellite > Assistant",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
   "voiceOptionAnnouncement": "Annonce",
   "@voiceOptionAnnouncement": {
     "context": "Settings > Voice Satellite > Assistant",
@@ -67459,11 +67812,6 @@
   },
   "voiceSectionTrimming": "Trimming",
   "@voiceSectionTrimming": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English."
-  },
-  "voiceSectionWakeWordVerifier": "Wake Word Verifier",
-  "@voiceSectionWakeWordVerifier": {
     "context": "Settings > Voice Satellite > Ground Control Voice Match",
     "description": "A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English."
   },
@@ -69612,188 +69960,6 @@
       ],
       "remoteAdmin": [
         "Voice Satellite > Ground Control Voice Match > Trimming > Enable Trimming"
-      ]
-    }
-  },
-  "settingVoiceMatchWakeWordVerifierTitle": "Activer Wake Word Verifier",
-  "@settingVoiceMatchWakeWordVerifierTitle": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
-      ]
-    }
-  },
-  "settingVoiceMatchWakeWordVerifierDescription": "Le mot de réveil est vérifié un instant après le réveil du kiosque. Si autre chose l'a réveillé, comme une voix à la télévision ou une phrase qui ressemble au mot de réveil, il cesse d'écouter sans émettre de son. Nécessite Wake Word Verifier activé dans Ground Control.",
-  "@settingVoiceMatchWakeWordVerifierDescription": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Enable Wake Word Verifier"
-      ]
-    }
-  },
-  "settingVoiceMatchVerifierTrustEnrolledTitle": "Faire confiance aux voix enregistrées",
-  "@settingVoiceMatchVerifierTrustEnrolledTitle": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
-      ]
-    }
-  },
-  "settingVoiceMatchVerifierTrustEnrolledDescription": "Un mot de réveil prononcé avec la voix d'une personne enregistrée passe toujours la vérification, même s'il était peu clair. Davantage de mots de réveil prononcés par-dessus une télévision forte sont conservés. Une phrase qui ressemble seulement au mot de réveil passe aussi lorsqu'une personne enregistrée la prononce.",
-  "@settingVoiceMatchVerifierTrustEnrolledDescription": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Trust enrolled voices"
-      ]
-    }
-  },
-  "settingVoiceMatchVerifierStrictnessTitle": "Sévérité",
-  "@settingVoiceMatchVerifierStrictnessTitle": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "settingVoiceMatchVerifierStrictnessDescription": "À quel point une phrase doit ressembler au mot de réveil. Un réglage plus strict arrête davantage de phrases qui ressemblent seulement au mot de réveil et davantage de vrais mots de réveil prononcés peu clairement ou dans le bruit. Avec Réglage de Ground Control, la sévérité choisie dans Ground Control s'applique.",
-  "@settingVoiceMatchVerifierStrictnessDescription": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "voiceMatchOptionStrictnessGroundControl": "Réglage de Ground Control",
-  "@voiceMatchOptionStrictnessGroundControl": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "voiceMatchOptionStrictnessLenient": "Indulgent",
-  "@voiceMatchOptionStrictnessLenient": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "voiceMatchOptionStrictnessFairlyLenient": "Plutôt indulgent",
-  "@voiceMatchOptionStrictnessFairlyLenient": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "voiceMatchOptionStrictnessMedium": "Moyen",
-  "@voiceMatchOptionStrictnessMedium": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "voiceMatchOptionStrictnessFairlyStrict": "Plutôt strict",
-  "@voiceMatchOptionStrictnessFairlyStrict": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "voiceMatchOptionStrictnessStrict": "Strict",
-  "@voiceMatchOptionStrictnessStrict": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Strictness"
-      ]
-    }
-  },
-  "settingVoiceMatchVerifierWaitTitle": "Attendre la vérification du mot de réveil",
-  "@settingVoiceMatchVerifierWaitTitle": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
-      ]
-    }
-  },
-  "settingVoiceMatchVerifierWaitDescription": "Le mot de réveil est vérifié avant que le carillon retentisse et que la session vocale s'affiche à l'écran. Cela réduit les faux déclenchements du mot de réveil, mais peut ajouter un léger délai avant le début de la session vocale.",
-  "@settingVoiceMatchVerifierWaitDescription": {
-    "context": "Settings > Voice Satellite > Ground Control Voice Match",
-    "description": "Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Ground Control Voice Match > Wake Word Verifier > Wait for wake word verification"
       ]
     }
   },

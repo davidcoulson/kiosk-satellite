@@ -620,6 +620,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "library.source": {
     "": "screenAudioAutomatic"
   },
+  "library.playlist_order": {
+    "playlist": "libraryPlaylistOrderPlaylist",
+    "newest": "libraryPlaylistOrderNewest"
+  },
   "library.grid_density": {
     "comfortable": "libraryDensityComfortable",
     "standard": "libraryDensityStandard",
@@ -647,14 +651,6 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "anyone": "voiceMatchOptionAnyone",
     "people": "voiceMatchOptionPeople"
   },
-  "voice_match.verifier_strictness": {
-    "ground_control": "voiceMatchOptionStrictnessGroundControl",
-    "lenient": "voiceMatchOptionStrictnessLenient",
-    "fairly_lenient": "voiceMatchOptionStrictnessFairlyLenient",
-    "medium": "voiceMatchOptionStrictnessMedium",
-    "fairly_strict": "voiceMatchOptionStrictnessFairlyStrict",
-    "strict": "voiceMatchOptionStrictnessStrict"
-  },
   "voice_match.rejected": {
     "quiet": "voiceMatchOptionQuiet",
     "chime": "voiceMatchOptionChime"
@@ -680,6 +676,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "top_right": "screensaverMediaTopRight",
     "bottom_left": "screensaverMediaBottomLeft",
     "bottom_right": "screensaverMediaBottomRight"
+  },
+  "screensaver.face_light_source": {
+    "screen": "screensaverFaceLightScreen",
+    "flashlight": "cameraFlashlightHeading"
   },
   "gestures.face_who": {
     "anyone": "gesturesFaceWhoOptionAnyone",

@@ -645,17 +645,17 @@ List<CalendarEvent> withoutExcluded(
 }
 
 /// `shared: true` is the family's calendar.
-class CalendarCard extends StatefulWidget {
-  const CalendarCard({super.key, required this.card, required this.scope});
+class HaCalendarCard extends StatefulWidget {
+  const HaCalendarCard({super.key, required this.card, required this.scope});
 
   final DashboardCard card;
   final CardScope scope;
 
   @override
-  State<CalendarCard> createState() => _CalendarCardState();
+  State<HaCalendarCard> createState() => _HaCalendarCardState();
 }
 
-class _CalendarCardState extends State<CalendarCard> {
+class _HaCalendarCardState extends State<HaCalendarCard> {
   List<CalendarEvent>? _events;
   Timer? _timer;
 
@@ -730,7 +730,7 @@ class _CalendarCardState extends State<CalendarCard> {
   }
 
   @override
-  void didUpdateWidget(CalendarCard old) {
+  void didUpdateWidget(HaCalendarCard old) {
     super.didUpdateWidget(old);
     if (!listEquals([
       for (final r in old.card.entityRows) r['entity'],

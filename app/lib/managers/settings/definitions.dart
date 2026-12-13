@@ -6806,6 +6806,117 @@ const screensaverFaceLock = SettingDef<bool>(
   groundControl: 'vision',
 );
 
+/// Ground Control Vision Match > Look for faces in the dark: a face look a
+/// second goes to Ground Control while the camera's frame is dark, with
+/// nothing moving. The motion gate needs a change a person standing in a
+/// dark room does not make, so the kiosk did not look at someone waiting in
+/// front of it until they moved. Off by default: a kiosk in a dark room
+/// then sends looks all night.
+const screensaverFaceDarkLooks = SettingDef<bool>(
+  key: 'screensaver.face_dark_looks',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Look for faces in the dark',
+  description:
+      'Check for faces every second while the room is dark, even when '
+      'nothing moves.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  alsoDependsOn: 'vision_match.face_detection',
+  groundControl: 'vision',
+);
+
+/// Ground Control Vision Match > Face light: a light for a face that is too
+/// dark to recognize (FaceLight). Ground Control asks for it when a face
+/// looking at the kiosk is close, dark and partly matches someone enrolled
+/// but still has no name. A touch on a screensaver only chosen people
+/// dismiss turns it on in a dark room too. Off by default and per device,
+/// with its brightness and its fade: a light that comes on by itself is
+/// chosen room by room, and what is gentle on one panel is not on another.
+const screensaverFaceLight = SettingDef<bool>(
+  key: 'screensaver.face_light',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Face light',
+  description:
+      'Turn on a light when a face looking at the kiosk is too dark to '
+      'recognize.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  alsoDependsOn: 'vision_match.face_recognition',
+  perDevice: true,
+  groundControl: 'vision',
+);
+
+/// The light the face light turns on: a soft white view over the
+/// screensaver or the camera flash. Hidden where the device has no flash
+/// (deviceHiddenKeys, filled at boot by FaceLight), which leaves the screen
+/// light. Per device: it is a pick of this kiosk's hardware and of where
+/// its flash points.
+const screensaverFaceLightSource = SettingDef<String>(
+  key: 'screensaver.face_light_source',
+  type: SettingType.select,
+  defaultValue: 'screen',
+  title: 'Light',
+  description:
+      'The screen light shows over the screensaver. The flashlight is the '
+      'camera flash.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  options: ['screen', 'flashlight'],
+  optionLabels: {'screen': 'Screen light', 'flashlight': 'Flashlight'},
+  perDevice: true,
+  dependsOn: 'screensaver.face_light',
+  groundControl: 'vision',
+);
+
+/// The panel brightness the screen light stops at. Low by default: it comes
+/// on in a dark room, where a little light is a lot.
+const screensaverFaceLightBrightness = SettingDef<num>(
+  key: 'screensaver.face_light_brightness',
+  type: SettingType.number,
+  defaultValue: 0.25,
+  title: 'Screen light brightness',
+  description: 'The brightest the screen light gets.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  min: 0.05,
+  max: 1,
+  step: 0.05,
+  unit: '%',
+  dependsOn: 'screensaver.face_light_source',
+  dependsOnValue: 'screen',
+  alsoDependsOn: 'screensaver.face_light',
+  perDevice: true,
+  groundControl: 'vision',
+);
+
+/// How long the screen light takes to fade in, so it never comes on as a
+/// flash.
+const screensaverFaceLightFade = SettingDef<num>(
+  key: 'screensaver.face_light_fade',
+  type: SettingType.number,
+  defaultValue: 3,
+  title: 'Screen light fade-in',
+  description: 'How long the screen light takes to reach its brightness.',
+  category: 'Screensaver',
+  section: 'Ground Control Vision Match',
+  subpage: 'Face Detection',
+  min: 0,
+  max: 10,
+  step: 0.5,
+  unit: 's',
+  dependsOn: 'screensaver.face_light_source',
+  dependsOnValue: 'screen',
+  alsoDependsOn: 'screensaver.face_light',
+  perDevice: true,
+  groundControl: 'vision',
+);
+
 const facePreviewSeconds = SettingDef<num>(
   key: 'face.preview_seconds',
   type: SettingType.number,
@@ -8128,6 +8239,32 @@ const voiceTtsOutputMode = SettingDef<String>(
   dependsOnValue: {'ne': ''},
 );
 
+/// The volume the speaker plays the kiosk's sounds at as announcements
+/// (issue #1882), or 0 for the speaker's own volume. Home Assistant's
+/// Sonos integration takes it as `extra.volume` and Music Assistant's as
+/// `extra.announce_volume`. Both put the speaker's volume back after the
+/// sound. Other speakers ignore it, and normal playback never sends it.
+const voiceTtsOutputVolume = SettingDef<num>(
+  key: 'voice.tts_output_volume',
+  type: SettingType.number,
+  defaultValue: 0,
+  min: 0,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Announcement volume',
+  description:
+      'Sonos and Music Assistant speakers play the sounds at this volume, '
+      'then go back to their own. Set to 0 to keep the speaker volume.',
+  category: 'Voice Satellite',
+  subpage: 'Assistant',
+  section: 'Speaker',
+  dependsOn: 'voice.tts_output_mode',
+  dependsOnValue: 'announcement',
+  alsoDependsOn: 'voice.tts_output',
+  alsoDependsOnValue: {'ne': ''},
+);
+
 const voiceWakeWordEngine = SettingDef<String>(
   key: 'voice.wake_word_engine',
   type: SettingType.select,
@@ -9124,6 +9261,32 @@ const visionMatchLinkScreensaverLock = SettingDef<String>(
   linksTo: 'screensaver.face_lock',
 );
 
+const visionMatchLinkFaceDarkLooks = SettingDef<String>(
+  key: 'vision_match.link_face_dark_looks',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Look for faces in the dark',
+  description: 'Screensaver > Face Detection > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_detection',
+  linksTo: 'screensaver.face_dark_looks',
+);
+
+const visionMatchLinkFaceLight = SettingDef<String>(
+  key: 'vision_match.link_face_light',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Face light',
+  description: 'Screensaver > Face Detection > Ground Control Vision Match',
+  category: 'Ground Control',
+  subpage: 'Vision Match',
+  section: 'Used in other settings',
+  dependsOn: 'vision_match.face_recognition',
+  linksTo: 'screensaver.face_light',
+);
+
 const visionMatchLinkKioskPin = SettingDef<String>(
   key: 'vision_match.link_kiosk_pin',
   type: SettingType.string,
@@ -9390,113 +9553,6 @@ const voiceMatchEndOnOtherVoice = SettingDef<bool>(
   subpage: 'Voice Match',
   section: 'Trimming',
   dependsOn: 'voice_match.enabled',
-);
-
-/// The Wake Word Verifier: Ground Control checks that the wake word was
-/// really said and stops the session when it wasn't, when the Wake Word
-/// Verifier is on in its own settings too. Sent with each Trimming session
-/// as `wake_word_verifier`.
-const voiceMatchWakeWordVerifier = SettingDef<bool>(
-  key: 'voice_match.wake_word_verifier',
-  type: SettingType.boolean,
-  defaultValue: true,
-  title: 'Enable Wake Word Verifier',
-  description:
-      'The wake word is checked a moment after the kiosk wakes up. If '
-      'something else woke it up, like a voice on TV or a phrase that sounds '
-      'like the wake word, it stops listening without a sound. Needs the '
-      'Wake Word Verifier on in Ground Control.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  dependsOn: 'voice_match.end_on_other_voice',
-);
-
-/// Whether the Wake Word Verifier lets a wake word in the voice of someone
-/// enrolled pass whatever the check says. Off by default: a phrase that only
-/// sounds like the wake word passes too when someone enrolled says it. Sent
-/// as `verifier_trusts_enrolled`.
-const voiceMatchVerifierTrustEnrolled = SettingDef<bool>(
-  key: 'voice_match.verifier_trust_enrolled',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Trust enrolled voices',
-  description:
-      'A wake word in the voice of someone enrolled always passes the check, '
-      'however unclear it was. More wake words said over a loud TV are kept. '
-      'A phrase that only sounds like the wake word passes too when someone '
-      'enrolled says it.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  dependsOn: 'voice_match.wake_word_verifier',
-);
-
-/// How close to the wake word a phrase has to sound for the Wake Word
-/// Verifier, for this kiosk: Ground Control's own Strictness setting or one
-/// of its five steps. Sent as `verifier_strictness`, from 1 (lenient) to 5
-/// (strict), when the kiosk sets its own.
-const voiceMatchVerifierStrictness = SettingDef<String>(
-  key: 'voice_match.verifier_strictness',
-  type: SettingType.select,
-  defaultValue: 'ground_control',
-  title: 'Strictness',
-  description:
-      'How close to the wake word a phrase has to sound. A stricter setting '
-      'stops more phrases that only sound like the wake word and more real '
-      'wake words said unclearly or over noise. Ground Control\'s setting '
-      'follows the Strictness set in Ground Control.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  options: verifierStrictnessSteps,
-  optionLabels: {
-    'ground_control': 'Ground Control\'s setting',
-    'lenient': 'Lenient',
-    'fairly_lenient': 'Fairly lenient',
-    'medium': 'Medium',
-    'fairly_strict': 'Fairly strict',
-    'strict': 'Strict',
-  },
-  dependsOn: 'voice_match.wake_word_verifier',
-);
-
-/// The values of [voiceMatchVerifierStrictness]: Ground Control's own
-/// setting, then its five steps in order.
-const verifierStrictnessSteps = [
-  'ground_control',
-  'lenient',
-  'fairly_lenient',
-  'medium',
-  'fairly_strict',
-  'strict',
-];
-
-/// The step Ground Control is asked for, from 1 (lenient) to 5 (strict).
-/// Null for its own setting.
-int? verifierStrictnessStep(String value) {
-  final i = verifierStrictnessSteps.indexOf(value);
-  return i < 1 ? null : i;
-}
-
-/// Wait for wake word verification: the kiosk asks Ground Control about the
-/// wake word before anything about the turn shows, chimes or reaches the
-/// assistant, and goes back to listening when it wasn't said. Off, the
-/// session starts at once and Ground Control stops it a moment in. Told to
-/// Ground Control as `verifier_waits`.
-const voiceMatchVerifierWait = SettingDef<bool>(
-  key: 'voice_match.verifier_wait',
-  type: SettingType.boolean,
-  defaultValue: false,
-  title: 'Wait for wake word verification',
-  description:
-      'The wake word is verified before the chime plays and the voice '
-      'session shows on the screen. This reduces false wake word positives '
-      'but can add a small delay before the voice session starts.',
-  category: 'Ground Control',
-  subpage: 'Voice Match',
-  section: 'Wake Word Verifier',
-  dependsOn: 'voice_match.wake_word_verifier',
 );
 
 /// The Wake Word Aligner: with Talk right after the wake word on, Ground
@@ -12748,6 +12804,24 @@ const librarySource = SettingDef<String>(
   },
 );
 
+/// The order a Music Assistant playlist lists and plays its tracks in
+/// (issue #1887): playlist keeps the playlist's own order, newest puts
+/// the last added track first. A tap on a track plays on in that order.
+const libraryPlaylistOrder = SettingDef<String>(
+  key: 'library.playlist_order',
+  type: SettingType.select,
+  defaultValue: 'playlist',
+  title: 'Playlist track order',
+  description:
+      'Order of the tracks in Music Assistant playlists, in the list and '
+      'when played.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'Music Library',
+  options: ['playlist', 'newest'],
+  optionLabels: {'playlist': 'Playlist order', 'newest': 'Newest first'},
+);
+
 /// The library button beside the close button on the Now Playing view.
 const libraryNowPlayingButton = SettingDef<bool>(
   key: 'library.now_playing_button',
@@ -15086,6 +15160,8 @@ const fleetDefaultExcluded = {
   // on its own speaker.
   'voice.mute',
   'voice.tts_output',
+  // The speaker's announcement volume, like the speaker it is for.
+  'voice.tts_output_volume',
   // The native dashboards' sizing is this screen's, as Scale UI is.
   'dashboards.ui_scale',
   'dashboards.text_scale',
@@ -15575,6 +15651,60 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'voice.tts_output',
     'dashboards.ui_scale',
     'dashboards.text_scale',
+  },
+  // Before the announcement volume joined (issue #1882).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
+    'browser.render_scale',
   },
 ];
 
@@ -17734,6 +17864,11 @@ const List<SettingDef<Object>> allSettings = [
   screensaverFaceWho,
   screensaverFacePeople,
   screensaverFaceLock,
+  screensaverFaceDarkLooks,
+  screensaverFaceLight,
+  screensaverFaceLightSource,
+  screensaverFaceLightBrightness,
+  screensaverFaceLightFade,
   faceSensitivity,
   facePreview,
   facePreviewSeconds,
@@ -17797,6 +17932,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceFollowupChime,
   voiceTtsOutput,
   voiceTtsOutputMode,
+  voiceTtsOutputVolume,
   voiceWakeWordEngine,
   voiceAmazonLocale,
   voiceWakeWords,
@@ -17854,10 +17990,6 @@ const List<SettingDef<Object>> allSettings = [
   voiceMatchShowSpeaker,
   voiceMatchAllowEnroll,
   voiceMatchEndOnOtherVoice,
-  voiceMatchWakeWordVerifier,
-  voiceMatchVerifierTrustEnrolled,
-  voiceMatchVerifierStrictness,
-  voiceMatchVerifierWait,
   voiceMatchWakeWordAligner,
   voiceMatchIsolation,
   visionMatchEnabled,
@@ -17872,6 +18004,8 @@ const List<SettingDef<Object>> allSettings = [
   // Used in other settings stays the last group on the page.
   visionMatchLinkFaceWho,
   visionMatchLinkScreensaverLock,
+  visionMatchLinkFaceDarkLooks,
+  visionMatchLinkFaceLight,
   visionMatchLinkKioskPin,
   visionMatchLinkLockdownDisable,
   visionMatchLinkLockdownRelock,
@@ -18017,6 +18151,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinMaZoom,
   sendspinSonosGroupVolume,
   librarySource,
+  libraryPlaylistOrder,
   libraryNowPlayingButton,
   libraryIdleCloseMinutes,
   libraryMenu,

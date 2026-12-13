@@ -98,6 +98,41 @@ void main() {
     );
   });
 
+  test('a calendar card of Home Assistant calendars moves to ha-calendar', () {
+    // This fork's card as 2026.12.15 stored it, nested in a stack, beside
+    // upstream's own Calendar card, which keeps its type.
+    final doc = <String, Object?>{
+      'views': [
+        {
+          'cards': [
+            {
+              'type': 'vertical-stack',
+              'cards': [
+                {
+                  'type': 'calendar',
+                  'entities': ['calendar.family'],
+                  'leave_buffer': 10,
+                },
+                {'type': 'calendar', 'layout': 'up-next'},
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    final out = withoutRetiredFields(doc)!;
+    final cards =
+        (((out['views'] as List).first as Map)['cards'] as List).first as Map;
+    final [fork, upstream] = cards['cards'] as List;
+    expect(fork, {
+      'type': 'ha-calendar',
+      'entities': ['calendar.family'],
+      'leave_buffer': 10,
+    });
+    expect(upstream, {'type': 'calendar', 'layout': 'up-next'});
+    expect(withoutRetiredFields(out), isNull);
+  });
+
   test('a save drops the retired per-kiosk values too', () async {
     // As a dashboard from an old file or backup comes in: no restart
     // between it and what is stored.

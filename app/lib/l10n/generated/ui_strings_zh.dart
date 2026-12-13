@@ -3323,6 +3323,19 @@ class UiStringsZh extends UiStrings {
   String get settingLibraryGridDensityDescription => '音乐库中卡片的大小。紧凑可在每行显示更多。';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => '播放列表曲目顺序';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Music Assistant 播放列表中曲目的顺序，适用于列表和播放。';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => '播放列表顺序';
+
+  @override
+  String get libraryPlaylistOrderNewest => '最新的在前';
+
+  @override
   String get settingLibrarySourcePickerTitle => '显示来源选择';
 
   @override
@@ -12319,6 +12332,48 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
 
   @override
+  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsCalendarHint => '日历中即将到来的日程';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => '日程列表';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => '一周横条';
+
+  @override
+  String get nativeDashboardsCalendarDays => '显示天数';
+
+  @override
+  String get nativeDashboardsCalendarEvents => '显示日程数';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return '还剩 $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String get nativeDashboardsTimerInput => '计时器输入';
+
+  @override
+  String get nativeDashboardsTimerKeypad => '数字键盘';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count 小时';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
@@ -12663,11 +12718,14 @@ class UiStringsZh extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -12687,9 +12745,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -12800,28 +12855,6 @@ class UiStringsZh extends UiStrings {
   String get nativeDashboardsEachEntity => '卡片的每个实体';
 
   @override
-  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
-
-  @override
-  String get nativeDashboardsQuickTimers => '快速计时器';
-
-  @override
-  String get nativeDashboardsTimerInput => '计时器输入';
-
-  @override
-  String get nativeDashboardsTimerKeypad => '数字键盘';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count 分钟';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count 小时';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => '仪表板设置';
 
   @override
@@ -12845,6 +12878,22 @@ class UiStringsZh extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsEntityNames => '实体名称';
+
+  @override
+  String get nativeDashboardsShortNames => '简短实体名称';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      '显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => '与设置相同';
+
+  @override
+  String get nativeDashboardsVisibility => '可见性';
 
   @override
   String get nativeDashboardsPopupPosition => '位置';
@@ -14528,6 +14577,42 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       '其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle => '在黑暗中检测人脸';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      '房间较暗时，即使没有任何移动，也每秒检测一次人脸。';
+
+  @override
+  String get settingScreensaverFaceLightTitle => '面部补光';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      '当看向 Kiosk 的面部太暗而无法识别时，打开灯光。';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => '灯光';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      '屏幕补光会显示在屏保之上。手电筒即摄像头闪光灯。';
+
+  @override
+  String get screensaverFaceLightScreen => '屏幕补光';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle => '屏幕补光亮度';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription => '屏幕补光的最高亮度。';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle => '屏幕补光渐亮时间';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription => '屏幕补光达到设定亮度所需的时间。';
 
   @override
   String get settingFacePreviewTitle => '显示摄像头预览';
@@ -16779,6 +16864,13 @@ class UiStringsZh extends UiStrings {
       '“播报”允许扬声器暂停音乐并在之后恢复。对忽略播报的扬声器，可使用“普通播放”，结束后重新启动音乐。';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => '播报音量';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos 和 Music Assistant 扬声器以此音量播放声音，之后恢复其原有音量。设为 0 则保持扬声器音量。';
+
+  @override
   String get voiceOptionAnnouncement => '播报';
 
   @override
@@ -17169,9 +17261,6 @@ class UiStringsZh extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -18033,52 +18122,6 @@ class UiStringsZh extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如电视里的人声或听起来像唤醒词的短语，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      '由已录入的人的声音说出的唤醒词始终通过检查，无论说得多么不清楚。这样可以保留更多在电视声音很大时说出的唤醒词。只是听起来像唤醒词的短语，如果由已录入的人说出，也会通过检查。';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => '严格程度';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      '短语听起来必须与唤醒词有多接近。设置越严格，被拦下的仅仅听起来像唤醒词的短语越多，说得不清楚或在噪音中说出的真实唤醒词也会被拦下更多。选择“Ground Control 的设置”时，使用在 Ground Control 中设定的严格程度。';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl => 'Ground Control 的设置';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => '宽松';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => '较宽松';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => '中等';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => '较严格';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => '严格';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';
@@ -22691,6 +22734,19 @@ class UiStringsZhCn extends UiStringsZh {
   String get settingLibraryGridDensityDescription => '音乐库中卡片的大小。紧凑可在每行显示更多。';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => '播放列表曲目顺序';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Music Assistant 播放列表中曲目的顺序，适用于列表和播放。';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => '播放列表顺序';
+
+  @override
+  String get libraryPlaylistOrderNewest => '最新的在前';
+
+  @override
   String get settingLibrarySourcePickerTitle => '显示来源选择';
 
   @override
@@ -31687,6 +31743,48 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsMiniMediaPlayerHint => '此 Kiosk 设备正在播放的内容及其控件';
 
   @override
+  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
+
+  @override
+  String get nativeDashboardsCalendarHint => '日历中即将到来的日程';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => '日程列表';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => '一周横条';
+
+  @override
+  String get nativeDashboardsCalendarDays => '显示天数';
+
+  @override
+  String get nativeDashboardsCalendarEvents => '显示日程数';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return '还剩 $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => '快速计时器';
+
+  @override
+  String get nativeDashboardsTimerInput => '计时器输入';
+
+  @override
+  String get nativeDashboardsTimerKeypad => '数字键盘';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count 小时';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => '音乐库按钮';
 
   @override
@@ -32031,11 +32129,14 @@ class UiStringsZhCn extends UiStringsZh {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -32055,9 +32156,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -32168,28 +32266,6 @@ class UiStringsZhCn extends UiStringsZh {
   String get nativeDashboardsEachEntity => '卡片的每个实体';
 
   @override
-  String get nativeDashboardsTimersHint => '此 Kiosk 设备的计时器，可快速启动';
-
-  @override
-  String get nativeDashboardsQuickTimers => '快速计时器';
-
-  @override
-  String get nativeDashboardsTimerInput => '计时器输入';
-
-  @override
-  String get nativeDashboardsTimerKeypad => '数字键盘';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count 分钟';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count 小时';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => '仪表板设置';
 
   @override
@@ -32213,6 +32289,22 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       '仪表板在其他页面上方打开时显示的 X。隐藏后可用返回键关闭仪表板。';
+
+  @override
+  String get nativeDashboardsEntityNames => '实体名称';
+
+  @override
+  String get nativeDashboardsShortNames => '简短实体名称';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      '显示每个实体自己的名称，不带设备名称，例如显示“功率”而不是“冰柜 功率”。已有自己名称的卡片保持不变。';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => '与设置相同';
+
+  @override
+  String get nativeDashboardsVisibility => '可见性';
 
   @override
   String get nativeDashboardsPopupPosition => '位置';
@@ -33896,6 +33988,42 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingScreensaverFaceLockDescription =>
       '其他人的触摸、按键、移动、传感器和手势不再关闭屏保。Kiosk Satellite 和 Home Assistant 仍可关闭。';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle => '在黑暗中检测人脸';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      '房间较暗时，即使没有任何移动，也每秒检测一次人脸。';
+
+  @override
+  String get settingScreensaverFaceLightTitle => '面部补光';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      '当看向 Kiosk 的面部太暗而无法识别时，打开灯光。';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => '灯光';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      '屏幕补光会显示在屏保之上。手电筒即摄像头闪光灯。';
+
+  @override
+  String get screensaverFaceLightScreen => '屏幕补光';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle => '屏幕补光亮度';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription => '屏幕补光的最高亮度。';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle => '屏幕补光渐亮时间';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription => '屏幕补光达到设定亮度所需的时间。';
 
   @override
   String get settingFacePreviewTitle => '显示摄像头预览';
@@ -36147,6 +36275,13 @@ class UiStringsZhCn extends UiStringsZh {
       '“播报”允许扬声器暂停音乐并在之后恢复。对忽略播报的扬声器，可使用“普通播放”，结束后重新启动音乐。';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => '播报音量';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos 和 Music Assistant 扬声器以此音量播放声音，之后恢复其原有音量。设为 0 则保持扬声器音量。';
+
+  @override
   String get voiceOptionAnnouncement => '播报';
 
   @override
@@ -36537,9 +36672,6 @@ class UiStringsZhCn extends UiStringsZh {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -37401,52 +37533,6 @@ class UiStringsZhCn extends UiStringsZh {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       '在说出唤醒词的人的话语之间，会剪掉其他声音，例如电视或其他人，并在此人停止说话时结束命令。';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle => '启用 Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      '信息亭被唤醒后会立即检查唤醒词。如果唤醒它的是其他声音，例如电视里的人声或听起来像唤醒词的短语，它会无声地停止聆听。需要在 Ground Control 中开启 Wake Word Verifier。';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle => '信任已录入的声音';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      '由已录入的人的声音说出的唤醒词始终通过检查，无论说得多么不清楚。这样可以保留更多在电视声音很大时说出的唤醒词。只是听起来像唤醒词的短语，如果由已录入的人说出，也会通过检查。';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => '严格程度';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      '短语听起来必须与唤醒词有多接近。设置越严格，被拦下的仅仅听起来像唤醒词的短语越多，说得不清楚或在噪音中说出的真实唤醒词也会被拦下更多。选择“Ground Control 的设置”时，使用在 Ground Control 中设定的严格程度。';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl => 'Ground Control 的设置';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => '宽松';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => '较宽松';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => '中等';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => '较严格';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => '严格';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle => '等待唤醒词验证';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      '先验证唤醒词，再播放提示音并在屏幕上显示语音会话。这会减少唤醒词误触发，但语音会话开始前可能会有短暂延迟。';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => '启用 Wake Word Aligner';

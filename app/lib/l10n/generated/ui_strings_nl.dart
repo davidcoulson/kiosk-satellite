@@ -3419,6 +3419,20 @@ class UiStringsNl extends UiStrings {
       'Grootte van de tegels in de bibliotheek. Compact toont meer per rij.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Volgorde van nummers in afspeellijsten';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Volgorde van de nummers in Music Assistant-afspeellijsten, in de lijst en bij het afspelen.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Volgorde van de afspeellijst';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Nieuwste eerst';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Bronkeuze tonen';
 
   @override
@@ -13000,6 +13014,50 @@ class UiStringsNl extends UiStrings {
       'Wat deze kiosk afspeelt, met bediening';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'De timers van deze kiosk, met snelle timers om te starten';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'Komende afspraken uit je agenda\'s';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Lijst';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Weekstrook';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Dagen om te tonen';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Afspraken om te tonen';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'nog $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Snelle timers';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Timerinvoer';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Numeriek toetsenblok';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count u';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Knop voor muziekbibliotheek';
 
   @override
@@ -13367,11 +13425,14 @@ class UiStringsNl extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -13391,9 +13452,6 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -13505,29 +13563,6 @@ class UiStringsNl extends UiStrings {
   String get nativeDashboardsEachEntity => 'Elke entiteit van de kaart';
 
   @override
-  String get nativeDashboardsTimersHint =>
-      'De timers van deze kiosk, met snelle timers om te starten';
-
-  @override
-  String get nativeDashboardsQuickTimers => 'Snelle timers';
-
-  @override
-  String get nativeDashboardsTimerInput => 'Timerinvoer';
-
-  @override
-  String get nativeDashboardsTimerKeypad => 'Numeriek toetsenblok';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count min';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count u';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Dashboardinstellingen';
 
   @override
@@ -13552,6 +13587,22 @@ class UiStringsNl extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       'De X van een dashboard dat over een andere pagina is geopend. Zonder deze knop sluit je het dashboard met de terugknop.';
+
+  @override
+  String get nativeDashboardsEntityNames => 'Entiteitsnamen';
+
+  @override
+  String get nativeDashboardsShortNames => 'Korte entiteitsnamen';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'De eigen naam van elke entiteit zonder die van het apparaat, zoals Vermogen in plaats van Vriezer Vermogen. Een kaart met een eigen naam houdt die.';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => 'Zelfde als Instellingen';
+
+  @override
+  String get nativeDashboardsVisibility => 'Zichtbaarheid';
 
   @override
   String get nativeDashboardsPopupPosition => 'Positie';
@@ -15349,6 +15400,47 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       'Aanraken, knoppen, beweging, sensoren en gebaren van iemand anders sluiten de schermbeveiliging niet meer. Kiosk Satellite en Home Assistant kunnen dat nog wel.';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Gezichten zoeken in het donker';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Zoekt elke seconde naar gezichten zolang de kamer donker is, ook als er niets beweegt.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Gezichtslicht';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Zet een licht aan wanneer een gezicht dat naar de kiosk kijkt te donker is om te herkennen.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Licht';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Het schermlicht wordt over de schermbeveiliging getoond. De zaklamp is de cameraflitser.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Schermlicht';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Helderheid van het schermlicht';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'De hoogste helderheid die het schermlicht bereikt.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Infaden van het schermlicht';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Hoe lang het schermlicht erover doet om zijn helderheid te bereiken.';
 
   @override
   String get settingFacePreviewTitle => 'Cameravoorbeeld tonen';
@@ -17802,6 +17894,13 @@ class UiStringsNl extends UiStrings {
       'Bij een aankondiging kan de luidspreker de muziek pauzeren en daarna hervatten. Bij normaal afspelen start de muziek achteraf opnieuw. Gebruik dit voor luidsprekers die aankondigingen niet ondersteunen.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Volume van aankondigingen';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Sonos- en Music Assistant-luidsprekers spelen de geluiden af op dit volume en gaan daarna terug naar hun eigen volume. Zet op 0 om het volume van de luidspreker te houden.';
+
+  @override
   String get voiceOptionAnnouncement => 'Aankondiging';
 
   @override
@@ -18232,9 +18331,6 @@ class UiStringsNl extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -19163,56 +19259,6 @@ class UiStringsNl extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Andere stemmen, zoals een tv of andere mensen, worden weggeknipt tussen de woorden van de persoon die het activatiewoord zei, en het commando stopt als die stopt met praten.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Wake Word Verifier inschakelen';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Het wekwoord wordt gecontroleerd kort nadat de kiosk wakker wordt. Als iets anders hem wekte, zoals een stem op tv of een zin die op het wekwoord lijkt, stopt hij zonder geluid met luisteren. Vereist Wake Word Verifier in Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Ingeschreven stemmen vertrouwen';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Een wekwoord in de stem van iemand die is ingeschreven, komt altijd door de controle, hoe onduidelijk het ook was. Zo blijven meer wekwoorden behouden die boven een luide tv uit zijn gezegd. Een zin die alleen op het wekwoord lijkt, komt er ook door wanneer iemand die is ingeschreven hem zegt.';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => 'Strengheid';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      'Hoe sterk een zin op het wekwoord moet lijken. Een strengere instelling stopt meer zinnen die alleen op het wekwoord lijken en meer echte wekwoorden die onduidelijk of bij lawaai zijn gezegd. Met Instelling van Ground Control geldt de strengheid die in Ground Control is gekozen.';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl =>
-      'Instelling van Ground Control';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => 'Soepel';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => 'Vrij soepel';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => 'Gemiddeld';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => 'Vrij streng';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => 'Streng';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Wachten op controle van het wekwoord';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Het wekwoord wordt gecontroleerd voordat het geluidssignaal klinkt en de spraaksessie op het scherm verschijnt. Dit vermindert valse activeringen van het wekwoord, maar kan een kleine vertraging geven voordat de spraaksessie begint.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

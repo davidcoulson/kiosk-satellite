@@ -3407,6 +3407,20 @@ class UiStringsVi extends UiStrings {
       'Kích thước các ô trong thư viện. Chế độ Thu gọn hiển thị được nhiều ô hơn trên một hàng.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle =>
+      'Thứ tự bài hát trong danh sách phát';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Thứ tự các bài hát trong danh sách phát của Music Assistant, trong danh sách và khi phát.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Thứ tự danh sách phát';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Mới nhất trước';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Hiển thị lựa chọn nguồn';
 
   @override
@@ -12937,6 +12951,50 @@ class UiStringsVi extends UiStrings {
       'Nội dung kiosk này đang phát, kèm các nút điều khiển';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'Các sự kiện sắp tới từ lịch của bạn';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Danh sách sự kiện';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Dải tuần';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Số ngày hiển thị';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Số sự kiện hiển thị';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'còn $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Hẹn giờ nhanh';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Cách nhập hẹn giờ';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Bàn phím số';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count phút';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count giờ';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Nút Thư viện nhạc';
 
   @override
@@ -13303,11 +13361,14 @@ class UiStringsVi extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -13327,9 +13388,6 @@ class UiStringsVi extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -13441,29 +13499,6 @@ class UiStringsVi extends UiStrings {
   String get nativeDashboardsEachEntity => 'Từng thực thể của thẻ';
 
   @override
-  String get nativeDashboardsTimersHint =>
-      'Các bộ hẹn giờ của kiosk này, kèm nút bắt đầu nhanh';
-
-  @override
-  String get nativeDashboardsQuickTimers => 'Hẹn giờ nhanh';
-
-  @override
-  String get nativeDashboardsTimerInput => 'Cách nhập hẹn giờ';
-
-  @override
-  String get nativeDashboardsTimerKeypad => 'Bàn phím số';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count phút';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count giờ';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Cài đặt bảng điều khiển';
 
   @override
@@ -13488,6 +13523,22 @@ class UiStringsVi extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       'Dấu X của bảng điều khiển được mở đè lên một trang khác. Khi ẩn nút này, hãy đóng bảng điều khiển bằng nút quay lại.';
+
+  @override
+  String get nativeDashboardsEntityNames => 'Tên thực thể';
+
+  @override
+  String get nativeDashboardsShortNames => 'Tên thực thể ngắn';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Tên riêng của từng thực thể, không kèm tên thiết bị, ví dụ Công suất thay cho Tủ đông Công suất. Thẻ đã có tên riêng vẫn giữ tên đó.';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => 'Giống trong Cài đặt';
+
+  @override
+  String get nativeDashboardsVisibility => 'Khả năng hiển thị';
 
   @override
   String get nativeDashboardsPopupPosition => 'Vị trí';
@@ -15274,6 +15325,47 @@ class UiStringsVi extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       'Thao tác chạm, nút bấm, chuyển động, cảm biến và cử chỉ từ người khác sẽ không còn tắt được trình bảo vệ màn hình. Kiosk Satellite và Home Assistant vẫn có thể tắt.';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle =>
+      'Tìm khuôn mặt trong bóng tối';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Kiểm tra khuôn mặt mỗi giây khi phòng tối, ngay cả khi không có gì chuyển động.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Đèn chiếu khuôn mặt';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Bật đèn khi khuôn mặt đang nhìn vào kiosk quá tối để nhận diện.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Đèn';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Đèn màn hình hiển thị phía trên trình bảo vệ màn hình. Đèn pin là đèn flash camera.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Đèn màn hình';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Độ sáng đèn màn hình';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Độ sáng cao nhất mà đèn màn hình đạt tới.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Thời gian sáng dần của đèn màn hình';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'Thời gian để đèn màn hình đạt tới độ sáng đã đặt.';
 
   @override
   String get settingFacePreviewTitle => 'Hiển thị bản xem trước camera';
@@ -17726,6 +17818,13 @@ class UiStringsVi extends UiStrings {
       'Thông báo cho phép loa tạm dừng nhạc và tiếp tục phát lại sau đó. Phát bình thường sẽ bắt đầu phát lại nhạc sau khi kết thúc, dành cho các loa bỏ qua thông báo.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Âm lượng thông báo';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Loa Sonos và Music Assistant phát âm thanh ở mức âm lượng này rồi trở về âm lượng của chúng. Đặt 0 để giữ âm lượng của loa.';
+
+  @override
   String get voiceOptionAnnouncement => 'Thông báo';
 
   @override
@@ -18151,9 +18250,6 @@ class UiStringsVi extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -19080,54 +19176,6 @@ class UiStringsVi extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Các giọng nói khác, như TV hoặc người khác, sẽ bị cắt bỏ giữa các từ của người đã nói từ đánh thức và câu lệnh sẽ kết thúc khi họ ngừng nói.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle => 'Bật Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Từ đánh thức được kiểm tra ngay sau khi kiosk thức dậy. Nếu thứ khác đã đánh thức kiosk, như giọng nói trên TV hoặc một cụm từ nghe giống từ đánh thức, kiosk sẽ ngừng nghe mà không phát ra âm thanh nào. Cần bật Wake Word Verifier trong Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Tin tưởng giọng nói đã đăng ký';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Từ đánh thức được nói bằng giọng của người đã đăng ký luôn vượt qua bước kiểm tra, dù nói không rõ đến đâu. Nhờ đó giữ lại được nhiều từ đánh thức hơn khi nói trong lúc TV đang mở to. Một cụm từ chỉ nghe giống từ đánh thức cũng sẽ vượt qua khi người đã đăng ký nói ra.';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => 'Mức độ nghiêm ngặt';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      'Một cụm từ phải nghe giống từ đánh thức đến mức nào. Cài đặt nghiêm ngặt hơn sẽ chặn nhiều cụm từ chỉ nghe giống từ đánh thức hơn và cũng chặn nhiều từ đánh thức thật được nói không rõ hoặc trong tiếng ồn hơn. Cài đặt của Ground Control sẽ dùng mức độ nghiêm ngặt đã đặt trong Ground Control.';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl =>
-      'Cài đặt của Ground Control';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => 'Dễ';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => 'Khá dễ';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => 'Trung bình';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => 'Khá nghiêm ngặt';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => 'Nghiêm ngặt';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle => 'Chờ xác minh từ đánh thức';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Từ đánh thức được xác minh trước khi âm báo phát và phiên giọng nói hiển thị trên màn hình. Điều này giảm kích hoạt nhầm từ đánh thức nhưng có thể thêm một chút độ trễ trước khi phiên giọng nói bắt đầu.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle => 'Bật Wake Word Aligner';

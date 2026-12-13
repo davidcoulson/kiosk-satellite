@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
+import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
@@ -14,10 +15,12 @@ import '../../managers/native_dashboards/light_studio.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
 import 'cover_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
+import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'holder_cards.dart' show tabLabel;
@@ -303,11 +306,14 @@ Map<String, Object?> withCardEntity(Map<String, Object?> card, String? id) {
 
 /// The settings of [card], as the card settings panel groups them.
 /// [h24] is the device's own clock format, for a Clock and weather card
-/// that sets none.
+/// that sets none. [textScale] is the Text scale the card has with none
+/// of its own, in percent: its view's, or that of a card that holds it.
+/// A scale of the card's own starts from it.
 List<SettingGroup> cardSettings(
   BuildContext context,
   Map<String, Object?> card, {
   required bool h24,
+  int textScale = 100,
   List<DashboardView> views = const [],
   NativeDashboardManager? manager,
   // The type of the card this one is inside, such as `tabs` for a tab's
@@ -507,7 +513,9 @@ List<SettingGroup> cardSettings(
     if (type == 'glance' ||
         type == 'clock' ||
         type == 'map' ||
-        type == 'timers')
+        type == 'timers' ||
+        // One row for the next event has no room for a title.
+        (type == 'calendar' && calendarLayoutOf(card) != 'compact'))
       SettingRow(
         id: 'title',
         kind: 'text',
@@ -684,7 +692,7 @@ List<SettingGroup> cardSettings(
     if (!const {
           'heading',
           'entities',
-          'calendar',
+          'ha-calendar',
           'mini-graph',
           'navigation',
           'glance',
@@ -693,6 +701,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'calendar',
           'markdown',
           'vertical-stack',
           'horizontal-stack',
@@ -727,6 +736,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'calendar',
           'markdown',
           'template',
           'vertical-stack',
@@ -1431,6 +1441,24 @@ List<SettingGroup> cardSettings(
         on: card['show_date'] == true,
         store: (v) => v ? true : null,
       ),
+      // The title, the time and the date at the card's left or right
+      // edge, centered until set (#1884).
+      SettingRow(
+        id: 'alignment',
+        kind: 'choice',
+        title: l.nativeDashboardsAlignment,
+        value: switch (card['alignment']) {
+          'start' => 'start',
+          'end' => 'end',
+          _ => 'center',
+        },
+        options: [
+          ('start', l.nativeDashboardsAlignLeft),
+          ('center', l.nativeDashboardsAlignCenter),
+          ('end', l.nativeDashboardsAlignRight),
+        ],
+        apply: (v) => set('alignment', v == 'center' ? null : v),
+      ),
     ] else if (type == 'todo-list') ...[
       toggle(
         'hide_completed',
@@ -1547,6 +1575,79 @@ List<SettingGroup> cardSettings(
           on: card['show_library'] != false,
           store: (v) => v ? null : false,
         ),
+    ] else if (type == 'calendar') ...[
+      // How the card lays its events out.
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: calendarLayoutOf(card),
+        options: [
+          ('agenda', l.nativeDashboardsCalendarAgenda),
+          ('up-next', l.calendarUpNext),
+          ('week', l.nativeDashboardsCalendarWeekStrip),
+          ('compact', l.mediaCompact),
+        ],
+        // A count of events kept for one layout is not another's.
+        apply: (v) =>
+            withField(set('layout', v == 'agenda' ? null : v), 'events', null),
+      ),
+      // The calendars of Settings > Calendar the card keeps to: all of
+      // them until some are taken out.
+      if (manager?.calendar?.calendars case final calendars?
+          when calendars.isNotEmpty)
+        SettingRow(
+          id: 'calendars',
+          kind: 'chips',
+          title: l.calendarCalendarsSection,
+          value: calendarPickOf(card) ?? [for (final c in calendars) c.entity],
+          options: [
+            for (final c in calendars)
+              (c.entity, c.name.isEmpty ? c.entity : c.name),
+          ],
+          apply: (v) {
+            final picked = {if (v is List) ...v.map((e) => '$e')};
+            final kept = [
+              for (final c in calendars)
+                if (picked.contains(c.entity)) c.entity,
+            ];
+            // All of them, or none, is every calendar.
+            return set(
+              'calendars',
+              kept.isEmpty || kept.length == calendars.length ? null : kept,
+            );
+          },
+        ),
+      if (calendarLayoutOf(card) == 'agenda')
+        SettingRow(
+          id: 'days',
+          kind: 'step',
+          title: l.nativeDashboardsCalendarDays,
+          value: calendarDaysOf(card),
+          min: 1,
+          max: 7,
+          apply: (v) => set('days', v == 3 ? null : v),
+        ),
+      if (calendarLayoutOf(card) != 'compact') ...[
+        SettingRow(
+          id: 'events',
+          kind: 'step',
+          title: l.nativeDashboardsCalendarEvents,
+          value: calendarEventsOf(card),
+          min: 1,
+          max: 12,
+          apply: (v) => set(
+            'events',
+            v == calendarDefaultEvents(calendarLayoutOf(card)) ? null : v,
+          ),
+        ),
+        toggle(
+          'show_location',
+          l.calendarFieldLocation,
+          on: calendarShowsLocation(card),
+          store: (v) => v ? null : false,
+        ),
+      ],
     ] else if (type == 'thermostat') ...[
       // A row with the target between minus and plus, as Mushroom's
       // climate card, in place of the dial.
@@ -2138,7 +2239,7 @@ List<SettingGroup> cardSettings(
           if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
       ],
       colors: true,
-      rowIcons: type != 'mini-graph' && type != 'calendar',
+      rowIcons: type != 'mini-graph' && type != 'ha-calendar',
       // A row of an Entities card can hide its name.
       rowNames: type == 'entities',
       // A badge opens its own settings: what it shows, its actions and
@@ -2146,18 +2247,18 @@ List<SettingGroup> cardSettings(
       opens: type == 'badges',
       // What a map can place: people, trackers and zones.
       domains: switch (type) {
-        'calendar' => const ['calendar'],
+        'ha-calendar' => const ['calendar'],
         'map' => const ['person', 'device_tracker', 'zone'],
         _ => null,
       },
       options: entityNames(card['entities']),
       apply: (v) => set('entities', v is List && v.isNotEmpty ? v : null),
     ),
-    if (type == 'calendar')
+    if (type == 'ha-calendar')
       ...calendarRows(l, card, set, entityNames(card['entities'])),
     // A row's own icon color shows while its entity is on. This keeps it
     // while the entity is off too.
-    if (type != 'mini-graph' && type != 'map' && type != 'calendar')
+    if (type != 'mini-graph' && type != 'map' && type != 'ha-calendar')
       toggle(
         'color_when_off',
         l.nativeDashboardsIconColorsWhenOff,
@@ -2716,6 +2817,7 @@ List<SettingGroup> cardSettings(
         'pill',
         'badges',
         'clock-weather',
+        'calendar',
       }.contains(type);
   final parsed = DashboardCard.fromJson(card, '');
   final grid = parsed.grid;
@@ -2846,13 +2948,13 @@ List<SettingGroup> cardSettings(
       'mini-graph',
       'glance',
       'badges',
-      'calendar',
+      'ha-calendar',
       'floor-plan',
       'map',
     }.contains(type))
       SettingGroup(
         'entities',
-        type == 'calendar'
+        type == 'ha-calendar'
             ? l.calendarFieldCalendars
             : l.settingScreensaverGlanceEntitiesTitle,
         entities,
@@ -2869,6 +2971,26 @@ List<SettingGroup> cardSettings(
     if (hasActions)
       SettingGroup('actions', l.pluginActions, [
         ...action('tap_action', l.nativeDashboardsTap),
+        // The view of the Calendar view a Calendar card's own tap opens
+        // on.
+        if (type == 'calendar' && card['tap_action'] is! Map)
+          SettingRow(
+            id: 'calendar_view',
+            parent: 'tap_action',
+            kind: 'select',
+            title: l.settingScreensaverCalendarViewTitle,
+            value: calendarCardViews.contains(card['calendar_view'])
+                ? card['calendar_view']
+                : 'default',
+            options: [
+              ('default', l.settingCalendarDefaultViewTitle),
+              ('day', l.calendarViewDay),
+              ('week', l.calendarViewWeek),
+              ('month', l.calendarViewMonth),
+              ('schedule', l.calendarViewSchedule),
+            ],
+            apply: (v) => set('calendar_view', v == 'default' ? null : v),
+          ),
         ...action('hold_action', l.gestureHoldPress),
       ]),
     // Any card with a background or an icon to color.
@@ -2877,7 +2999,7 @@ List<SettingGroup> cardSettings(
     // A popup is never drawn in its section, so it has no place to size
     // or hide.
     if (!popup)
-      SettingGroup('visibility', l.screensaverOverlayVisibility, [
+      SettingGroup('visibility', l.nativeDashboardsVisibility, [
         _visibility(context, card),
       ]),
     if (!popup)
@@ -2915,6 +3037,42 @@ List<SettingGroup> cardSettings(
             parent: fits ? 'fit' : null,
             apply: (v) => withGrid(card, grid.columns, v as int),
           ),
+        // The card's own Text scale, in place of its view's. Default
+        // writes nothing, so the card follows its view. A Picture card
+        // has no words to size.
+        if (type != 'picture') ...[
+          SettingRow(
+            id: 'text_scale',
+            kind: 'select',
+            title: l.settingSendspinFullscreenTextScaleTitle,
+            value: ownScalePercent(card['text_scale']) == null ? '' : 'own',
+            options: [
+              ('', l.nativeDashboardsThemeDefault),
+              ('own', l.calendarColorCustom),
+            ],
+            // Its own starts at the one it had, so nothing moves until it
+            // is changed.
+            apply: (v) => set(
+              'text_scale',
+              v == 'own'
+                  ? ownScalePercent(card['text_scale']) ?? textScale
+                  : null,
+            ),
+          ),
+          if (ownScalePercent(card['text_scale']) case final own?)
+            SettingRow(
+              id: 'text_scale_value',
+              kind: 'step',
+              title: l.screensaverOverlayScale,
+              value: own,
+              shown: '$own %',
+              min: ownScaleLeast,
+              max: ownScaleMost,
+              step: 5,
+              parent: 'text_scale',
+              apply: (v) => set('text_scale', v),
+            ),
+        ],
       ]),
   ];
 }
@@ -3013,7 +3171,7 @@ SettingRow _visibility(BuildContext context, Map<String, Object?> part) =>
     SettingRow(
       id: 'visibility',
       kind: 'visibility',
-      title: l10n(context).screensaverOverlayVisibility,
+      title: l10n(context).nativeDashboardsVisibility,
       value: [
         if (part['visibility'] case final List list)
           for (final c in list)
@@ -3055,7 +3213,7 @@ List<SettingGroup> sectionSettings(
         title: l.nativeDashboardsSectionWidthHint,
       ),
     ]),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, section),
     ]),
   ];
@@ -3193,7 +3351,7 @@ List<SettingGroup> viewSettings(
         part: (background) => set('background', background),
       ),
     ),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, raw),
     ]),
   ];
@@ -3282,6 +3440,21 @@ List<SettingRow> backgroundRows(
   ];
 }
 
+/// The skins a dashboard can wear, by the Skin setting's value with their
+/// names: the built-in ones, then the ones plugins bring.
+List<(String, String)> dashboardSkinChoices(BuildContext context) => [
+  for (final id in defs.nativeDashboardsTheme.options ?? const <String>[])
+    (
+      id,
+      defs.nativeDashboardsTheme.localizedOption(
+        context,
+        id,
+        defs.nativeDashboardsTheme.optionLabels?[id] ?? id,
+      ),
+    ),
+  for (final e in dashboardSkins.names.entries) (e.key, e.value),
+];
+
 /// The settings of the whole dashboard [d], as the Dashboard settings
 /// panel groups them: the order of its views, and the view it goes back to
 /// when no one uses it with how long it waits. Each row changes the
@@ -3290,6 +3463,15 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
   final l = l10n(context);
   final views = d.views;
   final back = d.idleReturn;
+  // The skin of Settings first, then every skin, then the dashboard's own
+  // when the kiosk lacks it.
+  final known = dashboardSkinChoices(context);
+  final skins = [
+    ('', l.nativeDashboardsSkinSameAsSettings),
+    ...known,
+    if (d.skin case final own? when !known.any((o) => o.$1 == own))
+      (own, isPluginDashboardSkin(own) ? l.voiceSkinUnavailablePlugin : own),
+  ];
   return [
     // The order of the view tabs, dragged in a list.
     if (views.length > 1)
@@ -3374,6 +3556,23 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         title: l.nativeDashboardsShowCloseButtonHint,
       ),
     ]),
+    // What a card with no name of its own calls its entity: Home
+    // Assistant's full name, which has the device's name in front, or
+    // with the switch on the entity's own.
+    SettingGroup('entity_names', l.nativeDashboardsEntityNames, [
+      SettingRow(
+        id: 'short_names',
+        kind: 'switch',
+        title: l.nativeDashboardsShortNames,
+        value: d.shortNames,
+        applyDoc: (doc, v) => withShortNames(doc, on: v == true),
+      ),
+      SettingRow(
+        id: 'short_names_note',
+        kind: 'note',
+        title: l.nativeDashboardsShortNamesHint,
+      ),
+    ]),
     // Where the dashboard's popups open, but for a Popup card with a
     // position of its own. The group is there with no Popup card too,
     // since a plugin card can bring a popup of its own.
@@ -3388,6 +3587,23 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
           ('center', l.nativeDashboardsAlignCenter),
         ],
         applyDoc: (doc, v) => withPopupPosition(doc, centered: v == 'center'),
+      ),
+    ]),
+    // The dashboard's own skin, in place of the one of Settings > Native
+    // Dashboards. A skin the dashboard names and the kiosk lacks, such as
+    // a plugin's whose plugin is gone, stays in the list so it shows what
+    // the dashboard holds.
+    SettingGroup('skin', l.nativeDashboardsSkin, [
+      SettingRow(
+        id: 'skin',
+        kind: 'select',
+        title: l.nativeDashboardsSkin,
+        value: d.skin ?? '',
+        options: skins,
+        // Only a skin of the list is written.
+        applyDoc: (doc, v) => skins.any((o) => o.$1 == v)
+            ? withSkin(doc, v is String && v.isNotEmpty ? v : null)
+            : doc,
       ),
     ]),
     // The dashboard's own background, over the one of Settings > Native
@@ -3561,84 +3777,9 @@ List<SettingGroup> dockSettings(
         title: l.nativeDashboardsDockOrderHint,
       ),
     ]),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, dock),
     ]),
-  ];
-}
-
-/// The Calendar card's layout, and which of its calendars is the family's
-/// (`shared: true` on that row), shown as a bar in Agenda and a banner in
-/// Now and next.
-List<SettingRow> calendarRows(
-  UiStrings l,
-  Map<String, Object?> card,
-  Map<String, Object?> Function(String, Object?) set,
-  List<(String, String)> entityNames,
-) {
-  final rows = [
-    for (final row in (card['entities'] as List? ?? const []))
-      if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
-  ];
-  final names = {for (final (id, name) in entityNames) id: name};
-  return [
-    SettingRow(
-      id: 'layout',
-      kind: 'choice',
-      title: l.nativeDashboardsLayout,
-      value: switch (card['layout']) {
-        'agenda' => 'agenda',
-        'now_next' => 'now_next',
-        _ => 'auto',
-      },
-      options: [
-        ('auto', l.nativeDashboardsAuto),
-        ('agenda', l.nativeDashboardsCalendarAgenda),
-        ('now_next', l.nativeDashboardsCalendarNowNext),
-      ],
-      apply: (v) => set('layout', v == 'auto' ? null : v),
-    ),
-    SettingRow(
-      id: 'show_drive_time',
-      kind: 'switch',
-      title: l.nativeDashboardsCalendarDriveTime,
-      value: card['show_drive_time'] != false,
-      apply: (v) => set('show_drive_time', v == true ? null : false),
-    ),
-    SettingRow(
-      id: 'leave_buffer',
-      kind: 'step',
-      title: l.nativeDashboardsCalendarLeaveBuffer,
-      value: card['leave_buffer'] is int ? card['leave_buffer'] : 5,
-      min: 0,
-      max: 60,
-      step: 5,
-      apply: (v) => set('leave_buffer', v == 5 ? null : v),
-    ),
-    if (rows.isNotEmpty)
-      SettingRow(
-        id: 'shared',
-        kind: 'choice',
-        title: l.nativeDashboardsCalendarShared,
-        value:
-            '${rows.where((r) => r['shared'] == true).firstOrNull?['entity'] ?? 'none'}',
-        options: [
-          ('none', l.calendarEditPersonNone),
-          for (final r in rows)
-            (
-              '${r['entity']}',
-              '${r['name'] ?? names[r['entity']] ?? r['entity']}',
-            ),
-        ],
-        apply: (v) => set('entities', [
-          for (final r in rows)
-            {
-              for (final e in r.entries)
-                if (e.key != 'shared') e.key: e.value,
-              if (r['entity'] == v) 'shared': true,
-            },
-        ]),
-      ),
   ];
 }
 
@@ -3750,6 +3891,7 @@ List<SettingRow> actionRows(
                 'press' => l.nativeDashboardsActionPress,
                 'more-info' => l.nativeDashboardsMoreInfo,
                 'popup' => l.nativeDashboardsPopup,
+                'calendar' => l.gestureOpenCalendar,
                 _ => l.fleetNothing,
               }),
         ),
@@ -4127,8 +4269,83 @@ List<SettingGroup> badgeSettings(
         ),
       ]),
     ),
-    SettingGroup('visibility', l.screensaverOverlayVisibility, [
+    SettingGroup('visibility', l.nativeDashboardsVisibility, [
       ...wrap([_visibility(context, badge)]),
     ]),
+  ];
+}
+
+/// The Home Assistant calendar card's layout, and which of its calendars is the family's
+/// (`shared: true` on that row), shown as a bar in Agenda and a banner in
+/// Now and next.
+List<SettingRow> calendarRows(
+  UiStrings l,
+  Map<String, Object?> card,
+  Map<String, Object?> Function(String, Object?) set,
+  List<(String, String)> entityNames,
+) {
+  final rows = [
+    for (final row in (card['entities'] as List? ?? const []))
+      if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
+  ];
+  final names = {for (final (id, name) in entityNames) id: name};
+  return [
+    SettingRow(
+      id: 'layout',
+      kind: 'choice',
+      title: l.nativeDashboardsLayout,
+      value: switch (card['layout']) {
+        'agenda' => 'agenda',
+        'now_next' => 'now_next',
+        _ => 'auto',
+      },
+      options: [
+        ('auto', l.nativeDashboardsAuto),
+        ('agenda', l.nativeDashboardsCalendarAgenda),
+        ('now_next', l.nativeDashboardsCalendarNowNext),
+      ],
+      apply: (v) => set('layout', v == 'auto' ? null : v),
+    ),
+    SettingRow(
+      id: 'show_drive_time',
+      kind: 'switch',
+      title: l.nativeDashboardsCalendarDriveTime,
+      value: card['show_drive_time'] != false,
+      apply: (v) => set('show_drive_time', v == true ? null : false),
+    ),
+    SettingRow(
+      id: 'leave_buffer',
+      kind: 'step',
+      title: l.nativeDashboardsCalendarLeaveBuffer,
+      value: card['leave_buffer'] is int ? card['leave_buffer'] : 5,
+      min: 0,
+      max: 60,
+      step: 5,
+      apply: (v) => set('leave_buffer', v == 5 ? null : v),
+    ),
+    if (rows.isNotEmpty)
+      SettingRow(
+        id: 'shared',
+        kind: 'choice',
+        title: l.nativeDashboardsCalendarShared,
+        value:
+            '${rows.where((r) => r['shared'] == true).firstOrNull?['entity'] ?? 'none'}',
+        options: [
+          ('none', l.calendarEditPersonNone),
+          for (final r in rows)
+            (
+              '${r['entity']}',
+              '${r['name'] ?? names[r['entity']] ?? r['entity']}',
+            ),
+        ],
+        apply: (v) => set('entities', [
+          for (final r in rows)
+            {
+              for (final e in r.entries)
+                if (e.key != 'shared') e.key: e.value,
+              if (r['entity'] == v) 'shared': true,
+            },
+        ]),
+      ),
   ];
 }

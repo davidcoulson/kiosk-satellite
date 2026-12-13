@@ -289,7 +289,7 @@ void main() {
   group('the Music player, Calendar, Shopping list and Weather cards', () {
     const types = [
       'media-control',
-      'calendar',
+      'ha-calendar',
       'todo-list',
       'weather-forecast',
     ];
@@ -300,12 +300,12 @@ void main() {
         expect(nativeCardTypes, contains(type));
       }
       expect(cardEntityDomains('media-control'), ['media_player']);
-      expect(cardEntityDomains('calendar'), ['calendar']);
+      expect(cardEntityDomains('ha-calendar'), ['calendar']);
       expect(cardEntityDomains('todo-list'), ['todo']);
       expect(cardEntityDomains('weather-forecast'), ['weather']);
       // A Calendar takes a list of calendars, the others one entity.
-      expect(cardNeedsEntity('calendar'), isFalse);
-      expect(newCard('calendar'), {'type': 'calendar', 'entities': []});
+      expect(cardNeedsEntity('ha-calendar'), isFalse);
+      expect(newCard('ha-calendar'), {'type': 'ha-calendar', 'entities': []});
       for (final type in ['media-control', 'todo-list', 'weather-forecast']) {
         expect(cardNeedsEntity(type), isTrue);
         expect(newCard(type), {'type': type});
@@ -316,7 +316,7 @@ void main() {
       DashboardCard card(Map<String, Object?> c) =>
           DashboardCard.fromJson(c, 'x');
       expect(card({'type': 'media-control'}).grid, (columns: 12, rows: 3));
-      expect(card({'type': 'calendar'}).grid, (columns: 6, rows: 4));
+      expect(card({'type': 'ha-calendar'}).grid, (columns: 6, rows: 4));
       expect(card({'type': 'todo-list'}).grid, (columns: 6, rows: 4));
       expect(card({'type': 'weather-forecast'}).grid, (columns: 6, rows: 2));
       expect(card({'type': 'weather-forecast'}).autoHeight, isFalse);
@@ -327,7 +327,7 @@ void main() {
       );
       expect(
         card({
-          'type': 'calendar',
+          'type': 'ha-calendar',
           'entities': [
             'calendar.family',
             {'entity': 'calendar.work', 'color': 'red'},
@@ -337,7 +337,7 @@ void main() {
         {'calendar.family', 'calendar.work', 'sun.sun'},
       );
       // A Calendar and a Shopping list are touched row by row.
-      expect(defaultTapKind('calendar', null), isNull);
+      expect(defaultTapKind('ha-calendar', null), isNull);
       expect(defaultTapKind('todo-list', 'todo.shopping'), isNull);
       expect(defaultTapKind('weather-forecast', 'weather.home'), 'more-info');
     });
@@ -356,7 +356,7 @@ void main() {
               'cards': [
                 {'type': 'media-control', 'entity': 'media_player.kitchen'},
                 {
-                  'type': 'calendar',
+                  'type': 'ha-calendar',
                   'entities': [
                     'calendar.family',
                     {'entity': 'calendar.bins', 'color': 'green'},

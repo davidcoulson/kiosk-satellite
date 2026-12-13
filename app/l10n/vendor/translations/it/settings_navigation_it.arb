@@ -364,6 +364,12 @@
   "nativeDashboardsMiniMediaPlayer": "Mini lettore multimediale",
   "nativeDashboardsMiniMediaPlayerHint": "Ciò che riproduce questo kiosk, con i suoi controlli",
   "nativeDashboardsTimersHint": "I timer di questo kiosk, con avvio rapido",
+  "nativeDashboardsCalendarHint": "I prossimi eventi dei tuoi calendari",
+  "nativeDashboardsCalendarAgenda": "Elenco",
+  "nativeDashboardsCalendarWeekStrip": "Striscia settimanale",
+  "nativeDashboardsCalendarDays": "Giorni da mostrare",
+  "nativeDashboardsCalendarEvents": "Eventi da mostrare",
+  "nativeDashboardsCalendarTimeLeft": "ancora {duration}",
   "nativeDashboardsQuickTimers": "Timer rapidi",
   "nativeDashboardsTimerInput": "Inserimento timer",
   "nativeDashboardsTimerKeypad": "Tastierino numerico",
@@ -555,5 +561,10 @@
   "nativeDashboardsGrid": "Griglia",
   "nativeDashboardsGridHint": "Schede in righe di colonne uguali, riunite in un'unica scheda.",
   "nativeDashboardsBadgeEntity": "L'entità del badge",
-  "nativeDashboardsGridSquare": "Celle quadrate"
+  "nativeDashboardsGridSquare": "Celle quadrate",
+  "nativeDashboardsEntityNames": "Nomi delle entità",
+  "nativeDashboardsShortNames": "Nomi brevi delle entità",
+  "nativeDashboardsShortNamesHint": "Il nome proprio di ogni entità senza quello del dispositivo, come Potenza al posto di Congelatore Potenza. Una scheda con un nome proprio lo mantiene.",
+  "nativeDashboardsSkinSameAsSettings": "Come nelle impostazioni",
+  "nativeDashboardsVisibility": "Visibilità"
 }

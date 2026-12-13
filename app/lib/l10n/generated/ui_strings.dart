@@ -6057,6 +6057,30 @@ abstract class UiStrings {
   /// **'Size of the tiles in the library. Compact fits more in a row.'**
   String get settingLibraryGridDensityDescription;
 
+  /// Setting label: the order in which the tracks of a Music Assistant playlist are listed and played.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist track order'**
+  String get settingLibraryPlaylistOrderTitle;
+
+  /// Setting description.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of the tracks in Music Assistant playlists, in the list and when played.'**
+  String get settingLibraryPlaylistOrderDescription;
+
+  /// Playlist track order option: the order the playlist was saved in, oldest added track first. The default.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist order'**
+  String get libraryPlaylistOrderPlaylist;
+
+  /// Playlist track order option: the track added to the playlist last comes first.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get libraryPlaylistOrderNewest;
+
   /// Setting label: show the picker in the library that switches between Music Assistant, Home Assistant and Sonos.
   ///
   /// In en, this message translates to:
@@ -22661,6 +22685,78 @@ abstract class UiStrings {
   /// **'What this kiosk plays, with its controls'**
   String get nativeDashboardsMiniMediaPlayerHint;
 
+  /// What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.
+  ///
+  /// In en, this message translates to:
+  /// **'This kiosk\'s timers, with quick ones to start'**
+  String get nativeDashboardsTimersHint;
+
+  /// What the Calendar card shows, under its name in the Add card picker: the next events of the calendars set under Settings > Calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming events from your calendars'**
+  String get nativeDashboardsCalendarHint;
+
+  /// Option of the Calendar card's Layout setting: the coming days down the card, each with its date beside its events.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get nativeDashboardsCalendarAgenda;
+
+  /// Option of the Calendar card's Layout setting: a row of the next seven days, each with a dot for every calendar that has an event that day, over today's events.
+  ///
+  /// In en, this message translates to:
+  /// **'Week strip'**
+  String get nativeDashboardsCalendarWeekStrip;
+
+  /// Calendar card setting: how many days the Agenda layout lists, today counting as one. A number from 1 to 7.
+  ///
+  /// In en, this message translates to:
+  /// **'Days to show'**
+  String get nativeDashboardsCalendarDays;
+
+  /// Calendar card setting: the most events the card lists. The rest are counted in a line such as +3 more.
+  ///
+  /// In en, this message translates to:
+  /// **'Events to show'**
+  String get nativeDashboardsCalendarEvents;
+
+  /// On the Calendar card, how much of the event that is on now is left. {duration} reads like 50 min or 2 h 10 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} left'**
+  String nativeDashboardsCalendarTimeLeft(String duration);
+
+  /// Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick timers'**
+  String get nativeDashboardsQuickTimers;
+
+  /// Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer input'**
+  String get nativeDashboardsTimerInput;
+
+  /// Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get nativeDashboardsTimerKeypad;
+
+  /// A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String nativeDashboardsTimerMinutes(String count);
+
+  /// A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String nativeDashboardsTimerHours(String count);
+
   /// Setting of the Mini media player card: shows a button that opens the Music Library.
   ///
   /// In en, this message translates to:
@@ -23285,17 +23381,23 @@ abstract class UiStrings {
   /// **'A Home Assistant media player, with its controls'**
   String get nativeDashboardsMusicPlayerHint;
 
-  /// What the Calendar card shows, under its name in the Add card picker.
-  ///
-  /// In en, this message translates to:
-  /// **'The next events of one or more calendars'**
-  String get nativeDashboardsCalendarHint;
-
   /// The name of the Shopping list card, which shows a Home Assistant to-do list, in the Add card picker and its settings.
   ///
   /// In en, this message translates to:
   /// **'Shopping list'**
   String get nativeDashboardsShoppingList;
+
+  /// Name of the card in the Add card picker that lists the events of Home Assistant calendar entities, with drive times.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Assistant calendar'**
+  String get nativeDashboardsHaCalendar;
+
+  /// What the Home Assistant calendar card shows, under its name in the Add card picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The next events of one or more calendars'**
+  String get nativeDashboardsHaCalendarHint;
 
   /// What the Shopping list card shows, under its name in the Add card picker.
   ///
@@ -23332,12 +23434,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Hourly'**
   String get nativeDashboardsForecastHourly;
-
-  /// A Calendar card layout: the date, then one list of every calendar's events by day, with a colored dot for each calendar an event is on.
-  ///
-  /// In en, this message translates to:
-  /// **'Agenda'**
-  String get nativeDashboardsCalendarAgenda;
 
   /// A Calendar card layout: the date and time, the family calendar's next event, then each person's event now and next today, and the next few days.
   ///
@@ -23531,42 +23627,6 @@ abstract class UiStrings {
   /// **'Each of the card\'s entities'**
   String get nativeDashboardsEachEntity;
 
-  /// What the Timers card shows, under its name in the Add card picker: the kiosk's timers with buttons that start a timer of a set length.
-  ///
-  /// In en, this message translates to:
-  /// **'This kiosk\'s timers, with quick ones to start'**
-  String get nativeDashboardsTimersHint;
-
-  /// Timers card setting: the lengths offered as buttons under the timers, each starting a timer of that length with one tap.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick timers'**
-  String get nativeDashboardsQuickTimers;
-
-  /// Timers card setting: how a new timer's length is set on the card after tapping its plus, with buttons that add time or with a number keypad. Options are Buttons and Keypad.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer input'**
-  String get nativeDashboardsTimerInput;
-
-  /// Option of the Timers card's Timer input setting: a new timer's length is typed on a number keypad on the card, as on a microwave.
-  ///
-  /// In en, this message translates to:
-  /// **'Keypad'**
-  String get nativeDashboardsTimerKeypad;
-
-  /// A timer length in minutes, short, on a Timers card's quick timer button such as 5 min, and in its Quick timers setting.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min'**
-  String nativeDashboardsTimerMinutes(String count);
-
-  /// A timer length in whole hours, short, on a Timers card's quick timer button such as 1 h, and in its Quick timers setting.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} h'**
-  String nativeDashboardsTimerHours(String count);
-
   /// Editor button, item in the edit bar view menu on narrow screens and the title of the panel it opens: the settings of the whole dashboard, next to View settings for one view.
   ///
   /// In en, this message translates to:
@@ -23614,6 +23674,36 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'The X of a dashboard opened over another page. Without it, the back button closes the dashboard.'**
   String get nativeDashboardsShowCloseButtonHint;
+
+  /// Group of Dashboard settings for what a card calls its entity when the card has no name of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Entity names'**
+  String get nativeDashboardsEntityNames;
+
+  /// Dashboard settings switch: cards with no name of their own show the entity's own name, without the name of the device it belongs to. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Short entity names'**
+  String get nativeDashboardsShortNames;
+
+  /// Hint under the Short entity names switch in Dashboard settings. Power and Freezer Power are example names: a sensor called Power on a device called Freezer, which Home Assistant names Freezer Power. Translate both.
+  ///
+  /// In en, this message translates to:
+  /// **'Each entity\'s own name without its device\'s, such as Power in place of Freezer Power. A card with a name of its own keeps it.'**
+  String get nativeDashboardsShortNamesHint;
+
+  /// First choice of the Skin list in a native dashboard's Dashboard settings: the dashboard has no skin of its own and wears the one picked under Settings > Native Dashboards. Settings is the app's Settings screen. The other choices are the skins: Default, Glass, Notebook, Wood and the ones plugins bring.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as Settings'**
+  String get nativeDashboardsSkinSameAsSettings;
+
+  /// Title of the group in the settings of a card, section, view, dock or badge that holds the conditions under which it is shown, as in visible or hidden. Not visibility as in weather.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get nativeDashboardsVisibility;
 
   /// Row in the Popup group of Dashboard settings and in a Popup card's settings: where on the screen popups open. Its choices are Bottom and Center.
   ///
@@ -26606,6 +26696,72 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Touch, buttons, motion, sensors and gestures from anyone else no longer dismiss the screensaver. Kiosk Satellite and Home Assistant still can.'**
   String get settingScreensaverFaceLockDescription;
+
+  /// Setting label, a switch: the kiosk checks for faces in a dark room without waiting for something to move.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for faces in the dark'**
+  String get settingScreensaverFaceDarkLooksTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for faces every second while the room is dark, even when nothing moves.'**
+  String get settingScreensaverFaceDarkLooksDescription;
+
+  /// Setting label, a switch: a light that helps Face Recognition with a dark face.
+  ///
+  /// In en, this message translates to:
+  /// **'Face light'**
+  String get settingScreensaverFaceLightTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a light when a face looking at the kiosk is too dark to recognize.'**
+  String get settingScreensaverFaceLightDescription;
+
+  /// Setting label. Which light the face light turns on: the screen light or the flashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingScreensaverFaceLightSourceTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen light shows over the screensaver. The flashlight is the camera flash.'**
+  String get settingScreensaverFaceLightSourceDescription;
+
+  /// Option of the Light setting: the screen itself used as a soft light.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen light'**
+  String get screensaverFaceLightScreen;
+
+  /// Setting label.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen light brightness'**
+  String get settingScreensaverFaceLightBrightnessTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'The brightest the screen light gets.'**
+  String get settingScreensaverFaceLightBrightnessDescription;
+
+  /// Setting label. How long the screen light takes to come on.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen light fade-in'**
+  String get settingScreensaverFaceLightFadeTitle;
+
+  /// Setting help.
+  ///
+  /// In en, this message translates to:
+  /// **'How long the screen light takes to reach its brightness.'**
+  String get settingScreensaverFaceLightFadeDescription;
 
   /// Setting label.
   ///
@@ -30804,6 +30960,18 @@ abstract class UiStrings {
   /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
   ///
   /// In en, this message translates to:
+  /// **'Announcement volume'**
+  String get settingVoiceTtsOutputVolumeTitle;
+
+  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Sonos and Music Assistant speakers play the sounds at this volume, then go back to their own. Set to 0 to keep the speaker volume.'**
+  String get settingVoiceTtsOutputVolumeDescription;
+
+  /// Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged.
+  ///
+  /// In en, this message translates to:
   /// **'Announcement'**
   String get voiceOptionAnnouncement;
 
@@ -31556,12 +31724,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Trimming'**
   String get voiceSectionTrimming;
-
-  /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
-  ///
-  /// In en, this message translates to:
-  /// **'Wake Word Verifier'**
-  String get voiceSectionWakeWordVerifier;
 
   /// A section heading of the Ground Control Voice Match page. It is a Voice Match feature name: keep it in English.
   ///
@@ -33158,90 +33320,6 @@ abstract class UiStrings {
   /// In en, this message translates to:
   /// **'Other voices, like a TV or other people, are cut out between the words of the person who said the wake word, and the command ends when they stop.'**
   String get settingVoiceMatchTrimmingDescription;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable Wake Word Verifier'**
-  String get settingVoiceMatchWakeWordVerifierTitle;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'The wake word is checked a moment after the kiosk wakes up. If something else woke it up, like a voice on TV or a phrase that sounds like the wake word, it stops listening without a sound. Needs the Wake Word Verifier on in Ground Control.'**
-  String get settingVoiceMatchWakeWordVerifierDescription;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Trust enrolled voices'**
-  String get settingVoiceMatchVerifierTrustEnrolledTitle;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'A wake word in the voice of someone enrolled always passes the check, however unclear it was. More wake words said over a loud TV are kept. A phrase that only sounds like the wake word passes too when someone enrolled says it.'**
-  String get settingVoiceMatchVerifierTrustEnrolledDescription;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Strictness'**
-  String get settingVoiceMatchVerifierStrictnessTitle;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'How close to the wake word a phrase has to sound. A stricter setting stops more phrases that only sound like the wake word and more real wake words said unclearly or over noise. Ground Control\'s setting follows the Strictness set in Ground Control.'**
-  String get settingVoiceMatchVerifierStrictnessDescription;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Ground Control\'s setting'**
-  String get voiceMatchOptionStrictnessGroundControl;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Lenient'**
-  String get voiceMatchOptionStrictnessLenient;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Fairly lenient'**
-  String get voiceMatchOptionStrictnessFairlyLenient;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Medium'**
-  String get voiceMatchOptionStrictnessMedium;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Fairly strict'**
-  String get voiceMatchOptionStrictnessFairlyStrict;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Strict'**
-  String get voiceMatchOptionStrictnessStrict;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Wait for wake word verification'**
-  String get settingVoiceMatchVerifierWaitTitle;
-
-  /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Verifier, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'The wake word is verified before the chime plays and the voice session shows on the screen. This reduces false wake word positives but can add a small delay before the voice session starts.'**
-  String get settingVoiceMatchVerifierWaitDescription;
 
   /// Translate the visible label or help. Keep Recognition, Trimming, Isolation, Wake Word Aligner, Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged.
   ///

@@ -364,6 +364,12 @@
   "nativeDashboardsMiniMediaPlayer": "Mini lecteur multimédia",
   "nativeDashboardsMiniMediaPlayerHint": "Ce que lit ce kiosque, avec ses commandes",
   "nativeDashboardsTimersHint": "Les minuteurs de ce kiosque, avec des raccourcis pour en lancer un",
+  "nativeDashboardsCalendarHint": "Les prochains événements de vos calendriers",
+  "nativeDashboardsCalendarAgenda": "Agenda",
+  "nativeDashboardsCalendarWeekStrip": "Bandeau de la semaine",
+  "nativeDashboardsCalendarDays": "Jours à afficher",
+  "nativeDashboardsCalendarEvents": "Événements à afficher",
+  "nativeDashboardsCalendarTimeLeft": "Encore {duration}",
   "nativeDashboardsQuickTimers": "Minuteurs rapides",
   "nativeDashboardsTimerInput": "Saisie du minuteur",
   "nativeDashboardsTimerKeypad": "Pavé numérique",
@@ -555,5 +561,10 @@
   "nativeDashboardsGrid": "Grille",
   "nativeDashboardsGridHint": "Des cartes en lignes de colonnes égales, réunies en une seule carte.",
   "nativeDashboardsBadgeEntity": "L'entité du badge",
-  "nativeDashboardsGridSquare": "Cellules carrées"
+  "nativeDashboardsGridSquare": "Cellules carrées",
+  "nativeDashboardsEntityNames": "Noms des entités",
+  "nativeDashboardsShortNames": "Noms d'entité courts",
+  "nativeDashboardsShortNamesHint": "Le nom propre de chaque entité sans celui de son appareil, comme Puissance au lieu de Congélateur Puissance. Une carte qui a son propre nom le garde.",
+  "nativeDashboardsSkinSameAsSettings": "Comme dans les paramètres",
+  "nativeDashboardsVisibility": "Visibilité"
 }

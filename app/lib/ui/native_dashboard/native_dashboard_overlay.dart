@@ -21,6 +21,7 @@ import 'dock_widgets.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
 import 'probe_banner.dart';
+import 'skins_worn.dart';
 import 'texture_view.dart';
 import 'top_strip.dart';
 
@@ -283,6 +284,27 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   (double, double)? _scales;
   bool _settling = false;
 
+  /// The skin the screen is drawn in: its dashboard's own, else the one of
+  /// Settings. Counted among the skins worn while the screen is up, so
+  /// what the skin keeps in memory stays for it and goes after it.
+  late String _skin = _skinNow;
+
+  String get _skinNow =>
+      (widget.editor?.dashboard ?? widget.dashboard).skin ??
+      widget.manager.themeId.value;
+
+  /// Follows a change of the skin of Settings or of the dashboard's own,
+  /// as it is picked in the editor too.
+  void _reskin() {
+    final next = _skinNow;
+    if (next == _skin) return;
+    skinsWorn
+      ..wear(next)
+      ..shed(_skin);
+    _skin = next;
+    if (mounted) setState(() {});
+  }
+
   /// The views to keep built with [current] on screen: the ones visited,
   /// and after the first frame the others in the dashboard's order, as
   /// many as the device's memory allows
@@ -318,6 +340,22 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   @override
   void didUpdateWidget(NativeDashboardScreen old) {
     super.didUpdateWidget(old);
+    if (old.manager != widget.manager) {
+      old.manager.themeId.removeListener(_reskin);
+      widget.manager.themeId.addListener(_reskin);
+    }
+    if (old.editor != widget.editor) {
+      old.editor?.removeListener(_reskin);
+      widget.editor?.addListener(_reskin);
+    }
+    // Another dashboard, or the same one saved with another skin.
+    final skin = _skinNow;
+    if (skin != _skin) {
+      skinsWorn
+        ..wear(skin)
+        ..shed(_skin);
+      _skin = skin;
+    }
     // Another dashboard: its own views, warmed again.
     if (old.dashboard.id != widget.dashboard.id) {
       widget.manager.forgetViews(old.dashboard.id);
@@ -331,6 +369,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   @override
   void dispose() {
     measuredCardHeights.removeListener(_measured);
+    widget.manager.themeId.removeListener(_reskin);
+    widget.editor?.removeListener(_reskin);
+    skinsWorn.shed(_skin);
     widget.manager.forgetViews(widget.dashboard.id);
     super.dispose();
   }
@@ -345,6 +386,9 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
   void initState() {
     super.initState();
     measuredCardHeights.addListener(_measured);
+    skinsWorn.wear(_skin);
+    widget.manager.themeId.addListener(_reskin);
+    widget.editor?.addListener(_reskin);
     // How long the open took to reach the screen, for the baseline.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final opened = widget.manager.openedAt;
@@ -371,10 +415,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
         widget.manager.textScale,
       ]),
       builder: (context, _) {
-        final theme = DashboardTheme.of(
-          context,
-          id: widget.manager.themeId.value,
-        );
+        final theme = DashboardTheme.of(context, id: _skin);
         // A theme can round its cards its own way (Home Assistant's
         // ha-card radius).
         final cardRadius = theme.cardRadius;
@@ -573,7 +614,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen> {
                                       // the cards as they were built.
                                       final made = (
                                         dashboard,
-                                        widget.manager.themeId.value,
+                                        _skin,
                                         dashboardSkins.version,
                                         Theme.of(context).brightness,
                                         cardRadius,

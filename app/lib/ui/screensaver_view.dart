@@ -245,11 +245,11 @@ class _ScreensaverOverlayState extends State<ScreensaverOverlay> {
                 ),
                 screensaver: child!,
                 player: playing
-                    ? (shared) => _Dismissable(
+                    ? (sharedSide) => _Dismissable(
                         container: container,
                         child: SendspinFullscreenView(
                           container: container,
-                          alongsideScreensaver: shared,
+                          sharedSide: sharedSide,
                         ),
                       )
                     : null,
@@ -637,7 +637,10 @@ class _ScreensaverPlayerLayout extends StatelessWidget {
   final bool split;
   final String photoFill;
   final Widget screensaver;
-  final Widget Function(bool shared)? player;
+
+  /// The player, told the side it takes beside the screensaver: `right`
+  /// or `bottom`, null when it fills the screen.
+  final Widget Function(String? sharedSide)? player;
 
   /// [clip] is off for a pane that is the whole screen: the engine floors
   /// the clip to whole logical pixels when it applies it to a WebView's
@@ -737,7 +740,18 @@ class _ScreensaverPlayerLayout extends StatelessWidget {
               clip: shared,
             ),
           if (player != null)
-            _pane(context, playerRect, 'now-playing-pane', player!(shared)),
+            _pane(
+              context,
+              playerRect,
+              'now-playing-pane',
+              player!(
+                !shared
+                    ? null
+                    : landscape
+                    ? 'right'
+                    : 'bottom',
+              ),
+            ),
         ],
       );
     },

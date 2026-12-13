@@ -364,6 +364,12 @@
   "nativeDashboardsMiniMediaPlayer": "Мини-медиаплеер",
   "nativeDashboardsMiniMediaPlayerHint": "Что воспроизводит этот киоск, с управлением",
   "nativeDashboardsTimersHint": "Таймеры этого киоска, с быстрым запуском",
+  "nativeDashboardsCalendarHint": "Ближайшие события из ваших календарей",
+  "nativeDashboardsCalendarAgenda": "Список событий",
+  "nativeDashboardsCalendarWeekStrip": "Лента недели",
+  "nativeDashboardsCalendarDays": "Дней для показа",
+  "nativeDashboardsCalendarEvents": "Событий для показа",
+  "nativeDashboardsCalendarTimeLeft": "ещё {duration}",
   "nativeDashboardsQuickTimers": "Быстрые таймеры",
   "nativeDashboardsTimerInput": "Ввод таймера",
   "nativeDashboardsTimerKeypad": "Цифровая клавиатура",
@@ -555,5 +561,10 @@
   "nativeDashboardsGrid": "Сетка",
   "nativeDashboardsGridHint": "Карточки в строках из равных столбцов, собранные в одну карточку.",
   "nativeDashboardsBadgeEntity": "Сущность значка",
-  "nativeDashboardsGridSquare": "Квадратные ячейки"
+  "nativeDashboardsGridSquare": "Квадратные ячейки",
+  "nativeDashboardsEntityNames": "Названия сущностей",
+  "nativeDashboardsShortNames": "Короткие названия сущностей",
+  "nativeDashboardsShortNamesHint": "Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его.",
+  "nativeDashboardsSkinSameAsSettings": "Как в настройках",
+  "nativeDashboardsVisibility": "Видимость"
 }

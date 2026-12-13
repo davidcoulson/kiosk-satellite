@@ -3413,6 +3413,19 @@ class UiStringsRu extends UiStrings {
       'Размер плиток в библиотеке. Компактная вмещает больше в ряд.';
 
   @override
+  String get settingLibraryPlaylistOrderTitle => 'Порядок треков в плейлистах';
+
+  @override
+  String get settingLibraryPlaylistOrderDescription =>
+      'Порядок треков в плейлистах Music Assistant, в списке и при воспроизведении.';
+
+  @override
+  String get libraryPlaylistOrderPlaylist => 'Порядок плейлиста';
+
+  @override
+  String get libraryPlaylistOrderNewest => 'Сначала новые';
+
+  @override
   String get settingLibrarySourcePickerTitle => 'Показывать выбор источника';
 
   @override
@@ -12957,6 +12970,50 @@ class UiStringsRu extends UiStrings {
       'Что воспроизводит этот киоск, с управлением';
 
   @override
+  String get nativeDashboardsTimersHint =>
+      'Таймеры этого киоска, с быстрым запуском';
+
+  @override
+  String get nativeDashboardsCalendarHint =>
+      'Ближайшие события из ваших календарей';
+
+  @override
+  String get nativeDashboardsCalendarAgenda => 'Список событий';
+
+  @override
+  String get nativeDashboardsCalendarWeekStrip => 'Лента недели';
+
+  @override
+  String get nativeDashboardsCalendarDays => 'Дней для показа';
+
+  @override
+  String get nativeDashboardsCalendarEvents => 'Событий для показа';
+
+  @override
+  String nativeDashboardsCalendarTimeLeft(String duration) {
+    return 'ещё $duration';
+  }
+
+  @override
+  String get nativeDashboardsQuickTimers => 'Быстрые таймеры';
+
+  @override
+  String get nativeDashboardsTimerInput => 'Ввод таймера';
+
+  @override
+  String get nativeDashboardsTimerKeypad => 'Цифровая клавиатура';
+
+  @override
+  String nativeDashboardsTimerMinutes(String count) {
+    return '$count мин';
+  }
+
+  @override
+  String nativeDashboardsTimerHours(String count) {
+    return '$count ч';
+  }
+
+  @override
   String get nativeDashboardsLibraryButton => 'Кнопка музыкальной библиотеки';
 
   @override
@@ -13322,11 +13379,14 @@ class UiStringsRu extends UiStrings {
       'A Home Assistant media player, with its controls';
 
   @override
-  String get nativeDashboardsCalendarHint =>
-      'The next events of one or more calendars';
+  String get nativeDashboardsShoppingList => 'Shopping list';
 
   @override
-  String get nativeDashboardsShoppingList => 'Shopping list';
+  String get nativeDashboardsHaCalendar => 'Home Assistant calendar';
+
+  @override
+  String get nativeDashboardsHaCalendarHint =>
+      'The next events of one or more calendars';
 
   @override
   String get nativeDashboardsShoppingListHint =>
@@ -13346,9 +13406,6 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get nativeDashboardsForecastHourly => 'Hourly';
-
-  @override
-  String get nativeDashboardsCalendarAgenda => 'Agenda';
 
   @override
   String get nativeDashboardsCalendarNowNext => 'Now and next';
@@ -13460,29 +13517,6 @@ class UiStringsRu extends UiStrings {
   String get nativeDashboardsEachEntity => 'Каждая сущность карточки';
 
   @override
-  String get nativeDashboardsTimersHint =>
-      'Таймеры этого киоска, с быстрым запуском';
-
-  @override
-  String get nativeDashboardsQuickTimers => 'Быстрые таймеры';
-
-  @override
-  String get nativeDashboardsTimerInput => 'Ввод таймера';
-
-  @override
-  String get nativeDashboardsTimerKeypad => 'Цифровая клавиатура';
-
-  @override
-  String nativeDashboardsTimerMinutes(String count) {
-    return '$count мин';
-  }
-
-  @override
-  String nativeDashboardsTimerHours(String count) {
-    return '$count ч';
-  }
-
-  @override
   String get nativeDashboardsDashboardSettings => 'Настройки панели';
 
   @override
@@ -13507,6 +13541,22 @@ class UiStringsRu extends UiStrings {
   @override
   String get nativeDashboardsShowCloseButtonHint =>
       'Крестик панели, открытой поверх другой страницы. Без него панель закрывается кнопкой «Назад».';
+
+  @override
+  String get nativeDashboardsEntityNames => 'Названия сущностей';
+
+  @override
+  String get nativeDashboardsShortNames => 'Короткие названия сущностей';
+
+  @override
+  String get nativeDashboardsShortNamesHint =>
+      'Собственное название каждой сущности без названия её устройства, например «Мощность» вместо «Морозильник Мощность». Карточка со своим названием сохраняет его.';
+
+  @override
+  String get nativeDashboardsSkinSameAsSettings => 'Как в настройках';
+
+  @override
+  String get nativeDashboardsVisibility => 'Видимость';
 
   @override
   String get nativeDashboardsPopupPosition => 'Расположение';
@@ -15293,6 +15343,46 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingScreensaverFaceLockDescription =>
       'Касания, кнопки, движение, датчики и жесты других людей больше не закрывают заставку. Kiosk Satellite и Home Assistant по-прежнему могут.';
+
+  @override
+  String get settingScreensaverFaceDarkLooksTitle => 'Искать лица в темноте';
+
+  @override
+  String get settingScreensaverFaceDarkLooksDescription =>
+      'Искать лица каждую секунду, пока в комнате темно, даже если ничего не движется.';
+
+  @override
+  String get settingScreensaverFaceLightTitle => 'Подсветка лица';
+
+  @override
+  String get settingScreensaverFaceLightDescription =>
+      'Включать свет, когда лицо, смотрящее на киоск, слишком темное для распознавания.';
+
+  @override
+  String get settingScreensaverFaceLightSourceTitle => 'Свет';
+
+  @override
+  String get settingScreensaverFaceLightSourceDescription =>
+      'Свет экрана показывается поверх заставки. Фонарик использует вспышку камеры.';
+
+  @override
+  String get screensaverFaceLightScreen => 'Свет экрана';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessTitle =>
+      'Яркость света экрана';
+
+  @override
+  String get settingScreensaverFaceLightBrightnessDescription =>
+      'Наибольшая яркость, которой достигает свет экрана.';
+
+  @override
+  String get settingScreensaverFaceLightFadeTitle =>
+      'Плавное включение света экрана';
+
+  @override
+  String get settingScreensaverFaceLightFadeDescription =>
+      'За какое время свет экрана набирает свою яркость.';
 
   @override
   String get settingFacePreviewTitle => 'Показывать превью камеры';
@@ -17722,6 +17812,13 @@ class UiStringsRu extends UiStrings {
       '«Объявление» позволяет колонке приостановить музыку и продолжить её. «Обычное воспроизведение» затем снова запускает музыку, для колонок, игнорирующих объявления.';
 
   @override
+  String get settingVoiceTtsOutputVolumeTitle => 'Громкость объявлений';
+
+  @override
+  String get settingVoiceTtsOutputVolumeDescription =>
+      'Колонки Sonos и Music Assistant проигрывают звуки с этой громкостью, а затем возвращаются к своей. Установите 0, чтобы оставить громкость колонки.';
+
+  @override
   String get voiceOptionAnnouncement => 'Объявление';
 
   @override
@@ -18142,9 +18239,6 @@ class UiStringsRu extends UiStrings {
 
   @override
   String get voiceSectionTrimming => 'Trimming';
-
-  @override
-  String get voiceSectionWakeWordVerifier => 'Wake Word Verifier';
 
   @override
   String get voiceSectionWakeWordAligner => 'Wake Word Aligner';
@@ -19067,56 +19161,6 @@ class UiStringsRu extends UiStrings {
   @override
   String get settingVoiceMatchTrimmingDescription =>
       'Другие голоса, например телевизор или другие люди, вырезаются между словами того, кто сказал слово активации, и команда заканчивается, когда он замолкает.';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierTitle =>
-      'Включить Wake Word Verifier';
-
-  @override
-  String get settingVoiceMatchWakeWordVerifierDescription =>
-      'Слово пробуждения проверяется сразу после того, как киоск просыпается. Если его разбудило что-то другое, например голос из телевизора или фраза, похожая на слово пробуждения, он перестаёт слушать без единого звука. Нужно включить Wake Word Verifier в Ground Control.';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledTitle =>
-      'Доверять записанным голосам';
-
-  @override
-  String get settingVoiceMatchVerifierTrustEnrolledDescription =>
-      'Слово пробуждения, сказанное голосом человека, чей голос записан, всегда проходит проверку, даже если оно прозвучало нечётко. Так сохраняется больше слов пробуждения, сказанных поверх громкого телевизора. Фраза, которая лишь похожа на слово пробуждения, тоже проходит проверку, если её говорит человек, чей голос записан.';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessTitle => 'Строгость';
-
-  @override
-  String get settingVoiceMatchVerifierStrictnessDescription =>
-      'Насколько фраза должна быть похожа на слово пробуждения. Более строгая настройка отсекает больше фраз, которые лишь похожи на слово пробуждения, и больше настоящих слов пробуждения, сказанных нечётко или в шуме. С вариантом Настройка Ground Control действует строгость, выбранная в Ground Control.';
-
-  @override
-  String get voiceMatchOptionStrictnessGroundControl =>
-      'Настройка Ground Control';
-
-  @override
-  String get voiceMatchOptionStrictnessLenient => 'Мягкая';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyLenient => 'Довольно мягкая';
-
-  @override
-  String get voiceMatchOptionStrictnessMedium => 'Средняя';
-
-  @override
-  String get voiceMatchOptionStrictnessFairlyStrict => 'Довольно строгая';
-
-  @override
-  String get voiceMatchOptionStrictnessStrict => 'Строгая';
-
-  @override
-  String get settingVoiceMatchVerifierWaitTitle =>
-      'Ждать проверки слова пробуждения';
-
-  @override
-  String get settingVoiceMatchVerifierWaitDescription =>
-      'Слово пробуждения проверяется до того, как прозвучит сигнал и голосовой сеанс появится на экране. Это уменьшает число ложных срабатываний слова пробуждения, но может добавить небольшую задержку перед началом голосового сеанса.';
 
   @override
   String get settingVoiceMatchWakeWordAlignerTitle =>

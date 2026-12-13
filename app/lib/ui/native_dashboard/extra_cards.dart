@@ -75,6 +75,11 @@ double glanceItemHeight(DashboardCard card, DashboardMetrics m) {
 /// battery are never muted: they wear their state's color off as well
 /// (see [wearsStateColor]). [ruled] is the color the card's color rules
 /// give the row, which shows whatever the state.
+///
+/// Either color can name one of the skin's, as [DashboardTheme.skinColor]
+/// reads them. `disabled` is the muted color a row's icon has while its
+/// entity is off, so a row a rule turns off looks like the off rows
+/// around it.
 Color rowIconColor(
   DashboardTheme t,
   Map<String, Object?> card,
@@ -82,9 +87,11 @@ Color rowIconColor(
   EntityState? s, {
   String? ruled,
 }) {
-  final held = settingColor(ruled);
+  Color? named(Object? name) =>
+      name == 'disabled' ? t.muted : t.skinColor(name) ?? settingColor(name);
+  final held = named(ruled);
   if (held != null) return held;
-  final own = settingColor(row['color']);
+  final own = named(row['color']);
   if (entityIsActive(s)) return own ?? t.domainColor(s);
   if (own != null && card['color_when_off'] == true) return own;
   // A sensor has no off for its color to wait out.
@@ -218,7 +225,7 @@ class _GlanceItem extends StatelessWidget {
                 for (final (i, part) in [
                   if (names)
                     Text(
-                      textOf(row['name']) ?? s?.friendlyName ?? id,
+                      textOf(row['name']) ?? scope.nameOf(s) ?? id,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -421,7 +428,7 @@ class _PictureFooter extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(entity),
       builder: (context, s, _) {
-        final name = card.name ?? s?.friendlyName ?? entity;
+        final name = card.name ?? scope.nameOf(s) ?? entity;
         final state = s == null ? '' : stateText(scope, s);
         return Container(
           color: const Color(0x4D000000),
@@ -637,7 +644,7 @@ class _Badge extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) {
-        final name = textOf(row['name']) ?? s?.friendlyName ?? id;
+        final name = textOf(row['name']) ?? scope.nameOf(s) ?? id;
         final state = stateText(scope, s);
         final glyphSize = m.rowHeight < 56 ? 20.0 : 22.0;
         final pictureSize = m.rowHeight < 56 ? 26.0 : 30.0;
