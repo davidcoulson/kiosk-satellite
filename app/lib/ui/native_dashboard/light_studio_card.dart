@@ -254,13 +254,20 @@ class _LightStudioCardState extends State<LightStudioCard> {
           combinedCaps(parts, active),
         );
         return LayoutBuilder(
-          builder: (context, box) => ClipRect(
-            child: ReportHeight(
-              onHeight: (h) =>
-                  measuredCardHeights.report(widget.card, box.maxWidth, h),
-              child: _card(m, box.maxWidth),
-            ),
-          ),
+          builder: (context, box) {
+            final card = _card(m, box.maxWidth);
+            // Rows of its own: the card fills them. Measuring lays it out
+            // at its content's height, which left the rest of the slot
+            // empty under a card given more rows than it needs.
+            if (!widget.card.autoHeight) return card;
+            return ClipRect(
+              child: ReportHeight(
+                onHeight: (h) =>
+                    measuredCardHeights.report(widget.card, box.maxWidth, h),
+                child: card,
+              ),
+            );
+          },
         );
       },
     );

@@ -27,6 +27,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_mana
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
 import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/light_studio_look.dart' show StudioCardBox;
 import 'package:kiosk_satellite/ui/native_dashboard/template_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_view.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
@@ -5138,6 +5139,51 @@ void main() {
           'media_player.media_next_track media_player.office',
           'media_player.play_media media_player.office {media_content_id: library://playlist/12, media_content_type: music}',
         ]);
+      });
+
+      testWidgets('a studio card with rows of its own fills them', (
+        tester,
+      ) async {
+        manager.entities.applyCompressed({
+          'a': {
+            'media_player.kitchen': {
+              's': 'paused',
+              'a': {'friendly_name': 'Kitchen', 'supported_features': 4},
+            },
+            'light.desk': {
+              's': 'on',
+              'a': {'friendly_name': 'Desk', 'brightness': 128},
+            },
+          },
+        });
+        for (final type in const ['music-dial', 'light-studio']) {
+          final entity = type == 'music-dial'
+              ? 'media_player.kitchen'
+              : 'light.desk';
+          // Six rows on the kitchen's dashboard: taller than the card's
+          // content, which once left the bottom of the slot empty.
+          await pumpCard(tester, height: 560, {
+            'type': type,
+            'entity': entity,
+            'grid_options': {'columns': 12, 'rows': 6},
+          }, width: 600);
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.getSize(find.byType(StudioCardBox)).height,
+            560,
+            reason: type,
+          );
+          // Sized to its content it keeps its own height.
+          await pumpCard(tester, height: 560, {
+            'type': type,
+            'entity': entity,
+          }, width: 600);
+          expect(
+            tester.getSize(find.byType(StudioCardBox)).height,
+            lessThan(560),
+            reason: type,
+          );
+        }
       });
 
       testWidgets(
