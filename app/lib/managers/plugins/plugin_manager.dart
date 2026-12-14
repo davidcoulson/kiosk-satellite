@@ -392,6 +392,10 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// player controls.
   DashboardMedia? player;
 
+  /// The calendars of Settings > Calendar, for getCalendars. Set by the
+  /// app container before [init].
+  PluginCalendarFeed? calendar;
+
   /// The device camera for the camera and barcode capabilities. Set by the
   /// app container before [init].
   PluginCamera? camera;
@@ -540,6 +544,7 @@ class PluginManager extends Manager implements FleetPluginHost {
       screensaverModes: screensaverModes,
       screensaver: screensaverFeed,
       player: player,
+      calendar: calendar,
     );
     channel.setMethodCallHandler((call) async {
       if (_disposed) return null;

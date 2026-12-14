@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "48ccb06eb59fd03eb7ac2e9a5afa516395f50aaa",
+  "revision": "fc229e4b19b2a5a7a54d6b9dbaaa527b4784bd60",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -70,7 +70,7 @@
     "remote_overview_screen_en.arb": "8a3fd605d0d74a4cedf1ad25e63d7e9edbf7aef47e0fd1603aee7ec50356d8a6",
     "remote_overview_views_en.arb": "121f6971a0bdb83fb9e16a99065cf1c83eddf9008faf1a77614dad76625740d6",
     "screensaver_playback_notices_en.arb": "f0e36db8e13ad2fcb585d7e0255d8f22580617fef5131dd794181b99c0c400bb",
-    "settings_alarms_en.arb": "0ca9f43da964fc1de0660dff23b0d6e0c83ad1f1ea789b8c789aecdeea918cbf",
+    "settings_alarms_en.arb": "65c6bd1b01d1c77bad78ce35986856257209252f26b1f0af06977bc9b3a0ef06",
     "settings_app_launcher_en.arb": "94eee759b7be8bd0767d511dd3d5fe1e5f42866b7f982e05dc2131bfcf2d610f",
     "settings_app_launcher_permissions_en.arb": "c25bccf91d6d6b85929ffa7694c790a5a6d48af89df83182f417afbb7a221201",
     "settings_calendar_en.arb": "1ee950b531c31ebf0c57b4df5097eccde89f09a8c5461ac0c30872412fd0967c",
@@ -144,7 +144,7 @@
     "settings_media_player_sendspin_en.arb": "bb179909cfd4142e937858ad633d282bf937dd0c33ab7e56c1138203ac5da73b",
     "settings_media_player_sonos_en.arb": "daf0a51ab1dc951f25e3091c6ce8125abb0f98b18787a659530e94a79f86b68c",
     "settings_menu_en.arb": "38edc050fb68458838d35967fcdfc5f7616522b8694e1e04d543b01d9f6f09d6",
-    "settings_navigation_en.arb": "f471f627f3ea94a7e90006aff5f0ab9472ebdaef8d750e34ce53490cefc547df",
+    "settings_navigation_en.arb": "39604a290ee35beac8228fc9434036d92d3d23c436ead69b7782ddc6eb5e1cf2",
     "settings_screen_audio_adaptive_brightness_en.arb": "c1be19f7cef2d2c97e6be6c8eb0611201560b56fe22f99d5b1f941089ff012aa",
     "settings_screen_audio_adaptive_volume_en.arb": "a6195f2db0a9ef2e20f527b2caed0afd7695c4cee5423aef8a015f43be18a43e",
     "settings_screen_audio_devices_en.arb": "fe204a3ce97097a890e4c1d6f45de836c998aee747daa76f7e543b076c5ae1f6",

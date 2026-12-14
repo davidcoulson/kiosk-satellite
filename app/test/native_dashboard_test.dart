@@ -15,6 +15,8 @@ import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
+import 'package:kiosk_satellite/managers/calendar/calendar_model.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_calendar.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart';
@@ -6084,6 +6086,129 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Swipe, Tabs and stack cards follow their cards\' conditions', (
+      tester,
+    ) async {
+      void setTest(String state) => manager.entities.applyCompressed({
+        'c': {
+          'input_boolean.test': {
+            '+': {'s': state},
+          },
+        },
+      });
+      manager.entities.applyCompressed({
+        'a': {
+          'input_boolean.test': {'s': 'on', 'a': {}},
+          'light.a': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp A'},
+          },
+          'light.b': {
+            's': 'on',
+            'a': {'friendly_name': 'Lamp B'},
+          },
+        },
+      });
+      const shown = [
+        {'condition': 'state', 'entity': 'input_boolean.test', 'state': 'on'},
+      ];
+      int dots() => tester
+          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+          .length;
+
+      // The pages are as tall as each other, so the card keeps its size
+      // when the first one hides: it has to follow it on its own.
+      await pumpCard(tester, {
+        'type': 'swipe',
+        'loop': true,
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'name': 'First',
+            'visibility': shown,
+          },
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Second'},
+        ],
+      });
+      expect(find.text('First'), findsOneWidget);
+      expect(dots(), 2);
+      setTest('off');
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Second'), findsOneWidget);
+      expect(dots(), 0);
+      // And back, the first page can be swiped to again.
+      setTest('on');
+      await tester.pumpAndSettle();
+      expect(dots(), 2);
+      final on = find.text('Second').evaluate().isEmpty ? 'First' : 'Second';
+      await tester.dragFrom(
+        tester.getCenter(find.text(on)),
+        const Offset(-500, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(on == 'First' ? 'Second' : 'First'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      setTest('on');
+      await pumpCard(tester, {
+        'type': 'tabs',
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'name': 'Sofa lamp',
+            'tab_name': 'Living',
+            'visibility': shown,
+          },
+          {
+            'type': 'tile',
+            'entity': 'light.b',
+            'name': 'Desk lamp',
+            'tab_name': 'Office',
+          },
+        ],
+      });
+      expect(find.text('Living'), findsOneWidget);
+      expect(find.text('Sofa lamp'), findsOneWidget);
+      setTest('off');
+      await tester.pumpAndSettle();
+      expect(find.text('Living'), findsNothing);
+      expect(find.text('Desk lamp'), findsOneWidget);
+      setTest('on');
+      await tester.pumpAndSettle();
+      expect(find.text('Living'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      setTest('on');
+      await pumpCard(tester, {
+        'type': 'horizontal-stack',
+        'cards': [
+          {
+            'type': 'tile',
+            'entity': 'light.a',
+            'name': 'Left',
+            'visibility': shown,
+          },
+          {'type': 'tile', 'entity': 'light.b', 'name': 'Right'},
+        ],
+      });
+      final half = tester.getSize(find.byType(DashboardCardView).last).width;
+      setTest('off');
+      await tester.pumpAndSettle();
+      expect(find.text('Left'), findsNothing);
+      // The card left takes the whole row.
+      expect(
+        tester.getSize(find.byType(DashboardCardView).last).width,
+        greaterThan(half * 1.5),
+      );
+      setTest('on');
+      await tester.pumpAndSettle();
+      expect(find.text('Left'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a separator draws a line, a titled line or a space', (
       tester,
     ) async {
@@ -6167,6 +6292,164 @@ void main() {
           'read_only_slider': true,
         }).readOnly,
         isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a slider holds where it was let go until the state arrives', (
+      tester,
+    ) async {
+      void brightness(int b) => manager.entities.applyCompressed({
+        'c': {
+          'light.desk': {
+            '+': {
+              'a': {'brightness': b},
+            },
+          },
+        },
+      });
+      manager.entities.applyCompressed({
+        'a': {
+          'light.desk': {
+            's': 'on',
+            'a': {'brightness': 64, 'friendly_name': 'Desk'},
+          },
+        },
+      });
+
+      // A Tile brightness bar.
+      await pumpCard(tester, {
+        'type': 'tile',
+        'entity': 'light.desk',
+        'features': [
+          {'type': 'light-brightness'},
+        ],
+      });
+      String? shown() => tester
+          .widget<Semantics>(
+            find.descendant(
+              of: find.byType(FeatureSlider),
+              matching: find.byWidgetPredicate(
+                (w) => w is Semantics && w.properties.slider == true,
+              ),
+            ),
+          )
+          .properties
+          .value;
+      expect(shown(), '25%');
+      final bar = tester.getRect(find.byType(FeatureSlider));
+      await tester.dragFrom(
+        Offset(bar.left + bar.width * .25, bar.center.dy),
+        Offset(bar.width * .5, 0),
+      );
+      await tester.pump();
+      expect(socket.calls.last, contains('brightness_pct: 75'));
+      // Lifted before Home Assistant reports it: still where it was let go.
+      expect(shown(), '75%');
+      brightness(191);
+      await tester.pump();
+      expect(shown(), '75%');
+      // A pick the state never takes lets go after 5 s.
+      await tester.tapAt(Offset(bar.left + bar.width * .9, bar.center.dy));
+      await tester.pump();
+      expect(shown(), '90%');
+      await tester.pump(const Duration(seconds: 5));
+      expect(shown(), '75%');
+      // The state moving anywhere else shows at once.
+      await tester.tapAt(Offset(bar.left + bar.width * .9, bar.center.dy));
+      await tester.pump();
+      brightness(102);
+      await tester.pump();
+      expect(shown(), '40%');
+
+      // A Pill slider, its fill held the same way.
+      brightness(64);
+      await pumpCard(tester, {
+        'type': 'pill',
+        'entity': 'light.desk',
+        'button_type': 'slider',
+      });
+      double fill() =>
+          tester
+              .widget<TweenAnimationBuilder<double>>(
+                find.descendant(
+                  of: find.byType(PillCard),
+                  matching: find.byType(TweenAnimationBuilder<double>),
+                ),
+              )
+              .tween
+              .end ??
+          0;
+      expect(fill(), closeTo(64 / 255, .01));
+      final box = tester.getRect(find.byType(PillCard));
+      await tester.dragFrom(
+        Offset(box.left + box.width * .25, box.center.dy - 60),
+        Offset(box.width * .5, 0),
+      );
+      await tester.pump();
+      expect(socket.calls.last, startsWith('light.turn_on light.desk'));
+      expect(fill(), closeTo(.75, .02));
+      brightness(191);
+      await tester.pumpAndSettle();
+      expect(fill(), closeTo(191 / 255, .01));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Pill volume slider keeps to its range', (tester) async {
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.tv': {
+            's': 'playing',
+            'a': {'friendly_name': 'TV', 'volume_level': .7},
+          },
+        },
+      });
+      final tv = manager.entities['media_player.tv'];
+      // The whole range unless set.
+      var level = PillLevel.of(tv, const {});
+      expect(level.fraction, closeTo(.7, 1e-9));
+      expect(level.actionFor(1)?['data'], {'volume_level': 1.0});
+      // Up to 50%: 70% set elsewhere shows a full card, and the far end
+      // sends 0.5.
+      level = PillLevel.of(tv, const {'max_value': 50});
+      expect(level.fraction, 1.0);
+      expect(level.actionFor(1)?['data'], {'volume_level': .5});
+      expect(level.actionFor(.5)?['data'], {'volume_level': .25});
+      // From 20% to 60% in steps of 5.
+      level = PillLevel.of(tv, const {
+        'min_value': 20,
+        'max_value': 60,
+        'step': 5,
+      });
+      expect(level.actionFor(0)?['data'], {'volume_level': .2});
+      expect(level.actionFor(.33)?['data'], {'volume_level': .35});
+      // A Max not over Min, or past 100, gives the whole range back.
+      expect(
+        PillLevel.of(tv, const {'min_value': 60, 'max_value': 40}).max,
+        100,
+      );
+      expect(PillLevel.of(tv, const {'max_value': 400}).max, 100);
+
+      // While dragged the card shows the volume it sets, not how far
+      // along the card the finger is.
+      await pumpCard(tester, {
+        'type': 'pill',
+        'entity': 'media_player.tv',
+        'button_type': 'slider',
+        'max_value': 50,
+      });
+      final box = tester.getRect(find.byType(PillCard));
+      final gesture = await tester.startGesture(
+        box.centerLeft + const Offset(10, 0),
+      );
+      await gesture.moveTo(box.centerRight - const Offset(2, 0));
+      await tester.pump();
+      expect(find.text('50%'), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.tv {volume_level: 0.5}',
       );
       expect(tester.takeException(), isNull);
     });
@@ -6800,6 +7083,51 @@ void main() {
       expect(
         socket.calls.last,
         'media_player.volume_set media_player.den {volume_level: 0.5}',
+      );
+      // Kept to 50%: the end of the bar sends 0.5, and 30% stands past
+      // the middle of it.
+      await pumpCard(
+        tester,
+        tile('media_player.den', [
+          {'type': 'media-player-volume-slider', 'max_value': 50},
+        ]),
+      );
+      expect(
+        tester.widget<FeatureSlider>(find.byType(FeatureSlider)).value,
+        closeTo(.6, .001),
+      );
+      await slide(.999);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.5}',
+      );
+      await slide(.5);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.25}',
+      );
+      // Under a range from 10% to 20%, 30% shows a full bar and the bar
+      // sets nothing until it is touched.
+      final calls = socket.calls.length;
+      await pumpCard(
+        tester,
+        tile('media_player.den', [
+          {
+            'type': 'media-player-volume-slider',
+            'min_value': 10,
+            'max_value': 20,
+          },
+        ]),
+      );
+      expect(
+        tester.widget<FeatureSlider>(find.byType(FeatureSlider)).value,
+        1.0,
+      );
+      expect(socket.calls.length, calls);
+      await slide(.001);
+      expect(
+        socket.calls.last,
+        'media_player.volume_set media_player.den {volume_level: 0.1}',
       );
 
       // Numeric input as a slider, on the number's own steps.
@@ -8561,6 +8889,68 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(FeatureSlider), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an inverted position slider fills as the cover closes', (
+      tester,
+    ) async {
+      manager.entities.applyCompressed({
+        'a': {
+          // A shutter a quarter open, and one that only says it is closed.
+          'cover.shutter': {
+            's': 'open',
+            'a': {
+              'friendly_name': 'Shutter',
+              'device_class': 'shutter',
+              'supported_features': 15,
+              'current_position': 25,
+            },
+          },
+          'cover.blind': {
+            's': 'closed',
+            'a': {'friendly_name': 'Blind', 'supported_features': 15},
+          },
+        },
+      });
+      Map<String, Object?> card(String entity, {bool? invert}) => {
+        'type': 'cover',
+        'entity': entity,
+        'show_position_control': true,
+        'invert_position': ?invert,
+      };
+      FeatureSlider slider() =>
+          tester.widget<FeatureSlider>(find.byType(FeatureSlider));
+      Future<void> slide(double fraction) async {
+        final bar = tester.getRect(find.byType(FeatureSlider));
+        await tester.tapAt(
+          Offset(bar.left + bar.width * fraction, bar.center.dy),
+        );
+        await tester.pump();
+      }
+
+      // Not set: the slider fills as the cover opens, as it always did.
+      await pumpCard(tester, card('cover.shutter'));
+      expect(slider().value, closeTo(.25, .001));
+      expect(slider().describe, isNull);
+
+      // Inverted: three quarters covered is three quarters full, and a
+      // screen reader still hears the position.
+      await pumpCard(tester, card('cover.shutter', invert: true));
+      expect(slider().value, closeTo(.75, .001));
+      expect(slider().describe!(.75), '25%');
+      // A tap a fifth of the way along covers a fifth of the window.
+      await slide(.2);
+      expect(
+        socket.calls.last,
+        'cover.set_cover_position cover.shutter {position: 80}',
+      );
+
+      // A closed cover with no position is a full slider.
+      await pumpCard(tester, card('cover.blind', invert: true));
+      expect(slider().value, 1);
+      await pumpCard(tester, card('cover.blind', invert: false));
+      expect(slider().value, 0);
       expect(tester.takeException(), isNull);
     });
 
@@ -10583,6 +10973,109 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('edit mode and the log name an expression that does not work', (
+      tester,
+    ) async {
+      PluginCard make(String key, String monitors, String row) =>
+          PluginCard.fromManifest(
+            'uptime',
+            {'key': key, 'name': 'Uptime'},
+            {
+              'type': 'column',
+              'let': {'monitors': monitors},
+              'children': [
+                {'type': 'text', 'text': 'Monitors'},
+                {
+                  'type': 'repeat',
+                  'items': '=[1, 2, 3]',
+                  'template': {'type': 'text', 'text': row},
+                },
+              ],
+            },
+          )!;
+      // The language has lists and no maps. The row's sum has no end.
+      final broken = make('broken', '=data.uptime ?? {}', '=item +');
+      final fine = make('fine', '=data.uptime ?? []', "='Row ' + item");
+      dashboardPluginCards.replaceAll({broken.type: broken, fine.type: fine});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw(
+        PluginCard card, {
+        bool preview = false,
+        double height = 200,
+        bool again = true,
+      }) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => SizedBox(
+                width: 300,
+                height: height,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c),
+                    DashboardMetrics.of(ScreenClass.regular),
+                    preview: preview,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        // The log has what failed once the card has drawn.
+        if (again) await tester.pump();
+      }
+
+      final said = find.textContaining('=data.uptime ?? {}');
+      List<String> logged() => [
+        for (final entry in manager.log.recent)
+          if (entry.message.contains('does not work')) entry.message,
+      ];
+      // On the dashboard the card draws what it can and says nothing.
+      await draw(broken);
+      expect(find.text('Monitors'), findsOneWidget);
+      expect(said, findsNothing);
+      // The log has each expression once, with the card it is on, however
+      // many rows and draws it failed in.
+      await draw(broken);
+      expect(logged(), hasLength(2));
+      expect(
+        logged().first,
+        allOf(
+          contains('plugin:uptime/broken'),
+          contains('=data.uptime ?? {}'),
+          contains('Unexpected "{"'),
+        ),
+      );
+      expect(logged().last, contains('=item + (Ends too soon)'));
+      // Edit mode shows the first of them over the card, with why.
+      await draw(broken, preview: true);
+      expect(said, findsOneWidget);
+      expect(
+        tester.widget<Text>(said).data,
+        '=data.uptime ?? {}\nUnexpected "{"',
+      );
+      expect(logged(), hasLength(2));
+      // It is there in the card's first draw, which is all an editor's
+      // preview picture gets. On a card too short for all of it the
+      // expression is the line that stays.
+      await draw(broken, preview: true, height: 48, again: false);
+      expect(said, findsOneWidget);
+      expect(
+        tester.getTopLeft(said).dy,
+        greaterThanOrEqualTo(tester.getTopLeft(find.byType(CardShell)).dy),
+      );
+      // A template that works shows nothing there and logs nothing.
+      await draw(fine, preview: true);
+      expect(find.text('Row 2'), findsOneWidget);
+      expect(find.textContaining('Unexpected'), findsNothing);
+      expect(logged(), hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card shows and steers the kiosk\'s player', (
       tester,
     ) async {
@@ -10698,6 +11191,83 @@ void main() {
       media.nowPlaying.value = null;
       await tester.pump();
       expect(find.text('Nothing playing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a plugin card lists the kiosk\'s calendars (issue #1899)', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'trash',
+        {'key': 'trash', 'name': 'Trash'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '="Calendars " + len(calendars)'},
+            {
+              'type': 'repeat',
+              'items': '=calendars',
+              'template': {
+                'type': 'text',
+                'text':
+                    '=item.name + " " + item.entity + " " + item.color + " " + '
+                    '(item.person ?? "nobody") + (item.hidden ? " hidden" : "")',
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 400,
+                  height: 600,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      // A kiosk without the calendars lists none.
+      await draw();
+      expect(find.text('Calendars 0'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      final calendar = _FakeTemplateCalendar();
+      manager.calendar = calendar;
+      await draw();
+      expect(find.text('Calendars 2'), findsOneWidget);
+      expect(find.text('Sam calendar.sam #c0613a person.sam'), findsOneWidget);
+      expect(find.text('Home calendar.home #488284 nobody'), findsOneWidget);
+      // The card follows a chip hidden on the kiosk.
+      calendar.hidden = {'calendar.home'};
+      calendar.changed();
+      await tester.pump();
+      expect(
+        find.text('Home calendar.home #488284 nobody hidden'),
+        findsOneWidget,
+      );
+      // And a calendar taken off the list.
+      calendar.calendars = [calendar.calendars.first];
+      calendar.changed();
+      await tester.pump();
+      expect(find.text('Calendars 1'), findsOneWidget);
+      expect(find.textContaining('Home'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -11593,4 +12163,43 @@ class _FakeTimers implements DashboardTimers {
   final set = <(String, int)>[];
   @override
   void setRemaining(String id, int seconds) => set.add((id, seconds));
+}
+
+/// The calendars of Settings > Calendar as a plugin card's template reads
+/// them, Home with no person.
+class _FakeTemplateCalendar extends ChangeNotifier
+    implements DashboardCalendar {
+  @override
+  Listenable get changes => this;
+
+  @override
+  List<CalendarSource> calendars = const [
+    CalendarSource(
+      entity: 'calendar.sam',
+      name: 'Sam',
+      color: '192,97,58',
+      person: 'person.sam',
+    ),
+    CalendarSource(entity: 'calendar.home', name: 'Home', color: '72,130,132'),
+  ];
+
+  @override
+  Set<String> hidden = const {};
+
+  @override
+  List<CalendarEvent> get events => const [];
+
+  @override
+  bool get clock24h => false;
+
+  @override
+  ({String url, Map<String, String> headers})? picture(String entity) => null;
+
+  @override
+  void watch(Object holder, DateTime from, DateTime to) {}
+
+  @override
+  void unwatch(Object holder) {}
+
+  void changed() => notifyListeners();
 }

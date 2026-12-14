@@ -494,43 +494,39 @@ class StackCard extends StatelessWidget {
   final CardScope scope;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final editing = scope.preview || scope.manager.editor.value != null;
-      final inputs = scope.manager.visibilityInputs(
-        MediaQuery.sizeOf(context).width,
-      );
-      final laid = stackLayout(
-        card,
-        box.maxWidth,
-        scope.metrics,
-        shows: editing ? null : (v) => visibilityMet(v, inputs),
-      );
-      final body = Stack(
-        children: [
-          for (final (c, at) in laid.cards)
-            Positioned.fromRect(
-              rect: at,
-              // Inside one card a heading lines up with the cards'
-              // contents, not with the frame's edge.
-              child: card.framed && c.type == 'heading'
-                  ? Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: scope.metrics.inset,
-                      ),
-                      child: DashboardCardView(card: c, scope: scope),
-                    )
-                  : DashboardCardView(card: c, scope: scope),
-            ),
-        ],
-      );
-      if (!card.framed) return body;
-      return CardShell(
-        scope: scope,
-        child: _InFrame(child: body),
-      );
-    },
+  Widget build(BuildContext context) => ShownCardsBuilder(
+    card: card,
+    scope: scope,
+    builder: (context, shows) =>
+        LayoutBuilder(builder: (context, box) => _build(box, shows)),
   );
+
+  Widget _build(BoxConstraints box, bool Function(Object? visibility)? shows) {
+    final laid = stackLayout(card, box.maxWidth, scope.metrics, shows: shows);
+    final body = Stack(
+      children: [
+        for (final (c, at) in laid.cards)
+          Positioned.fromRect(
+            rect: at,
+            // Inside one card a heading lines up with the cards'
+            // contents, not with the frame's edge.
+            child: card.framed && c.type == 'heading'
+                ? Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: scope.metrics.inset,
+                    ),
+                    child: DashboardCardView(card: c, scope: scope),
+                  )
+                : DashboardCardView(card: c, scope: scope),
+          ),
+      ],
+    );
+    if (!card.framed) return body;
+    return CardShell(
+      scope: scope,
+      child: _InFrame(child: body),
+    );
+  }
 }
 
 /// Rebuilds [builder] when [entity] changes, and only then.
@@ -1156,11 +1152,16 @@ class FeatureSlider extends StatefulWidget {
     this.gradient,
     this.unset = false,
     this.enabled = true,
+    this.describe,
   });
   final CardScope scope;
 
   /// From 0 to 1.
   final double value;
+
+  /// What a screen reader says for a value from 0 to 1, a percent of the
+  /// bar unless set, such as the volume a part of the range sets.
+  final String Function(double value)? describe;
   final Color color;
   final ValueChanged<double> onSet;
 
@@ -1180,11 +1181,58 @@ class FeatureSlider extends StatefulWidget {
   State<FeatureSlider> createState() => _FeatureSliderState();
 }
 
+/// Where a slider's last drag or tap ended, shown in place of the state
+/// until Home Assistant reports the change, so the bar does not jump back
+/// to the old value and then on to the new one. The state taking any
+/// other value ends it, as does no change within 5 s, as when a fan
+/// rounds the pick to the speed it already runs at.
+class SentLevel {
+  double? _sent;
+  double? _from;
+  Timer? _expiry;
+
+  /// Holds [fraction], sent with the state at [live]. A pick the state is
+  /// already at changes nothing to wait for. [expired] rebuilds the bar
+  /// once the hold runs out.
+  void sent(double fraction, double live, VoidCallback expired) {
+    clear();
+    if ((live - fraction).abs() < .02) return;
+    _sent = fraction;
+    _from = live;
+    _expiry = Timer(const Duration(seconds: 5), () {
+      _sent = null;
+      expired();
+    });
+  }
+
+  /// What the bar shows with the state at [live].
+  double of(double live) {
+    final s = _sent;
+    if (s != null && ((live - s).abs() < .02 || live != _from)) clear();
+    return _sent ?? live;
+  }
+
+  bool get held => _sent != null;
+
+  void clear() {
+    _expiry?.cancel();
+    _expiry = null;
+    _sent = null;
+  }
+}
+
 class _FeatureSliderState extends State<FeatureSlider> {
   double? _dragging;
+  final _held = SentLevel();
   late final _ticks = StepTicks(
     () => widget.scope.feedback(TouchFeedback.tick),
   );
+
+  @override
+  void dispose() {
+    _held.clear();
+    super.dispose();
+  }
 
   void _drag(double v) {
     _ticks.move(v);
@@ -1192,17 +1240,22 @@ class _FeatureSliderState extends State<FeatureSlider> {
   }
 
   void _set(double fraction) {
-    setState(() => _dragging = null);
+    setState(() {
+      _dragging = null;
+      _held.sent(fraction, widget.value, () {
+        if (mounted) setState(() {});
+      });
+    });
     widget.onSet(fraction);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = widget.scope.theme, ctl = t.controls;
-    final value = _dragging ?? widget.value;
+    final value = _dragging ?? _held.of(widget.value);
     final gradient = widget.gradient;
     // A value not known shows once a finger gives the bar one.
-    final shown = _dragging != null || !widget.unset;
+    final shown = _dragging != null || _held.held || !widget.unset;
     // A drag on the slider moves it, never a Compass swipe.
     return CompassClaimTouches(
       child: LayoutBuilder(
@@ -1210,7 +1263,7 @@ class _FeatureSliderState extends State<FeatureSlider> {
           double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
           return Semantics(
             slider: true,
-            value: '${(value * 100).round()}%',
+            value: widget.describe?.call(value) ?? '${(value * 100).round()}%',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onHorizontalDragStart: !widget.enabled

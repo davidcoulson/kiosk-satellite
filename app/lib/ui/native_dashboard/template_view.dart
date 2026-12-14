@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../managers/calendar/calendar_model.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -89,6 +90,20 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   /// The player whose queue the template reads, held fetched meanwhile.
   DashboardMedia? _queueOf;
 
+  /// The kiosk's calendars, followed while the template reads `calendars`,
+  /// and the list last drawn. Their events move it too, so a change
+  /// redraws only when the list itself changed.
+  Listenable? _calendars;
+  String? _calendarsDrawn;
+
+  /// The first expression that did not work in the last draw, with why,
+  /// which edit mode shows over the card.
+  final _failure = ValueNotifier<String?>(null);
+
+  /// The card types and expressions already in the app log, so one that
+  /// fails on every draw is there once.
+  static final _logged = <String>{};
+
   @override
   void initState() {
     super.initState();
@@ -135,8 +150,10 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _data?.removeListener(_changed);
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);
+    _calendars?.removeListener(_calendarsChanged);
     _releaseQueue();
     _tick?.cancel();
+    _failure.dispose();
     for (final w in _watched.values) {
       w.removeListener(_changed);
     }
@@ -150,6 +167,15 @@ class _TemplateCardViewState extends State<TemplateCardView> {
 
   void _changed() {
     if (mounted) setState(() {});
+  }
+
+  void _calendarsChanged() {
+    if (_calendarList() != _calendarsDrawn) _changed();
+  }
+
+  String _calendarList() {
+    final cal = widget.scope.manager.calendar;
+    return cal == null ? '' : '${pluginCalendars(cal.calendars, cal.hidden)}';
   }
 
   /// Follows what the build just read: its entities, the time and the
@@ -183,6 +209,14 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _player?.removeListener(_changed);
       _player = player?..addListener(_changed);
     }
+    final calendars = s.calendars
+        ? widget.scope.manager.calendar?.changes
+        : null;
+    if (calendars != _calendars) {
+      _calendars?.removeListener(_calendarsChanged);
+      _calendars = calendars?..addListener(_calendarsChanged);
+    }
+    if (calendars != null) _calendarsDrawn = _calendarList();
     final queueOf = s.queue ? widget.scope.manager.media : null;
     if (queueOf != _queueOf) {
       _releaseQueue();
@@ -203,6 +237,38 @@ class _TemplateCardViewState extends State<TemplateCardView> {
           : widget.scope.manager.watchForecast(weather);
       _forecast?.addListener(_changed);
     }
+  }
+
+  /// Says which of the template's expressions did not work in the draw
+  /// [s] is of: each once in the app log and the first to edit mode.
+  void _report(_Scope s) {
+    final failures = s.failures;
+    if (failures == null) {
+      _failure.value = null;
+      return;
+    }
+    final manager = widget.scope.manager;
+    final type = widget.card.type;
+    final plugin = widget.plugin;
+    final from = isPluginCardType(type) || plugin == null
+        ? type
+        : '$type from the plugin $plugin';
+    for (final MapEntry(key: expression, value: why) in failures.entries) {
+      if (_logged.length >= 256 || !_logged.add('$from\n$expression')) continue;
+      manager.log.warn(
+        manager.name,
+        'The template of $from has an expression that does not work: '
+        '$expression ($why)',
+      );
+    }
+    _failure.value = _failureText(s);
+  }
+
+  /// The first expression that did not work in the draw [s] is of, over
+  /// why. Null when all of them worked.
+  static String? _failureText(_Scope s) {
+    final first = s.failures?.entries.firstOrNull;
+    return first == null ? null : '${first.key}\n${first.value}';
   }
 
   void _releaseQueue() {
@@ -247,7 +313,9 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     final body = _Block(s, widget.asset).build(root);
     // Read after the build, which is when the scope learned what it reads.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _follow(s);
+      if (!mounted) return;
+      _follow(s);
+      _report(s);
     });
     Widget out = body;
     // The card's own tap and hold where the template sets none.
@@ -268,6 +336,52 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       final content = out;
       out = reportCardHeight(card, content);
     }
+    // Edit mode names an expression that does not work, which otherwise
+    // reads as null and leaves the card as if it had no data. What this
+    // build met shows in the same draw, since an editor's preview is drawn
+    // once. What a drawing meets while it paints comes a frame later.
+    if (cardEditing(scope)) {
+      final met = _failureText(s);
+      out = Stack(
+        fit: StackFit.passthrough,
+        children: [
+          out,
+          Positioned.fill(
+            child: ValueListenableBuilder<String?>(
+              valueListenable: _failure,
+              builder: (context, later, _) {
+                final failure = met ?? later;
+                if (failure == null) return const SizedBox.shrink();
+                // Over the bottom of the card. On a short card it covers
+                // all of it and its first lines are the ones that stay.
+                return IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ColoredBox(
+                        color: scope.theme.card,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            failure,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: scope.secondaryText.copyWith(
+                              color: const Color(0xFFE5484D),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
     if (root['shell'] == false) return out;
     final state = entity == null ? null : scope.manager.entities[entity];
     return CardShell(
@@ -283,7 +397,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
 
 /// What a template's expressions read, recording what they read so the
 /// card follows it: entities, the time and the forecast.
-class _Scope implements TemplateScope {
+class _Scope implements TemplateScope, TemplateFailures {
   _Scope({
     required this.context,
     required this.card,
@@ -315,7 +429,18 @@ class _Scope implements TemplateScope {
   bool views = false;
   bool player = false;
   bool queue = false;
+  bool calendars = false;
   String? forecastOf;
+
+  /// The expressions that did not work in this draw, each with why: the
+  /// first few, since one mistake in a repeated block fails once a row.
+  Map<String, String>? failures;
+
+  @override
+  void failed(String expression, String error) {
+    final all = _root.failures ??= {};
+    if (all.length < 8) all.putIfAbsent(expression, () => error);
+  }
 
   _Scope with_(Map<String, Object?> more) {
     final child = _Scope(
@@ -447,6 +572,12 @@ class _Scope implements TemplateScope {
       case 'player':
         _root.player = true;
         return _PlayerMap(this);
+      case 'calendars':
+        _root.calendars = true;
+        final cal = card.manager.calendar;
+        return cal == null
+            ? const []
+            : pluginCalendars(cal.calendars, cal.hidden);
     }
     return null;
   }

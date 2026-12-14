@@ -405,6 +405,11 @@ const _tileFeatures = Field(
       // HVAC modes: buttons or a dropdown. Numeric input: buttons or a
       // slider.
       'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
+      // Media player volume: the part of the range the bar covers, in
+      // percent.
+      'min_value': Field('n', min: 0, max: 100),
+      'max_value': Field('n', min: 0, max: 100),
+      'step': Field('n', min: 0.001),
       'hvac_modes': _textList,
       // Cover open and close: the buttons that ask first.
       'confirmation': _coverConfirmation,
@@ -614,6 +619,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'secondary_info': Field('s', values: ['state', 'last-changed', 'none']),
     'show_buttons_control': _flag,
     'show_position_control': _flag,
+    'invert_position': _flag,
     'show_tilt_position_control': _flag,
     'opens': Field('s', values: ['left', 'right', 'both', 'up', 'down']),
     'confirmation': _coverConfirmation,

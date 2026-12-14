@@ -276,7 +276,8 @@ const Map<String, String> subpageHints = {
   'User Interface': 'Kiosk mode, dashboard carousel, haptics, tap sounds',
   'Theme': 'Match the app, or switch dark and light on a schedule',
   // A subpage name two categories share takes its category first.
-  'Native Dashboards/User Interface': 'Skin, sizing, haptics and tap sounds',
+  'Native Dashboards/User Interface':
+      'Skin, sizing, carousel, haptics and tap sounds',
   'Custom Pages': 'Your custom HTML pages served as a dashboard',
   // Web Browsing.
   'URL Filter': 'Block or allow pages by address pattern or regular expression',
@@ -2014,7 +2015,7 @@ const defaultBrightness = SettingDef<num>(
   section: 'Screen',
   min: 0,
   max: 1,
-  step: 0.05,
+  step: 0.01,
   unit: '%',
   dependsOn: 'screen.set_brightness_on_launch',
 );
@@ -2081,7 +2082,7 @@ const adaptiveMinBrightness = SettingDef<num>(
   section: 'Brightness curve',
   min: 0,
   max: 1,
-  step: 0.05,
+  step: 0.01,
   unit: '%',
   dependsOn: 'screen.adaptive_brightness',
   crossValidator: validateMinBelowMax,
@@ -2098,7 +2099,7 @@ const adaptiveMaxBrightness = SettingDef<num>(
   section: 'Brightness curve',
   min: 0,
   max: 1,
-  step: 0.05,
+  step: 0.01,
   unit: '%',
   dependsOn: 'screen.adaptive_brightness',
   crossValidator: validateMaxAboveMin,
@@ -6065,7 +6066,7 @@ const screensaverDimLevel = SettingDef<num>(
   dependsOnValue: 'dim',
   min: 0,
   max: 1,
-  step: 0.05,
+  step: 0.01,
   unit: '%',
 );
 
@@ -6091,7 +6092,7 @@ const screensaverBrightnessLevel = SettingDef<num>(
   dependsOn: 'screensaver.brightness_enabled',
   min: 0,
   max: 1,
-  step: 0.05,
+  step: 0.01,
   unit: '%',
 );
 
@@ -6886,7 +6887,7 @@ const screensaverFaceLightBrightness = SettingDef<num>(
   subpage: 'Face Detection',
   min: 0.05,
   max: 1,
-  step: 0.05,
+  step: 0.01,
   unit: '%',
   dependsOn: 'screensaver.face_light_source',
   dependsOnValue: 'screen',
@@ -14659,6 +14660,21 @@ const alarmsSilenceAfterMinutes = SettingDef<String>(
   },
 );
 
+/// New alarms start with Sunrise on: the Set button on the device, the
+/// remote admin's Set an alarm and alarms set by voice (issue #1902). An
+/// alarm keeps its own Sunrise switch after that, so turning this off never
+/// changes the alarms already set.
+const alarmsSunriseOnNew = SettingDef<bool>(
+  key: 'alarms.sunrise_on_new',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Sunrise on new alarms',
+  description:
+      'Turns on Sunrise for every new alarm, including alarms set by voice.',
+  category: 'Alarms',
+  section: 'Defaults',
+);
+
 const alarmsSunriseMinutes = SettingDef<String>(
   key: 'alarms.sunrise_minutes',
   type: SettingType.select,
@@ -16750,7 +16766,7 @@ const ledBrightness = SettingDef<num>(
   defaultValue: 100,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description:
@@ -16790,7 +16806,7 @@ const ledIdleBrightness = SettingDef<num>(
   defaultValue: 10,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -16904,7 +16920,7 @@ const ledVoiceBrightness = SettingDef<num>(
   defaultValue: 100,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -16979,7 +16995,7 @@ const ledTimersBrightness = SettingDef<num>(
   defaultValue: 100,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -17028,7 +17044,7 @@ const ledAlarmsBrightness = SettingDef<num>(
   defaultValue: 100,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -17066,7 +17082,7 @@ const ledIntercomBrightness = SettingDef<num>(
   defaultValue: 100,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -17104,7 +17120,7 @@ const ledNotificationsBrightness = SettingDef<num>(
   defaultValue: 100,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -17142,7 +17158,7 @@ const ledMediaBrightness = SettingDef<num>(
   defaultValue: 30,
   min: 5,
   max: 100,
-  step: 5,
+  step: 1,
   unit: '%',
   title: 'Brightness',
   description: 'How bright the lights shine for this.',
@@ -17382,6 +17398,40 @@ const nativeDashboardsTextScale = SettingDef<num>(
   unit: '%',
 );
 
+/// Settings > Native Dashboards > User Interface > Dashboard carousel: a
+/// swipe on a native dashboard slides it to the next or previous of its
+/// views, in Classic and in Compass alike. Under Compass a swipe past the
+/// first or the last view moves on to the Compass view that way. Off by
+/// default: the views change by the Navigation card and by links, as
+/// before.
+const nativeDashboardsCarousel = SettingDef<bool>(
+  key: 'dashboards.carousel',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable dashboard carousel',
+  description:
+      'Swipe on a native dashboard to move between its views. Swipes on '
+      'sliders, dials, maps and scrolling cards are left alone.',
+  category: 'Native Dashboards',
+  section: 'Dashboard carousel',
+  subpage: 'User Interface',
+);
+
+/// The way the views lie: side by side or one under the other.
+const nativeDashboardsCarouselDirection = SettingDef<String>(
+  key: 'dashboards.carousel_direction',
+  type: SettingType.select,
+  defaultValue: 'horizontal',
+  title: 'Swipe direction',
+  description: 'Swipe left and right or up and down to change views.',
+  category: 'Native Dashboards',
+  section: 'Dashboard carousel',
+  subpage: 'User Interface',
+  options: ['horizontal', 'vertical'],
+  optionLabels: {'horizontal': 'Horizontal', 'vertical': 'Vertical'},
+  dependsOn: 'dashboards.carousel',
+);
+
 /// Settings > Native Dashboards > User Interface > Haptics: the feedback
 /// a press, a hold or a drag on a native dashboard gives. A buzz from the vibration motor and the
 /// skin's tap sound, both on by default, as on the Home Assistant
@@ -17457,6 +17507,8 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsBackgroundRefresh,
   nativeDashboardsUiScale,
   nativeDashboardsTextScale,
+  nativeDashboardsCarousel,
+  nativeDashboardsCarouselDirection,
   nativeDashboardsHaptics,
   nativeDashboardsHapticsStrength,
   nativeDashboardsTapSound,
@@ -18347,6 +18399,7 @@ const List<SettingDef<Object>> allSettings = [
   alarmsMusic,
   alarmsSnoozeMinutes,
   alarmsSilenceAfterMinutes,
+  alarmsSunriseOnNew,
   alarmsSunriseMinutes,
   alarmsSkipMinutes,
   alarmsPhrase,

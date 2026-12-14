@@ -193,6 +193,9 @@ The keys of each card type, besides those of every card.
 | `features` | list of objects. Needs `type`. |
 | `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
 | `features[].style` | `icons`, `dropdown`, `buttons`, `slider` |
+| `features[].min_value` | number, 0 to 100 |
+| `features[].max_value` | number, 0 to 100 |
+| `features[].step` | number, at least 0.001 |
 | `features[].hvac_modes` | list of texts |
 | `features[].confirmation` | object |
 | `features[].confirmation.open` | `true` or `false` |
@@ -377,6 +380,7 @@ Takes any other key too, for its templates to read as `config`.
 | `secondary_info` | `state`, `last-changed`, `none` |
 | `show_buttons_control` | `true` or `false` |
 | `show_position_control` | `true` or `false` |
+| `invert_position` | `true` or `false` |
 | `show_tilt_position_control` | `true` or `false` |
 | `opens` | `left`, `right`, `both`, `up`, `down` |
 | `confirmation` | object |

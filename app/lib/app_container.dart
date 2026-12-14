@@ -348,6 +348,10 @@ class AppContainer {
       () => unawaited(alarms.screensaversChanged()),
     );
     calendar = CalendarManager(bus, commands, log, settings);
+    plugins.calendar = PluginCalendarFeed(
+      calendars: calendar.calendars,
+      hidden: calendar.hidden,
+    );
     nativeDashboards =
         NativeDashboardManager(
             bus,
@@ -1237,6 +1241,20 @@ class AppContainer {
       if (e.key == nativeDashboardsUiScale.key ||
           e.key == nativeDashboardsTextScale.key) {
         followScales();
+      }
+    });
+    // Settings > Native Dashboards > User Interface > Dashboard carousel.
+    void followCarousel() {
+      nativeDashboards.carousel.value = settings.get(nativeDashboardsCarousel);
+      nativeDashboards.carouselVertical.value =
+          settings.get(nativeDashboardsCarouselDirection) == 'vertical';
+    }
+
+    followCarousel();
+    bus.on<SettingChanged>().listen((e) {
+      if (e.key == nativeDashboardsCarousel.key ||
+          e.key == nativeDashboardsCarouselDirection.key) {
+        followCarousel();
       }
     });
     _followDashboardBackground();

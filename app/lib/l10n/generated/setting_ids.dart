@@ -2376,6 +2376,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAlarmsSilenceAfterMinutesTitle",
     "description": "settingAlarmsSilenceAfterMinutesDescription",
   },
+  "alarms.sunrise_on_new": {
+    "title": "settingAlarmsSunriseOnNewTitle",
+    "description": "settingAlarmsSunriseOnNewDescription",
+  },
   "alarms.sunrise_minutes": {
     "title": "settingAlarmsSunriseMinutesTitle",
     "description": "settingAlarmsSunriseMinutesDescription",
@@ -3247,6 +3251,14 @@ const settingMessageIds = <String, Map<String, String>>{
   "dashboards.haptics": {
     "title": "settingHaHapticsTitle",
     "description": "settingNativeDashboardsHapticsDescription",
+  },
+  "dashboards.carousel": {
+    "title": "settingHaDashboardCarouselTitle",
+    "description": "settingNativeDashboardsCarouselDescription",
+  },
+  "dashboards.carousel_direction": {
+    "title": "settingNativeDashboardsCarouselDirectionTitle",
+    "description": "settingNativeDashboardsCarouselDirectionDescription",
   },
   "dashboards.haptics_strength": {
     "title": "settingHaHapticsStrengthTitle",
