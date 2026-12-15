@@ -289,6 +289,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'drawerLockdown': (s) => s.drawerLockdown,
   'drawerHoldOff': (s) => s.drawerHoldOff,
   'drawerHoldOn': (s) => s.drawerHoldOn,
+  'drawerBatterySaverOff': (s) => s.drawerBatterySaverOff,
+  'drawerBatterySaverOn': (s) => s.drawerBatterySaverOn,
   'drawerApps': (s) => s.drawerApps,
   'drawerClearCache': (s) => s.drawerClearCache,
   'drawerRestartDevice': (s) => s.drawerRestartDevice,
@@ -891,9 +893,15 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingLibrarySquareArtworkTitle': (s) => s.settingLibrarySquareArtworkTitle,
   'settingLibrarySquareArtworkDescription': (s) =>
       s.settingLibrarySquareArtworkDescription,
+  'settingLibraryProviderIconsTitle': (s) => s.settingLibraryProviderIconsTitle,
+  'settingLibraryProviderIconsDescription': (s) =>
+      s.settingLibraryProviderIconsDescription,
   'settingLibraryGridDensityTitle': (s) => s.settingLibraryGridDensityTitle,
   'settingLibraryGridDensityDescription': (s) =>
       s.settingLibraryGridDensityDescription,
+  'settingLibraryListViewTitle': (s) => s.settingLibraryListViewTitle,
+  'settingLibraryListViewDescription': (s) =>
+      s.settingLibraryListViewDescription,
   'settingLibraryPlaylistOrderTitle': (s) => s.settingLibraryPlaylistOrderTitle,
   'settingLibraryPlaylistOrderDescription': (s) =>
       s.settingLibraryPlaylistOrderDescription,
@@ -1353,6 +1361,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'overviewSaverPostpone': (s) => s.overviewSaverPostpone,
   'overviewDnd': (s) => s.overviewDnd,
   'overviewDndOn': (s) => s.overviewDndOn,
+  'overviewBatterySaver': (s) => s.overviewBatterySaver,
+  'overviewBatterySaverOn': (s) => s.overviewBatterySaverOn,
+  'overviewBatterySaverEnable': (s) => s.overviewBatterySaverEnable,
+  'overviewBatterySaverWarnBoth': (s) => s.overviewBatterySaverWarnBoth,
+  'overviewBatterySaverWarnWifi': (s) => s.overviewBatterySaverWarnWifi,
+  'overviewBatterySaverWarnCpu': (s) => s.overviewBatterySaverWarnCpu,
   'overviewSnapshot': (s) => s.overviewSnapshot,
   'overviewCheckUpdates': (s) => s.overviewCheckUpdates,
   'overviewRestartApp': (s) => s.overviewRestartApp,
@@ -1487,6 +1501,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingLauncherEnabledDescription': (s) =>
       s.settingLauncherEnabledDescription,
   'settingLauncherAppsDescription': (s) => s.settingLauncherAppsDescription,
+  'settingLauncherDisplayTitle': (s) => s.settingLauncherDisplayTitle,
+  'settingLauncherDisplayDescription': (s) =>
+      s.settingLauncherDisplayDescription,
+  'launcherDisplayMissing': (s) => s.launcherDisplayMissing,
+  'launcherDisplayPerApp': (s) => s.launcherDisplayPerApp,
+  'launcherDisplayPerAppHint': (s) => s.launcherDisplayPerAppHint,
+  'launcherDisplayDefault': (s) => s.launcherDisplayDefault,
   'settingLauncherAutoReturnTitle': (s) => s.settingLauncherAutoReturnTitle,
   'settingLauncherAutoReturnDescription': (s) =>
       s.settingLauncherAutoReturnDescription,
@@ -1872,6 +1893,57 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceAnalyticsIntro': (s) => s.deviceAnalyticsIntro,
   'deviceAnalyticsLearn': (s) => s.deviceAnalyticsLearn,
   'deviceAnalyticsLearnHelp': (s) => s.deviceAnalyticsLearnHelp,
+  'settingBatterySaverEnabledTitle': (s) => s.settingBatterySaverEnabledTitle,
+  'settingBatterySaverEnabledDescription': (s) =>
+      s.settingBatterySaverEnabledDescription,
+  'settingBatterySaverDisableWhenPluggedTitle': (s) =>
+      s.settingBatterySaverDisableWhenPluggedTitle,
+  'settingBatterySaverDisableWhenPluggedDescription': (s) =>
+      s.settingBatterySaverDisableWhenPluggedDescription,
+  'settingBatterySaverPluggedMinLevelTitle': (s) =>
+      s.settingBatterySaverPluggedMinLevelTitle,
+  'settingBatterySaverPluggedMinLevelDescription': (s) =>
+      s.settingBatterySaverPluggedMinLevelDescription,
+  'settingBatterySaverMulticastLockTitle': (s) =>
+      s.settingBatterySaverMulticastLockTitle,
+  'settingBatterySaverMulticastLockDescription': (s) =>
+      s.settingBatterySaverMulticastLockDescription,
+  'settingBatterySaverWifiLockTitle': (s) => s.settingBatterySaverWifiLockTitle,
+  'settingBatterySaverWifiLockDescription': (s) =>
+      s.settingBatterySaverWifiLockDescription,
+  'settingBatterySaverCpuLockTitle': (s) => s.settingBatterySaverCpuLockTitle,
+  'settingBatterySaverCpuLockDescription': (s) =>
+      s.settingBatterySaverCpuLockDescription,
+  'settingBatterySaverAudioLockTitle': (s) =>
+      s.settingBatterySaverAudioLockTitle,
+  'settingBatterySaverAudioLockDescription': (s) =>
+      s.settingBatterySaverAudioLockDescription,
+  'settingBatterySaverBluetoothScanTitle': (s) =>
+      s.settingBatterySaverBluetoothScanTitle,
+  'settingBatterySaverBluetoothScanDescription': (s) =>
+      s.settingBatterySaverBluetoothScanDescription,
+  'settingBatterySaverLocationTitle': (s) => s.settingBatterySaverLocationTitle,
+  'settingBatterySaverLocationDescription': (s) =>
+      s.settingBatterySaverLocationDescription,
+  'settingBatterySaverWebviewTitle': (s) => s.settingBatterySaverWebviewTitle,
+  'settingBatterySaverWebviewDescription': (s) =>
+      s.settingBatterySaverWebviewDescription,
+  'settingBatterySaverCameraTitle': (s) => s.settingBatterySaverCameraTitle,
+  'settingBatterySaverCameraDescription': (s) =>
+      s.settingBatterySaverCameraDescription,
+  'settingBatterySaverEsphomeTitle': (s) => s.settingBatterySaverEsphomeTitle,
+  'settingBatterySaverEsphomeDescription': (s) =>
+      s.settingBatterySaverEsphomeDescription,
+  'deviceBatterySaverPage': (s) => s.deviceBatterySaverPage,
+  'deviceBatterySaverHint': (s) => s.deviceBatterySaverHint,
+  'deviceBatterySaverStatus': (s) => s.deviceBatterySaverStatus,
+  'deviceBatterySaverActive': (s) => s.deviceBatterySaverActive,
+  'deviceBatterySaverPaused': (s) => s.deviceBatterySaverPaused,
+  'deviceBatterySaverActiveHelp': (s) => s.deviceBatterySaverActiveHelp,
+  'deviceBatterySaverPausedHelp': (s) => s.deviceBatterySaverPausedHelp,
+  'deviceBatterySaverGuide': (s) => s.deviceBatterySaverGuide,
+  'deviceBatterySaverGuideHelp': (s) => s.deviceBatterySaverGuideHelp,
+  'deviceLockReleasedByBatterySaver': (s) => s.deviceLockReleasedByBatterySaver,
   'deviceExportConfig': (s) => s.deviceExportConfig,
   'deviceExportConfigDashboardsHelp': (s) => s.deviceExportConfigDashboardsHelp,
   'deviceExportConfigDashboardsRemoteHelp': (s) =>
@@ -2460,6 +2532,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNotificationsVolumeTitle': (s) => s.settingNotificationsVolumeTitle,
   'settingNotificationsVolumeDescription': (s) =>
       s.settingNotificationsVolumeDescription,
+  'settingNotificationsAlarmStreamTitle': (s) =>
+      s.settingNotificationsAlarmStreamTitle,
+  'settingNotificationsAlarmStreamDescription': (s) =>
+      s.settingNotificationsAlarmStreamDescription,
   'esphomeNotifications': (s) => s.esphomeNotifications,
   'esphomeNotificationsHelp': (s) => s.esphomeNotificationsHelp,
   'esphomeAppearance': (s) => s.esphomeAppearance,
@@ -2946,6 +3022,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingKioskAllowLockdownTitle': (s) => s.settingKioskAllowLockdownTitle,
   'settingKioskAllowLockdownDescription': (s) =>
       s.settingKioskAllowLockdownDescription,
+  'settingKioskAllowBatterySaverTitle': (s) =>
+      s.settingKioskAllowBatterySaverTitle,
+  'settingKioskAllowBatterySaverDescription': (s) =>
+      s.settingKioskAllowBatterySaverDescription,
   'settingKioskAllowThemeTitle': (s) => s.settingKioskAllowThemeTitle,
   'settingKioskAllowThemeDescription': (s) =>
       s.settingKioskAllowThemeDescription,
@@ -3417,6 +3497,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'mediaFlac': (s) => s.mediaFlac,
   'mediaOpus': (s) => s.mediaOpus,
   'mediaPcm': (s) => s.mediaPcm,
+  'settingSendspinRequirePairingTitle': (s) =>
+      s.settingSendspinRequirePairingTitle,
+  'settingSendspinRequirePairingDescription': (s) =>
+      s.settingSendspinRequirePairingDescription,
+  'mediaSendspinPairingTokenTitle': (s) => s.mediaSendspinPairingTokenTitle,
+  'mediaSendspinPairingTokenHint': (s) => s.mediaSendspinPairingTokenHint,
+  'mediaSendspinPairingTokenStored': (s) => s.mediaSendspinPairingTokenStored,
   'settingSendspinSonosGroupVolumeTitle': (s) =>
       s.settingSendspinSonosGroupVolumeTitle,
   'settingSendspinSonosGroupVolumeDescription': (s) =>
@@ -3580,6 +3667,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'compassStateOn': (s) => s.compassStateOn,
   'compassStateOff': (s) => s.compassStateOff,
   'compassHoldMode': (s) => s.compassHoldMode,
+  'compassBatterySaver': (s) => s.compassBatterySaver,
   'settingsMenuGroundControl': (s) => s.settingsMenuGroundControl,
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,
@@ -3697,6 +3785,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsTabs': (s) => s.nativeDashboardsTabs,
   'nativeDashboardsTabsHint': (s) => s.nativeDashboardsTabsHint,
   'nativeDashboardsAutoAdvance': (s) => s.nativeDashboardsAutoAdvance,
+  'nativeDashboardsRefreshInterval': (s) => s.nativeDashboardsRefreshInterval,
   'nativeDashboardsPageDots': (s) => s.nativeDashboardsPageDots,
   'nativeDashboardsLoopPages': (s) => s.nativeDashboardsLoopPages,
   'nativeDashboardsDefaultTab': (s) => s.nativeDashboardsDefaultTab,
@@ -3955,10 +4044,84 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsCalendarWeekStrip,
   'nativeDashboardsCalendarDays': (s) => s.nativeDashboardsCalendarDays,
   'nativeDashboardsCalendarEvents': (s) => s.nativeDashboardsCalendarEvents,
+  'nativeDashboardsEnergyFlow': (s) => s.nativeDashboardsEnergyFlow,
+  'nativeDashboardsEnergyFlowHint': (s) => s.nativeDashboardsEnergyFlowHint,
+  'nativeDashboardsEnergyLayoutFlow': (s) => s.nativeDashboardsEnergyLayoutFlow,
+  'nativeDashboardsEnergyLayoutList': (s) => s.nativeDashboardsEnergyLayoutList,
+  'nativeDashboardsEnergyGrid': (s) => s.nativeDashboardsEnergyGrid,
+  'nativeDashboardsEnergyBattery': (s) => s.nativeDashboardsEnergyBattery,
+  'nativeDashboardsEnergySolar': (s) => s.nativeDashboardsEnergySolar,
+  'nativeDashboardsEnergyHome': (s) => s.nativeDashboardsEnergyHome,
+  'nativeDashboardsEnergyLowCarbon': (s) => s.nativeDashboardsEnergyLowCarbon,
+  'nativeDashboardsEnergyDevices': (s) => s.nativeDashboardsEnergyDevices,
+  'nativeDashboardsEnergyDevice': (s) => s.nativeDashboardsEnergyDevice,
+  'nativeDashboardsEnergyPower': (s) => s.nativeDashboardsEnergyPower,
+  'nativeDashboardsEnergyGridNote': (s) => s.nativeDashboardsEnergyGridNote,
+  'nativeDashboardsEnergyReturnPower': (s) =>
+      s.nativeDashboardsEnergyReturnPower,
+  'nativeDashboardsEnergyFlip': (s) => s.nativeDashboardsEnergyFlip,
+  'nativeDashboardsEnergyColorFromGrid': (s) =>
+      s.nativeDashboardsEnergyColorFromGrid,
+  'nativeDashboardsEnergyColorToGrid': (s) =>
+      s.nativeDashboardsEnergyColorToGrid,
+  'nativeDashboardsEnergyBothDirections': (s) =>
+      s.nativeDashboardsEnergyBothDirections,
+  'nativeDashboardsEnergyDetail': (s) => s.nativeDashboardsEnergyDetail,
+  'nativeDashboardsEnergyOutageSensor': (s) =>
+      s.nativeDashboardsEnergyOutageSensor,
+  'nativeDashboardsEnergyOutageState': (s) =>
+      s.nativeDashboardsEnergyOutageState,
+  'nativeDashboardsEnergyBatteryNote': (s) =>
+      s.nativeDashboardsEnergyBatteryNote,
+  'nativeDashboardsEnergyChargingPower': (s) =>
+      s.nativeDashboardsEnergyChargingPower,
+  'nativeDashboardsEnergyChargeLevel': (s) =>
+      s.nativeDashboardsEnergyChargeLevel,
+  'nativeDashboardsEnergyColorDischarging': (s) =>
+      s.nativeDashboardsEnergyColorDischarging,
+  'nativeDashboardsEnergyColorCharging': (s) =>
+      s.nativeDashboardsEnergyColorCharging,
+  'nativeDashboardsEnergyHomeNote': (s) => s.nativeDashboardsEnergyHomeNote,
+  'nativeDashboardsEnergyFossilSensor': (s) =>
+      s.nativeDashboardsEnergyFossilSensor,
+  'nativeDashboardsEnergyLowCarbonNote': (s) =>
+      s.nativeDashboardsEnergyLowCarbonNote,
+  'nativeDashboardsEnergyLowCarbonPercentage': (s) =>
+      s.nativeDashboardsEnergyLowCarbonPercentage,
+  'nativeDashboardsEnergyHideAtZero': (s) => s.nativeDashboardsEnergyHideAtZero,
+  'nativeDashboardsEnergyDots': (s) => s.nativeDashboardsEnergyDots,
+  'nativeDashboardsEnergyIdleLines': (s) => s.nativeDashboardsEnergyIdleLines,
+  'nativeDashboardsEnergyIdleShown': (s) => s.nativeDashboardsEnergyIdleShown,
+  'nativeDashboardsEnergyIdleDimmed': (s) => s.nativeDashboardsEnergyIdleDimmed,
+  'nativeDashboardsEnergyIdleHidden': (s) => s.nativeDashboardsEnergyIdleHidden,
+  'nativeDashboardsEnergySortDevices': (s) =>
+      s.nativeDashboardsEnergySortDevices,
+  'nativeDashboardsEnergyCircleWidth': (s) =>
+      s.nativeDashboardsEnergyCircleWidth,
+  'nativeDashboardsEnergyKiloFrom': (s) => s.nativeDashboardsEnergyKiloFrom,
+  'nativeDashboardsEnergyMaxPower': (s) => s.nativeDashboardsEnergyMaxPower,
+  'nativeDashboardsEnergySetup': (s) => s.nativeDashboardsEnergySetup,
+  'nativeDashboardsEnergyPeriodNow': (s) => s.nativeDashboardsEnergyPeriodNow,
+  'nativeDashboardsEnergyPeriodNote': (s) => s.nativeDashboardsEnergyPeriodNote,
+  'nativeDashboardsEnergyGas': (s) => s.nativeDashboardsEnergyGas,
+  'nativeDashboardsEnergyWater': (s) => s.nativeDashboardsEnergyWater,
+  'nativeDashboardsEnergySensors': (s) => s.nativeDashboardsEnergySensors,
+  'nativeDashboardsEnergySourceCard': (s) => s.nativeDashboardsEnergySourceCard,
+  'nativeDashboardsEnergySourceEnergy': (s) =>
+      s.nativeDashboardsEnergySourceEnergy,
+  'nativeDashboardsEnergySourceNote': (s) => s.nativeDashboardsEnergySourceNote,
+  'nativeDashboardsEnergyNoSources': (s) => s.nativeDashboardsEnergyNoSources,
+  'nativeDashboardsEnergyEnergy': (s) => s.nativeDashboardsEnergyEnergy,
+  'nativeDashboardsEnergyReturnEnergy': (s) =>
+      s.nativeDashboardsEnergyReturnEnergy,
+  'nativeDashboardsEnergyChargingEnergy': (s) =>
+      s.nativeDashboardsEnergyChargingEnergy,
   'nativeDashboardsQuickTimers': (s) => s.nativeDashboardsQuickTimers,
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
+  'nativeDashboardsKioskPlayer': (s) => s.nativeDashboardsKioskPlayer,
+  'nativeDashboardsKioskPlayerHint': (s) => s.nativeDashboardsKioskPlayerHint,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
   'nativeDashboardsPerformAction': (s) => s.nativeDashboardsPerformAction,
   'nativeDashboardsNavigate': (s) => s.nativeDashboardsNavigate,

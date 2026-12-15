@@ -3,6 +3,7 @@ package me.jxl.kiosk_satellite
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 
@@ -21,13 +22,23 @@ object AppLaunch {
 
     /** The app's launcher entry. Android TV apps often declare only a
      *  leanback launcher entry, which [android.content.pm.PackageManager.getLaunchIntentForPackage]
-     *  does not see, so that is the fallback. */
-    fun launchApp(context: Context, packageName: String?): Boolean {
+     *  does not see, so that is the fallback. [options] picks the display;
+     *  when the system refuses that display, the app opens on the default one. */
+    fun launchApp(context: Context, packageName: String?, options: Bundle? = null): Boolean {
         if (packageName.isNullOrBlank()) return false
         val pm = context.packageManager
         val intent = pm.getLaunchIntentForPackage(packageName)
             ?: pm.getLeanbackLaunchIntentForPackage(packageName)
             ?: return false
+        if (options != null) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent, options)
+                return true
+            } catch (e: Exception) {
+                Log.w(TAG, "launchApp $packageName on the chosen display failed, opening on the kiosk display", e)
+            }
+        }
         return start(context, intent, "launchApp $packageName")
     }
 

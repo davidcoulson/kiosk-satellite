@@ -1296,6 +1296,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinMasterVolumeTitle",
     "description": "settingSendspinMasterVolumeDescription",
   },
+  "sendspin.require_pairing": {
+    "title": "settingSendspinRequirePairingTitle",
+    "description": "settingSendspinRequirePairingDescription",
+  },
   "airplay.enabled": {
     "title": "settingAirplayEnabledTitle",
     "description": "settingAirplayEnabledDescription",
@@ -1624,6 +1628,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingKioskAllowLockdownTitle",
     "description": "settingKioskAllowLockdownDescription",
   },
+  "kiosk.allow_battery_saver": {
+    "title": "settingKioskAllowBatterySaverTitle",
+    "description": "settingKioskAllowBatterySaverDescription",
+  },
   "kiosk.allow_theme": {
     "title": "settingKioskAllowThemeTitle",
     "description": "settingKioskAllowThemeDescription",
@@ -1651,6 +1659,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "launcher.apps": {
     "title": "settingKioskAllowAppsTitle",
     "description": "settingLauncherAppsDescription",
+  },
+  "launcher.display": {
+    "title": "settingLauncherDisplayTitle",
+    "description": "settingLauncherDisplayDescription",
   },
   "launcher.auto_return": {
     "title": "settingLauncherAutoReturnTitle",
@@ -1759,6 +1771,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "notifications.volume": {
     "title": "settingNotificationsVolumeTitle",
     "description": "settingNotificationsVolumeDescription",
+  },
+  "notifications.alarm_stream": {
+    "title": "settingNotificationsAlarmStreamTitle",
+    "description": "settingNotificationsAlarmStreamDescription",
   },
   "announcements.enabled": {
     "title": "settingAnnouncementsEnabledTitle",
@@ -2956,9 +2972,17 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingLibrarySquareArtworkTitle",
     "description": "settingLibrarySquareArtworkDescription",
   },
+  "library.provider_icons": {
+    "title": "settingLibraryProviderIconsTitle",
+    "description": "settingLibraryProviderIconsDescription",
+  },
   "library.grid_density": {
     "title": "settingLibraryGridDensityTitle",
     "description": "settingLibraryGridDensityDescription",
+  },
+  "library.list_view": {
+    "title": "settingLibraryListViewTitle",
+    "description": "settingLibraryListViewDescription",
   },
   "library.navigation": {
     "title": "settingLibraryNavigationTitle",
@@ -3271,5 +3295,57 @@ const settingMessageIds = <String, Map<String, String>>{
   "dashboards.tap_sound_volume": {
     "title": "settingHaTapSoundVolumeTitle",
     "description": "settingScreensaverGlanceTapSoundVolumeDescription",
+  },
+  "battery_saver.enabled": {
+    "title": "settingBatterySaverEnabledTitle",
+    "description": "settingBatterySaverEnabledDescription",
+  },
+  "battery_saver.menu": {
+    "title": "settingShowInKioskMenuTitle",
+    "description": "settingUiDrawerItemsDescription",
+  },
+  "battery_saver.disable_when_plugged": {
+    "title": "settingBatterySaverDisableWhenPluggedTitle",
+    "description": "settingBatterySaverDisableWhenPluggedDescription",
+  },
+  "battery_saver.plugged_min_level": {
+    "title": "settingBatterySaverPluggedMinLevelTitle",
+    "description": "settingBatterySaverPluggedMinLevelDescription",
+  },
+  "battery_saver.multicast_lock": {
+    "title": "settingBatterySaverMulticastLockTitle",
+    "description": "settingBatterySaverMulticastLockDescription",
+  },
+  "battery_saver.wifi_lock": {
+    "title": "settingBatterySaverWifiLockTitle",
+    "description": "settingBatterySaverWifiLockDescription",
+  },
+  "battery_saver.cpu_lock": {
+    "title": "settingBatterySaverCpuLockTitle",
+    "description": "settingBatterySaverCpuLockDescription",
+  },
+  "battery_saver.audio_lock": {
+    "title": "settingBatterySaverAudioLockTitle",
+    "description": "settingBatterySaverAudioLockDescription",
+  },
+  "battery_saver.bluetooth_scan": {
+    "title": "settingBatterySaverBluetoothScanTitle",
+    "description": "settingBatterySaverBluetoothScanDescription",
+  },
+  "battery_saver.location": {
+    "title": "settingBatterySaverLocationTitle",
+    "description": "settingBatterySaverLocationDescription",
+  },
+  "battery_saver.webview": {
+    "title": "settingBatterySaverWebviewTitle",
+    "description": "settingBatterySaverWebviewDescription",
+  },
+  "battery_saver.camera": {
+    "title": "settingBatterySaverCameraTitle",
+    "description": "settingBatterySaverCameraDescription",
+  },
+  "battery_saver.esphome": {
+    "title": "settingBatterySaverEsphomeTitle",
+    "description": "settingBatterySaverEsphomeDescription",
   },
 };

@@ -161,6 +161,11 @@ class BluetoothProxyBridge(private val context: Context, messenger: BinaryMessen
                         call.argument<Boolean>("enabled") ?: false)
                     result.success(null)
                 }
+                "batterySaverPaused" -> {
+                    BluetoothProxyRuntime.setBatterySaverPaused(
+                        call.argument<Boolean>("paused") ?: false)
+                    result.success(null)
+                }
                 "status" -> result.success(BluetoothProxyRuntime.status())
                 "voiceSubscribed" ->
                     result.success(BluetoothProxyRuntime.voiceSubscribed())

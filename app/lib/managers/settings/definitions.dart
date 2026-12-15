@@ -364,6 +364,7 @@ const Map<String, String> subpageHints = {
   'Kiosk Satellite Service':
       'Status, what keeps it running, required permissions',
   'Remote Administration': 'Manage this kiosk from a browser on your network',
+  'Battery Saver Mode': 'Release locks and pause background work to save battery',
   'TLS': 'Connection encryption and certificates',
   'Updates': 'Where the app looks for new releases',
   'Shizuku': 'Connection, Android permissions and setup',
@@ -1545,6 +1546,18 @@ const kioskAllowLockdown = SettingDef<bool>(
   dependsOn: 'kiosk.allow_drawer',
 );
 
+const kioskAllowBatterySaver = SettingDef<bool>(
+  key: 'kiosk.allow_battery_saver',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Battery Saver Mode',
+  description: 'Turn Battery Saver Mode on or off.',
+  category: 'Kiosk',
+  section: 'Allowed Actions',
+  subpage: 'Allowed Actions',
+  dependsOn: 'kiosk.allow_drawer',
+);
+
 const kioskAllowTheme = SettingDef<bool>(
   key: 'kiosk.allow_theme',
   type: SettingType.boolean,
@@ -1861,6 +1874,47 @@ const launcherApps = SettingDef<String>(
   description: 'The apps the launcher offers.',
   category: 'Launcher',
   dependsOn: 'launcher.enabled',
+);
+
+// Issue #1942: a kiosk with a second screen (a remote with a keypad panel,
+// a tablet on HDMI) opens its apps there and stays on its own. The value
+// is the display's name, because Android gives a display a new id each
+// time it is connected, and empty is the kiosk's own display. The choices
+// are the displays the device lists (AppLauncherManager), and the row is
+// left out while the device has only one.
+const launcherDisplay = SettingDef<String>(
+  key: 'launcher.display',
+  type: SettingType.select,
+  defaultValue: '',
+  options: [''],
+  // Android's own names, filled in live (SettingsManager.optionLabel).
+  optionLabels: {},
+  title: 'Open apps in this display',
+  description: 'The display where apps open.',
+  category: 'Launcher',
+  dependsOn: 'launcher.enabled',
+);
+
+/// What the row above says under its name while the saved display is not
+/// connected, in both settings UIs.
+const launcherDisplayMissingNotice =
+    'This display is not connected. Apps open on the kiosk display.';
+
+// The display of each launcher app that does not follow the one above: a
+// JSON map of package to the display's name, with an empty name for the
+// kiosk's own display. An app left out follows launcher.display. In a
+// setting of its own, like the kiosk's allowed apps, so the apps list and
+// its picker stay as they are. Hand-built on both UIs as a group of its
+// own, a row per launcher app, shown with a second display connected.
+const launcherAppDisplays = SettingDef<String>(
+  key: 'launcher.app_displays',
+  type: SettingType.string,
+  defaultValue: '{}',
+  title: 'Display per app',
+  description: 'Default follows the display picked above.',
+  category: 'Launcher',
+  dependsOn: 'launcher.enabled',
+  hidden: true,
 );
 
 // The way back without a gesture or a hand: after an app opened through
@@ -11967,6 +12021,26 @@ const sendspinMasterVolume = SettingDef<bool>(
   dependsOn: 'sendspin.enabled',
 );
 
+/// Whether unpaired Sendspin servers are refused playback on this device.
+/// Off by default so Music Assistant can play to the speaker without a
+/// pairing step. When turned on, only servers paired with this player's
+/// SP: token are admitted. Kept per device because pairing records belong
+/// to each device's own identity.
+const sendspinRequirePairing = SettingDef<bool>(
+  key: 'sendspin.require_pairing',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Require pairing',
+  description:
+      'Only paired Sendspin servers can play on this device. Pair the '
+      'player in Music Assistant before turning this on.',
+  category: 'Sendspin',
+  subpage: 'Sendspin Player',
+  section: 'Sendspin Player',
+  dependsOn: 'sendspin.enabled',
+  perDevice: true,
+);
+
 // ── Music Assistant (Sendspin section) ─────────────────────────────────
 // The Sendspin player speaks Music Assistant's player protocol, which
 // carries the track but nothing about it beyond title, artist and album.
@@ -12847,6 +12921,23 @@ const librarySquareArtwork = SettingDef<bool>(
   section: 'User Interface',
 );
 
+/// The logo of each provider on what Music Assistant lists (discussion
+/// #1935): on the cover of a tile and at the end of a row, so the same
+/// album found in a music folder and on a streaming service can be told
+/// apart. Other sources name no providers.
+const libraryProviderIcons = SettingDef<bool>(
+  key: 'library.provider_icons',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Provider icons',
+  description:
+      'Show which provider each Music Assistant album, artist, track and '
+      'playlist comes from.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+);
+
 /// The size of the library's text, as a percentage of the device's own.
 const libraryTextScale = SettingDef<num>(
   key: 'library.text_scale',
@@ -12880,6 +12971,22 @@ const libraryGridDensity = SettingDef<String>(
     'standard': 'Standard',
     'compact': 'Compact',
   },
+);
+
+/// The library's lists as rows instead of a grid of tiles (discussion
+/// #1935): Artists, Albums and the rest under Library and the search
+/// results of one kind. Discover's shelves and the albums on an artist's
+/// page keep their tiles.
+const libraryListView = SettingDef<bool>(
+  key: 'library.list_view',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'List view',
+  description:
+      'Show the library lists and search results as rows instead of tiles.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
 );
 
 /// How a tablet lists the library's places (issue #1710): the sidebar,
@@ -13007,6 +13114,22 @@ const sendspinClientId = SettingDef<String>(
   description: 'Internal identity for the Sendspin player.',
   category: 'Sendspin',
   hidden: true,
+  perDevice: true,
+);
+
+/// Mirrored Sendspin cryptographic identity (`keypair`, `pairing_psk` and
+/// paired server records) so configuration backups restore the same player
+/// identity and Music Assistant pairing when `adoptIdentity` is enabled.
+const sendspinIdentityState = SettingDef<String>(
+  key: 'sendspin.identity_state',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Sendspin identity state',
+  description:
+      'Cryptographic identity and pairing records for the Sendspin player.',
+  category: 'Sendspin',
+  hidden: true,
+  secret: true,
   perDevice: true,
 );
 
@@ -13469,6 +13592,26 @@ const notificationsVolume = SettingDef<num>(
   max: 1,
   step: 0.05,
   unit: '%',
+  dependsOn: 'esphome.enabled',
+);
+
+/// The notification sound on Android's alarm stream (issue #1929): a
+/// bedside kiosk kept quiet for music at night still has to be heard when
+/// the doorbell rings. The master volume is the media stream's, so on the
+/// alarm stream it neither lowers the sound nor mutes it, and Notification
+/// volume or the action's `volume` is the whole of its loudness. Off by
+/// default: a kiosk turned down keeps its notifications turned down.
+const notificationsAlarmStream = SettingDef<bool>(
+  key: 'notifications.alarm_stream',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Ignore master volume',
+  description:
+      'Play the notification sound on the alarm stream. The master volume '
+      'then has no effect on it.',
+  category: 'ESPHome',
+  section: 'Sound',
+  subpage: 'Notifications',
   dependsOn: 'esphome.enabled',
 );
 
@@ -14012,6 +14155,207 @@ const remoteAdminUrl = SettingDef<String>(
   dependsOn: 'remote.fleet_discovery',
   validator: validateAdminUrl,
   normalizer: normalizeAdminUrlSetting,
+  perDevice: true,
+);
+
+// ── Battery Saver Mode (issue #1941) ───────────────────────────────────
+// Optional power-saving controls for battery-powered kiosks and remotes. All
+// settings stay perDevice so Fleet sync never applies battery trade-offs to
+// wall-mounted kiosks or clears them from a handheld.
+
+const batterySaverEnabled = SettingDef<bool>(
+  key: 'battery_saver.enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable Battery Saver Mode',
+  description: 'Apply the battery saving options selected below.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverMenu = SettingDef<bool>(
+  key: 'battery_saver.menu',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show in the kiosk menu',
+  description: 'Choose the items the drawer menu shows and their order.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  linksTo: 'ui.drawer_items',
+);
+
+const batterySaverDisableWhenPlugged = SettingDef<bool>(
+  key: 'battery_saver.disable_when_plugged',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Disable when plugged in',
+  description:
+      'Turn off Battery Saver Mode while connected to external power at or '
+      'above the battery level below.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  dependsOn: 'battery_saver.enabled',
+  perDevice: true,
+);
+
+const batterySaverPluggedMinLevel = SettingDef<num>(
+  key: 'battery_saver.plugged_min_level',
+  type: SettingType.number,
+  defaultValue: 80,
+  min: 0,
+  max: 100,
+  step: 5,
+  unit: '%',
+  title: 'Minimum battery level',
+  description:
+      'Battery percentage required while plugged in before Battery Saver Mode '
+      'turns off.',
+  category: 'Device',
+  section: 'Battery Saver Mode',
+  subpage: 'Battery Saver Mode',
+  dependsOn: 'battery_saver.disable_when_plugged',
+  perDevice: true,
+);
+
+const batterySaverMulticastLock = SettingDef<bool>(
+  key: 'battery_saver.multicast_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Multicast lock',
+  description:
+      'Release Wi-Fi multicast locks and pause mDNS broadcasts while the '
+      'screen is off. Stops fleet advertising, .local address resolution and '
+      'automatic discovery for ESPHome, AirPlay, Sendspin and ONVIF on most '
+      'Android devices.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverWifiLock = SettingDef<bool>(
+  key: 'battery_saver.wifi_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Wi-Fi lock',
+  description:
+      'Release the high-performance Wi-Fi lock. Depending on the '
+      'manufacturer, Wi-Fi may enter power saving or lose connection while '
+      'the screen is off, interrupting Home Assistant, ESPHome and Remote '
+      'Administration.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverCpuLock = SettingDef<bool>(
+  key: 'battery_saver.cpu_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'CPU wake lock',
+  description:
+      'Release the partial CPU wake lock while the screen is off so the '
+      'processor can enter deep sleep. Keepalive timers pause during sleep '
+      'on many devices, which can drop the ESPHome or Home Assistant '
+      'connection until wake.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverAudioLock = SettingDef<bool>(
+  key: 'battery_saver.audio_lock',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Audio lock',
+  description:
+      'Close the microphone while the screen is off or another app is in '
+      'front, releasing the Android AudioIn wake lock. Stops background '
+      'microphone listening for Voice Satellite, clap gestures and adaptive '
+      'volume.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverBluetoothScan = SettingDef<bool>(
+  key: 'battery_saver.bluetooth_scan',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Bluetooth scanning',
+  description:
+      'Pause Bluetooth proxy scanning while the screen is off. Nearby '
+      'Bluetooth devices stop updating through this kiosk until the screen '
+      'turns on.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverLocation = SettingDef<bool>(
+  key: 'battery_saver.location',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'GPS location',
+  description:
+      'Pause GPS location updates while the screen is off. Home Assistant '
+      'keeps the last reported coordinates until the screen wakes.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverWebview = SettingDef<bool>(
+  key: 'battery_saver.webview',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Dashboard WebView',
+  description:
+      'Pause dashboard rendering and JavaScript timers while the screen is '
+      'off. Web dashboards and the Voice Satellite integration pause until '
+      'the screen wakes.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverCamera = SettingDef<bool>(
+  key: 'battery_saver.camera',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Camera detection',
+  description:
+      'Pause camera capture while the screen is off. Motion detection, face '
+      'detection and hand gestures stop in the dark and cannot wake the '
+      'screen.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverEsphome = SettingDef<bool>(
+  key: 'battery_saver.esphome',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'ESPHome connection',
+  description:
+      'Stop the ESPHome server while the screen is off so Home Assistant '
+      'pings cannot wake the radio. There is no ESPHome connection to Home '
+      'Assistant until the screen wakes.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
   perDevice: true,
 );
 
@@ -15155,6 +15499,7 @@ const fleetDefaultExcluded = {
   'screensaver.clock_background',
   'notifications.chime_file',
   'launcher.apps',
+  'launcher.display',
   // Camera and sensor tuning, for the camera and the room it faces.
   'motion.sensitivity',
   'motion.fps',
@@ -15722,6 +16067,61 @@ const fleetFormerDefaultExcluded = <Set<String>>[
     'dashboards.text_scale',
     'browser.render_scale',
   },
+  // Before the App Launcher's display joined (issue #1942).
+  {
+    'browser.zoom',
+    'screensaver.website_zoom',
+    'screensaver.clock_scale',
+    'screensaver.widget_scale',
+    'screensaver.immich_metadata_scale',
+    'screensaver.glance_scale',
+    'face.preview_scale',
+    'sendspin.player_size',
+    'screen.default_brightness',
+    'screen.adaptive_min_brightness',
+    'screen.adaptive_max_brightness',
+    'screen.adaptive_dark_lux',
+    'screen.adaptive_bright_lux',
+    'screen.adaptive_use_entity',
+    'screen.adaptive_light_entity',
+    'screensaver.brightness_level',
+    'screensaver.dim_level',
+    'audio.media_volume',
+    'audio.assistant_volume',
+    'notifications.volume',
+    'ha.tap_sound_volume',
+    'voice_chimes.wake_volume',
+    'voice_chimes.done_volume',
+    'voice_chimes.error_volume',
+    'voice_chimes.alert_volume',
+    'voice_chimes.announce_volume',
+    'audio.adaptive_volume_assistant',
+    'audio.adaptive_volume_media',
+    'audio.adaptive_volume_intercom',
+    'audio.adaptive_volume_curve',
+    'screensaver.gallery_items',
+    'screensaver.local_folder',
+    'screensaver.clock_background',
+    'notifications.chime_file',
+    'launcher.apps',
+    'motion.sensitivity',
+    'motion.fps',
+    'face.sensitivity',
+    'camera.snapshot_resolution',
+    'motion.use_entity',
+    'motion.entity',
+    'browser.cutout_mode',
+    'screen.orientation',
+    'intercom.volume',
+    'intercom.ring_volume',
+    'intercom.answer_mode',
+    'voice.mute',
+    'voice.tts_output',
+    'voice.tts_output_volume',
+    'dashboards.ui_scale',
+    'dashboards.text_scale',
+    'browser.render_scale',
+  },
 ];
 
 /// Hidden settings that travel in a fleet exactly when another one does:
@@ -15738,6 +16138,8 @@ const fleetFollowsKey = {
   // The kiosk's apps are picked out of the launcher's, which name this
   // device's own packages.
   'kiosk.allowed_apps': 'launcher.apps',
+  // Each app's display goes where the display of them all goes.
+  'launcher.app_displays': 'launcher.display',
 };
 
 /// What a new follower gets unless the leader says otherwise.
@@ -17575,6 +17977,7 @@ const List<SettingDef<Object>> allSettings = [
   kioskAllowScreensaver,
   kioskAllowHold,
   kioskAllowLockdown,
+  kioskAllowBatterySaver,
   kioskAllowTheme,
   kioskAllowApps,
   kioskAllowedApps,
@@ -17598,6 +18001,8 @@ const List<SettingDef<Object>> allSettings = [
   launcherAutoReturn,
   launcherAutoReturnSeconds,
   launcherAutoReturnMedia,
+  launcherDisplay,
+  launcherAppDisplays,
   launcherMenu,
   // The Screen & Audio page: screen first, then the volume mixer, then the
   // hand-built device pickers, then capture tuning. Both UIs render this
@@ -18188,6 +18593,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinSyncOffset,
   sendspinGroupVolume,
   sendspinMasterVolume,
+  sendspinRequirePairing,
   // The AirPlay page takes the Sendspin Player page's place when picked.
   airplayEnabled,
   airplayName,
@@ -18209,7 +18615,9 @@ const List<SettingDef<Object>> allSettings = [
   libraryMenu,
   libraryTextScale,
   librarySquareArtwork,
+  libraryProviderIcons,
   libraryGridDensity,
+  libraryListView,
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
@@ -18252,6 +18660,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinPlayerPos,
   voiceTimerPosition,
   sendspinClientId,
+  sendspinIdentityState,
   sendspinPlayerActive,
   sendspinKeptFor,
   sendspinLocalPlayerName,
@@ -18278,6 +18687,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceChimeAnnounceVolume,
   notificationsChimeFile,
   notificationsVolume,
+  notificationsAlarmStream,
   announcementsEnabled,
   announcementsTtsEngine,
   announcementsTtsLanguage,
@@ -18325,6 +18735,19 @@ const List<SettingDef<Object>> allSettings = [
   remotePassword,
   remoteFleetDiscovery,
   remoteAdminUrl,
+  batterySaverEnabled,
+  batterySaverMenu,
+  batterySaverDisableWhenPlugged,
+  batterySaverPluggedMinLevel,
+  batterySaverMulticastLock,
+  batterySaverWifiLock,
+  batterySaverCpuLock,
+  batterySaverAudioLock,
+  batterySaverBluetoothScan,
+  batterySaverLocation,
+  batterySaverWebview,
+  batterySaverCamera,
+  batterySaverEsphome,
   updateSource,
   updateSourceUrl,
   androidUpdatePolicy,

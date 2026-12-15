@@ -8,12 +8,15 @@ Navigation is the first entry in Settings, under the **Kiosk Satellite** heading
 
 With **Classic** picked, **Default dashboard** under **Navigation style** sets the view the kiosk shows when it starts. Its field opens the dashboard picker, which lists your [native dashboards](native-dashboards.md), every Home Assistant dashboard view and your [Custom Pages](custom-pages.md). The kiosk goes to the view you pick right away. The row shows once the Home Assistant connection works. Compass picks a view for each place in its layout instead, so the row hides while Compass is on.
 
+With a native dashboard as the **Default dashboard**, Home Assistant's page is not loaded, unless view rotation, the **Home Assistant Dashboard** screensaver or Voice Satellite in the dashboard needs it. A **Go to a dashboard view** action, from a gesture or a card on the dashboard, then opens the Home Assistant view or custom page over the dashboard with a close button, like **Open a web page** does. The close button or back returns to the dashboard. A page opened this way does not get the [JavaScript API](js-api.md), so a custom page that uses `kioskSatellite` needs a kiosk that shows Home Assistant's page.
+
 ## Compass
 
 The center view is the one the kiosk rests on. Each side holds up to two views, and you swipe to move along a side:
 
 - Swipe left to show the view on the right, and swipe right to come back.
 - Swipe down to show the view above, and swipe up to come back.
+- Swiping past the last view on a side pulls the view slightly and springs it back.
 - A swipe across a side does nothing. From the view on the right, swipe right to go back toward the center first.
 
 The **Quick Controls** view holds the drawer menu's items: switches and one-tap actions as quick controls, then Settings and the pages they open as square cards. A new layout has it on the left of the center. It is optional and can go on any side. With remote admin off, a layout without Quick Controls gets it on the left anyway, so Settings can always be reached.
@@ -60,7 +63,7 @@ A link to a native dashboard, such as `ks://dashboard/office`, works the same wa
 
 ### A layout without dashboard views
 
-With no dashboard view in the layout, Home Assistant's page is not loaded at all, so it takes no memory or processing. Commands that move the page, such as the Dashboard view select in Home Assistant, do nothing then and leave the screensaver up. The Current page sensor and the Dashboard view select show unknown. The page still loads when the screensaver is **Home Assistant Dashboard**, also on the schedule, and when Voice Satellite runs in the dashboard. Add a dashboard view and the page loads on it. Removing the last one at run time frees most of the page's memory, and the rest is freed when the app next starts. The page's saved data, such as its Home Assistant login, stays on the device either way. A backup includes it and a restore writes it back, with or without a dashboard view in the layout.
+With no dashboard view in the layout, Home Assistant's page is not loaded at all, so it takes no memory or processing. Commands that move the page, such as the Dashboard view select in Home Assistant, do nothing then and leave the screensaver up. A **Go to a dashboard view** action run at the kiosk, from a gesture or a native dashboard card, opens the view over the one on screen instead, with a close button, like **Open a web page** does. The Current page sensor and the Dashboard view select show unknown. The page still loads when the screensaver is **Home Assistant Dashboard**, also on the schedule, and when Voice Satellite runs in the dashboard. Add a dashboard view and the page loads on it. Removing the last one at run time frees most of the page's memory, and the rest is freed when the app next starts. The page's saved data, such as its Home Assistant login, stays on the device either way. A backup includes it and a restore writes it back, with or without a dashboard view in the layout.
 
 ### Editing the layout
 

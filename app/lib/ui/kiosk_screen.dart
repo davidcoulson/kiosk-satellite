@@ -30,6 +30,8 @@ import '../app_container.dart';
 import '../l10n/messages.dart';
 import '../l10n/gesture_messages.dart';
 import 'screensaver_view.dart';
+import 'celestial_renderer.dart' show evictCelestialTextures;
+import 'weather_mood_renderer.dart' show evictWeatherMoodTextures;
 import '../core/events.dart';
 import '../managers/browser/preload_views_script.dart';
 import '../managers/native_dashboards/dashboard_model.dart'
@@ -163,6 +165,10 @@ class _KioskScreenState extends State<KioskScreen>
     c.voice.covers,
     c.musicLibrary.visible,
     c.calendar.visible,
+    c.alarms.visible,
+    c.voiceTimers.visible,
+    c.launcher.visible,
+    c.intercom.rosterVisible,
     c.nativeDashboards.current,
     c.screensaver.nowPlayingCovers,
     c.sendspin.fullscreenActive,
@@ -173,25 +179,26 @@ class _KioskScreenState extends State<KioskScreen>
   ]);
 
   /// The kiosk plane leaves the frame under something that hides the whole
-  /// screen, once the browser has frozen the page: the screensavers that
-  /// draw every frame and the Calendar one, a voice turn whose backdrop
-  /// hides the screen, the music library, the calendar, Now Playing on
-  /// its own and an opened camera view. A platform view anywhere in the
-  /// frame keeps Flutter drawing through an image view, which on an Echo
-  /// Show costs a bitmap and a garbage collection every few frames.
+  /// screen, once the browser has frozen the page: any opaque screensaver, a
+  /// voice turn whose backdrop hides the screen, the music library, the
+  /// calendar, alarms, timers, launcher, intercom, Now Playing on its own and
+  /// an opened camera view. A platform view anywhere in the frame keeps
+  /// Flutter drawing through an image view, which on an Echo Show costs a
+  /// bitmap and a garbage collection every few frames.
   bool get _planeHidden {
     // The Home Assistant Dashboard screensaver shows the page itself.
     if (c.screensaver.dashboardShowing.value) return false;
     // A Compass swipe's stage covers everything while it moves.
     if (_compass.planeCovered.value) return true;
     if (!c.browser.renderingFrozenState.value) return false;
-    final view = c.screensaver.activeView.value;
-    return view == 'weather_mood' ||
-        view == 'celestial' ||
-        view == 'calendar' ||
+    return screensaverHidesDashboard(c.screensaver.activeView.value) ||
         c.voice.covers.value ||
         c.musicLibrary.visible.value ||
         c.calendar.visible.value ||
+        c.alarms.visible.value ||
+        c.voiceTimers.visible.value ||
+        c.launcher.visible.value ||
+        c.intercom.rosterVisible.value ||
         c.nativeDashboards.current.value != null ||
         _compass.menuVisible.value ||
         _nowPlayingCovers ||
@@ -227,14 +234,18 @@ class _KioskScreenState extends State<KioskScreen>
 
   /// What [_underCover] reads.
   late final Listenable _coverAbove = Listenable.merge([
+    c.voice.covers,
     c.screensaver.dashboardShowing,
     c.camera.viewCovers,
   ]);
 
-  /// The pages that step aside under the Home Assistant Dashboard
-  /// screensaver also leave the frame under an opened camera view, which
-  /// hides them whole.
-  bool _underCover() => _underDashboardSaver() || c.camera.viewCovers.value;
+  /// Pages that never stay open beneath Now Playing still step aside under
+  /// an opaque voice backdrop, the Home Assistant Dashboard screensaver and
+  /// an opened camera view.
+  bool _underCover() =>
+      c.voice.covers.value ||
+      _underDashboardSaver() ||
+      c.camera.viewCovers.value;
 
   /// The Home Assistant Dashboard screensaver is a clear layer over the
   /// page: the full-screen pages over the page step aside while it shows,
@@ -473,13 +484,13 @@ class _KioskScreenState extends State<KioskScreen>
         unawaited(
           _compass.current.value.isCenter
               ? _compass.goMenu()
-              : _compass.goCenter(),
+              : _compass.goCenter(animated: true),
         );
       // Away from the center, back goes home there, whatever a locked
       // kiosk's menu rules say.
       case BackAction.back
           when _compass.enabled && !_compass.current.value.isCenter:
-        unawaited(_compass.goCenter());
+        unawaited(_compass.goCenter(animated: true));
       case BackAction.openDrawer:
         // Mirrors the edge swipe: opening while locked earns only the
         // restricted quick menu, never the full one.
@@ -592,8 +603,10 @@ class _KioskScreenState extends State<KioskScreen>
   /// Push the current effective pull-to-refresh state onto the live WebView:
   /// the native wrapper and the JS probe both hold their own copy.
   Future<void> _syncPullToRefresh() async {
-    await _pullToRefresh.setEnabled(_ptrEnabled);
-    await c.browser.runJs('window.__ksPtrEnabled = $_ptrEnabled;');
+    if (c.browser.hasWebView) {
+      await _pullToRefresh.setEnabled(_ptrEnabled);
+      await c.browser.runJs('window.__ksPtrEnabled = $_ptrEnabled;');
+    }
   }
 
   void _drawerDragUpdate(DragUpdateDetails details) {
@@ -1074,7 +1087,6 @@ class _KioskScreenState extends State<KioskScreen>
       c.camera.interruptForVoice();
     });
     _cameraSub = c.bus.on<CameraViewStateChanged>().listen((_) {
-      if (mounted) setState(() {});
       _syncNavCapture();
     });
     // The screensaver takes the keys the moment it shows (any of them
@@ -1100,13 +1112,20 @@ class _KioskScreenState extends State<KioskScreen>
       if (!mounted) return;
       if (_drawer.value > 0) _closeDrawer();
       if (_settingsOpen) Navigator.of(context).popUntil((r) => r.isFirst);
+      if (c.browser.overlayUrl.value != null) c.browser.dismissOverlay();
+      if (_compass.enabled) {
+        if (!c.screensaver.faceLocked.value) {
+          unawaited(c.commands.execute('stopScreensaver', const {}));
+        }
+        unawaited(_compass.goCenter());
+        return;
+      }
       c.launcher.visible.value = false;
       c.intercom.rosterVisible.value = false;
       c.alarms.visible.value = false;
       c.voiceTimers.visible.value = false;
       c.calendar.visible.value = false;
       c.musicLibrary.visible.value = false;
-      if (c.browser.overlayUrl.value != null) c.browser.dismissOverlay();
       if (c.camera.activeViewId.value != null) {
         c.camera.hideView(returnToPreviousApp: false);
       }
@@ -1120,9 +1139,12 @@ class _KioskScreenState extends State<KioskScreen>
     c.sendspin.nowPlaying.addListener(_syncVolumeKeys);
     c.pageState.pageDark.addListener(_pageDarkChanged);
     c.homeAssistant.dashboardDark.addListener(_haDarkChanged);
-    c.screensaver.activeView.addListener(_syncVolumeKeys);
+    c.screensaver.activeView.addListener(_onScreensaverViewChanged);
+    _lastScreensaverView = c.screensaver.activeView.value;
     c.screensaver.dashboardShowing.addListener(_applyKioskMode);
-    // The build and the native key routing both follow these surfaces.
+    // Native key routing and fullscreen dismissal follow these surfaces;
+    // each overlay builds from its own ValueListenableBuilder without
+    // rebuilding KioskScreen.
     c.browser.overlayUrl.addListener(_onOverlayChanged);
     c.launcher.visible.addListener(_onOverlayChanged);
     c.intercom.rosterVisible.addListener(_onOverlayChanged);
@@ -1131,8 +1153,10 @@ class _KioskScreenState extends State<KioskScreen>
     c.calendar.visible.addListener(_onOverlayChanged);
     c.musicLibrary.visible.addListener(_onOverlayChanged);
     c.plugins.windows.addListener(_onOverlayChanged);
-    c.plugins.installed.addListener(_onOverlayChanged);
-    c.homeLauncher.roleHeld.addListener(_onOverlayChanged);
+    _compass.menuVisible.addListener(_onOverlayChanged);
+    c.nativeDashboards.current.addListener(_onOverlayChanged);
+    c.plugins.installed.addListener(_onDrawerItemsChanged);
+    c.homeLauncher.roleHeld.addListener(_onDrawerItemsChanged);
     c.plugins.contentInsets.addListener(_syncContentInsets);
     _syncContentInsets();
 
@@ -1688,11 +1712,35 @@ class _KioskScreenState extends State<KioskScreen>
         c.voiceTimers.visible.value ||
         c.calendar.visible.value ||
         c.musicLibrary.visible.value ||
+        _compass.menuVisible.value ||
+        c.nativeDashboards.current.value != null ||
         c.camera.activeViewId.value != null ||
         c.plugins.windows.value.isNotEmpty;
     if (capture == _lastNavCapture) return;
     _lastNavCapture = capture;
     unawaited(c.kiosk.setNavCapture(capture));
+  }
+
+  String? _lastScreensaverView;
+
+  void _onScreensaverViewChanged() {
+    _syncVolumeKeys();
+    final prev = _lastScreensaverView;
+    final next = c.screensaver.activeView.value;
+    _lastScreensaverView = next;
+    if (prev == null || prev == next) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _settingsOpen || c.screensaver.activeView.value == prev) {
+        return;
+      }
+      if (prev == 'celestial') {
+        evictCelestialTextures();
+      } else if (prev == 'weather_mood') {
+        evictWeatherMoodTextures();
+      } else if (prev == 'local' || prev == 'immich' || prev == 'gallery') {
+        PaintingBinding.instance.imageCache.clear();
+      }
+    });
   }
 
   /// Push whether the hardware volume keys steer the followed media
@@ -1803,6 +1851,8 @@ class _KioskScreenState extends State<KioskScreen>
           c.voiceTimers.visible.value ||
           c.calendar.visible.value ||
           c.musicLibrary.visible.value ||
+          _compass.menuVisible.value ||
+          c.nativeDashboards.current.value != null ||
           c.browser.overlayUrl.value != null ||
           c.camera.activeViewId.value != null,
       // Any route above this one: settings, and every dialog — the exit
@@ -1961,6 +2011,8 @@ class _KioskScreenState extends State<KioskScreen>
     HardwareKeyboard.instance.removeHandler(_onKey);
     FocusManager.instance.removeEarlyKeyEventHandler(_onEarlyKey);
     _drawerFocus.dispose();
+    _compass.menuVisible.removeListener(_onOverlayChanged);
+    c.nativeDashboards.current.removeListener(_onOverlayChanged);
     _navView.dispose();
     _drawer.dispose();
     _compass.dispose();
@@ -1980,7 +2032,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.sendspin.nowPlaying.removeListener(_syncVolumeKeys);
     c.pageState.pageDark.removeListener(_pageDarkChanged);
     c.homeAssistant.dashboardDark.removeListener(_haDarkChanged);
-    c.screensaver.activeView.removeListener(_syncVolumeKeys);
+    c.screensaver.activeView.removeListener(_onScreensaverViewChanged);
     c.screensaver.dashboardShowing.removeListener(_applyKioskMode);
     c.browser.overlayUrl.removeListener(_onOverlayChanged);
     c.launcher.visible.removeListener(_onOverlayChanged);
@@ -1990,14 +2042,17 @@ class _KioskScreenState extends State<KioskScreen>
     c.calendar.visible.removeListener(_onOverlayChanged);
     c.musicLibrary.visible.removeListener(_onOverlayChanged);
     c.plugins.windows.removeListener(_onOverlayChanged);
-    c.plugins.installed.removeListener(_onOverlayChanged);
-    c.homeLauncher.roleHeld.removeListener(_onOverlayChanged);
+    c.plugins.installed.removeListener(_onDrawerItemsChanged);
+    c.homeLauncher.roleHeld.removeListener(_onDrawerItemsChanged);
     c.plugins.contentInsets.removeListener(_syncContentInsets);
     super.dispose();
   }
 
+  void _onDrawerItemsChanged() {
+    if (mounted && !_compass.enabled) setState(() {});
+  }
+
   void _onOverlayChanged() {
-    if (mounted) setState(() {});
     _syncNavCapture();
     // A ringing alarm or a page opened from Home Assistant has to be seen,
     // and an element of the dashboard in fullscreen is drawn above them all.
@@ -2008,6 +2063,8 @@ class _KioskScreenState extends State<KioskScreen>
         c.voiceTimers.visible.value ||
         c.calendar.visible.value ||
         c.musicLibrary.visible.value ||
+        _compass.menuVisible.value ||
+        c.nativeDashboards.current.value != null ||
         c.plugins.windows.value.isNotEmpty) {
       c.browser.exitPageFullscreen('a kiosk page opened');
     }
@@ -2141,24 +2198,27 @@ class _KioskScreenState extends State<KioskScreen>
     // menu itself closed is the intuitive gesture, not just swiping the
     // kiosk. Taps and vertical scrolling inside the menu are untouched
     // (different gesture axes).
-    final drawerPane = FocusScope(
-      node: _drawerFocus,
-      child: GestureDetector(
-        onHorizontalDragUpdate: _drawerDragUpdate,
-        onHorizontalDragEnd: _drawerDragEnd,
-        child: KioskDrawer(
-          container: c,
-          onClose: _closeDrawer,
-          onSettings: _openSettings,
-          restricted: _drawerRestricted,
-          visible: _drawer.status != AnimationStatus.dismissed,
-        ),
-      ),
-    );
+    final Widget? drawerPane = _compass.enabled
+        ? null
+        : FocusScope(
+            node: _drawerFocus,
+            child: GestureDetector(
+              onHorizontalDragUpdate: _drawerDragUpdate,
+              onHorizontalDragEnd: _drawerDragEnd,
+              child: KioskDrawer(
+                container: c,
+                onClose: _closeDrawer,
+                onSettings: _openSettings,
+                restricted: _drawerRestricted,
+                visible: _drawer.status != AnimationStatus.dismissed,
+              ),
+            ),
+          );
     return Scaffold(
       backgroundColor: Colors.black,
       body: CompassGestureLayer(
         controller: _compass,
+        canAnimate: () => _activityAttached,
         child: Listener(
           onPointerDown: (_) =>
               c.bus.publish(const ActivityDetected(source: 'touch')),
@@ -2261,16 +2321,18 @@ class _KioskScreenState extends State<KioskScreen>
                     // value, so the pane is focusable the instant an open
                     // begins — _focusDrawer runs before the first tick moves
                     // the value off zero.
-                    Positioned(
-                      left: dx - _drawerWidth,
-                      top: 0,
-                      bottom: 0,
-                      width: _drawerWidth,
-                      child: ExcludeFocus(
-                        excluding: _drawer.status == AnimationStatus.dismissed,
-                        child: drawerPane,
+                    if (drawerPane != null)
+                      Positioned(
+                        left: dx - _drawerWidth,
+                        top: 0,
+                        bottom: 0,
+                        width: _drawerWidth,
+                        child: ExcludeFocus(
+                          excluding:
+                              _drawer.status == AnimationStatus.dismissed,
+                          child: drawerPane,
+                        ),
                       ),
-                    ),
                     // While open, the visible slice of the kiosk closes the
                     // drawer on tap or drag — no scrim: dimming the content
                     // would put the drawer visually "above" it again.
@@ -2644,7 +2706,7 @@ class _KioskScreenState extends State<KioskScreen>
     // Compass could not move a page that was not there yet.
     final view = _compass.currentView;
     final onView =
-        _pageReturning &&
+        (_pageReturning || fromStart) &&
         _compass.enabled &&
         view.isDashboard &&
         view.path.isNotEmpty &&
@@ -4419,18 +4481,38 @@ class _CompassMenu extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback onUnlock;
 
+  static bool _affectsMenu(SettingChanged e) {
+    final k = e.key;
+    return k == defs.uiDrawerItems.key ||
+        k == defs.uiTheme.key ||
+        k == defs.haKioskMode.key ||
+        k == defs.haHoldMode.key ||
+        k == defs.batterySaverEnabled.key ||
+        k == defs.lockdownEnabled.key ||
+        k == defs.kioskEnabled.key ||
+        k.startsWith('kiosk.allow_') ||
+        k == defs.timersEnabled.key ||
+        k == defs.launcherEnabled.key ||
+        k == defs.intercomEnabled.key ||
+        k == defs.sendspinMaUrl.key ||
+        k == defs.sendspinPlayerActive.key ||
+        k == defs.remoteEnabled.key;
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([compass.menuVisible, compass.menuUnlocked]),
+    listenable: Listenable.merge([
+      compass.menuVisible,
+      compass.menuUnlocked,
+      compass.c.plugins.installed,
+      compass.c.homeLauncher.roleHeld,
+    ]),
     builder: (context, _) {
       if (!compass.menuVisible.value) return const SizedBox.shrink();
       final c = compass.c;
-      // Redrawn on every setting change while it shows: its switches (HA
-      // Kiosk Mode, Hold Mode) show their state, and that state can change
-      // from the view itself, Home Assistant or the remote admin.
       return Positioned.fill(
         child: StreamBuilder<SettingChanged>(
-          stream: c.bus.on<SettingChanged>(),
+          stream: c.bus.on<SettingChanged>().where(_affectsMenu),
           builder: (context, _) => KioskDrawer(
             container: c,
             tiles: true,

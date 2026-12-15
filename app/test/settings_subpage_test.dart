@@ -620,11 +620,15 @@ void main() {
       defs.notificationsBlur.key,
       defs.notificationsChimeFile.key,
       defs.notificationsVolume.key,
+      defs.notificationsAlarmStream.key,
     ]);
     expect(defs.notificationsTransparency.section, 'Appearance');
     expect(defs.notificationsBlur.section, 'Appearance');
     expect(defs.notificationsChimeFile.section, 'Sound');
     expect(defs.notificationsVolume.section, 'Sound');
+    expect(defs.notificationsAlarmStream.section, 'Sound');
+    // Off until someone turns it on: a kiosk turned down stays quiet.
+    expect(defs.notificationsAlarmStream.defaultValue, isFalse);
     // Its entry row sits above the Bluetooth Proxy one: entry order
     // follows allSettings.
     final keys = defs.allSettings.map((d) => d.key).toList();
@@ -802,7 +806,7 @@ void main() {
     // The menu's own switch leads, then the action it gates, one per row,
     // then the apps a locked launcher offers.
     expect(moved.first, defs.kioskAllowDrawer.key);
-    expect(moved, hasLength(17));
+    expect(moved, hasLength(18));
     expect(moved.last, defs.kioskAllowedApps.key);
     // The protections stay on the page above: they are what kiosk mode is.
     expect(defs.kioskExitGesture.subpage, isNull);

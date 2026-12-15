@@ -91,6 +91,7 @@ Settings that scale the UI, control screen brightness, or manage volume often de
 | `screensaver.clock_background` Clock background photo | Clock screensaver |
 | `notifications.chime_file` Notification sound | Notifications |
 | `launcher.apps` Apps, which carries `kiosk.allowed_apps` Allowed Apps | App Launcher |
+| `launcher.display` Open apps in this display, which carries `launcher.app_displays` Display per app | App Launcher |
 | `motion.sensitivity`, `motion.fps` | Camera |
 | `face.sensitivity` | Face Detection |
 | `camera.snapshot_resolution` | Camera |
@@ -162,10 +163,11 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 
 | Group | Keys |
 | --- | --- |
-| Identity | `device.name`, `device.hostname`, `esphome.node_name`, `esphome.mac_override`, `esphome.real_mac`, `btproxy.key`, `sendspin.client_id`, `sendspin.local_player_name`, `airplay.name`, `ha.satellite_entity` |
+| Identity | `device.name`, `device.hostname`, `esphome.node_name`, `esphome.mac_override`, `esphome.real_mac`, `btproxy.key`, `sendspin.client_id`, `sendspin.identity_state`, `sendspin.require_pairing`, `sendspin.local_player_name`, `airplay.name`, `ha.satellite_entity` |
 | Shizuku | `shizuku.install_updates` |
 | Interface language | `ui.language` |
 | Remote admin & fleet | `remote.enabled`, `remote.port`, `remote.tls`, `remote.password`, `remote.fleet_discovery`, `remote.admin_url`, `fleet.*` |
+| Battery Saver Mode | `battery_saver.enabled`, `battery_saver.disable_when_plugged`, `battery_saver.plugged_min_level`, `battery_saver.multicast_lock`, `battery_saver.wifi_lock`, `battery_saver.cpu_lock`, `battery_saver.audio_lock`, `battery_saver.bluetooth_scan`, `battery_saver.location`, `battery_saver.webview`, `battery_saver.camera`, `battery_saver.esphome` |
 | Intercom encryption, hang up button, call buttons and camera on auto answer | `intercom.tls`, `intercom.hangup_key`, `intercom.hangup_key_ringing`, `intercom.call_buttons`, `intercom.auto_answer_camera` |
 | Accessibility self-repair (needs a per-device adb grant) | `device.keep_accessibility` |
 | Agent mode (each box's remote, player and home app) | `gestures.remote_keys.report`, `device.now_playing`, `device.home_app`, `device.home_app_at_boot`, `device.home_app_idle_minutes`, `device.reboot_time`, `device.hot_threshold`, `device.power_dialog_package`, `device.power_dialog_choice` |

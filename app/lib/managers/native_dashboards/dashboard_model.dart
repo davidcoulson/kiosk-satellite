@@ -9,6 +9,7 @@
 library;
 
 import 'dashboard_conditions.dart';
+import 'dashboard_energy.dart';
 import 'plugin_cards.dart';
 
 /// The schema this app writes and reads. A newer schema is refused rather
@@ -40,6 +41,7 @@ const nativeCardTypes = {
   'mini-media-player',
   'timers',
   'calendar',
+  'energy-flow',
   'markdown',
   'template',
   'media-control',
@@ -366,6 +368,22 @@ const ownScaleMost = 200;
 int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownScaleMost)
     : null;
+
+/// The least and the most seconds a Markdown or Template card's own
+/// `refresh_interval` can be. Home Assistant renders a template that
+/// reads the time once a minute by itself.
+const templateRefreshLeast = 1;
+const templateRefreshMost = 60;
+
+/// The seconds between renders of the templates of a Markdown or Template
+/// card ([config]) that read the time, from its `refresh_interval`, or 0
+/// when it leaves them to Home Assistant.
+int templateRefreshSeconds(Map config) {
+  final raw = config['refresh_interval'];
+  return raw is num && raw.isFinite && raw >= templateRefreshLeast
+      ? raw.round().clamp(templateRefreshLeast, templateRefreshMost)
+      : 0;
+}
 
 class DashboardView {
   DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
@@ -795,6 +813,7 @@ class DashboardCard {
     'mini-media-player',
     'timers',
     'calendar',
+    'energy-flow',
     'markdown',
   };
 
@@ -857,6 +876,9 @@ class DashboardCard {
     // The kiosk's calendars across the section, as tall as the events
     // they list, or one row for the next event alone.
     'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),
+    // Live power across the section, as tall as its diagram or its rows,
+    // or one row for the home alone.
+    'energy-flow' => (12, config['layout'] == 'compact' ? 1 : 6),
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
@@ -967,6 +989,8 @@ class DashboardCard {
     for (final row in _entityRows) row['entity'] as String,
     // A Map card with nothing to show centers on home.
     if (type == 'map') 'zone.home',
+    // An Energy flow card's sensors, each in its part's own settings.
+    if (type == 'energy-flow') ...energyEntityIds(config),
     for (final c in stackCards) ...c.entityIds,
     // A Pill card's sub-buttons.
     if (config['sub_button'] case final List list)
@@ -1080,7 +1104,8 @@ bool fitsInside(String holder, String type) => switch (holder) {
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
 /// (a script or scene), `press` (a button), `more-info`, `calendar` (the
-/// Calendar view), or null for nothing. Light and Thermostat cards open more info, as their controls
+/// Calendar view), `fullscreen` (a Camera card's camera over the whole
+/// screen), or null for nothing. Light and Thermostat cards open more info, as their controls
 /// are on the card. The cards run it and the editor names it, so the two
 /// never part.
 String? defaultTapKind(String type, String? entity) {
@@ -1088,6 +1113,10 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'badges') return 'more-info';
   // A Calendar card opens the Calendar view.
   if (type == 'calendar') return 'calendar';
+  // A Camera card opens its camera full screen, a kiosk camera too.
+  if (type == 'picture-entity') return 'fullscreen';
+  // An Energy flow card opens more info for the sensor of what is tapped.
+  if (type == 'energy-flow') return 'more-info';
   // A plugin's card with a popup of its own opens it.
   if (dashboardPluginCards[type]?.popup != null) return 'popup';
   if (entity == null || entity.isEmpty) return null;
@@ -1123,8 +1152,6 @@ String? defaultTapKind(String type, String? entity) {
         'automation':
       return 'toggle';
   }
-  // A camera picture has no more info of its own yet.
-  if (type == 'picture-entity') return null;
   return 'more-info';
 }
 

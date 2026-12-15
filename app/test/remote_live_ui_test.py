@@ -435,7 +435,7 @@ with sync_playwright() as playwright:
     page.locator('#tabs button[data-tab="device"]').click()
     entries = page.locator('#device-pages [data-subpage-entry]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.subpageEntry)')
-    assert entries[entries.index('Remote Administration') + 1] == 'TLS', entries
+    assert entries[entries.index('Remote Administration') + 2] == 'TLS', entries
     page.locator('#device-pages [data-subpage-entry="TLS"]').click()
     expect(page).to_have_url(base + '/#device/tls')
     tls = page.locator('#tab-device .subpage[data-subpage="TLS"]')

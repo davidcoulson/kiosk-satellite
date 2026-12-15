@@ -218,6 +218,15 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   ),
   SettingsSearchEntry(
     category: "Device",
+    title: "Battery Saver Mode guide",
+    description:
+        "Read how each lock and background option behaves across Android "
+        "manufacturers.",
+    subpage: "Battery Saver Mode",
+    anchorId: "x:battery_saver_docs",
+  ),
+  SettingsSearchEntry(
+    category: "Device",
     title: "Learn how we process your data",
     description:
         "What Kiosk Satellite Analytics sends and what it never sends.",
@@ -727,6 +736,15 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
         'and an address field.',
     anchorId: 'x:sonos_speakers',
     subpage: 'Sonos',
+  ),
+  SettingsSearchEntry(
+    category: 'Sendspin',
+    title: 'Pairing token',
+    description:
+        'Paste into Reconfigure Player in Music Assistant to pair this '
+        'player.',
+    anchorId: 'x:sendspin_pairing_token',
+    subpage: 'Sendspin Player',
   ),
   SettingsSearchEntry(
     category: 'Device',

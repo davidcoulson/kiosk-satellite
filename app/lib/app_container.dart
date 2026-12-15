@@ -108,6 +108,7 @@ import 'managers/ground_control/mine.dart';
 import 'managers/ground_control/recognition_cards.dart';
 import 'managers/voice_timers/shared_timers_manager.dart';
 import 'managers/companion/companion_manager.dart';
+import 'managers/battery_saver/battery_saver_manager.dart';
 import 'managers/voice_timers/voice_timer_manager.dart';
 import 'managers/wake_word/wake_word_manager.dart';
 
@@ -119,6 +120,14 @@ class AppContainer {
     settings = SettingsManager(bus, commands, log);
     device = DeviceManager(bus, commands, log, settings);
     screen = ScreenManager(bus, commands, log, settings);
+    batterySaver = BatterySaverManager(
+      bus,
+      commands,
+      log,
+      settings,
+      readBattery: device.batteryStatus,
+      readScreenOn: () => screen.isScreenOn,
+    );
     service = ServiceManager(bus, commands, log, settings);
     proxy = ProxyManager(bus, commands, log, settings);
     browser = BrowserManager(bus, commands, log, settings);
@@ -245,7 +254,15 @@ class AppContainer {
     files = FilesManager(bus, commands, log);
     sound = SoundManager(bus, commands, log, settings: settings);
     voiceTimers = VoiceTimerManager(bus, commands, log, settings: settings);
-    voice = VoiceManager(bus, commands, log, settings, btProxy, wakeWord);
+    voice = VoiceManager(
+      bus,
+      commands,
+      log,
+      settings,
+      btProxy,
+      wakeWord,
+      haSocket: homeAssistant.createSocketClient(),
+    );
     notifications = NotificationManager(bus, commands, log, settings);
     update = UpdateManager(
       bus,
@@ -339,15 +356,28 @@ class AppContainer {
     companion = CompanionManager(bus, commands, log, settings, voice)
       ..ducks = (() => sendspin.duckTargets);
     sendspin.companionDucks = () => companion.activeDucks;
-    alarms = AlarmManager(bus, commands, log, settings)
-      ..screensaverModeOverride = (() => screensaver.modeOverride.value)
-      ..screensaverTakesAlarms = plugins.screensaverAlarms;
+    alarms =
+        AlarmManager(
+            bus,
+            commands,
+            log,
+            settings,
+            haSocket: homeAssistant.createSocketClient(),
+          )
+          ..screensaverModeOverride = (() => screensaver.modeOverride.value)
+          ..screensaverTakesAlarms = plugins.screensaverAlarms;
     // A plugin screensaver showing an alarm that goes away hands the alarm
     // back to its own view.
     plugins.screensavers.addListener(
       () => unawaited(alarms.screensaversChanged()),
     );
-    calendar = CalendarManager(bus, commands, log, settings);
+    calendar = CalendarManager(
+      bus,
+      commands,
+      log,
+      settings,
+      socket: homeAssistant.createSocketClient(),
+    );
     plugins.calendar = PluginCalendarFeed(
       calendars: calendar.calendars,
       hidden: calendar.hidden,
@@ -396,11 +426,13 @@ class AppContainer {
       commands,
       log,
       settings,
+      ha: homeAssistant.createSocketClient(),
       nowPlaying: sendspin.nowPlaying,
       playerArtwork: sendspin.loadArtwork,
     );
-    // The library is opaque and full screen too, and so are the calendar
-    // and Now Playing when it does not share the screen.
+    // The library is opaque and full screen too, as are the calendar,
+    // alarms, timers, app launcher, intercom roster and Now Playing when it
+    // does not share the screen.
     musicLibrary.visible.addListener(
       () => browser.setCovered(
         'music library',
@@ -409,6 +441,21 @@ class AppContainer {
     );
     calendar.visible.addListener(
       () => browser.setCovered('calendar', covered: calendar.visible.value),
+    );
+    alarms.visible.addListener(
+      () => browser.setCovered('alarms', covered: alarms.visible.value),
+    );
+    voiceTimers.visible.addListener(
+      () => browser.setCovered('timers', covered: voiceTimers.visible.value),
+    );
+    launcher.visible.addListener(
+      () => browser.setCovered('app launcher', covered: launcher.visible.value),
+    );
+    intercom.rosterVisible.addListener(
+      () => browser.setCovered(
+        'intercom',
+        covered: intercom.rosterVisible.value,
+      ),
     );
     // A native dashboard opened over the page hides it too. With the page
     // left drawing under it, Flutter composites through an image view on
@@ -433,7 +480,13 @@ class AppContainer {
         covered: intercom.videoOnScreen.value,
       ),
     );
-    voiceRequests = VoiceRequestsManager(bus, commands, log, settings);
+    voiceRequests = VoiceRequestsManager(
+      bus,
+      commands,
+      log,
+      settings,
+      socket: homeAssistant.createSocketClient(),
+    );
     groundControl = GroundControlManager(bus, commands, log, settings);
     recognitionCards = RecognitionCards(bus, commands, log, settings);
     voiceRequests.speaking = () => groundControl.speaking;
@@ -496,6 +549,7 @@ class AppContainer {
   late final DeviceManager device;
   late final AdaptiveLightManager adaptiveLight;
   late final ScreenManager screen;
+  late final BatterySaverManager batterySaver;
   late final ServiceManager service;
   late final ProxyManager proxy;
   late final BrowserManager browser;
@@ -910,6 +964,7 @@ class AppContainer {
     // adaptive brightness from its reading.
     adaptiveLight,
     screen,
+    batterySaver,
     service,
     proxy,
     browser,

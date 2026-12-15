@@ -784,6 +784,7 @@ const editableCardTypes = [
   'mini-media-player',
   'timers',
   'calendar',
+  'energy-flow',
   'picture-entity',
   'heading',
   'navigation',
@@ -824,6 +825,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'ha-calendar' => const ['calendar'],
   'todo-list' => const ['todo'],
   'weather-forecast' => const ['weather'],
+  'mini-media-player' => const ['media_player'],
   _ => const [],
 };
 

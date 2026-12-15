@@ -10,6 +10,7 @@ import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
+import 'dashboard_theme.dart';
 
 /// Where a dial's ring starts, in degrees clockwise from three o'clock,
 /// and how far it sweeps: Home Assistant's 270 degree ring, open at the
@@ -29,7 +30,9 @@ double dialFraction(Offset local, Size size) {
 }
 
 /// A dial's ring: the track, the value along it, an optional dot for a
-/// second reading (a room's temperature) and the knob.
+/// second reading (a room's temperature) and the knob. With [high] the
+/// ring holds a range, as Home Assistant's does: it fills up to [value],
+/// the low end, and from [high] on, with a knob at each.
 class DialPainter extends CustomPainter {
   DialPainter({
     required this.value,
@@ -41,12 +44,18 @@ class DialPainter extends CustomPainter {
     this.knob = true,
     this.fillAbove = false,
     this.glow = 0,
+    this.high,
+    this.highColor,
   });
 
   /// 0 to 1: a soft halo round the value and the knob, while it is turned.
   final double glow;
 
   final double value;
+
+  /// The high end of a range and its color, [color] being the low end's.
+  final double? high;
+  final Color? highColor;
 
   /// Fills from the value to the end instead of from the start: a
   /// thermostat that cools works down from above its target.
@@ -70,22 +79,23 @@ class DialPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, rad(_start), rad(_sweep), false, line..color = track);
     final v = value.clamp(0, 1).toDouble();
-    final (from, to) = fillAbove ? (v, 1.0) : (0.0, v);
-    if (glow > 0 && to > from) {
-      canvas.drawArc(
-        rect,
-        rad(_start + _sweep * from),
-        rad(_sweep * (to - from)),
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke * 1.6
-          ..strokeCap = StrokeCap.round
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * .9)
-          ..color = color.withValues(alpha: .55 * glow),
-      );
-    }
-    if (to > from) {
+    final h = high?.clamp(0, 1).toDouble();
+    void fill(double from, double to, Color color) {
+      if (to <= from) return;
+      if (glow > 0) {
+        canvas.drawArc(
+          rect,
+          rad(_start + _sweep * from),
+          rad(_sweep * (to - from)),
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke * 1.6
+            ..strokeCap = StrokeCap.round
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * .9)
+            ..color = color.withValues(alpha: .55 * glow),
+        );
+      }
       canvas.drawArc(
         rect,
         rad(_start + _sweep * from),
@@ -93,6 +103,15 @@ class DialPainter extends CustomPainter {
         false,
         line..color = color,
       );
+    }
+
+    if (h != null) {
+      fill(0, v, color);
+      fill(h, 1, highColor ?? color);
+    } else if (fillAbove) {
+      fill(v, 1, color);
+    } else {
+      fill(0, v, color);
     }
     Offset at(double f) {
       final a = rad(_start + _sweep * f.clamp(0, 1));
@@ -102,8 +121,8 @@ class DialPainter extends CustomPainter {
     if (now case final n?) {
       canvas.drawCircle(at(n), 3, Paint()..color = nowColor ?? color);
     }
-    if (knob) {
-      final k = at(v);
+    void drawKnob(double f, Color color) {
+      final k = at(f);
       if (glow > 0) {
         canvas.drawCircle(
           k,
@@ -123,6 +142,11 @@ class DialPainter extends CustomPainter {
           ..color = color,
       );
     }
+
+    if (knob) {
+      drawKnob(v, color);
+      if (h != null) drawKnob(h, highColor ?? color);
+    }
   }
 
   @override
@@ -135,7 +159,9 @@ class DialPainter extends CustomPainter {
       old.stroke != stroke ||
       old.knob != knob ||
       old.fillAbove != fillAbove ||
-      old.glow != glow;
+      old.glow != glow ||
+      old.high != high ||
+      old.highColor != highColor;
 }
 
 /// A ring the finger drags along. [onChanged] follows the finger and
@@ -238,14 +264,21 @@ bool dialTouchOnRing(Offset local, double size, double stroke) =>
     _RingDragRecognizer.onRing(local, size, stroke);
 
 /// A climate entity's target temperature as the person changes it: shown at
-/// once, and sent to Home Assistant once they stop.
+/// once, and sent to Home Assistant once they stop. A thermostat that holds
+/// a range, as in heat and cool, has a low and a high target in place of
+/// the one.
 class ClimateTargetDraft {
   ClimateTargetDraft(this.manager, this.onChange);
 
   final NativeDashboardManager manager;
   final VoidCallback onChange;
 
-  double? _value;
+  /// The attributes that hold a target: the one, or a range's two ends.
+  static const single = 'temperature';
+  static const low = 'target_temp_low';
+  static const high = 'target_temp_high';
+
+  final _values = <String, double>{};
   Timer? _send;
 
   static double? number(EntityState? s, String key) {
@@ -260,28 +293,58 @@ class ClimateTargetDraft {
   static double min(EntityState? s) => number(s, 'min_temp') ?? 7;
   static double max(EntityState? s) => number(s, 'max_temp') ?? 35;
 
+  /// Whether [s] holds a low and a high target and no single one, as
+  /// Home Assistant's card reads it.
+  static bool isRange(EntityState? s) =>
+      number(s, single) == null &&
+      number(s, low) != null &&
+      number(s, high) != null;
+
   /// The target on screen: the one being picked, else Home Assistant's.
-  double? target(EntityState? s) {
-    final live = number(s, 'temperature');
-    if (_value != null &&
-        _send?.isActive != true &&
-        live != null &&
-        (live - _value!).abs() < .01) {
-      _value = null;
+  /// [key] is [low] or [high] for an end of a range.
+  double? target(EntityState? s, [String key = single]) {
+    final live = number(s, key);
+    final picked = _values[key];
+    if (picked == null) return live;
+    // The thermostat left the mode this target belongs to.
+    if (live == null && s != null && !s.unavailable) {
+      _values.remove(key);
+      return null;
     }
-    return _value ?? live;
+    if (_send?.isActive != true &&
+        live != null &&
+        (live - picked).abs() < .01) {
+      _values.remove(key);
+      return live;
+    }
+    return picked;
   }
 
   /// Sets the target to [v], on the entity's steps and inside its range,
-  /// and sends it after [delay] unless another change comes first.
+  /// and sends it after [delay] unless another change comes first. The
+  /// low end of a range stops at its high end and the high end at its low.
   void set(
     EntityState s,
     double v, {
+    String key = single,
     Duration delay = const Duration(milliseconds: 800),
   }) {
     final st = step(s);
-    final next = ((v / st).round() * st).clamp(min(s), max(s)).toDouble();
-    _value = next;
+    var from = min(s), to = max(s);
+    if (key == low) {
+      to = math.max(from, math.min(to, target(s, high) ?? to));
+    } else if (key == high) {
+      from = math.min(to, math.max(from, target(s, low) ?? from));
+    }
+    final next = ((v / st).round() * st).clamp(from, to).toDouble();
+    _values[key] = next;
+    // A range is set whole: Home Assistant takes both ends.
+    final data = key == single
+        ? {single: next}
+        : {
+            low: key == low ? next : target(s, low),
+            high: key == high ? next : target(s, high),
+          };
     onChange();
     _send?.cancel();
     _send = Timer(delay, () async {
@@ -290,12 +353,15 @@ class ClimateTargetDraft {
         'action': 'perform-action',
         'perform_action': 'climate.set_temperature',
         'target': {'entity_id': s.entityId},
-        'data': {'temperature': next},
+        'data': data,
       });
       // Not sent: Home Assistant's own target shows again rather than one
       // it never got. A newer pick in the meantime stays.
-      if (!ok && !_disposed && _value == next && _send?.isActive != true) {
-        _value = null;
+      if (!ok &&
+          !_disposed &&
+          _values[key] == next &&
+          _send?.isActive != true) {
+        _values.clear();
         onChange();
       }
     });
@@ -314,6 +380,88 @@ class ClimateTargetDraft {
   }
 }
 
+/// Home Assistant's name for a climate target: the one, or an end of a
+/// range.
+String climateTargetName(NativeDashboardManager m, String key) =>
+    m.serviceName('climate', 'set_temperature', switch (key) {
+      ClimateTargetDraft.low => 'Lower target temperature',
+      ClimateTargetDraft.high => 'Upper target temperature',
+      _ => 'Target temperature',
+    }, field: key);
+
+/// The color of an end of a range: the one [s] would have in [mode], heat
+/// for its low end and cool for its high, as on Home Assistant's card.
+Color climateEndColor(DashboardTheme t, EntityState? s, String mode) =>
+    s == null || s.state == 'off'
+    ? t.muted
+    : t.domainColor(EntityState(entityId: s.entityId, state: mode));
+
+/// A range's low and high target side by side, as on Home Assistant's
+/// card: the one the steps move in [style] and the other in [muted]. A tap
+/// on either picks it.
+class ClimateRangeTargets extends StatelessWidget {
+  const ClimateRangeTargets({
+    super.key,
+    required this.manager,
+    required this.state,
+    required this.low,
+    required this.high,
+    required this.picked,
+    required this.onPick,
+    required this.style,
+    required this.muted,
+    required this.gap,
+  });
+
+  final NativeDashboardManager manager;
+  final EntityState? state;
+  final double? low;
+  final double? high;
+
+  /// [ClimateTargetDraft.low] or [ClimateTargetDraft.high].
+  final String picked;
+  final ValueChanged<String>? onPick;
+  final TextStyle style;
+  final Color muted;
+
+  /// The room between the two, which is theirs to tap.
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget end(String key, double? v) {
+      final text = v == null ? '' : ClimateTargetDraft.shown(state, v);
+      final on = picked == key;
+      return Semantics(
+        button: true,
+        selected: on,
+        excludeSemantics: true,
+        label: '${climateTargetName(manager, key)} $text',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPick == null ? null : () => onPick!(key),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: gap / 2, vertical: 4),
+            child: Text(
+              text,
+              maxLines: 1,
+              style: on ? style : style.copyWith(color: muted),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        end(ClimateTargetDraft.low, low),
+        end(ClimateTargetDraft.high, high),
+      ],
+    );
+  }
+}
+
 /// The MDI icon Home Assistant shows for an HVAC mode.
 String hvacModeIcon(String mode) => switch (mode) {
   'heat' => 'mdi:fire',
@@ -329,7 +477,9 @@ String hvacModeIcon(String mode) => switch (mode) {
 /// Home Assistant's Thermostat card: a ring for the target temperature with
 /// steps down and up beside it, what the thermostat is doing and the room's
 /// temperature, and the HVAC modes under it when the card has that
-/// feature.
+/// feature. A thermostat that holds a range, as in heat and cool, has its
+/// low and its high target on the ring, and the steps move the one tapped
+/// or dragged last.
 class ThermostatCard extends StatefulWidget {
   const ThermostatCard({super.key, required this.card, required this.scope});
 
@@ -350,16 +500,40 @@ class _ThermostatCardState extends State<ThermostatCard> {
   double? _tickedAt;
   bool _ticked = false;
 
+  /// The end of a range the steps move, the low one to begin with as on
+  /// Home Assistant's card, and the end a drag along the ring holds.
+  String _end = ClimateTargetDraft.low;
+  String? _held;
+
+  void _pick(String end) {
+    widget.scope.feedback(TouchFeedback.tap);
+    setState(() => _end = end);
+  }
+
   @override
   void dispose() {
     _draft.dispose();
     super.dispose();
   }
 
-  /// A tick each time a drag moves the target a step.
+  /// A tick each time a drag moves the target a step. A drag on a range
+  /// holds the end nearer to where it started.
   void _dragTo(EntityState s, double v) {
-    _draft.set(s, v, delay: const Duration(seconds: 30));
-    final target = _draft.target(s);
+    var key = ClimateTargetDraft.single;
+    if (ClimateTargetDraft.isRange(s)) {
+      if (_held == null) {
+        final low = _draft.target(s, ClimateTargetDraft.low) ?? v;
+        final high = _draft.target(s, ClimateTargetDraft.high) ?? v;
+        final toLow = (v - low).abs(), toHigh = (v - high).abs();
+        _held = toLow < toHigh || (toLow == toHigh && v <= low)
+            ? ClimateTargetDraft.low
+            : ClimateTargetDraft.high;
+        _end = _held!;
+      }
+      key = _held!;
+    }
+    _draft.set(s, v, key: key, delay: const Duration(seconds: 30));
+    final target = _draft.target(s, key);
     if (_tickedAt != null && target != _tickedAt) {
       _ticked = true;
       widget.scope.feedback(TouchFeedback.tick);
@@ -541,6 +715,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
     required Color color,
     required String doing,
     required double? target,
+    required String key,
     required double? current,
     required double step,
     required bool off,
@@ -557,7 +732,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
         child: InkWell(
           onTap: off || target == null || s == null
               ? null
-              : scope.tapped(() => _draft.set(s, target + by)),
+              : scope.tapped(() => _draft.set(s, target + by, key: key)),
           child: Icon(icon, size: size * .5, color: ctl.icon),
         ),
       ),
@@ -566,6 +741,12 @@ class _ThermostatCardState extends State<ThermostatCard> {
       doing,
       if (current != null) ClimateTargetDraft.shown(s, current),
     ].join(' · ');
+    final range = key != ClimateTargetDraft.single;
+    final targetStyle = TextStyle(
+      fontSize: m.name + 4,
+      fontWeight: FontWeight.w600,
+      color: t.text,
+    );
     return Row(
       children: [
         Expanded(
@@ -617,17 +798,25 @@ class _ThermostatCardState extends State<ThermostatCard> {
         ),
         stepper(Icons.remove, -step),
         SizedBox(
-          width: m.rowHeight * 1.3,
+          width: m.rowHeight * (range ? 2.1 : 1.3),
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              target == null ? '' : ClimateTargetDraft.shown(s, target),
-              style: TextStyle(
-                fontSize: m.name + 4,
-                fontWeight: FontWeight.w600,
-                color: t.text,
-              ),
-            ),
+            child: range
+                ? ClimateRangeTargets(
+                    manager: scope.manager,
+                    state: s,
+                    low: _draft.target(s, ClimateTargetDraft.low),
+                    high: _draft.target(s, ClimateTargetDraft.high),
+                    picked: key,
+                    onPick: off ? null : _pick,
+                    style: targetStyle,
+                    muted: t.muted,
+                    gap: 10,
+                  )
+                : Text(
+                    target == null ? '' : ClimateTargetDraft.shown(s, target),
+                    style: targetStyle,
+                  ),
           ),
         ),
         stepper(Icons.add, step),
@@ -646,7 +835,12 @@ class _ThermostatCardState extends State<ThermostatCard> {
       builder: (context, s, _) {
         final m = scope.metrics, t = scope.theme;
         final off = s == null || s.unavailable;
-        final target = _draft.target(s);
+        // The target the steps move: the one, or the end of a range picked.
+        final range = ClimateTargetDraft.isRange(s);
+        final key = range ? _end : ClimateTargetDraft.single;
+        final target = _draft.target(s, key);
+        final low = range ? _draft.target(s, ClimateTargetDraft.low) : null;
+        final high = range ? _draft.target(s, ClimateTargetDraft.high) : null;
         final current = ClimateTargetDraft.number(s, 'current_temperature');
         final lo = ClimateTargetDraft.min(s), hi = ClimateTargetDraft.max(s);
         double frac(double v) => ((v - lo) / (hi - lo)).clamp(0, 1).toDouble();
@@ -658,13 +852,12 @@ class _ThermostatCardState extends State<ThermostatCard> {
         final name = card.name ?? scope.nameOf(s) ?? id;
         final compact = card.config['layout'] == 'compact';
         final step = ClimateTargetDraft.step(s);
-        final setName = mgr.serviceName(
-          'climate',
-          'set_temperature',
-          'Target temperature',
-          field: 'temperature',
-        );
+        final setName = climateTargetName(mgr, key);
         final pad = m.inset - 2;
+        // The compact card's room over and under its rows. It gives way
+        // when the rows need it: a card with no features is one row of the
+        // grid tall, which leaves less than the card's own padding.
+        final edge = Flexible(child: SizedBox(height: pad));
         final stepSize = m.rowHeight == 48 ? 36.0 : 44.0;
         Widget stepButton(IconData icon, double by) => Semantics(
           button: true,
@@ -688,7 +881,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
               iconSize: stepSize * .5,
               onPressed: off || target == null
                   ? null
-                  : scope.tapped(() => _draft.set(s, target + by)),
+                  : scope.tapped(() => _draft.set(s, target + by, key: key)),
               icon: Icon(icon),
             ),
           ),
@@ -697,10 +890,14 @@ class _ThermostatCardState extends State<ThermostatCard> {
           scope: scope,
           dimmed: off,
           child: Padding(
-            padding: EdgeInsets.all(pad),
+            padding: EdgeInsets.symmetric(
+              horizontal: pad,
+              vertical: compact ? 0 : pad,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (compact) edge,
                 if (compact)
                   SizedBox(
                     height: m.rowHeight - 2 * (pad - m.gap / 2),
@@ -711,6 +908,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                       color: color,
                       doing: doing,
                       target: target,
+                      key: key,
                       current: current,
                       step: step,
                       off: off,
@@ -760,9 +958,18 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                   }
                                   _tickedAt = null;
                                   _ticked = false;
-                                  final v = _draft.target(s);
+                                  final held = range
+                                      ? _held ?? key
+                                      : ClimateTargetDraft.single;
+                                  _held = null;
+                                  final v = _draft.target(s, held);
                                   if (s != null && v != null) {
-                                    _draft.set(s, v, delay: Duration.zero);
+                                    _draft.set(
+                                      s,
+                                      v,
+                                      key: held,
+                                      delay: Duration.zero,
+                                    );
                                   }
                                 },
                                 onTap: runCardAction(
@@ -778,16 +985,37 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                   id,
                                 ),
                                 child: CustomPaint(
-                                  painter: DialPainter(
-                                    value: target == null ? 0 : frac(target),
-                                    now: current == null ? null : frac(current),
-                                    nowColor: t.text,
-                                    track: t.box,
-                                    color: color,
-                                    stroke: m.ring,
-                                    knob: target != null,
-                                    fillAbove: s?.state == 'cool',
-                                  ),
+                                  painter: range
+                                      ? DialPainter(
+                                          value: frac(low ?? lo),
+                                          high: frac(high ?? hi),
+                                          now: current == null
+                                              ? null
+                                              : frac(current),
+                                          nowColor: t.text,
+                                          track: t.box,
+                                          color: climateEndColor(t, s, 'heat'),
+                                          highColor: climateEndColor(
+                                            t,
+                                            s,
+                                            'cool',
+                                          ),
+                                          stroke: m.ring,
+                                        )
+                                      : DialPainter(
+                                          value: target == null
+                                              ? 0
+                                              : frac(target),
+                                          now: current == null
+                                              ? null
+                                              : frac(current),
+                                          nowColor: t.text,
+                                          track: t.box,
+                                          color: color,
+                                          stroke: m.ring,
+                                          knob: target != null,
+                                          fillAbove: s?.state == 'cool',
+                                        ),
                                   child: Center(
                                     child: Padding(
                                       padding: EdgeInsets.all(m.ring + 10),
@@ -803,24 +1031,41 @@ class _ThermostatCardState extends State<ThermostatCard> {
                                                 color: color,
                                               ),
                                             ),
-                                            Text(
-                                              target == null
-                                                  ? (current == null
-                                                        ? ''
-                                                        : ClimateTargetDraft.shown(
-                                                            s,
-                                                            current,
-                                                          ))
-                                                  : ClimateTargetDraft.shown(
-                                                      s,
-                                                      target,
-                                                    ),
-                                              style: TextStyle(
-                                                fontSize: m.big * 1.25,
-                                                height: 1.1,
-                                                color: t.text,
+                                            if (range)
+                                              ClimateRangeTargets(
+                                                manager: mgr,
+                                                state: s,
+                                                low: low,
+                                                high: high,
+                                                picked: key,
+                                                onPick: off ? null : _pick,
+                                                style: TextStyle(
+                                                  fontSize: m.big * .85,
+                                                  height: 1.1,
+                                                  color: t.text,
+                                                ),
+                                                muted: t.muted,
+                                                gap: m.big * .3,
+                                              )
+                                            else
+                                              Text(
+                                                target == null
+                                                    ? (current == null
+                                                          ? ''
+                                                          : ClimateTargetDraft.shown(
+                                                              s,
+                                                              current,
+                                                            ))
+                                                    : ClimateTargetDraft.shown(
+                                                        s,
+                                                        target,
+                                                      ),
+                                                style: TextStyle(
+                                                  fontSize: m.big * 1.25,
+                                                  height: 1.1,
+                                                  color: t.text,
+                                                ),
                                               ),
-                                            ),
                                             if (current != null &&
                                                 target != null)
                                               Row(
@@ -864,6 +1109,7 @@ class _ThermostatCardState extends State<ThermostatCard> {
                   SizedBox(height: m.gap),
                   row,
                 ],
+                if (compact) edge,
               ],
             ),
           ),

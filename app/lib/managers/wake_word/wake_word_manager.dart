@@ -952,6 +952,7 @@ class WakeWordManager extends Manager
       log.info(name, e.active ? 'paused for $what' : 'resumed after $what');
       _sync();
     });
+    bus.on<BatterySaverChanged>().listen((_) => _sync());
     bus.on<SettingChanged>().listen((e) {
       if ((e.key == defs.wakeWordBackground.key ||
               e.key == defs.wakeWordReturnToBackground.key) &&
@@ -1747,8 +1748,13 @@ class WakeWordManager extends Manager
     final lockdownMutes =
         _settings.get(defs.lockdownEnabled) &&
         !_settings.get(defs.lockdownAllowVoice);
+    final batterySaverMutes = _settings.batterySaverState.pauseBackgroundAudio;
     final shouldRun =
-        enabled && available && !lockdownMutes && !_theaterMuted;
+        enabled &&
+        available &&
+        !lockdownMutes &&
+        !_theaterMuted &&
+        !batterySaverMutes;
     // A config that switched runners (vsWakeWord -> microWakeWord) leaves the
     // previous engine running and holding the mic. Stop it before starting the
     // new one, or two engines fight over the microphone.

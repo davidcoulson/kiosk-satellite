@@ -59,13 +59,14 @@ class PluginManifest(val json: JSONObject) {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "face.recognition", "camera", "barcode", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "vision.match", "voice.match", "camera", "barcode", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template") }) { "Unsupported plugin capability" }
         validateDashboard()
         // The room's noise level and the conversation's words are host reads, opted into on their own.
         require("noise" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
         require("voice.text" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
-        // Who Face Recognition sees at the kiosk is a host read too, opted into on its own.
-        require("face.recognition" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
+        // Who Vision Match sees at the kiosk and who Voice Match hears are host reads too, each opted into on its own.
+        require("vision.match" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
+        require("voice.match" !in capabilities || "host.read" in capabilities) { "Unsupported plugin capability" }
         // A voice skin draws overlays and follows the turn it draws.
         require("voice.skin" !in capabilities || ("overlay" in capabilities && "host.read" in capabilities)) { "Unsupported plugin capability" }
         // With no code, a plugin declares only what Kiosk Satellite reads from its files, and nothing a plugin runs.
@@ -742,7 +743,7 @@ class PluginManifest(val json: JSONObject) {
         const val MAX_SETTINGS = 50
         const val MAX_BUTTONS = 20
         /** A list counts as one setting. These bound its rows. */
-        const val MAX_LIST_FIELDS = 16
+        const val MAX_LIST_FIELDS = 32
         const val MAX_LIST_ITEMS = 32
         const val MAX_LIST_CHARS = 32 * 1024
         /** An action holds a few IDs, or a service call with its data. */

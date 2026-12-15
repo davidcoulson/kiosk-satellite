@@ -359,15 +359,23 @@ class _FakeSocket extends DashboardHaSocket {
       final template = '${message['template']}';
       templates[template] = (onEvent, onError);
       _templateOf[handle] = template;
+      templateAsks.add(template);
     }
     return handle;
   }
+
+  /// Every template subscribed to, in order, one entry each time.
+  final templateAsks = <String>[];
 
   @override
   void unsubscribe(int handle) {
     unsubscribed.add(handle);
     final template = _templateOf.remove(handle);
-    if (template != null) templates.remove(template);
+    // A template asked again is subscribed to anew before the
+    // subscription it had closes.
+    if (template != null && !_templateOf.containsValue(template)) {
+      templates.remove(template);
+    }
   }
 
   @override
@@ -1531,7 +1539,84 @@ void main() {
     ).paint(Canvas(short), const Size(400, 48));
     short.endRecording().dispose();
     expect(labels, ['17', '23']);
+    // Threshold fills paint without error and skip repaints for equal inputs.
+    final thresholdPainterA = GraphPainter(
+      lines: [
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [
+            (18.0, Color(0xFF4CAF50)),
+            (22.0, Color(0xFFE74C3C)),
+          ],
+        ),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+    );
+    final thresholdPainterB = GraphPainter(
+      lines: [
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [
+            (18.0, Color(0xFF4CAF50)),
+            (22.0, Color(0xFFE74C3C)),
+          ],
+        ),
+      ],
+      width: 5,
+      smooth: true,
+      fill: true,
+    );
+    final rec = ui.PictureRecorder();
+    thresholdPainterA.paint(Canvas(rec), const Size(400, 120));
+    rec.endRecording().dispose();
+    expect(thresholdPainterB.shouldRepaint(thresholdPainterA), isFalse);
   });
+
+  test(
+    'EntityStore skips notifications when compressed deltas change nothing',
+    () {
+      final store = EntityStore();
+      var notifications = 0;
+      store.watch('sensor.grid').addListener(() => notifications++);
+      store.applyCompressed({
+        'a': {
+          'sensor.grid': {
+            's': '3200',
+            'a': {'unit_of_measurement': 'W'},
+            'lc': 1700000000,
+          },
+        },
+      });
+      expect(notifications, 1);
+      final attrsBefore = store['sensor.grid']!.attributes;
+      // A timestamp-only lu update or unchanged attribute delta notifies nobody.
+      store.applyCompressed({
+        'c': {
+          'sensor.grid': {
+            '+': {
+              'lu': 1700000005,
+              'a': {'unit_of_measurement': 'W'},
+            },
+          },
+        },
+      });
+      expect(notifications, 1);
+      // A state-only update reuses the immutable attributes map without copying.
+      store.applyCompressed({
+        'c': {
+          'sensor.grid': {
+            '+': {'s': '3215'},
+          },
+        },
+      });
+      expect(notifications, 2);
+      expect(identical(store['sensor.grid']!.attributes, attrsBefore), isTrue);
+    },
+  );
 
   group('the screen', () {
     late Directory dir;
@@ -3614,6 +3699,112 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a Mini media player shows a Home Assistant media player', (
+      tester,
+    ) async {
+      final media = _FakeMedia();
+      manager.media = media;
+      media.nowPlaying.value = {'title': 'On the kiosk', 'playing': true};
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {'type': 'mini-media-player', 'entity': 'media_player.den'},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      seedStates();
+      // Pause, volume set, mute, previous and next, and play.
+      Map<String, Object?> den(String state, {bool mute = true}) => {
+        's': state,
+        'a': {
+          'friendly_name': 'Den speaker',
+          'supported_features': 1 | 4 | (mute ? 8 : 0) | 16 | 32 | 16384,
+          'media_title': 'Teardrop',
+          'media_artist': 'Massive Attack',
+          'volume_level': .3,
+          'is_volume_muted': false,
+        },
+      };
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': den('playing')},
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      // The entity's track, not the kiosk's, and no way into the library.
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('On the kiosk'), findsNothing);
+      expect(find.text('Den speaker'), findsOneWidget);
+      expect(find.bySemanticsLabel('Music Library'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Next track'));
+      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.pump();
+      expect(media.commands, isEmpty);
+      expect(socket.calls, [
+        'media_player.media_pause media_player.den',
+        'media_player.media_next_track media_player.den',
+        'media_player.volume_mute media_player.den {is_volume_muted: true}',
+      ]);
+      // A tap on the track opens its more info.
+      await tester.tap(find.text('Teardrop'));
+      await tester.pump();
+      expect(manager.moreInfo.value, 'media_player.den');
+      manager.closeMoreInfo();
+      // A player that cannot mute keeps its volume and loses the button.
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': den('paused', mute: false)},
+      });
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mute'), findsNothing);
+      // Playing with no title, it goes by its app's name. Idle, it does
+      // not, as nothing plays.
+      Map<String, Object?> app(String state) => {
+        's': state,
+        'a': {
+          'friendly_name': 'Den speaker',
+          'supported_features': 1 | 16384,
+          'app_name': 'Spotify',
+        },
+      };
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': app('playing')},
+      });
+      await tester.pump();
+      expect(find.text('Spotify'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': app('idle')},
+      });
+      await tester.pump();
+      expect(find.text('Spotify'), findsNothing);
+      expect(find.text('Nothing playing'), findsOneWidget);
+      // Idle with its track still there, as a Music Assistant player is a
+      // while after a pause, it keeps the track and play starts it again.
+      manager.entities.applyCompressed({
+        'a': {'media_player.den': den('idle')},
+      });
+      await tester.pump();
+      expect(find.text('Teardrop'), findsOneWidget);
+      expect(find.text('Nothing playing'), findsNothing);
+      socket.calls.clear();
+      await tester.tap(find.bySemanticsLabel('Play'));
+      await tester.pump();
+      expect(socket.calls, ['media_player.media_play media_player.den']);
+      // Off, it says nothing plays.
+      manager.entities.applyCompressed({
+        'a': {
+          'media_player.den': {
+            's': 'off',
+            'a': {'friendly_name': 'Den speaker'},
+          },
+        },
+      });
+      await tester.pump();
+      expect(find.text('Nothing playing'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     /// The office view with only [cards] in its first section.
     Future<void> showCards(
       WidgetTester tester,
@@ -4311,6 +4502,96 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('a Markdown card with a refresh interval asks again for a '
+        'template that reads the time', (tester) async {
+      const clock = "{{ (as_timestamp(now()) % 60) | int }} s";
+      const lights = "{{ states('light.office_cove_lights') }}";
+      final doc = officeDoc();
+      final view = (doc['views'] as List).first as Map;
+      ((view['sections'] as List).first as Map)['cards'] = [
+        {'type': 'markdown', 'content': clock, 'refresh_interval': 5},
+        {'type': 'markdown', 'content': lights, 'refresh_interval': 5},
+        // A template that reads the time on a card with no interval is
+        // left to Home Assistant.
+        {'type': 'markdown', 'content': '$clock '},
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      expect(manager.open('office'), isTrue);
+      socket.connected.value = true;
+      addTearDown(() => socket.connected.value = false);
+      await pumpScreen(tester, const Size(1280, 800));
+      expect(socket.templateAsks, [clock, lights, '$clock ']);
+      bool shows(String words) => find
+          .byWidgetPredicate(
+            (w) => w is RichText && w.text.toPlainText().contains(words),
+          )
+          .evaluate()
+          .isNotEmpty;
+      // Home Assistant says with each result whether the template reads
+      // the time.
+      socket.templates[clock]!.$1({
+        'result': '12 s',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': [],
+          'time': true,
+        },
+      });
+      socket.templates['$clock ']!.$1({
+        'result': '12 s',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': [],
+          'time': true,
+        },
+      });
+      socket.templates[lights]!.$1({
+        'result': 'on',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': ['light.office_cove_lights'],
+          'time': false,
+        },
+      });
+      await tester.pump();
+      expect(shows('12 s'), isTrue);
+      // Not before the interval has passed.
+      await tester.pump(const Duration(seconds: 4));
+      expect(socket.templateAsks.length, 3);
+      await tester.pump(const Duration(seconds: 1));
+      // Only the clock template of the card with an interval: the new
+      // subscription opens, then the one before it closes.
+      expect(socket.templateAsks, [clock, lights, '$clock ', clock]);
+      expect(socket.unsubscribed.length, 1);
+      expect(socket.templates.containsKey(clock), isTrue);
+      socket.templates[clock]!.$1({
+        'result': '17 s',
+        'listeners': {
+          'all': false,
+          'domains': [],
+          'entities': [],
+          'time': true,
+        },
+      });
+      await tester.pump();
+      expect(shows('17 s'), isTrue);
+      await tester.pump(const Duration(seconds: 5));
+      expect(socket.templateAsks.where((t) => t == clock).length, 3);
+      // Nothing is asked while Home Assistant cannot be reached.
+      socket.connected.value = false;
+      await tester.pump(const Duration(seconds: 10));
+      expect(socket.templateAsks.where((t) => t == clock).length, 3);
+      socket.connected.value = true;
+      // A card taken off the screen stops asking.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+      expect(socket.templateAsks.where((t) => t == clock).length, 3);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a Template card draws its templates and opens more info', (
       tester,
@@ -9171,6 +9452,53 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a climate entity with a range steps the target picked', (
+      tester,
+    ) async {
+      manager.open('office');
+      manager.entities.applyCompressed({
+        'a': {
+          'climate.office': {
+            's': 'heat_cool',
+            'a': {
+              'friendly_name': 'Office',
+              'target_temp_low': 20.0,
+              'target_temp_high': 24.0,
+              'current_temperature': 22.5,
+              'target_temp_step': 0.5,
+              'hvac_modes': ['off', 'heat_cool'],
+            },
+          },
+        },
+      });
+      await pumpScreen(tester, const Size(1280, 800));
+      manager.showMoreInfo('climate.office');
+      await tester.pumpAndSettle();
+      expect(find.text('20.0°'), findsOneWidget);
+      expect(find.text('24.0°'), findsOneWidget);
+      expect(find.text('Lower target temperature'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(find.text('20.5°'), findsOneWidget);
+      // The high target takes the steps once tapped, and both ends go to
+      // Home Assistant in one call.
+      await tester.tap(find.text('24.0°'));
+      await tester.pump();
+      expect(find.text('Upper target temperature'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(find.text('25.0°'), findsOneWidget);
+      expect(socket.calls, isEmpty);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.5, target_temp_high: 25.0}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
     for (final size in const [
       Size(787, 393),
       Size(390, 844),
@@ -9754,6 +10082,236 @@ void main() {
       },
     );
 
+    // A thermostat in heat and cool: no single target, a low and a high.
+    void seedRange() => manager.entities.applyCompressed({
+      'a': {
+        'climate.office': {
+          's': 'heat_cool',
+          'a': {
+            'friendly_name': 'Office',
+            'temperature': null,
+            'target_temp_low': 20.0,
+            'target_temp_high': 24.0,
+            'current_temperature': 22.5,
+            'target_temp_step': 0.5,
+            'min_temp': 7,
+            'max_temp': 35,
+            'hvac_action': 'idle',
+            'hvac_modes': ['off', 'heat', 'cool', 'heat_cool'],
+          },
+        },
+      },
+    });
+
+    testWidgets('the thermostat card holds a low and a high target', (
+      tester,
+    ) async {
+      await tester.runAsync(() => manager.put(dialsDoc()));
+      manager.open('dials');
+      seedDials();
+      seedRange();
+      await pumpScreen(tester, const Size(1280, 1000));
+      final card = find.byType(ThermostatCard);
+      Finder shown(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+      final plus = find.descendant(of: card, matching: find.byIcon(Icons.add));
+      final minus = find.descendant(
+        of: card,
+        matching: find.byIcon(Icons.remove),
+      );
+      expect(shown('20.0°'), findsOneWidget);
+      expect(shown('24.0°'), findsOneWidget);
+      expect(shown('22.5°'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Lower target temperature 20.0°'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Upper target temperature 24.0°'),
+        findsOneWidget,
+      );
+      // The steps move the low target to begin with, and both go to Home
+      // Assistant.
+      await tester.tap(plus);
+      await tester.pump();
+      expect(shown('20.5°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      // A tap on the high target gives it the steps.
+      await tester.tap(shown('24.0°'));
+      await tester.pump();
+      await tester.tap(minus);
+      await tester.pump();
+      expect(shown('23.5°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.5, target_temp_high: 24.0}',
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.5, target_temp_high: 23.5}',
+      ]);
+      // The low target stops at the high one.
+      socket.calls.clear();
+      await tester.tap(shown('20.5°'));
+      await tester.pump();
+      for (var i = 0; i < 9; i++) {
+        await tester.tap(plus);
+        await tester.pump();
+      }
+      expect(shown('23.5°'), findsNWidgets(2));
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 23.5, target_temp_high: 23.5}',
+      ]);
+      // A touch on the ring moves the nearer target, here the high one to
+      // 28°, three quarters of the way from 7° to 35°.
+      socket.calls.clear();
+      final dial = tester.getRect(
+        find.descendant(
+          of: card,
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is DialPainter,
+          ),
+        ),
+      );
+      final angle = (135 + 270 * .75) * math.pi / 180;
+      await tester.tapAt(
+        dial.center +
+            Offset(math.cos(angle), math.sin(angle)) * (dial.width / 2 - 12),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 23.5, target_temp_high: 28.0}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    // A compact card with no features is one row of the grid tall, and one
+    // with a dropdown has a taller row than one with buttons.
+    for (final size in const [Size(787, 393), Size(1280, 1000)]) {
+      for (final features in const [
+        <Map<String, Object?>>[],
+        [
+          {'type': 'climate-hvac-modes'},
+        ],
+        [
+          {'type': 'climate-hvac-modes'},
+          {'type': 'climate-fan-modes', 'style': 'icons'},
+        ],
+      ]) {
+        testWidgets(
+          'a compact thermostat with ${features.length} features fits at $size',
+          (tester) async {
+            final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+                .cast<String, Object?>();
+            final cards =
+                ((((doc['views'] as List).first as Map)['sections'] as List)
+                            .first
+                        as Map)['cards']
+                    as List;
+            cards[1] = <String, Object?>{
+              'type': 'thermostat',
+              'entity': 'climate.office',
+              'layout': 'compact',
+              'features': features,
+            };
+            await tester.runAsync(() => manager.put(doc));
+            manager.open('dials');
+            seedDials();
+            manager.entities.applyCompressed({
+              'a': {
+                'climate.office': {
+                  's': 'heat',
+                  'a': {
+                    'friendly_name': 'Office',
+                    'temperature': 21.0,
+                    'current_temperature': 19.5,
+                    'hvac_modes': ['off', 'heat'],
+                    'fan_modes': ['auto', 'low'],
+                    'fan_mode': 'auto',
+                  },
+                },
+              },
+            });
+            await pumpScreen(tester, size);
+            expect(tester.takeException(), isNull);
+            if (features.isEmpty) {
+              // Its one row sits in the middle of the card.
+              final card = tester.getRect(find.byType(ThermostatCard));
+              final minus = tester.getRect(
+                find.descendant(
+                  of: find.byType(ThermostatCard),
+                  matching: find.byIcon(Icons.remove),
+                ),
+              );
+              expect(minus.center.dy, closeTo(card.center.dy, .01));
+            }
+          },
+        );
+      }
+    }
+
+    testWidgets('a compact thermostat holds a low and a high target', (
+      tester,
+    ) async {
+      final doc = (jsonDecode(jsonEncode(dialsDoc())) as Map)
+          .cast<String, Object?>();
+      final cards =
+          ((((doc['views'] as List).first as Map)['sections'] as List).first
+                  as Map)['cards']
+              as List;
+      cards[1] = <String, Object?>{
+        'type': 'thermostat',
+        'entity': 'climate.office',
+        'layout': 'compact',
+        'features': [
+          {'type': 'climate-hvac-modes', 'style': 'icons'},
+        ],
+      };
+      await tester.runAsync(() => manager.put(doc));
+      manager.open('dials');
+      seedDials();
+      seedRange();
+      await pumpScreen(tester, const Size(1280, 1000));
+      final card = find.byType(ThermostatCard);
+      Finder shown(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+      expect(shown('20.0°'), findsOneWidget);
+      expect(shown('24.0°'), findsOneWidget);
+      await tester.tap(shown('24.0°'));
+      await tester.pump();
+      await tester.tap(
+        find.descendant(of: card, matching: find.byIcon(Icons.add)),
+      );
+      await tester.pump();
+      expect(shown('24.5°'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(socket.calls, [
+        'climate.set_temperature climate.office '
+            '{target_temp_low: 20.0, target_temp_high: 24.5}',
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final size in const [
+      Size(787, 393),
+      Size(390, 844),
+      Size(1280, 800),
+    ]) {
+      testWidgets('a thermostat with a range fits at $size', (tester) async {
+        await tester.runAsync(() => manager.put(dialsDoc()));
+        manager.open('dials');
+        seedDials();
+        seedRange();
+        await pumpScreen(tester, size);
+        expect(find.byType(ThermostatCard), findsOneWidget);
+        manager.showMoreInfo('climate.office');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     for (final size in const [
       Size(787, 393),
       Size(390, 844),
@@ -10006,6 +10564,376 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('a card action asks for a text, a date or a time first', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'lists',
+        {'key': 'todo', 'name': 'To-do'},
+        {
+          'type': 'column',
+          'children': [
+            {
+              'type': 'repeat',
+              'items': '=data.items',
+              'template': {
+                'type': 'row',
+                'children': [
+                  // A plain action runs at once, as before.
+                  {
+                    'type': 'text',
+                    'text': '="check " + item.uid',
+                    'tap': {
+                      'action': 'perform-action',
+                      'perform_action': 'todo.update_item',
+                      'target': {'entity_id': '=config.entity'},
+                      'data': {'item': '=item.uid', 'status': 'completed'},
+                    },
+                  },
+                  {
+                    'type': 'text',
+                    'text': '="due " + item.uid',
+                    'tap': {
+                      'action': 'perform-action',
+                      'perform_action': 'todo.update_item',
+                      'target': {'entity_id': '=config.entity'},
+                      'data': {'item': '=item.uid', 'due_date': '=value'},
+                      'input': {
+                        'type': 'date',
+                        'title': '="Due date of " + item.summary',
+                        'value': '=item.due',
+                        'clear': true,
+                      },
+                    },
+                    'hold': {
+                      'action': 'navigate',
+                      'navigation_path':
+                          '="ks://plugin/lists/rename/" + item.uid + "/" + encode(value)',
+                      'input': {'type': 'text', 'value': '=item.summary'},
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              'type': 'vector',
+              'view_box': [100, 20],
+              'height': 20,
+              'ops': [
+                {
+                  'type': 'hit',
+                  'x': 0,
+                  'y': 0,
+                  'w': 100,
+                  'h': 20,
+                  'tap': {
+                    'action': 'perform-action',
+                    'perform_action': 'todo.add_item',
+                    'target': {'entity_id': '=config.entity'},
+                    'data': {'item': '=value'},
+                    'input': {'type': 'text', 'placeholder': 'New item'},
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      pluginCardData.set('lists', {
+        'items': [
+          {'uid': 'a1', 'summary': 'Hook for dustpan', 'due': '2026-01-08'},
+          {'uid': 'b2', 'summary': 'Green gobbler', 'due': null},
+        ],
+      });
+      addTearDown(() => pluginCardData.set('lists', const {}));
+      // A link to a command of the plugin runs it with the link's parts
+      // after the command, not as a gesture, which carries none.
+      final ran = <Map<String, Object?>>[];
+      final gestures = <Map<String, Object?>>[];
+      manager.runKioskAction = (a) async {
+        gestures.add(a);
+        return const CommandResult.ok();
+      };
+      commands.register(
+        Command(
+          name: 'runPluginCommand',
+          description: '',
+          handler: (p) async {
+            ran.add(Map.of(p));
+            return const CommandResult.ok();
+          },
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Builder(
+            builder: (c) => Center(
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({
+                    'type': card.type,
+                    'entity': 'todo.chores',
+                  }, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      socket.calls.clear();
+      await tester.tap(find.text('check a1'));
+      await tester.pump();
+      expect(manager.confirmation.value, isNull);
+      expect(socket.calls.single, contains('todo.update_item todo.chores'));
+      expect(socket.calls.single, contains('status: completed'));
+      socket.calls.clear();
+      // A date: asked with the row's own title and day, run with the day
+      // picked as `value`.
+      await tester.tap(find.text('due a1'));
+      await tester.pump();
+      var question = manager.confirmation.value!;
+      expect(question.text, 'Due date of Hook for dustpan');
+      expect(question.input!.type, 'date');
+      expect(question.input!.value, '2026-01-08');
+      expect(question.input!.clear, isTrue);
+      expect(socket.calls, isEmpty);
+      manager.answerConfirmation(true, question, '2026-12-20');
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.update_item todo.chores {item: a1, due_date: 2026-12-20}',
+      );
+      socket.calls.clear();
+      // Cleared: the action runs with a `value` of null.
+      await tester.tap(find.text('due b2'));
+      await tester.pump();
+      question = manager.confirmation.value!;
+      expect(question.input!.value, isNull);
+      manager.answerConfirmation(true, question);
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.update_item todo.chores {item: b2, due_date: null}',
+      );
+      socket.calls.clear();
+      // Left: nothing runs.
+      await tester.tap(find.text('due b2'));
+      await tester.pump();
+      manager.answerConfirmation(false);
+      await tester.pump();
+      expect(socket.calls, isEmpty);
+      // A text on a hold, sent to the plugin's own code as part of a link.
+      await tester.longPress(find.text('due a1'));
+      await tester.pump();
+      question = manager.confirmation.value!;
+      expect(question.input!.isText, isTrue);
+      expect(question.input!.value, 'Hook for dustpan');
+      manager.answerConfirmation(true, question, 'Hooks/2 for dustpan?');
+      await tester.pump();
+      expect(ran.single, {
+        'id': 'lists',
+        'command': 'rename',
+        'args': ['a1', 'Hooks/2 for dustpan?'],
+      });
+      expect(gestures, isEmpty);
+      // A place to touch in a drawing asks too.
+      await tester.tap(find.byType(VectorView));
+      await tester.pump();
+      question = manager.confirmation.value!;
+      expect(question.input!.placeholder, 'New item');
+      manager.answerConfirmation(true, question, 'Buy hooks');
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.add_item todo.chores {item: Buy hooks}',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a checkbox block is drawn by the skin and runs its action', (
+      tester,
+    ) async {
+      final card = PluginCard.fromManifest(
+        'lists',
+        {'key': 'checks', 'name': 'Checks'},
+        {
+          'type': 'column',
+          'gap': 12,
+          'children': [
+            {
+              'type': 'repeat',
+              'items': '=data.items',
+              'gap': 12,
+              'template': {
+                'type': 'row',
+                'gap': 12,
+                'children': [
+                  {
+                    'type': 'checkbox',
+                    'value': '=item.status == "completed"',
+                    'size': 28,
+                    'on_change': {
+                      'action': 'perform-action',
+                      'perform_action': 'todo.update_item',
+                      'target': {'entity_id': '=config.entity'},
+                      'data': {
+                        'item': '=item.uid',
+                        'status': '=value ? "completed" : "needs_action"',
+                      },
+                    },
+                  },
+                  {'type': 'text', 'text': '=item.summary'},
+                ],
+              },
+            },
+            // With no action of its own it only shows, and the touch
+            // goes to the block's tap.
+            {
+              'type': 'checkbox',
+              'value': true,
+              'color': 'red',
+              'tap': {
+                'action': 'perform-action',
+                'perform_action': 'todo.remove_completed_items',
+                'target': {'entity_id': '=config.entity'},
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      pluginCardData.set('lists', {
+        'items': [
+          {
+            'uid': 'a1',
+            'summary': 'Hook for dustpan',
+            'status': 'needs_action',
+          },
+          {'uid': 'b2', 'summary': 'Green gobbler', 'status': 'completed'},
+        ],
+      });
+      addTearDown(() => pluginCardData.set('lists', const {}));
+      // Set KS_CHECKBOX_REVIEW_DIR to keep a picture of it in each skin.
+      final review = Platform.environment['KS_CHECKBOX_REVIEW_DIR'];
+      if (review != null) {
+        await tester.runAsync(() async {
+          await (FontLoader(
+            'Rubik',
+          )..addFont(rootBundle.load('assets/fonts/Rubik.ttf'))).load();
+        });
+      }
+      final key = GlobalKey();
+      for (final skin in const ['default', 'glass', 'notebook', 'wood']) {
+        for (final brightness in Brightness.values) {
+          await tester.pumpWidget(
+            MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: buildTheme(brightness),
+              home: Builder(
+                builder: (c) {
+                  final t = DashboardTheme.of(c, id: skin);
+                  return RepaintBoundary(
+                    key: key,
+                    child: ColoredBox(
+                      color: t.background,
+                      child: Center(
+                        child: SizedBox(
+                          width: 300,
+                          height: 170,
+                          child: DashboardCardView(
+                            card: DashboardCard.fromJson({
+                              'type': card.type,
+                              'entity': 'todo.chores',
+                            }, 'card'),
+                            scope: CardScope(
+                              manager,
+                              t,
+                              DashboardMetrics.of(ScreenClass.regular),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(tester.takeException(), isNull, reason: skin);
+          final boxes = find.byType(DashboardCheckbox);
+          expect(boxes, findsNWidgets(3));
+          expect(tester.getSize(boxes.first), const Size(28, 28));
+          expect(
+            tester.getSemantics(boxes.at(1)),
+            matchesSemantics(
+              hasCheckedState: true,
+              isChecked: true,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+          if (review != null) {
+            await tester.runAsync(() async {
+              final image =
+                  await (key.currentContext!.findRenderObject()!
+                          as RenderRepaintBoundary)
+                      .toImage(pixelRatio: 2);
+              final data = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              await File(
+                '$review/$skin-${brightness.name}.png',
+              ).writeAsBytes(data!.buffer.asUint8List());
+              image.dispose();
+            });
+          }
+        }
+      }
+      socket.calls.clear();
+      final boxes = find.byType(DashboardCheckbox);
+      // Ticked: its action runs with the new value.
+      await tester.tap(boxes.first);
+      await tester.pump();
+      expect(
+        socket.calls.single,
+        'todo.update_item todo.chores {item: a1, status: completed}',
+      );
+      await tester.tap(boxes.at(1));
+      await tester.pump();
+      expect(
+        socket.calls.last,
+        'todo.update_item todo.chores {item: b2, status: needs_action}',
+      );
+      // New data ticks the box.
+      pluginCardData.set('lists', {
+        'items': [
+          {'uid': 'a1', 'summary': 'Hook for dustpan', 'status': 'completed'},
+        ],
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.widget<DashboardCheckbox>(boxes.first).value, isTrue);
+      // The one with no action leaves the touch to its block.
+      await tester.tap(boxes.last);
+      await tester.pump();
+      expect(socket.calls.last, 'todo.remove_completed_items todo.chores');
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a texture card shows its renderer surface and feeds it', (
       tester,
