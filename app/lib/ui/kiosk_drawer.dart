@@ -95,6 +95,7 @@ class KioskDrawer extends StatelessWidget {
       'timers' =>
         allowed(defs.kioskAllowTimers) && c.settings.get(defs.timersEnabled),
       'calendar' => allowed(defs.kioskAllowCalendar),
+      'todo' => allowed(defs.kioskAllowTodo),
       // Once some source is set up to browse.
       'music_library' =>
         allowed(defs.kioskAllowMusicLibrary) &&
@@ -548,6 +549,13 @@ class KioskDrawer extends StatelessWidget {
           Icons.calendar_month_outlined,
           strings.calendarTitle,
           () => run('openCalendar'),
+        );
+      // The to-do lists, the same way.
+      case 'todo':
+        return item(
+          Icons.checklist_rounded,
+          strings.todoTitle,
+          () => run('openTodo'),
         );
       case 'music_library':
         return item(
@@ -1397,6 +1405,7 @@ const _menuOpens = [
   'alarms',
   'timers',
   'calendar',
+  'todo',
   'music_library',
   'music_assistant',
   'now_playing',

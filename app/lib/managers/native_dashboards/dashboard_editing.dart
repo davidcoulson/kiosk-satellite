@@ -784,6 +784,7 @@ const editableCardTypes = [
   'mini-media-player',
   'timers',
   'calendar',
+  'todo',
   'energy-flow',
   'picture-entity',
   'heading',

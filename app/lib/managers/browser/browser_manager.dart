@@ -1510,6 +1510,7 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   /// Dashboard screensaver. Their covers do not hold while it shows.
   static const _pagesUnderDashboardSaver = {
     'calendar',
+    'to-do',
     'music library',
     'alarms',
     'timers',

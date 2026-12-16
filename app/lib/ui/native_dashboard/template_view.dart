@@ -9,9 +9,11 @@ import 'package:intl/intl.dart';
 import '../../managers/calendar/calendar_model.dart';
 import '../../managers/native_dashboards/dashboard_media.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import '../../managers/todo/todo_model.dart';
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
@@ -96,6 +98,11 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   Listenable? _calendars;
   String? _calendarsDrawn;
 
+  /// Home Assistant's to-do lists, read while the template reads
+  /// `todo_lists`, and the list last drawn. Their items move it too.
+  DashboardTodo? _todo;
+  String? _todoDrawn;
+
   /// The first expression that did not work in the last draw, with why,
   /// which edit mode shows over the card.
   final _failure = ValueNotifier<String?>(null);
@@ -151,6 +158,7 @@ class _TemplateCardViewState extends State<TemplateCardView> {
     _view?.removeListener(_changed);
     _player?.removeListener(_changed);
     _calendars?.removeListener(_calendarsChanged);
+    _releaseTodo();
     _releaseQueue();
     _tick?.cancel();
     _failure.dispose();
@@ -176,6 +184,21 @@ class _TemplateCardViewState extends State<TemplateCardView> {
   String _calendarList() {
     final cal = widget.scope.manager.calendar;
     return cal == null ? '' : '${pluginCalendars(cal.calendars, cal.hidden)}';
+  }
+
+  void _todoChanged() {
+    if (_todoList() != _todoDrawn) _changed();
+  }
+
+  String _todoList() {
+    final todo = widget.scope.manager.todo;
+    return todo == null ? '' : '${pluginTodoLists(todo.all)}';
+  }
+
+  void _releaseTodo() {
+    _todo?.changes.removeListener(_todoChanged);
+    _todo?.unwatch(this);
+    _todo = null;
   }
 
   /// Follows what the build just read: its entities, the time and the
@@ -217,6 +240,15 @@ class _TemplateCardViewState extends State<TemplateCardView> {
       _calendars = calendars?..addListener(_calendarsChanged);
     }
     if (calendars != null) _calendarsDrawn = _calendarList();
+    final todo = s.todo ? widget.scope.manager.todo : null;
+    if (todo != _todo) {
+      _releaseTodo();
+      // The lists and none of their items.
+      _todo = todo
+        ?..changes.addListener(_todoChanged)
+        ..watch(this, entities: const {});
+    }
+    if (todo != null) _todoDrawn = _todoList();
     final queueOf = s.queue ? widget.scope.manager.media : null;
     if (queueOf != _queueOf) {
       _releaseQueue();
@@ -430,6 +462,7 @@ class _Scope implements TemplateScope, TemplateFailures {
   bool player = false;
   bool queue = false;
   bool calendars = false;
+  bool todo = false;
   String? forecastOf;
 
   /// The expressions that did not work in this draw, each with why: the
@@ -578,6 +611,10 @@ class _Scope implements TemplateScope, TemplateFailures {
         return cal == null
             ? const []
             : pluginCalendars(cal.calendars, cal.hidden);
+      case 'todo_lists':
+        _root.todo = true;
+        final todo = card.manager.todo;
+        return todo == null ? const [] : pluginTodoLists(todo.all);
     }
     return null;
   }
@@ -642,7 +679,7 @@ class _Scope implements TemplateScope, TemplateFailures {
         return switch (fn) {
           'minutes_until' => d.inMinutes,
           'hours_until' => d.inHours,
-          _ => DateTime(t.year, t.month, t.day).difference(_today()).inDays,
+          _ => calendarDaysBetween(DateTime.now(), t),
         };
     }
     return basicTemplateFunction(fn, a);
@@ -696,11 +733,6 @@ class _Scope implements TemplateScope, TemplateFailures {
       'state': st == null ? '' : stateText(card, st),
       'level': level?.clamp(0.0, 1.0),
     };
-  }
-
-  DateTime _today() {
-    final n = DateTime.now();
-    return DateTime(n.year, n.month, n.day);
   }
 
   String _locale() => Localizations.localeOf(context).toLanguageTag();
@@ -1010,7 +1042,7 @@ class _Block {
       return (_Block(scope, asset).._bound = block).build(block);
     }
     if (block.containsKey('visible') && !truthy(v(block, 'visible'))) {
-      return const SizedBox.shrink();
+      return const _Hidden();
     }
     Widget w = switch (block['type']) {
       'box' => _box(block),
@@ -1210,15 +1242,24 @@ class _Block {
     final row = b['type'] == 'row';
     final gap = n(b, 'gap') ?? 0;
     final items = <Widget>[];
+    // A hidden child takes no room: no gap before it and no share of the
+    // room left. It keeps its place in the list, and its gap one of no
+    // size, so the children after it keep their state when it shows.
+    var shown = false;
     for (final child in (b['children'] as List? ?? const [])) {
       if (child is! Map) continue;
-      if (items.isNotEmpty && gap > 0) {
-        items.add(SizedBox(width: row ? gap : 0, height: row ? 0 : gap));
-      }
       final w = build(child);
+      final hidden = w is _Hidden;
+      if (items.isNotEmpty && gap > 0) {
+        final g = hidden || !shown ? 0.0 : gap;
+        items.add(SizedBox(width: row ? g : 0, height: row ? 0 : g));
+      }
+      shown = shown || !hidden;
       final flex = toNum(child['flex'])?.toInt();
       items.add(
-        flex != null && flex > 0
+        hidden
+            ? w
+            : flex != null && flex > 0
             ? Expanded(flex: flex, child: w)
             : child['type'] == 'spacer' && child['size'] == null
             ? const Spacer()
@@ -1625,14 +1666,25 @@ class _Block {
         _Block(s.with_({name: item, 'index': i}), asset).build(template),
     ];
     final gap = n(b, 'gap') ?? 0;
+    // An item whose template is hidden takes no room, as in a row or a
+    // column: the gap before it has no size.
+    final first = kids.indexWhere((k) => k is! _Hidden);
+    double before(int i) => i <= first || kids[i] is _Hidden ? 0 : gap;
     return switch (v(b, 'direction')) {
-      'wrap' => Wrap(spacing: gap, runSpacing: gap, children: kids),
+      'wrap' => Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final k in kids)
+            if (k is! _Hidden) k,
+        ],
+      ),
       'row' => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (i, k) in kids.indexed) ...[
-            if (i > 0) SizedBox(width: gap),
-            b['fill'] == true ? Expanded(child: k) : k,
+            if (i > 0) SizedBox(width: before(i)),
+            b['fill'] == true && k is! _Hidden ? Expanded(child: k) : k,
           ],
         ],
       ),
@@ -1641,13 +1693,19 @@ class _Block {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, k) in kids.indexed) ...[
-            if (i > 0) SizedBox(height: gap),
+            if (i > 0) SizedBox(height: before(i)),
             k,
           ],
         ],
       ),
     };
   }
+}
+
+/// What a block with `visible` false builds: nothing. A row, a column and
+/// a repeat tell it from a block that is only empty and leave out its gap.
+class _Hidden extends SizedBox {
+  const _Hidden() : super.shrink();
 }
 
 /// An image under the plugin's assets, decoded once by the skins.

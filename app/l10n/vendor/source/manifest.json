@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "d813e723e60e217b3b3f85837c9fcd79e5a63730",
+  "revision": "5bb88610dda70b1de26299e521b58b07fd12acc8",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "dd006567f69f846e2e3b73f09ad13784f0022d282ea3101fa9be7fc95175ec2d",
@@ -13,7 +13,7 @@
     "app_launcher_errors_en.arb": "3f8855859bed85bd36afea30451c358c92cd43773b0532cca7d142134cd04d25",
     "app_launcher_overlay_en.arb": "9598d5f3383b23bed8c34a54795da71f211533160a84417010def4dd54f9a173",
     "app_launcher_picker_en.arb": "b4d2e5968625cce3c96e15035139871ccad8ba401497f5831c42ed77b2332e25",
-    "calendar_en.arb": "d956c74e9998aef8068d312e4ce3aedf4fd51b47005e04006c9e51fda7fdabf1",
+    "calendar_en.arb": "3a0841ebea4810fd7385e0e90d426103c5c4bc1f6230c1accd5c34685505b907",
     "camera_view_status_en.arb": "db978cd40625b75e226f4a195bc81f0dd3b17149d12f27ada99d174b3055f2d2",
     "common_en.arb": "a43b7d42665d0029cf9e3a89ca67e319248d0e9eab04183e918f865009332bb0",
     "dashboard_picker_en.arb": "61f74dcfaef277c3f58660664a2b1066a64b43edb773b053890598f9d5821030",
@@ -185,6 +185,7 @@
     "settings_screensaver_widgets_en.arb": "72c3c03334f1b97710d888db92f956279a7aab737d9793178582bdb6c973e7e0",
     "settings_search_en.arb": "d8ea2b418814f507a28a47cfda97d656d3fdf00962a2817f7f390450a49b5a67",
     "settings_search_extras_en.arb": "ae28087a2f70e754cdbd3baeea29e0d7e917be47cbbcf9bcbcd7b97580e67486",
+    "settings_todo_en.arb": "2ffed66ceb25207adc793eff77ff8372ced34b7a1643e9c5b65de38b4950b3d3",
     "settings_voice_satellite_appearance_en.arb": "5bd319af7ecb7f52c25baeb8c152e49f02b3729f084f4151071c1eef32d4bc4c",
     "settings_voice_satellite_assistant_en.arb": "b9e659c5add42205e23fd239413c5b16e9dcb47ccf102bdd65e315d5ad066435",
     "settings_voice_satellite_chimes_en.arb": "7ec11667982cd78a137f9c2120c2051d84baa323dc47b018af133b9ab1e8d059",
@@ -214,6 +215,7 @@
     "setup_voice_satellite_en.arb": "20e2901b8e7b60e02da4b87a5c2989e3bed0fd674dfb8085bf079423f9221485",
     "setup_welcome_en.arb": "a26a34d1e8f30df984627884b880f4fda8f410e1ad3a21a9b3399499c4d7be50",
     "sound_picker_en.arb": "3287a30c9f51f864354862d1208ec5b79e87026b6a5521939f71c944b02bb626",
+    "todo_en.arb": "d36a9193c8ab7ea85df7f757130a970fa1674d8234243de0f7dc12ff74b4953c",
     "voice_match_enrollment_en.arb": "ff2aa08754f8980780a51ea0e9abd2dd6b39bc89fc504795b93f6686c94e7848",
     "voice_notices_en.arb": "6f7246b1e310900388131a547cfe7045d8e34e8260318e6e62c1bc1808f08abc",
     "voice_results_en.arb": "cf33c193dc7a294f22c5858ca1d19d74436ac0a41737cd5b3723b7bd54e8bb7f",

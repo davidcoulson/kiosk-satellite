@@ -23,6 +23,8 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/voice_timers/voice_timer_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_timers.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_todo.dart';
+import 'package:kiosk_satellite/managers/todo/todo_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
@@ -10762,6 +10764,121 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a hidden block takes no gap and no room in a row, a column '
+        'or a repeat', (tester) async {
+      Map<String, Object?> cell(String name, {Object? visible, int? flex}) => {
+        'type': 'box',
+        'width': 20,
+        'height': 20,
+        'visible': ?visible,
+        'flex': ?flex,
+        'child': {'type': 'text', 'text': name, 'size': 10},
+      };
+      final card = PluginCard.fromManifest(
+        'gaps',
+        {'key': 'gaps', 'name': 'Gaps'},
+        {
+          'type': 'column',
+          'gap': 10,
+          'align': 'start',
+          'children': [
+            cell('first', visible: '=data.first'),
+            cell('a'),
+            cell('b', visible: '=data.show'),
+            cell('c'),
+            {
+              'type': 'row',
+              'gap': 10,
+              'fill': true,
+              'children': [
+                cell('r1', visible: '=data.show'),
+                cell('r2'),
+                cell('r3', visible: '=data.show', flex: 1),
+                cell('r4'),
+              ],
+            },
+            {
+              'type': 'repeat',
+              'items': '=data.items',
+              'gap': 10,
+              'template': {
+                'type': 'row',
+                'visible': '=item.on',
+                'children': [
+                  {'type': 'text', 'text': '=item.name', 'size': 10},
+                ],
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      addTearDown(() => pluginCardData.set('gaps', const {}));
+      void publish({required bool show}) => pluginCardData.set('gaps', {
+        'first': false,
+        'show': show,
+        'items': [
+          {'name': 'x', 'on': true},
+          {'name': 'y', 'on': show},
+          {'name': 'z', 'on': true},
+        ],
+      });
+      publish(show: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Builder(
+            builder: (c) => Center(
+              child: SizedBox(
+                width: 300,
+                height: 400,
+                child: DashboardCardView(
+                  card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                  scope: CardScope(
+                    manager,
+                    DashboardTheme.of(c, id: 'default'),
+                    DashboardMetrics.of(ScreenClass.regular),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      double down(String from, String to) =>
+          tester.getCenter(find.text(to)).dy -
+          tester.getCenter(find.text(from)).dy;
+      double across(String from, String to) =>
+          tester.getCenter(find.text(to)).dx -
+          tester.getCenter(find.text(from)).dx;
+      final rowLeft = tester.getCenter(find.text('r1')).dx;
+      final rowRight = tester.getCenter(find.text('r4')).dx;
+
+      // Everything shows: a gap between each two.
+      expect(down('a', 'b'), 30);
+      expect(down('b', 'c'), 30);
+      expect(across('r1', 'r2'), 30);
+      expect(rowRight - rowLeft, greaterThan(100));
+      expect(down('x', 'y'), down('y', 'z'));
+      final step = down('x', 'y');
+
+      // Hidden: the ones after move up by the block and its gap, a hidden
+      // first child leaves no gap and a hidden child with `flex` no room.
+      publish(show: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.text('b'), findsNothing);
+      expect(find.text('first'), findsNothing);
+      expect(down('a', 'c'), 30);
+      expect(tester.getCenter(find.text('r2')).dx, rowLeft);
+      expect(across('r2', 'r4'), 30);
+      expect(find.text('y'), findsNothing);
+      expect(down('x', 'z'), step);
+    });
+
     testWidgets('a checkbox block is drawn by the skin and runs its action', (
       tester,
     ) async {
@@ -12199,6 +12316,126 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card lists the kiosk\'s to-do lists', (tester) async {
+      final card = PluginCard.fromManifest(
+        'chores',
+        {'key': 'chores', 'name': 'Chores'},
+        {
+          'type': 'column',
+          'children': [
+            {'type': 'text', 'text': '="Lists " + len(todo_lists)'},
+            // The example of docs/dashboard-cards.md in the plugins repo.
+            {
+              'type': 'repeat',
+              'items': '=filter(todo_lists, l => !l.hidden)',
+              'template': {
+                'type': 'row',
+                'gap': 8,
+                'tap': {
+                  'action': 'navigate',
+                  'navigation_path': "='ks://todo/' + item.entity",
+                },
+                'children': [
+                  {
+                    'type': 'icon',
+                    'icon': '=item.icon',
+                    'color': '=item.color',
+                  },
+                  {'type': 'text', 'text': '="Row " + item.name', 'flex': 1},
+                  {'type': 'text', 'text': "=item.open ?? ''"},
+                ],
+              },
+            },
+            {
+              'type': 'repeat',
+              'items': '=todo_lists',
+              'template': {
+                'type': 'text',
+                'text':
+                    '=item.name + " " + item.entity + " " + item.color + " " + '
+                    'item.icon + " " + (item.person ?? "nobody") + " " + '
+                    'item.open + (item.hidden ? " hidden" : "")',
+              },
+            },
+          ],
+        },
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      Future<void> draw() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            home: Builder(
+              builder: (c) => Center(
+                child: SizedBox(
+                  width: 400,
+                  height: 600,
+                  child: DashboardCardView(
+                    card: DashboardCard.fromJson({'type': card.type}, 'card'),
+                    scope: CardScope(
+                      manager,
+                      DashboardTheme.of(c),
+                      DashboardMetrics.of(ScreenClass.regular),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      // A kiosk without the lists has none.
+      await draw();
+      expect(find.text('Lists 0'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      final todo = _FakeTemplateTodo();
+      manager.todo = todo;
+      addTearDown(() => manager.todo = null);
+      await draw();
+      expect(find.text('Lists 2'), findsOneWidget);
+      expect(
+        find.text('Leo todo.leo #4c6fa5 mdi:format-list-checks person.leo 3'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Groceries todo.groceries #488284 mdi:cart-outline nobody 9'),
+        findsOneWidget,
+      );
+      expect(find.text('Row Leo'), findsOneWidget);
+      expect(find.text('Row Groceries'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
+      // The card keeps the lists read from Home Assistant, with no items.
+      expect(todo.watching.values.single, isEmpty);
+      // It follows the count of open items and a list hidden on the kiosk.
+      todo.all = [
+        todo.all.first,
+        const TodoList(
+          entity: 'todo.groceries',
+          name: 'Groceries',
+          color: '72,130,132',
+          icon: 'mdi:cart-outline',
+          hiddenHere: true,
+          open: 8,
+        ),
+      ];
+      todo.changed();
+      await tester.pump();
+      expect(
+        find.text(
+          'Groceries todo.groceries #488284 mdi:cart-outline nobody 8 hidden',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Row Groceries'), findsNothing);
+      // A card off the screen lets go of the lists.
+      await tester.pumpWidget(const SizedBox());
+      expect(todo.watching, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a plugin card lists the player\'s queue and plays from it', (
       tester,
     ) async {
@@ -13095,6 +13332,44 @@ class _FakeTimers implements DashboardTimers {
 
 /// The calendars of Settings > Calendar as a plugin card's template reads
 /// them, Home with no person.
+class _FakeTemplateTodo extends ChangeNotifier implements DashboardTodo {
+  @override
+  Listenable get changes => this;
+
+  @override
+  List<TodoList> all = const [
+    TodoList(
+      entity: 'todo.leo',
+      name: 'Leo',
+      color: '76,111,165',
+      person: 'person.leo',
+      open: 3,
+    ),
+    TodoList(
+      entity: 'todo.groceries',
+      name: 'Groceries',
+      color: '72,130,132',
+      icon: 'mdi:cart-outline',
+      open: 9,
+    ),
+    TodoList(entity: 'todo.work', name: 'Work', color: '0,0,0', on: false),
+  ];
+
+  final watching = <Object, Set<String>?>{};
+
+  @override
+  void watch(Object holder, {Set<String>? entities}) =>
+      watching[holder] = entities;
+
+  @override
+  void unwatch(Object holder) => watching.remove(holder);
+
+  void changed() => notifyListeners();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeTemplateCalendar extends ChangeNotifier
     implements DashboardCalendar {
   @override

@@ -87,7 +87,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Group | Cards |
 | --- | --- |
 | Controls | Tile, Pill, Light, Light studio, Thermostat, Cover, Button, Mini media player and Music dial |
-| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Home Assistant calendar, Energy flow, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
+| Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Home Assistant calendar, To-do, Energy flow, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
 Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed. `forecast_slots` shows at most that many days or hours, as in Home Assistant, and `temperature_scale` (such as 1.5) makes the current temperature bigger. `show_current: false` leaves out the big temperature and conditions row and keeps the high, low, UV, air quality and wind line and the forecast. The forecast then grows to fill the card. `sun_arc: true` shows today's sunrise and sunset, with the sun on an arc between them, at the top of the card. In the Agenda and Now and next layouts, a Calendar card's `show_header: false` leaves out its own date and clock. A To-do list card's `dense: true` sets its items closer together. `hide_create: true` leaves out its Add item field, as in Home Assistant. `banner` adds a line of its own above today's events, a template such as a countdown, in larger type. A number at its start is drawn as large as a top strip's temperature. `banner_image` is a template too, so one card can follow several occasions, each with its own pictures, and show nothing between them: the line hides when `banner` renders empty. When `banner` renders several lines, they take turns every 20 seconds, each with the picture on the same line of `banner_image` (or its one picture). `banner_icon` and `banner_icon_color` (templates too) put an icon before it, or `banner_image` (a picture's URL) fills the line's height on the left and fades into the card under the words.
@@ -301,6 +301,35 @@ A **Calendar** card, under **Information** in **Add card**, shows the coming eve
 **Tap** under **Actions** starts at **Default (Open the calendar)**. **Calendar view** under it picks the view the calendar opens on: **Default view**, **Day**, **Week**, **Month** or **Schedule**. Any other [action](#tap-and-hold) takes its place.
 
 In a dashboard's code the card is `type: calendar` with `layout` (`agenda`, `up-next`, `week` or `compact`), `calendars`, `days`, `events`, `show_location`, `title` and `calendar_view`.
+
+### To-do card
+
+A **To-do** card, under **Information** in **Add card**, shows the [to-do lists](todo.md) of Home Assistant as **Settings > To-do** names and colors them. A checkbox on the card checks an item off. A tap anywhere else opens the [To-do](todo.md) view on the card's list.
+
+**Layout** picks what the card shows:
+
+| Layout | What it shows |
+| --- | --- |
+| List | One list: its name with its count of open and overdue items, then the items with their checkboxes and due dates. |
+| Chips | One list's items as small pills, a tap on one checks it off. It suits a shopping list. |
+| Today | The overdue items and the ones due today from every list, each with a dot in its list's color. |
+| Lists | One row for each list with what is next on it and its count. A tap on a row opens that list. |
+| Compact | One list on one row, the size of a Tile card: what is next on it and its count. A card half a section wide shows the count alone. |
+| Count | One list's number of open items in large text, with how many are overdue and a ring that fills as items are completed. It starts half a section wide and two rows tall. |
+
+- **To-do list**, under **General**, picks the list for List, Chips, Compact and Count. **Lists**, under **Appearance**, picks the ones Today and Lists keep to, all of them at first.
+- **Items to show** sets the most items listed, from 1 to 30. It starts at 5, and at 8 in Chips. The rest are counted in a line such as **+3 more**.
+- **Completed items** also lists up to five completed items under the open ones of a List card.
+- **Due dates** off leaves the due dates out of a List card.
+- **Add button** off takes away the plus, which asks for a name and adds it to the list. The plus also goes with **Allow adding and editing items** off under **Settings > To-do** and on a list that takes no new items.
+- **Ask before checking off** asks before an item is checked off. Off, the item is checked at once and a toast offers **Undo** for a few seconds.
+- **Title** replaces the list's name, or the heading of Today and Lists.
+- List, Chips, Today and Lists are as tall as what they show. Compact is always one row and Count two.
+- A card whose list was never picked or is gone says **No list picked**. While Home Assistant is unreachable the card dims, says so and nothing can be checked.
+
+**Tap** under **Actions** starts at **Default (Open the to-do lists)**. Any other [action](#tap-and-hold) takes its place.
+
+In a dashboard's code the card is `type: todo` with `layout` (`list`, `chips`, `today`, `lists`, `compact` or `count`), `entity`, `lists`, `items`, `show_completed`, `show_due`, `add_button`, `confirm` and `title`.
 
 ### Energy flow card
 

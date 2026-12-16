@@ -505,6 +505,19 @@ final _samples = <String, Map<String, Object?>>{
   // This fork's cards: their keys are open, so only the shared ones.
   for (final type in forkCardTypes)
     type: {'entity': 'sensor.a', 'tap_action': _tap, 'hold_action': _hold},
+  'todo': {
+    'title': 'Chores',
+    'layout': 'chips',
+    'entity': 'todo.chores',
+    'lists': ['todo.chores'],
+    'items': 6,
+    'show_completed': true,
+    'show_due': false,
+    'add_button': false,
+    'confirm': true,
+    'tap_action': {'action': 'none'},
+    'hold_action': {'action': 'none'},
+  },
   'energy-flow': {
     'title': 'Energy',
     'layout': 'list',
