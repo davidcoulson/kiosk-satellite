@@ -2303,9 +2303,19 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingUpdateSourceUrlTitle': (s) => s.settingUpdateSourceUrlTitle,
   'settingUpdateSourceUrlDescription': (s) =>
       s.settingUpdateSourceUrlDescription,
+  'settingUpdateCheckIntervalTitle': (s) => s.settingUpdateCheckIntervalTitle,
+  'settingUpdateCheckIntervalDescription': (s) =>
+      s.settingUpdateCheckIntervalDescription,
+  'settingUpdateCheckOnStartTitle': (s) => s.settingUpdateCheckOnStartTitle,
+  'settingUpdateCheckOnStartDescription': (s) =>
+      s.settingUpdateCheckOnStartDescription,
   'deviceUpdatesPage': (s) => s.deviceUpdatesPage,
   'deviceUpdateGithub': (s) => s.deviceUpdateGithub,
   'deviceUpdateCustom': (s) => s.deviceUpdateCustom,
+  'deviceUpdateEvery12Hours': (s) => s.deviceUpdateEvery12Hours,
+  'deviceUpdateEvery24Hours': (s) => s.deviceUpdateEvery24Hours,
+  'deviceUpdateEvery3Days': (s) => s.deviceUpdateEvery3Days,
+  'deviceUpdateOnceAWeek': (s) => s.deviceUpdateOnceAWeek,
   'deviceUpdateGuide': (s) => s.deviceUpdateGuide,
   'deviceUpdateGuideHelp': (s) => s.deviceUpdateGuideHelp,
   'deviceInstallFile': (s) => s.deviceInstallFile,
@@ -2975,6 +2985,14 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.intercomOptionHangupRingingDecline,
   'intercomOptionHangupRingingIgnore': (s) =>
       s.intercomOptionHangupRingingIgnore,
+  'settingIntercomHangupVoiceTitle': (s) => s.settingIntercomHangupVoiceTitle,
+  'settingIntercomHangupVoiceDescription': (s) =>
+      s.settingIntercomHangupVoiceDescription,
+  'intercomOptionHangupVoiceStopWord': (s) =>
+      s.intercomOptionHangupVoiceStopWord,
+  'intercomOptionHangupVoiceWakeWord': (s) =>
+      s.intercomOptionHangupVoiceWakeWord,
+  'intercomOptionHangupVoiceBoth': (s) => s.intercomOptionHangupVoiceBoth,
   'settingIntercomCallButtonsTitle': (s) => s.settingIntercomCallButtonsTitle,
   'settingIntercomCallButtonsDescription': (s) =>
       s.settingIntercomCallButtonsDescription,
@@ -3738,6 +3756,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsStateSize': (s) => s.nativeDashboardsStateSize,
   'nativeDashboardsAspectRatio': (s) => s.nativeDashboardsAspectRatio,
   'nativeDashboardsIconSize': (s) => s.nativeDashboardsIconSize,
+  'nativeDashboardsIconScale': (s) => s.nativeDashboardsIconScale,
   'nativeDashboardsStack': (s) => s.nativeDashboardsStack,
   'nativeDashboardsStackHint': (s) => s.nativeDashboardsStackHint,
   'nativeDashboardsStackFrame': (s) => s.nativeDashboardsStackFrame,
@@ -3883,8 +3902,11 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowEntityPicture': (s) =>
       s.nativeDashboardsShowEntityPicture,
   'nativeDashboardsShowState': (s) => s.nativeDashboardsShowState,
+  'nativeDashboardsShowBadgeBackground': (s) =>
+      s.nativeDashboardsShowBadgeBackground,
   'nativeDashboardsShowName': (s) => s.nativeDashboardsShowName,
   'nativeDashboardsGraphHeight': (s) => s.nativeDashboardsGraphHeight,
+  'nativeDashboardsGraphSoftBounds': (s) => s.nativeDashboardsGraphSoftBounds,
   'nativeDashboardsLineWidth': (s) => s.nativeDashboardsLineWidth,
   'nativeDashboardsDecimals': (s) => s.nativeDashboardsDecimals,
   'nativeDashboardsAuto': (s) => s.nativeDashboardsAuto,

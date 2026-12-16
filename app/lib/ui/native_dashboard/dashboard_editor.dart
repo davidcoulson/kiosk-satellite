@@ -2983,6 +2983,7 @@ class _CardSettingsPanelState extends State<CardSettingsPanel> {
               textScale:
                   heldTextScale(_picked, _path) ??
                   (widget.scope.metrics.textScale * 100).round(),
+              iconScale: heldIconScale(_picked, _path) ?? 100,
               views: editor.dashboard.views,
               manager: widget.scope.manager,
               holder: _holder,

@@ -116,6 +116,7 @@ The keys of each card type, besides those of every card.
 | Key | Value |
 | --- | --- |
 | `heading` | text or number |
+| `icon` | icon |
 | `heading_style` | `title`, `subtitle` |
 | `alignment` | `start`, `center`, `end` |
 
@@ -130,6 +131,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -177,6 +179,7 @@ The keys of each card type, besides those of every card.
 | `entities[].color` | color |
 | `entities[].show_name` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Tile
 
@@ -203,6 +206,7 @@ The keys of each card type, besides those of every card.
 | `features[].confirmation.text` | text or number |
 | `features[].modes` | list of `armed_home`, `armed_away`, `armed_night`, `armed_vacation`, `armed_custom_bypass`, `disarmed` |
 | `features_position` | `bottom`, `inline` |
+| `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -224,6 +228,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_state` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Badges
 
@@ -253,7 +258,9 @@ The keys of each card type, besides those of every card.
 | `show_state` | `true` or `false` |
 | `show_icon` | `true` or `false` |
 | `show_entity_picture` | `true` or `false` |
+| `show_background` | `true` or `false` |
 | `color_when_off` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -326,6 +333,7 @@ Takes any other key too, for its templates to read as `config`.
 | `layout` | `horizontal`, `vertical` |
 | `multiline_secondary` | `true` or `false` |
 | `refresh_interval` | whole number, 1 to 60 |
+| `icon_scale` | whole number, 50 to 400 |
 | `double_tap_action` | an [action](#actions) |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
@@ -417,6 +425,8 @@ Takes any other key too, for its templates to read as `config`.
 | `align_state` | `left`, `center`, `right` |
 | `smoothing` | `true` or `false` |
 | `height` | number, 24 to 400 |
+| `lower_bound` | number or `~` and a number for a soft bound |
+| `upper_bound` | number or `~` and a number for a soft bound |
 | `show` | object |
 | `show.name` | `true` or `false` |
 | `show.icon` | `true` or `false` |
@@ -579,6 +589,7 @@ Takes any other key too, for its templates to read as `config`.
 | `autoplay` | number, 1 to 86400 |
 | `show_dots` | `true` or `false` |
 | `loop` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Tabs
 
@@ -589,6 +600,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `default_tab` | whole number, at least 0 |
 | `alignment` | `start`, `center`, `end` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Grid
 
@@ -599,6 +611,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `columns` | whole number, 1 to 6 |
 | `square` | `true` or `false` |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Vertical stack
 
@@ -609,6 +622,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
 | `gap` | number, at least 0 |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Horizontal stack
 
@@ -619,6 +633,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
 | `gap` | number, at least 0 |
+| `icon_scale` | whole number, 50 to 400 |
 
 ### Floor plan
 
@@ -728,6 +743,7 @@ Takes any other key too: its keys are not listed here yet.
 | `artwork` | `cover` |
 | `show_volume` | `true` or `false` |
 | `show_library` | `true` or `false` |
+| `show_power` | `true` or `false` |
 
 ### Timers
 

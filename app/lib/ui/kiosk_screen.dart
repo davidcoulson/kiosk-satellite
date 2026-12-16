@@ -159,6 +159,13 @@ class _KioskScreenState extends State<KioskScreen>
   bool get _nowPlayingCovers =>
       c.screensaver.nowPlayingCovers.value && c.sendspin.fullscreenActive.value;
 
+  /// Media pushed over DLNA that covers the screen.
+  late final Listenable _dlnaCover = Listenable.merge([
+    c.dlna.media,
+    c.dlna.transportState,
+    c.dlna.pending,
+  ]);
+
   /// What [_planeHidden] reads.
   late final Listenable _planeCover = Listenable.merge([
     c.screensaver.activeView,
@@ -178,6 +185,7 @@ class _KioskScreenState extends State<KioskScreen>
     _compass.planeCovered,
     c.screensaver.dashboardShowing,
     c.camera.viewCovers,
+    _dlnaCover,
   ]);
 
   /// The kiosk plane leaves the frame under something that hides the whole
@@ -205,7 +213,8 @@ class _KioskScreenState extends State<KioskScreen>
         c.nativeDashboards.current.value != null ||
         _compass.menuVisible.value ||
         _nowPlayingCovers ||
-        c.camera.viewCovers.value;
+        c.camera.viewCovers.value ||
+        c.dlna.coversScreen;
   }
 
   /// What [_pagesHidden] reads.
@@ -216,6 +225,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.screensaver.dashboardShowing,
     c.screensaver.activeView,
     c.camera.viewCovers,
+    _dlnaCover,
   ]);
 
   /// Opaque full-screen pages that sit over the start and opened native
@@ -262,22 +272,43 @@ class _KioskScreenState extends State<KioskScreen>
       _nowPlayingCovers ||
       _underDashboardSaver() ||
       screensaverHidesDashboard(c.screensaver.activeView.value) ||
-      c.camera.viewCovers.value;
+      c.camera.viewCovers.value ||
+      c.dlna.coversScreen;
 
   /// What [_underCover] reads.
   late final Listenable _coverAbove = Listenable.merge([
     c.voice.covers,
     c.screensaver.dashboardShowing,
     c.camera.viewCovers,
+    _dlnaCover,
   ]);
 
   /// Pages that never stay open beneath Now Playing still step aside under
-  /// an opaque voice backdrop, the Home Assistant Dashboard screensaver and
-  /// an opened camera view.
+  /// an opaque voice backdrop, the Home Assistant Dashboard screensaver, an
+  /// opened camera view and DLNA media.
   bool _underCover() =>
       c.voice.covers.value ||
       _underDashboardSaver() ||
-      c.camera.viewCovers.value;
+      c.camera.viewCovers.value ||
+      c.dlna.coversScreen;
+
+  /// What hides [DlnaMediaOverlay] while keeping its player mounted: an
+  /// opaque voice backdrop, a screensaver over paused media or a camera view
+  /// opened over it.
+  late final Listenable _dlnaHiddenBy = Listenable.merge([
+    c.voice.covers,
+    c.screensaver.dashboardShowing,
+    c.screensaver.activeView,
+    c.camera.viewCovers,
+    c.camera.activeViewId,
+    c.camera.compassViewId,
+  ]);
+
+  bool get _dlnaHidden =>
+      c.voice.covers.value ||
+      _underDashboardSaver() ||
+      screensaverHidesDashboard(c.screensaver.activeView.value) ||
+      (c.camera.viewCovers.value && !c.camera.showingCompassView);
 
   /// The Home Assistant Dashboard screensaver is a clear layer over the
   /// page: the full-screen pages over the page step aside while it shows,
@@ -387,6 +418,7 @@ class _KioskScreenState extends State<KioskScreen>
     // A question a native dashboard's action asks is on top of it all:
     // back leaves it unanswered.
     if (!c.screensaver.isActive &&
+        !c.dlna.coversScreen &&
         c.nativeDashboards.confirmation.value != null) {
       c.nativeDashboards.answerConfirmation(false);
       return;
@@ -399,14 +431,18 @@ class _KioskScreenState extends State<KioskScreen>
     }
     // A native dashboard's more info dialog closes before the dashboard.
     // One opened from a group's goes back to the group first.
-    if (!c.screensaver.isActive && c.nativeDashboards.moreInfo.value != null) {
+    if (!c.screensaver.isActive &&
+        !c.dlna.coversScreen &&
+        c.nativeDashboards.moreInfo.value != null) {
       if (!c.nativeDashboards.moreInfoBack()) {
         c.nativeDashboards.closeMoreInfo();
       }
       return;
     }
     // Then its Popup card.
-    if (!c.screensaver.isActive && c.nativeDashboards.cardPopup.value != null) {
+    if (!c.screensaver.isActive &&
+        !c.dlna.coversScreen &&
+        c.nativeDashboards.cardPopup.value != null) {
       c.nativeDashboards.closeCardPopup();
       return;
     }
@@ -421,6 +457,7 @@ class _KioskScreenState extends State<KioskScreen>
     }
     if (_drawer.value == 0 &&
         !c.screensaver.isActive &&
+        !c.dlna.coversScreen &&
         !_compass.menuVisible.value &&
         !c.launcher.visible.value &&
         !c.intercom.rosterVisible.value &&
@@ -461,8 +498,10 @@ class _KioskScreenState extends State<KioskScreen>
       overlayUp: c.browser.overlayUrl.value != null,
       overlayOnTop: _compass.enabled,
       cameraViewUp: c.camera.activeViewId.value != null,
+      compassCameraView: c.camera.showingCompassView,
       cameraFocused: c.camera.focusedCameraId.value != null,
       screensaverActive: c.screensaver.isActive,
+      dlnaCovers: c.dlna.coversScreen,
       lockdown: c.kiosk.lockdownActive,
       locked: c.kiosk.locked,
       quickMenuAvailable: _quickMenuAvailable,
@@ -481,6 +520,8 @@ class _KioskScreenState extends State<KioskScreen>
         c.log.info('kiosk', 'back: only the chosen people dismiss it');
       case BackAction.stopScreensaver:
         unawaited(c.commands.execute('stopScreensaver', const {}));
+      case BackAction.stopDlna:
+        c.dlna.userDismiss();
       case BackAction.closeDrawer:
         _closeDrawer();
       case BackAction.closeDrawerAndBack:
@@ -1150,6 +1191,9 @@ class _KioskScreenState extends State<KioskScreen>
       if (_drawer.value > 0) _closeDrawer();
       if (_settingsOpen) Navigator.of(context).popUntil((r) => r.isFirst);
       if (c.browser.overlayUrl.value != null) c.browser.dismissOverlay();
+      if (!c.kiosk.lockdownActive && c.dlna.coversScreen) {
+        c.dlna.userDismiss();
+      }
       if (_compass.enabled) {
         if (!c.screensaver.faceLocked.value) {
           unawaited(c.commands.execute('stopScreensaver', const {}));
@@ -1194,6 +1238,7 @@ class _KioskScreenState extends State<KioskScreen>
     c.plugins.windows.addListener(_onOverlayChanged);
     _compass.menuVisible.addListener(_onOverlayChanged);
     c.nativeDashboards.current.addListener(_onOverlayChanged);
+    _dlnaCover.addListener(_onOverlayChanged);
     c.plugins.installed.addListener(_onDrawerItemsChanged);
     c.homeLauncher.roleHeld.addListener(_onDrawerItemsChanged);
     c.plugins.contentInsets.addListener(_syncContentInsets);
@@ -1755,6 +1800,7 @@ class _KioskScreenState extends State<KioskScreen>
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
         c.camera.activeViewId.value != null ||
+        c.dlna.coversScreen ||
         c.plugins.windows.value.isNotEmpty;
     if (capture == _lastNavCapture) return;
     _lastNavCapture = capture;
@@ -1895,7 +1941,8 @@ class _KioskScreenState extends State<KioskScreen>
           _compass.menuVisible.value ||
           c.nativeDashboards.current.value != null ||
           c.browser.overlayUrl.value != null ||
-          c.camera.activeViewId.value != null,
+          c.camera.activeViewId.value != null ||
+          c.dlna.coversScreen,
       // Any route above this one: settings, and every dialog — the exit
       // confirm, the PIN prompt, a picker.
       routeCovered:
@@ -2054,6 +2101,7 @@ class _KioskScreenState extends State<KioskScreen>
     _drawerFocus.dispose();
     _compass.menuVisible.removeListener(_onOverlayChanged);
     c.nativeDashboards.current.removeListener(_onOverlayChanged);
+    _dlnaCover.removeListener(_onOverlayChanged);
     _navView.dispose();
     _drawer.dispose();
     _compass.dispose();
@@ -2108,6 +2156,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.musicLibrary.visible.value ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
+        c.dlna.coversScreen ||
         c.plugins.windows.value.isNotEmpty) {
       c.browser.exitPageFullscreen('a kiosk page opened');
     }
@@ -2428,10 +2477,6 @@ class _KioskScreenState extends State<KioskScreen>
                     // full-screen overlay below, which owns the display while
                     // it is up.
                     NetworkToast(container: c),
-                    // Media pushed over DLNA covers both planes like the
-                    // screensaver does; the screensaver stays away while it
-                    // plays (playback reports activity).
-                    DlnaMediaOverlay(container: c),
                     // Compass's Menu view, in the drawer's place: under every
                     // page it opens, so they come up over it.
                     _HiddenUnder(
@@ -2552,6 +2597,22 @@ class _KioskScreenState extends State<KioskScreen>
                     // layout: it floats over whatever view is up, the pages
                     // above included, until it is closed.
                     if (_compass.enabled) _OverlayHost(container: c),
+                    // Media pushed over DLNA covers the planes, Compass views,
+                    // native dashboards, popups and link pages. The screensaver
+                    // stays away while it plays and covers it if paused until
+                    // idle. Kept mounted when offstage so playback continues
+                    // under a voice turn or an opened camera view.
+                    ListenableBuilder(
+                      listenable: _dlnaHiddenBy,
+                      child: DlnaMediaOverlay(container: c),
+                      builder: (context, child) {
+                        final hidden = _dlnaHidden;
+                        return Offstage(
+                          offstage: hidden,
+                          child: TickerMode(enabled: !hidden, child: child!),
+                        );
+                      },
+                    ),
                     // The screensaver covers both planes — it owns the whole
                     // display, drawer open or not.
                     // Paused under the native voice overlay, which
@@ -3473,9 +3534,16 @@ class _OverlayHostState extends State<_OverlayHost>
   @override
   Widget build(BuildContext context) {
     final c = widget.container;
-    return ValueListenableBuilder<String?>(
-      valueListenable: c.browser.overlayUrl,
-      builder: (context, url, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        c.browser.overlayUrl,
+        c.dlna.media,
+        c.dlna.transportState,
+        c.dlna.pending,
+      ]),
+      builder: (context, _) {
+        final url = c.browser.overlayUrl.value;
+        final dlnaCovers = c.dlna.coversScreen;
         if (url != null) {
           _lastUrl = url;
           _linkOverlay = c.browser.overlayDismissible.value;
@@ -3497,14 +3565,15 @@ class _OverlayHostState extends State<_OverlayHost>
           c.settings.get(defs.sendspinMaUrl),
         );
         return Offstage(
-          // The rotation's page waits offstage between passes. A dismissed
-          // link page stays on stage a moment longer: it is what the exit
-          // animation is moving.
-          offstage: url == null && !_linkOverlay,
+          // The rotation's page waits offstage between passes and any page
+          // steps aside while DLNA covers the screen. A dismissed link page
+          // stays on stage a moment longer: it is what the exit animation is
+          // moving.
+          offstage: (url == null && !_linkOverlay) || dlnaCovers,
           child: IgnorePointer(
             // On its way out it is scenery, not a page: a tap belongs to
             // the dashboard coming back underneath.
-            ignoring: url == null,
+            ignoring: url == null || dlnaCovers,
             child: SlideTransition(
               position: _slideOffset,
               child: _IdleDismiss(
@@ -3527,7 +3596,7 @@ class _OverlayHostState extends State<_OverlayHost>
                       child: _OverlayWebView(
                         url: kept,
                         key: ValueKey(kept),
-                        paused: url == null,
+                        paused: url == null || dlnaCovers,
                         container: c,
                         onRenderGone: () {
                           c.browser.log.warn(

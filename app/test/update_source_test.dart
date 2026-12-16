@@ -61,8 +61,8 @@ void main() {
       expect(defs.allSettings, contains(def));
     }
     expect(defs.subpageHints, contains('Updates'));
-    // The certificate page is inserted between these definition groups;
-    // Battery Saver Mode's page sits between remote admin and updates.
+    // The certificate page is inserted between these definition groups,
+    // and Battery Saver Mode sits between them.
     final keys = defs.allSettings.map((d) => d.key).toList();
     expect(
       keys.indexOf(defs.updateSource.key),

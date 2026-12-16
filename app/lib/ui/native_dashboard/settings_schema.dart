@@ -320,12 +320,14 @@ Map<String, Object?> withCardEntity(Map<String, Object?> card, String? id) {
 /// [h24] is the device's own clock format, for a Clock and weather card
 /// that sets none. [textScale] is the Text scale the card has with none
 /// of its own, in percent: its view's, or that of a card that holds it.
-/// A scale of the card's own starts from it.
+/// A scale of the card's own starts from it. [iconScale] is the same for
+/// its Icon scale: that of a card that holds it, or 100.
 List<SettingGroup> cardSettings(
   BuildContext context,
   Map<String, Object?> card, {
   required bool h24,
   int textScale = 100,
+  int iconScale = 100,
   List<DashboardView> views = const [],
   NativeDashboardManager? manager,
   // The type of the card this one is inside, such as `tabs` for a tab's
@@ -519,6 +521,14 @@ List<SettingGroup> cardSettings(
         value: '${card['heading'] ?? ''}',
         merge: true,
         apply: (v) => set('heading', '${v ?? ''}'),
+      ),
+      // Home Assistant's icon, before the heading.
+      SettingRow(
+        id: 'icon',
+        kind: 'icon',
+        title: l.intercomCallButtonIcon,
+        value: textOf(card['icon']),
+        apply: (v) => set('icon', v),
       ),
       // Home Assistant's heading_style: a title, or a smaller subtitle in
       // the secondary text color.
@@ -1669,6 +1679,15 @@ List<SettingGroup> cardSettings(
           l.nativeDashboardsLibraryButton,
           on: card['show_library'] != false,
           store: (v) => v ? null : false,
+        )
+      // A Home Assistant media player's power button, where it can be
+      // turned on or off. The kiosk's own player has no power to switch.
+      else
+        toggle(
+          'show_power',
+          l.nativeDashboardsPowerButton,
+          on: card['show_power'] != false,
+          store: (v) => v ? null : false,
         ),
     ] else if (type == 'calendar') ...[
       // How the card lays its events out.
@@ -1955,6 +1974,13 @@ List<SettingGroup> cardSettings(
         'show_state',
         l.nativeDashboardsShowState,
         on: card['show_state'] != false,
+        store: (v) => v ? null : false,
+      ),
+      // Off, each badge is its icon and its text with no chip.
+      toggle(
+        'show_background',
+        l.nativeDashboardsShowBadgeBackground,
+        on: badgesShowBackground(card),
         store: (v) => v ? null : false,
       ),
       SettingRow(
@@ -2368,8 +2394,9 @@ List<SettingGroup> cardSettings(
       ],
     ],
     // Any card's own background over the theme's, but a Heading's, which
-    // has none.
-    if (!const {'heading', 'separator', 'popup'}.contains(type))
+    // has none, and a Badges card's with its background off.
+    if (!const {'heading', 'separator', 'popup'}.contains(type) &&
+        (type != 'badges' || badgesShowBackground(card)))
       SettingRow(
         id: 'background_color',
         kind: 'color',
@@ -2621,6 +2648,60 @@ List<SettingGroup> cardSettings(
       step: 10,
       apply: (v) => set('height', v == 150 ? null : v),
     ),
+    // mini-graph-card's lower_bound and upper_bound: empty follows the
+    // readings. A number typed with `~` makes that end soft.
+    for (final (key, title) in [
+      ('lower_bound', l.nativeDashboardsGraphMin),
+      ('upper_bound', l.nativeDashboardsGraphMax),
+    ])
+      SettingRow(
+        id: key,
+        kind: 'text',
+        title: title,
+        value: switch (graphBound(card[key])?.value) {
+          final double n when n == n.roundToDouble() => '${n.round()}',
+          final double n => '$n',
+          null => '',
+        },
+        placeholder: l.nativeDashboardsAuto,
+        merge: true,
+        apply: (v) {
+          final typed = graphBound('${v ?? ''}');
+          if (typed == null) return set(key, null);
+          // A bound keeps its softness while its number is retyped, and a
+          // new one takes the other's.
+          final other = graphBound(
+            card[key == 'lower_bound' ? 'upper_bound' : 'lower_bound'],
+          );
+          final soft =
+              typed.soft || (graphBound(card[key]) ?? other)?.soft == true;
+          return set(key, graphBoundValue(typed.value, soft: soft));
+        },
+      ),
+    if (graphBound(card['lower_bound']) != null ||
+        graphBound(card['upper_bound']) != null)
+      SettingRow(
+        id: 'soft_bounds',
+        kind: 'switch',
+        title: l.nativeDashboardsGraphSoftBounds,
+        value: [
+          for (final key in const ['lower_bound', 'upper_bound'])
+            ?graphBound(card[key]),
+        ].every((b) => b.soft),
+        apply: (v) {
+          var next = card;
+          for (final key in const ['lower_bound', 'upper_bound']) {
+            if (graphBound(card[key]) case final b?) {
+              next = withField(
+                next,
+                key,
+                graphBoundValue(b.value, soft: v == true),
+              );
+            }
+          }
+          return next;
+        },
+      ),
     SettingRow(
       id: 'line_width',
       kind: 'step',
@@ -3143,7 +3224,9 @@ List<SettingGroup> cardSettings(
     options: [
       if (const {'tile', 'button', 'cover', 'pill'}.contains(type) || rowsRuled)
         ('color', l.nativeDashboardsIconColor),
-      if (type != 'entities' && type != 'glance')
+      if (type != 'entities' &&
+          type != 'glance' &&
+          (type != 'badges' || badgesShowBackground(card)))
         ('background_color', l.nativeDashboardsCardBackground),
     ],
     subject: ruleSubject,
@@ -3351,6 +3434,41 @@ List<SettingGroup> cardSettings(
               step: 5,
               parent: 'text_scale',
               apply: (v) => set('text_scale', v),
+            ),
+        ],
+        // The card's own Icon scale, on the cards that draw an entity's
+        // icon at a size of its own and on the cards that hold others.
+        // Default writes nothing, so the icons keep their usual size or
+        // take the scale of the card that holds this one.
+        if (DashboardCard.iconScaleTypes.contains(type)) ...[
+          SettingRow(
+            id: 'icon_scale',
+            kind: 'select',
+            title: l.nativeDashboardsIconScale,
+            value: ownIconScalePercent(card['icon_scale']) == null ? '' : 'own',
+            options: [
+              ('', l.nativeDashboardsThemeDefault),
+              ('own', l.calendarColorCustom),
+            ],
+            apply: (v) => set(
+              'icon_scale',
+              v == 'own'
+                  ? ownIconScalePercent(card['icon_scale']) ?? iconScale
+                  : null,
+            ),
+          ),
+          if (ownIconScalePercent(card['icon_scale']) case final own?)
+            SettingRow(
+              id: 'icon_scale_value',
+              kind: 'step',
+              title: l.screensaverOverlayScale,
+              value: own,
+              shown: '$own %',
+              min: ownScaleLeast,
+              max: ownIconScaleMost,
+              step: 10,
+              parent: 'icon_scale',
+              apply: (v) => set('icon_scale', v),
             ),
         ],
       ]),
@@ -4508,14 +4626,16 @@ List<SettingGroup> badgeSettings(
           value: textOf(badge['color']),
           apply: (v) => set('color', v),
         ),
-        // The badge's own background over the card's.
-        SettingRow(
-          id: 'background_color',
-          kind: 'color',
-          title: l.nativeDashboardsCardBackground,
-          value: textOf(badge['background_color']),
-          apply: (v) => set('background_color', v),
-        ),
+        // The badge's own background over the card's, while the card
+        // draws one.
+        if (badgesShowBackground(card))
+          SettingRow(
+            id: 'background_color',
+            kind: 'color',
+            title: l.nativeDashboardsCardBackground,
+            value: textOf(badge['background_color']),
+            apply: (v) => set('background_color', v),
+          ),
         // The card's when it sets one. Else the name shows in the place
         // of a hidden state, and what is picked here is kept either way.
         if (card['show_name'] is bool)
@@ -4580,7 +4700,8 @@ List<SettingGroup> badgeSettings(
           badge['color_rules'],
           options: [
             ('color', l.nativeDashboardsIconColor),
-            ('background_color', l.nativeDashboardsCardBackground),
+            if (badgesShowBackground(card))
+              ('background_color', l.nativeDashboardsCardBackground),
           ],
           subject: entity.isEmpty ? null : entity,
           placeholder: l.nativeDashboardsBadgeEntity,

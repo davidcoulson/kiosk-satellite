@@ -370,6 +370,39 @@ int? ownScalePercent(Object? raw) => raw is num && raw.isFinite
     ? raw.round().clamp(ownScaleLeast, ownScaleMost)
     : null;
 
+/// The most a card's own `icon_scale` can be, in percent. It goes further
+/// than a Text scale, since an icon alone on a card of several rows has
+/// room for four times its size.
+const ownIconScaleMost = 400;
+
+/// A card's own `icon_scale` ([raw]) as a whole percent from
+/// [ownScaleLeast] to [ownIconScaleMost], or null when it has none.
+int? ownIconScalePercent(Object? raw) => raw is num && raw.isFinite
+    ? raw.round().clamp(ownScaleLeast, ownIconScaleMost)
+    : null;
+
+/// A Mini graph's `lower_bound` or `upper_bound` ([raw]), as
+/// mini-graph-card reads it: a number fixes that end of the value scale
+/// and `~` before one makes it soft, so a reading past it widens the
+/// scale. Null when it has none or it reads as neither.
+({double value, bool soft})? graphBound(Object? raw) {
+  if (raw is num) {
+    return raw.isFinite ? (value: raw.toDouble(), soft: false) : null;
+  }
+  if (raw is! String) return null;
+  final text = raw.trim();
+  final soft = text.startsWith('~');
+  final value = double.tryParse((soft ? text.substring(1) : text).trim());
+  return value != null && value.isFinite ? (value: value, soft: soft) : null;
+}
+
+/// A Mini graph bound as its config keeps it: a whole number or a
+/// number, or for a soft one `~` and the number.
+Object graphBoundValue(double value, {required bool soft}) {
+  final num n = value == value.roundToDouble() ? value.round() : value;
+  return soft ? '~$n' : n;
+}
+
 /// The least and the most seconds a Markdown or Template card's own
 /// `refresh_interval` can be. Home Assistant renders a template that
 /// reads the time once a minute by itself.
@@ -751,6 +784,33 @@ class DashboardCard {
     final int percent => percent / 100,
     null => null,
   };
+
+  /// The Icon scale of this card alone as a fraction, from its
+  /// `icon_scale` in percent: how large it draws the icon of its entity,
+  /// or of each of its entities. The cards a stack, a Swipe or a Tabs
+  /// card holds take it too, unless they have their own. Null takes the
+  /// scale of the card it is in, or the usual size.
+  double? get iconScale => switch (ownIconScalePercent(config['icon_scale'])) {
+    final int percent => percent / 100,
+    null => null,
+  };
+
+  /// The card types that take an `icon_scale`: the ones that draw an
+  /// entity's icon at a size of its own, and the ones that hold cards and
+  /// pass theirs on.
+  static const iconScaleTypes = {
+    'button',
+    'tile',
+    'template',
+    'glance',
+    'entities',
+    'badges',
+    'vertical-stack',
+    'horizontal-stack',
+    'grid',
+    'swipe',
+    'tabs',
+  };
   String? get icon => _string(config['icon']);
 
   /// The card's features, as Home Assistant's `features` list of
@@ -1080,6 +1140,12 @@ bool badgeShowsIcon(
   final bool own => own,
   _ => card['show_icon'] != false,
 };
+
+/// Whether a Badges card draws each badge as a chip, on unless
+/// `show_background` is off. Off, a badge is its icon and its text on the
+/// page, as Home Assistant's heading badges are.
+bool badgesShowBackground(Map<String, Object?> card) =>
+    card['show_background'] != false;
 
 /// The card types whose color rules color each entity of their list.
 const rowRuledCardTypes = {'entities', 'glance', 'badges'};

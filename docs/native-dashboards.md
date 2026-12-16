@@ -80,6 +80,15 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 - A stack, a Swipe card or a Tabs card passes its Text scale to the cards it holds. A card inside with a Text scale of its own keeps it.
 - In a dashboard's file it is `text_scale` on the card, in percent.
 
+**Icon scale** under **Size** gives a card's icon a size of its own. Use it for a large button that shows only its icon. Button, Tile, Template, Glance, Entities and Badges cards have it. It starts at **Default**, the usual size. Pick **Custom** and set **Scale** from 50% to 400%.
+
+- A Button, a Glance, an Entities or a Badges card with **Fit content** on grows with its icons.
+- A Tile, a Template card and any card with a set number of **Rows** keep their height. The icon is drawn as large as fits, so give the card more rows for a larger one.
+- An icon beside a name takes at most half the card's width.
+- A person's picture shown in place of an icon follows the scale too.
+- A stack, a Swipe card or a Tabs card passes its Icon scale to the cards it holds. A card inside with an Icon scale of its own keeps it.
+- In a dashboard's file it is `icon_scale` on the card, in percent.
+
 A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
 
 ### Cards
@@ -140,9 +149,11 @@ A fan's Tile card can show **Fan speed** under its name. A fan with four speeds 
 
 A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors by state](#colors-by-state) replaces these colors with others.
 
-The Mini media player card shows and controls the player the kiosk follows, the same one as the floating player and Now Playing. That is the kiosk's own player or an [external player](sendspin.md#following-another-player), such as a Music Assistant player, a Home Assistant media player or a Sonos speaker. It follows one player at a time.
+The Mini media player card shows and controls the player the kiosk follows, the same one as the floating player and Now Playing. That is the kiosk's own player or an [external player](sendspin.md#following-another-player), such as a Music Assistant player, a Home Assistant media player or a Sonos speaker. It follows one player at a time. A stopped Sonos speaker that still holds a track or a station shows it on the card with the play button and the volume, also right after the app starts, and the floating player and Now Playing do not come up until the music plays.
 
-**Player** in the card's settings picks what the card shows. **This kiosk's player**, the default, is the player Now Playing shows on this kiosk. Pick a Home Assistant media player from the same list to show that player instead, such as a TV or a speaker in another room. The card then shows its track and its controls, and a tap on the artwork or the title opens its more info. A player that plays with no title, such as an Android TV app reported over ADB, shows the name of the app instead. An idle player that still reports its track, such as a Music Assistant player a while after a pause, stays on the card with its track, so the play button starts its queue again. The **Music Library** button is not available, because the library plays on the player the kiosk follows. Pick **This kiosk's player** at the top of the list to go back.
+**Player** in the card's settings picks what the card shows. **This kiosk's player**, the default, is the player Now Playing shows on this kiosk. Pick a Home Assistant media player from the same list to show that player instead, such as a TV or a speaker in another room. The card then shows its track and its controls, and a tap on the artwork or the title opens its more info. A player that plays with no title, such as an Android TV app reported over ADB, shows the name of the app instead. An idle player that still reports its track, such as a Music Assistant player a while after a pause, stays on the card with its track, so the play button starts its queue again. A player that is idle with no track, such as a Sonos a while after a radio station stops, shows **Nothing playing** and keeps its play button and its volume, so the play button starts what it played last. The **Music Library** button is not available, because the library plays on the player the kiosk follows. Pick **This kiosk's player** at the top of the list to go back.
+
+A Home Assistant media player that can be turned on or off, such as a TV or a receiver, gets a power button in the top right corner of the card. A tap turns the player on while it is off or in standby and off the rest of the time. The button is filled in while the player is on. **Power button** under **Appearance** in the card's settings hides it. A player that Home Assistant cannot turn on or off has no power button.
 
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
@@ -214,6 +225,8 @@ A dashboard written by hand keeps the list as `color_rules` on the card:
 ### Badges
 
 A **Badges** card shows a row of small chips, each with an entity's icon and state, as the badges at the top of a Home Assistant view do. **Show name**, **Show icon**, **Show entity picture** and **Show state** apply to every badge. **Show entity picture** shows a person's photo in place of the icon. With **Show state** off, a badge shows its name in the state's place and **Show name** reads on. Turn **Show name** off as well to leave only the icon or the picture in a round badge. A tap opens the entity's more info and a hold does nothing, unless **Tap** and **Hold** under **Actions** pick another action for all the card's badges.
+
+Turn off **Show background** to drop the chips and leave each badge as its icon and its text, as the badges of a Home Assistant heading look. The name and the state then share one line. A line of these badges is as tall as a Heading card, so a Heading card and a Badges card side by side in a **Horizontal stack** line up as a title with its badges. Background colors do not apply while it is off.
 
 Tap a badge in the card's **Entities** list to open its own settings, with **Back** to return to the card:
 
@@ -402,6 +415,8 @@ A **Mini graph** draws the history of one or more sensors over **Hours to show**
 - **Time labels** puts times in a row under the graph, over faint lines down it, such as every 6 hours on a 24 hour graph. They follow the kiosk's 12 or 24 hour clock. A graph of several days shows days instead.
 
 A dashboard with mini-graph-card's `show: labels: true` shows the value labels.
+
+**Min** and **Max** fix the ends of the value scale. Left at **Auto**, the scale follows the readings, so a battery that sat at 15% all day fills the whole graph. With Min at 0 and Max at 100, 15% fills 15% of the graph. A reading past a fixed end is cut off at the edge. Turn on **Stretch to fit readings** to widen the scale for those readings instead, so Min and Max set the least range the graph shows. In the code editor these are mini-graph-card's `lower_bound` and `upper_bound`, and `~` before a number, such as `lower_bound: ~0`, makes only that end stretch.
 
 ### Maps
 

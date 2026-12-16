@@ -8,6 +8,7 @@ import '../../managers/settings/definitions.dart' show isClockBackgroundUrl;
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
+import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_skins.dart';
 import 'skin_material.dart';
 import 'wood_material.dart';
@@ -42,6 +43,7 @@ class DashboardMetrics {
     required this.disc,
     required this.featureHeight,
     required this.inset,
+    required this.pad,
     required this.title,
     required this.name,
     required this.state,
@@ -49,6 +51,7 @@ class DashboardMetrics {
     required this.big,
     this.spread = 0,
     this.textScale = 1,
+    this.iconScale = 1,
   });
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
@@ -62,7 +65,8 @@ class DashboardMetrics {
       radius: 20,
       disc: 30,
       featureHeight: 34,
-      inset: 10,
+      inset: 9,
+      pad: 12,
       title: 16.5,
       name: 13.5,
       state: 12,
@@ -79,7 +83,8 @@ class DashboardMetrics {
       radius: 24,
       disc: 36,
       featureHeight: 40,
-      inset: 14,
+      inset: 10,
+      pad: 16,
       title: 20,
       name: 14.5,
       state: 12.5,
@@ -90,6 +95,9 @@ class DashboardMetrics {
 
   final double rowHeight;
   final double gap;
+
+  /// The room a view keeps from the screen's sides. A card's own room
+  /// around what it shows is [inset] or [pad].
   final double padding;
   final double sectionGap;
   final double columnGap;
@@ -97,7 +105,17 @@ class DashboardMetrics {
   final double radius;
   final double disc;
   final double featureHeight;
+
+  /// The room every card keeps around what it shows, the same on its four
+  /// sides. [inset] is for a disc, a control, a dial or a picture: what is
+  /// left of a row beside its disc, halved, so the disc of a card one row
+  /// tall stands as far from the card's side as from its top and bottom.
+  /// [pad] is for words, plain icons, charts and lists, which need more
+  /// room from the card's rounded corners. Inside a card that keeps
+  /// [inset], words standing alone are set in by the difference, so the
+  /// words of every card start on the same line.
   final double inset;
+  final double pad;
   final double title;
   final double name;
   final double state;
@@ -113,6 +131,12 @@ class DashboardMetrics {
   /// The Text scale [title], [name], [state] and [big] are drawn at, 1 for
   /// the sizes of the screen class as they are.
   final double textScale;
+
+  /// The Icon scale of the card these metrics are for, 1 for icons at
+  /// their usual size. Only the cards that take an `icon_scale` read it
+  /// ([DashboardCard.iconScaleTypes]): [disc] and the other sizes stay as
+  /// they are, so a control sized by them keeps its size.
+  final double iconScale;
 
   /// The room [view] keeps from the screen's edge on [side], its own margin
   /// or the usual room, with edit mode's spread.
@@ -150,6 +174,7 @@ class DashboardMetrics {
       disc: disc,
       featureHeight: featureHeight,
       inset: inset,
+      pad: pad,
       title: title * by,
       name: name * by,
       state: state * by,
@@ -157,6 +182,7 @@ class DashboardMetrics {
       big: big * by,
       spread: spread,
       textScale: scale,
+      iconScale: iconScale,
     );
   }
 
@@ -173,6 +199,7 @@ class DashboardMetrics {
     disc: disc,
     featureHeight: featureHeight,
     inset: inset,
+    pad: pad,
     title: title,
     name: name,
     state: state,
@@ -180,14 +207,48 @@ class DashboardMetrics {
     big: big,
     spread: spread,
     textScale: textScale,
+    iconScale: iconScale,
   );
 
-  /// These metrics for [card]: with its own Text scale when it has one
-  /// ([DashboardCard.textScale]), else as they are.
-  DashboardMetrics forCard(DashboardCard card) => switch (card.textScale) {
-    final double scale => withTextScale(scale),
-    null => this,
-  };
+  /// These metrics with icons at [scale], a card's own Icon scale. The
+  /// scale takes the place of the one before it and never adds to it.
+  DashboardMetrics withIconScale(double scale) => scale == iconScale
+      ? this
+      : DashboardMetrics._(
+          rowHeight: rowHeight,
+          gap: gap,
+          padding: padding,
+          sectionGap: sectionGap,
+          columnGap: columnGap,
+          headingHeight: headingHeight,
+          radius: radius,
+          disc: disc,
+          featureHeight: featureHeight,
+          inset: inset,
+          pad: pad,
+          title: title,
+          name: name,
+          state: state,
+          ring: ring,
+          big: big,
+          spread: spread,
+          textScale: textScale,
+          iconScale: scale,
+        );
+
+  /// These metrics for [card]: with its own Text scale and its own Icon
+  /// scale when it has them ([DashboardCard.textScale] and
+  /// [DashboardCard.iconScale]), else as they are.
+  DashboardMetrics forCard(DashboardCard card) {
+    final text = switch (card.textScale) {
+      final double scale => withTextScale(scale),
+      null => this,
+    };
+    return switch (card.iconScale) {
+      final double scale => text.withIconScale(scale),
+      null => text,
+    };
+  }
 
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
@@ -201,6 +262,7 @@ class DashboardMetrics {
     disc: disc,
     featureHeight: featureHeight,
     inset: inset,
+    pad: pad,
     title: title,
     name: name,
     state: state,
@@ -208,6 +270,7 @@ class DashboardMetrics {
     big: big,
     spread: spread,
     textScale: textScale,
+    iconScale: iconScale,
   );
 
   /// The grid in edit mode, as Home Assistant spreads it: the outlines
@@ -225,12 +288,14 @@ class DashboardMetrics {
     disc: disc,
     featureHeight: featureHeight,
     inset: inset,
+    pad: pad,
     title: title,
     name: name,
     state: state,
     ring: ring,
     big: big,
     textScale: textScale,
+    iconScale: iconScale,
   );
 }
 
@@ -1096,11 +1161,14 @@ class DashboardBackdrop extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           fallback,
-          Image(
-            image: source,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          allowAnimatedImage(
+            context,
+            Image(
+              image: source,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           ),
         ],
       ),
