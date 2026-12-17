@@ -49,10 +49,11 @@ class DashboardMetrics {
     required this.state,
     required this.ring,
     required this.big,
+    double? cardGap,
     this.spread = 0,
     this.textScale = 1,
     this.iconScale = 1,
-  });
+  }) : cardGap = cardGap ?? gap;
 
   factory DashboardMetrics.of(ScreenClass c) => switch (c) {
     ScreenClass.compact => const DashboardMetrics._(
@@ -94,7 +95,17 @@ class DashboardMetrics {
   };
 
   final double rowHeight;
+
+  /// The room a card keeps between the parts of what it shows, and what
+  /// the docks and the edit outlines are sized by. The room between two
+  /// cards is [cardGap].
   final double gap;
+
+  /// The room between the cards of a section, of a stack and of a popup,
+  /// which a dashboard or a view sets with its `spacing`: [gap] until
+  /// then. A card some rows tall is that many [rowHeight]s and the
+  /// [cardGap]s between them.
+  final double cardGap;
 
   /// The room a view keeps from the screen's sides. A card's own room
   /// around what it shows is [inset] or [pad].
@@ -166,6 +177,7 @@ class DashboardMetrics {
     return DashboardMetrics._(
       rowHeight: rowHeight,
       gap: gap,
+      cardGap: cardGap,
       padding: padding,
       sectionGap: sectionGap,
       columnGap: columnGap,
@@ -191,6 +203,7 @@ class DashboardMetrics {
   DashboardMetrics withRowHeight(double height) => DashboardMetrics._(
     rowHeight: height,
     gap: gap,
+    cardGap: cardGap,
     padding: padding,
     sectionGap: sectionGap,
     columnGap: columnGap,
@@ -217,6 +230,7 @@ class DashboardMetrics {
       : DashboardMetrics._(
           rowHeight: rowHeight,
           gap: gap,
+          cardGap: cardGap,
           padding: padding,
           sectionGap: sectionGap,
           columnGap: columnGap,
@@ -250,10 +264,58 @@ class DashboardMetrics {
     };
   }
 
+  /// These metrics with [cards] logical pixels between cards and
+  /// [sections] between sections, side by side and one under the other.
+  /// Null keeps the room as it is.
+  DashboardMetrics withSpacing({double? cards, double? sections}) =>
+      (cards == null || cards == cardGap) &&
+          (sections == null ||
+              (sections == sectionGap && sections == columnGap))
+      ? this
+      : DashboardMetrics._(
+          rowHeight: rowHeight,
+          gap: gap,
+          cardGap: cards ?? cardGap,
+          padding: padding,
+          sectionGap: sections ?? sectionGap,
+          columnGap: sections ?? columnGap,
+          headingHeight: headingHeight,
+          radius: radius,
+          disc: disc,
+          featureHeight: featureHeight,
+          inset: inset,
+          pad: pad,
+          title: title,
+          name: name,
+          state: state,
+          ring: ring,
+          big: big,
+          spread: spread,
+          textScale: textScale,
+          iconScale: iconScale,
+        );
+
+  /// These metrics for [view] of [dashboard]: with the room between cards
+  /// and between sections the view sets, else its dashboard
+  /// ([DashboardView.spacing] and [NativeDashboard.spacing]), else as they
+  /// are. The docks belong to no view and keep the usual room.
+  DashboardMetrics forView(NativeDashboard? dashboard, DashboardView? view) =>
+      withSpacing(
+        cards: view?.spacing('cards') ?? dashboard?.spacing('cards'),
+        sections: view?.spacing('sections') ?? dashboard?.spacing('sections'),
+      );
+
+  /// These metrics for the cards of [section]: with the room between
+  /// cards the section sets ([DashboardSection.cardSpacing]), else as they
+  /// are, which is its view's.
+  DashboardMetrics forSection(DashboardSection? section) =>
+      withSpacing(cards: section?.cardSpacing);
+
   /// These metrics with cards of corner [radius], as a theme sets it.
   DashboardMetrics withRadius(double radius) => DashboardMetrics._(
     rowHeight: rowHeight,
     gap: gap,
+    cardGap: cardGap,
     padding: padding,
     sectionGap: sectionGap,
     columnGap: columnGap,
@@ -279,6 +341,7 @@ class DashboardMetrics {
   DashboardMetrics get editing => DashboardMetrics._(
     rowHeight: rowHeight,
     gap: gap,
+    cardGap: cardGap,
     padding: padding + editInset / 2,
     spread: spread + editInset / 2,
     sectionGap: sectionGap + 2 * editInset + editTab,
@@ -296,6 +359,53 @@ class DashboardMetrics {
     big: big,
     textScale: textScale,
     iconScale: iconScale,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DashboardMetrics &&
+          rowHeight == other.rowHeight &&
+          gap == other.gap &&
+          cardGap == other.cardGap &&
+          padding == other.padding &&
+          sectionGap == other.sectionGap &&
+          columnGap == other.columnGap &&
+          headingHeight == other.headingHeight &&
+          radius == other.radius &&
+          disc == other.disc &&
+          featureHeight == other.featureHeight &&
+          inset == other.inset &&
+          pad == other.pad &&
+          title == other.title &&
+          name == other.name &&
+          state == other.state &&
+          ring == other.ring &&
+          big == other.big &&
+          spread == other.spread &&
+          textScale == other.textScale &&
+          iconScale == other.iconScale;
+
+  @override
+  int get hashCode => Object.hash(
+    rowHeight,
+    gap,
+    cardGap,
+    padding,
+    sectionGap,
+    columnGap,
+    headingHeight,
+    radius,
+    disc,
+    featureHeight,
+    inset,
+    pad,
+    title,
+    name,
+    state,
+    ring,
+    big,
+    Object.hash(spread, textScale, iconScale),
   );
 }
 
@@ -915,6 +1025,55 @@ class DashboardTheme {
     if (glass) return color.withValues(alpha: (k * 1.7 + .08).clamp(0, .72));
     return Color.lerp(card, color, k)!;
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DashboardTheme &&
+          id == other.id &&
+          dark == other.dark &&
+          daylight == other.daylight &&
+          glass == other.glass &&
+          sketch == other.sketch &&
+          wood == other.wood &&
+          haColors == other.haColors &&
+          tapSound == other.tapSound &&
+          fontFamily == other.fontFamily &&
+          cardRadius == other.cardRadius &&
+          background == other.background &&
+          card == other.card &&
+          cardBorder == other.cardBorder &&
+          box == other.box &&
+          text == other.text &&
+          muted == other.muted &&
+          primary == other.primary &&
+          fill == other.fill &&
+          dialog == other.dialog &&
+          inactive == other.inactive &&
+          ownFill == other.ownFill &&
+          identical(skin, other.skin);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    dark,
+    daylight,
+    glass,
+    sketch,
+    wood,
+    haColors,
+    tapSound,
+    fontFamily,
+    cardRadius,
+    background,
+    card,
+    cardBorder,
+    box,
+    text,
+    muted,
+    primary,
+    Object.hash(fill, dialog, inactive, ownFill, identityHashCode(skin)),
+  );
 }
 
 /// [base] with the dashboard theme's font and text shadow in every text
@@ -1680,9 +1839,12 @@ int fanSpeedCount(EntityState? s) {
 }
 
 /// The speeds a fan with [count] of them takes, as percentages with off
-/// first: 0, 33, 67 and 100 for three.
+/// first: 0, 33, 66 and 100 for three. Each is rounded down, as Home
+/// Assistant's own speed buttons send it and as a fan reports it. A fan
+/// takes the next speed up for a percentage past one of its own, so 17
+/// would set the second of six speeds and 67 the third of three.
 List<int> fanSpeeds(int count) => [
-  for (var i = 0; i <= count; i++) (i * 100 / count).round(),
+  for (var i = 0; i <= count; i++) i * 100 ~/ count,
 ];
 
 /// A fan's speed now, from 0 to 100: 0 while it is off and 100 while one

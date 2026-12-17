@@ -22,6 +22,9 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `popup_position` | `bottom`, `center` |
 | `short_names` | `true` or `false` |
 | `skin` | text |
+| `spacing` | object |
+| `spacing.cards` | number, 0 to 64 |
+| `spacing.sections` | number, 0 to 64 |
 | `background` | object. Needs `type`. |
 | `background.type` | `skin`, `color`, `image` |
 | `background.color` | color |
@@ -46,6 +49,9 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `margins.left` | number, 0 to 400 |
 | `margins.bottom` | number, 0 to 400 |
 | `margins.right` | number, 0 to 400 |
+| `spacing` | object |
+| `spacing.cards` | number, 0 to 64 |
+| `spacing.sections` | number, 0 to 64 |
 | `max_columns` | whole number, 1 to 4 |
 | `column_widths` | list of numbers, at least 0.001 |
 | `fit_rows` | `true` or `false` |
@@ -67,6 +73,8 @@ A view's `header` and `footer` take the same keys.
 | `cards` | list of cards |
 | `column` | whole number, 0 to 3 |
 | `column_span` | whole number, 1 to 4 |
+| `spacing` | object |
+| `spacing.cards` | number, 0 to 64 |
 | `visibility` | list of [conditions](#visibility-conditions) |
 
 ## Dock

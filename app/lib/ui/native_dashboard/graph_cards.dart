@@ -1740,6 +1740,10 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                 dark: t.dark,
               );
         final style = TextStyle(fontSize: z.rowFont, color: t.text);
+        final dayLabels = [for (final d in days) shortWeekdayName(d.day!)];
+        final temperatures = [
+          for (final d in days) ...[deg(d.low), deg(d.high)],
+        ];
         return CardShell(
           scope: scope,
           child: Material(
@@ -1852,14 +1856,38 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
                         child: LayoutBuilder(
                           builder: (context, box) {
                             final roomy = box.maxWidth >= z.rowFont * 19;
-                            final temp = z.rowFont * (roomy ? 3.6 : 2.9);
                             final gap = z.rowFont * (roomy ? .9 : .5);
+                            // The day column and the temperature columns
+                            // are as wide as their widest text when one is
+                            // wider than usual, as at a large system font
+                            // size or in a language with long day names,
+                            // so none loses its last letters.
+                            final day = math.max(
+                              z.rowFont * 2.6,
+                              _widestDrawn(context, dayLabels, style),
+                            );
+                            // The temperatures only widen while the bar
+                            // keeps room between them.
+                            final usual = z.rowFont * (roomy ? 3.6 : 2.9);
+                            final spare =
+                                box.maxWidth -
+                                day -
+                                (roomy ? z.rowFont * 1.9 : 0) -
+                                2 * gap -
+                                z.rowFont * 2;
+                            final temp = math.max(
+                              usual,
+                              math.min(
+                                _widestDrawn(context, temperatures, style),
+                                spare / 2,
+                              ),
+                            );
                             return Row(
                               children: [
                                 SizedBox(
-                                  width: z.rowFont * 2.6,
+                                  width: day,
                                   child: Text(
-                                    shortWeekdayName(d.day!),
+                                    dayLabels[i],
                                     maxLines: 1,
                                     overflow: TextOverflow.clip,
                                     style: style,
@@ -1926,6 +1954,44 @@ class _ClockWeatherCardState extends State<ClockWeatherCard> {
     );
   }
 }
+
+/// The width of the widest of [texts] as a [Text] under [context] draws
+/// them in [style]: in the inherited font and at the system's font size.
+double _widestDrawn(BuildContext context, List<String> texts, TextStyle style) {
+  if (texts.isEmpty) return 0;
+  final scaler = MediaQuery.textScalerOf(context);
+  final drawn = DefaultTextStyle.of(context).style.merge(style);
+  final dir = Directionality.of(context);
+  final key = (
+    texts.join('\n'),
+    drawn.fontFamily,
+    drawn.fontSize,
+    drawn.fontWeight,
+    drawn.letterSpacing,
+    scaler,
+    dir,
+  );
+  final cached = _widestDrawnCache[key];
+  if (cached != null) return cached;
+  var widest = 0.0;
+  for (final text in texts) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: drawn),
+      textDirection: dir,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    widest = math.max(widest, painter.width);
+    painter.dispose();
+  }
+  // A whole pixel more than measured, so rounding never wraps a label in
+  // a column that is exactly its width.
+  widest = widest.ceilToDouble();
+  if (_widestDrawnCache.length >= 64) _widestDrawnCache.clear();
+  return _widestDrawnCache[key] = widest;
+}
+
+final _widestDrawnCache = <Object, double>{};
 
 /// A Clock and weather card's measures, which it draws by and the layout
 /// sizes it with: the time and the weather now, a rule, and a row for each

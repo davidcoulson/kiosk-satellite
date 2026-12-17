@@ -1170,11 +1170,15 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                           return const SizedBox.shrink();
                                         }
                                       }
+                                      // The view's own room between
+                                      // cards and between sections, else
+                                      // its dashboard's.
+                                      final own = scope.forView(v);
                                       final (layout, fitted) = fittedLayout(
                                         v,
                                         box.maxWidth,
                                         box.maxHeight,
-                                        m,
+                                        own.metrics,
                                         shows: shows,
                                       );
                                       // The same dashboard, theme, words,
@@ -1187,6 +1191,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                         Theme.of(context).brightness,
                                         cardRadius,
                                         m.name,
+                                        own.metrics.cardGap,
                                         widget.manager.words.value,
                                         widget.manager.precisions.value,
                                         box.maxWidth,
@@ -1223,11 +1228,17 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                         ),
                                                         card: p.card,
                                                         scope:
-                                                            identical(fitted, m)
-                                                            ? scope
-                                                            : scope.withMetrics(
-                                                                fitted,
-                                                              ),
+                                                            (identical(
+                                                                      fitted,
+                                                                      own.metrics,
+                                                                    )
+                                                                    ? own
+                                                                    : own.withMetrics(
+                                                                        fitted,
+                                                                      ))
+                                                                .forSection(
+                                                                  p.section,
+                                                                ),
                                                       ),
                                                     ),
                                                 ],

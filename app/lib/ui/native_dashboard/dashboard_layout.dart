@@ -26,11 +26,14 @@ import 'separator_card.dart';
 import 'template_cards.dart';
 import 'timers_card.dart';
 
-/// Where one card sits, in its view's coordinates.
+/// Where one card sits, in its view's coordinates, and the section it is
+/// in: the view's header or footer or one of its sections. Null for a
+/// card that is in none, as a popup's.
 class CardPlacement {
-  const CardPlacement(this.card, this.rect);
+  const CardPlacement(this.card, this.rect, {this.section});
   final DashboardCard card;
   final Rect rect;
+  final DashboardSection? section;
 }
 
 /// A laid out view: every card's rectangle and the height they need, and
@@ -204,9 +207,16 @@ ViewLayout layoutView(
   if (header != null &&
       !hidden(header.raw['visibility']) &&
       shown(header).isNotEmpty) {
-    final packed = _packSection(shown(header), inner, m, shows: shows);
+    final packed = _packSection(
+      shown(header),
+      inner,
+      m.forSection(header),
+      shows: shows,
+    );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, 0))));
+      cards.add(
+        CardPlacement(p.card, p.rect.shift(Offset(left, 0)), section: header),
+      );
     }
     headerRect = Rect.fromLTWH(left, 0, inner, packed.height);
   }
@@ -239,9 +249,15 @@ ViewLayout layoutView(
     final sectionWidth =
         lefts[target + span - 1] + widths[target + span - 1] - lefts[target];
     final origin = Offset(lefts[target], best + (best > 0 ? m.sectionGap : 0));
-    final packed = _packSection(sectionCards, sectionWidth, m, shows: shows);
+    // The section's own room between its cards, else the view's.
+    final packed = _packSection(
+      sectionCards,
+      sectionWidth,
+      m.forSection(section),
+      shows: shows,
+    );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(origin)));
+      cards.add(CardPlacement(p.card, p.rect.shift(origin), section: section));
     }
     sections.add(
       Rect.fromLTWH(origin.dx, origin.dy, sectionWidth, packed.height),
@@ -260,9 +276,16 @@ ViewLayout layoutView(
       !hidden(footer.raw['visibility']) &&
       shown(footer).isNotEmpty) {
     final y = bottom + belowColumns + (bottom > 0 ? m.sectionGap : 0);
-    final packed = _packSection(shown(footer), inner, m, shows: shows);
+    final packed = _packSection(
+      shown(footer),
+      inner,
+      m.forSection(footer),
+      shows: shows,
+    );
     for (final p in packed.cards) {
-      cards.add(CardPlacement(p.card, p.rect.shift(Offset(left, y))));
+      cards.add(
+        CardPlacement(p.card, p.rect.shift(Offset(left, y)), section: footer),
+      );
     }
     footerRect = Rect.fromLTWH(left, y, inner, packed.height);
     bottom = footerRect.bottom;
@@ -322,7 +345,7 @@ double cardAutoHeight(
     // A plugin's card sized to its content: what its template measured
     // once drawn, and two rows until then.
     final type when isPluginCardType(type) =>
-      measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.gap,
+      measuredCardHeights.of(card, width) ?? 2 * m.rowHeight + m.cardGap,
     _ => m.rowHeight,
   };
 }
@@ -337,7 +360,7 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   }
   if (card.autoHeight) return cardAutoHeight(card, width, m);
   final rows = card.grid.rows;
-  return rows * m.rowHeight + (rows - 1) * m.gap;
+  return rows * m.rowHeight + (rows - 1) * m.cardGap;
 }
 
 /// Where the cards of [stack] stand at [width], from its top left corner,
@@ -366,7 +389,7 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   // its text wants tighter than the dashboard's own.
   final gap = switch (stack.config['gap']) {
     final num g when g >= 0 => g.toDouble(),
-    _ => stack.framed ? 0.0 : m.gap,
+    _ => stack.framed ? 0.0 : m.cardGap,
   };
   final out = <(DashboardCard, Rect)>[];
   if (stack.type == 'grid') {
@@ -442,10 +465,20 @@ class MeasuredHeights extends ChangeNotifier {
     _scheduled = true;
     // Reported while a frame lays out: the views lay out again after it.
     SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!_scheduled) return;
       _scheduled = false;
       notifyListeners();
     });
     SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Delivers any height reported during an offscreen layout right away,
+  /// without waiting for the screen's next frame.
+  bool flushPending() {
+    if (!_scheduled) return false;
+    _scheduled = false;
+    notifyListeners();
+    return true;
   }
 }
 
@@ -484,7 +517,7 @@ int measureKey(DashboardCard card) =>
   DashboardMetrics m, {
   bool Function(Object? visibility)? shows,
 }) {
-  final cell = (sectionWidth - 11 * m.gap) / 12;
+  final cell = (sectionWidth - 11 * m.cardGap) / 12;
   // Rows: each track's height, heading rows shorter, and a row of cards
   // sized to their content as tall as the tallest of them.
   final tracks = <double>[];
@@ -517,7 +550,7 @@ int measureKey(DashboardCard card) =>
         headings.add(r);
         if (card.config['heading_style'] != 'subtitle') titles.add(r);
       } else if (auto) {
-        final width = w * cell + (w - 1) * m.gap;
+        final width = w * cell + (w - 1) * m.cardGap;
         autoTall[r] = math.max(
           autoTall[r] ?? 0,
           cardAutoHeight(card, width, m, shows: shows),
@@ -547,21 +580,21 @@ int measureKey(DashboardCard card) =>
   var acc = 0.0;
   for (final t in tracks) {
     trackTop.add(acc);
-    acc += t + m.gap;
+    acc += t + m.cardGap;
   }
   final cards = [
     for (final (card, r, c, w, h) in placed)
       CardPlacement(
         card,
         Rect.fromLTRB(
-          c * (cell + m.gap),
+          c * (cell + m.cardGap),
           trackTop[r],
-          c * (cell + m.gap) + w * cell + (w - 1) * m.gap,
+          c * (cell + m.cardGap) + w * cell + (w - 1) * m.cardGap,
           trackTop[r + h - 1] + tracks[r + h - 1],
         ),
       ),
   ];
-  return (cards: cards, height: tracks.isEmpty ? 0.0 : acc - m.gap);
+  return (cards: cards, height: tracks.isEmpty ? 0.0 : acc - m.cardGap);
 }
 
 /// Where one dock stands: its place in the dashboard's docks, the edge it

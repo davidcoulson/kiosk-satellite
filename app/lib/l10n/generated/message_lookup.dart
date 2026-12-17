@@ -3819,6 +3819,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsFeaturesInline': (s) => s.nativeDashboardsFeaturesInline,
   'nativeDashboardsMarginBottom': (s) => s.nativeDashboardsMarginBottom,
   'nativeDashboardsMarginRight': (s) => s.nativeDashboardsMarginRight,
+  'nativeDashboardsSpaceBetweenCards': (s) =>
+      s.nativeDashboardsSpaceBetweenCards,
+  'nativeDashboardsSpaceBetweenSections': (s) =>
+      s.nativeDashboardsSpaceBetweenSections,
+  'nativeDashboardsSpacingViewDefault': (s) =>
+      s.nativeDashboardsSpacingViewDefault,
   'nativeDashboardsVisibilityHint': (s) => s.nativeDashboardsVisibilityHint,
   'nativeDashboardsAddCondition': (s) => s.nativeDashboardsAddCondition,
   'nativeDashboardsConditionState': (s) => s.nativeDashboardsConditionState,

@@ -953,6 +953,7 @@ void main() {
     'popup_position': 'center',
     'short_names': true,
     'skin': 'wood',
+    'spacing': {'cards': 4, 'sections': 20},
     'background': {'type': 'color', 'color': '#112233'},
     'created_size': {'width': 1280, 'height': 800},
     'top_strip': {'weather': 'weather.a'},
@@ -966,6 +967,7 @@ void main() {
         'column_widths': [60, 40],
         'fit_rows': true,
         'margins': {'top': 8, 'left': 8, 'bottom': 8, 'right': 8},
+        'spacing': {'cards': 6, 'sections': 24},
         'background': {'type': 'image', 'image': '/local/wall.jpg'},
         'ui_scale': 125,
         'text_scale': 90,
@@ -975,6 +977,7 @@ void main() {
             'id': 'one',
             'column': 0,
             'column_span': 1,
+            'spacing': {'cards': 6},
             'visibility': [_state],
             'cards': [
               {'type': 'heading', 'heading': 'Lights'},

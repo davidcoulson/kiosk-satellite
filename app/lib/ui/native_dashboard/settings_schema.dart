@@ -3580,12 +3580,14 @@ SettingRow _visibility(BuildContext context, Map<String, Object?> part) =>
     );
 
 /// The settings of the section [section] of [view], as the section
-/// settings panel groups them.
+/// settings panel groups them. [cardGap] is the room the section takes
+/// from its view between cards, which a room of its own starts from.
 List<SettingGroup> sectionSettings(
   BuildContext context,
   DashboardView view,
-  Map<String, Object?> section,
-) {
+  Map<String, Object?> section, {
+  int cardGap = 8,
+}) {
   final l = l10n(context);
   final max = view.maxColumns;
   final span = switch (section['column_span']) {
@@ -3611,6 +3613,19 @@ List<SettingGroup> sectionSettings(
         title: l.nativeDashboardsSectionWidthHint,
       ),
     ]),
+    // The section's own room between its cards, in place of its view's.
+    // The room between sections is the view's alone.
+    SettingGroup(
+      'layout',
+      l.nativeDashboardsLayout,
+      spacingRows(
+        context,
+        section['spacing'],
+        inherit: l.nativeDashboardsSpacingViewDefault,
+        cardGap: cardGap,
+        part: (spacing) => withField(section, 'spacing', spacing),
+      ),
+    ),
     SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, section),
     ]),
@@ -3621,12 +3636,17 @@ List<SettingGroup> sectionSettings(
 /// [edges] gives the room each side keeps by default on this screen.
 /// [uiScale] and [textScale] are the two scales under Settings > Native
 /// Dashboards in percent, which a scale of the view's own starts from.
+/// [cardGap] and [sectionGap] are the room the view takes from its
+/// dashboard between cards and between sections, which a room of its own
+/// starts from.
 List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
   required int Function(String side) edges,
   int uiScale = 100,
   int textScale = 100,
+  int cardGap = 8,
+  int sectionGap = 16,
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -3675,6 +3695,16 @@ List<SettingGroup> viewSettings(
             v is List && v.isNotEmpty ? [for (final x in v) x as num] : null,
           ),
         ),
+      // The view's own room between cards and between sections, in place
+      // of its dashboard's.
+      ...spacingRows(
+        context,
+        view.raw['spacing'],
+        inherit: l.nativeDashboardsPopupPositionDashboard,
+        cardGap: cardGap,
+        sectionGap: sectionGap,
+        part: (spacing) => set('spacing', spacing),
+      ),
     ]),
     SettingGroup('margins', l.nativeDashboardsMargins, [
       for (final (side, title) in [
@@ -3752,6 +3782,81 @@ List<SettingGroup> viewSettings(
     SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, raw),
     ]),
+  ];
+}
+
+/// The rows of a dashboard's or a view's own room between cards and
+/// between sections ([raw], its `spacing`): for each a choice of
+/// [inherit] or Custom, and with Custom the room in pixels. Custom starts
+/// at [cardGap] or [sectionGap], what the part takes until then. A
+/// section has the room between its cards alone, with no [sectionGap]. A
+/// view or a section writes its part with [part], a dashboard its
+/// document with [doc].
+List<SettingRow> spacingRows(
+  BuildContext context,
+  Object? raw, {
+  required String inherit,
+  required int cardGap,
+  int? sectionGap,
+  Map<String, Object?> Function(Map<String, Object?>? spacing)? part,
+  Map<String, Object?> Function(
+    Map<String, Object?> doc,
+    String between,
+    num? value,
+  )?
+  doc,
+}) {
+  final l = l10n(context);
+  return [
+    for (final (between, title, usual) in [
+      ('cards', l.nativeDashboardsSpaceBetweenCards, cardGap),
+      if (sectionGap != null)
+        ('sections', l.nativeDashboardsSpaceBetweenSections, sectionGap),
+    ]) ...[
+      SettingRow(
+        id: 'spacing:$between',
+        kind: 'select',
+        title: title,
+        value: ownSpacing(raw, between) == null ? '' : 'own',
+        options: [('', inherit), ('own', l.calendarColorCustom)],
+        // Its own starts at the room it has, so the cards stay where they
+        // are until it is changed.
+        apply: part == null
+            ? null
+            : (v) => part(
+                spacingWith(
+                  raw,
+                  between,
+                  v == 'own' ? ownSpacing(raw, between) ?? usual : null,
+                ),
+              ),
+        applyDoc: doc == null
+            ? null
+            : (d, v) => doc(
+                d,
+                between,
+                v == 'own' ? ownSpacing(raw, between) ?? usual : null,
+              ),
+      ),
+      if (ownSpacing(raw, between)?.round() case final own?)
+        SettingRow(
+          id: 'spacing:${between}_value',
+          kind: 'step',
+          title: l.nativeDashboardsSpacing,
+          value: own,
+          shown: '$own px',
+          min: 0,
+          max: spacingMost,
+          step: 2,
+          parent: 'spacing:$between',
+          apply: part == null
+              ? null
+              : (v) => part(spacingWith(raw, between, v is num ? v : own)),
+          applyDoc: doc == null
+              ? null
+              : (d, v) => doc(d, between, v is num ? v : own),
+        ),
+    ],
   ];
 }
 
@@ -3857,7 +3962,12 @@ List<(String, String)> dashboardSkinChoices(BuildContext context) => [
 /// panel groups them: the order of its views, and the view it goes back to
 /// when no one uses it with how long it waits. Each row changes the
 /// dashboard's document ([SettingRow.applyDoc]).
-List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
+List<SettingGroup> dashboardSettings(
+  BuildContext context,
+  NativeDashboard d, {
+  int cardGap = 8,
+  int sectionGap = 16,
+}) {
   final l = l10n(context);
   final views = d.views;
   final back = d.idleReturn;
@@ -3987,6 +4097,21 @@ List<SettingGroup> dashboardSettings(BuildContext context, NativeDashboard d) {
         applyDoc: (doc, v) => withPopupPosition(doc, centered: v == 'center'),
       ),
     ]),
+    // The room every view keeps between its cards and between its
+    // sections, but for a view with a room of its own. [cardGap] and
+    // [sectionGap] are the usual ones on this screen.
+    SettingGroup(
+      'layout',
+      l.nativeDashboardsLayout,
+      spacingRows(
+        context,
+        d.raw['spacing'],
+        inherit: l.nativeDashboardsThemeDefault,
+        cardGap: cardGap,
+        sectionGap: sectionGap,
+        doc: withDashboardSpacing,
+      ),
+    ),
     // The dashboard's own skin, in place of the one of Settings > Native
     // Dashboards. A skin the dashboard names and the kiosk lacks, such as
     // a plugin's whose plugin is gone, stays in the list so it shows what
