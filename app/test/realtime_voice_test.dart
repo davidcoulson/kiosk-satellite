@@ -2722,6 +2722,32 @@ void main() {
       });
     });
 
+    test('a turn that ends while the talked-over answer is still being '
+        'stopped does not leave the conversation open for good', () {
+      // Kitchen panel, 2026-12-18: turn_start and turn_end 12 ms apart over
+      // an answer. The end was handled during the player flush, then the
+      // start finished and marked the user as speaking, with no end to come.
+      fakeAsync((time) {
+        final h = _Harness(
+          time,
+          match: _Match(),
+          options: const RealtimeOptions(idleSeconds: 2),
+        );
+        final turn = connect(h);
+        h.answer('a1');
+        turn.onEvent({'type': 'turn_start', 't': 3.0});
+        turn.onEvent({'type': 'turn_end', 't': 3.01});
+        time.flushMicrotasks();
+        expect(h.view.phase, AssistPhase.thinking);
+        h.backend.emit(const RealtimeResponseDone());
+        h.answer('a2');
+        h.backend.emit(const RealtimeResponseDone());
+        h.player.frames = 24000;
+        time.elapse(const Duration(seconds: 4));
+        expect(h.session.busy, isFalse);
+      });
+    });
+
     test('the speaker goes to the provider, the overlay and the sensor', () {
       fakeAsync((time) {
         final h = _Harness(time, match: _Match());

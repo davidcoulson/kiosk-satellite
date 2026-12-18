@@ -1355,12 +1355,19 @@ class RealtimeSession {
   /// with the microphone and the provider's own speech detection.
   static const matchReadyWait = Duration(milliseconds: 1500);
 
+  /// Ground Control's events, handled one at a time: a turn_end that came
+  /// while turn_start was still stopping the answer ran first, and the
+  /// start then left the user marked as speaking for good (2026-12-18).
+  Future<void> _matchEvents = Future<void>.value();
+
   void _beginMatch(int gen) {
     final port = voiceMatch;
     onSpeaker?.call(null);
     if (port == null || !options().follow) return;
     final match = port.begin(
-      (e) => unawaited(_onMatch(gen, e)),
+      (e) => _matchEvents = _matchEvents
+          .then((_) => _onMatch(gen, e))
+          .catchError((Object e) => onTrace?.call('voice match event: $e')),
       follow: true,
       // Home Assistant opened the conversation: the user's first words are
       // a reply to its line.
