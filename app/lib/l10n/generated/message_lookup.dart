@@ -3729,6 +3729,16 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsAddCard': (s) => s.nativeDashboardsAddCard,
   'nativeDashboardsCover': (s) => s.nativeDashboardsCover,
   'nativeDashboardsCoverHint': (s) => s.nativeDashboardsCoverHint,
+  'nativeDashboardsVacuum': (s) => s.nativeDashboardsVacuum,
+  'nativeDashboardsVacuumHint': (s) => s.nativeDashboardsVacuumHint,
+  'nativeDashboardsVacuumBattery': (s) => s.nativeDashboardsVacuumBattery,
+  'nativeDashboardsVacuumAnimateIcon': (s) =>
+      s.nativeDashboardsVacuumAnimateIcon,
+  'nativeDashboardsVacuumStartPause': (s) => s.nativeDashboardsVacuumStartPause,
+  'nativeDashboardsVacuumStop': (s) => s.nativeDashboardsVacuumStop,
+  'nativeDashboardsVacuumCleanSpot': (s) => s.nativeDashboardsVacuumCleanSpot,
+  'nativeDashboardsVacuumLocate': (s) => s.nativeDashboardsVacuumLocate,
+  'nativeDashboardsVacuumReturn': (s) => s.nativeDashboardsVacuumReturn,
   'nativeDashboardsControls': (s) => s.nativeDashboardsControls,
   'nativeDashboardsCoverButtons': (s) => s.nativeDashboardsCoverButtons,
   'nativeDashboardsCoverPosition': (s) => s.nativeDashboardsCoverPosition,
@@ -4002,6 +4012,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsFeatureTargetTemperature,
   'nativeDashboardsFeatureLockCommands': (s) =>
       s.nativeDashboardsFeatureLockCommands,
+  'nativeDashboardsFeatureVacuumCommands': (s) =>
+      s.nativeDashboardsFeatureVacuumCommands,
   'nativeDashboardsFeatureAlarmModes': (s) =>
       s.nativeDashboardsFeatureAlarmModes,
   'nativeDashboardsFeatureNumericInput': (s) =>

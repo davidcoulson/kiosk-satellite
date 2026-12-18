@@ -28,6 +28,7 @@ import 'map_card.dart';
 import 'holder_cards.dart';
 import 'popup_card.dart';
 import 'separator_card.dart';
+import 'vacuum_card.dart';
 import 'graph_cards.dart';
 import 'home_cards.dart';
 import 'more_info.dart';
@@ -164,6 +165,24 @@ class CardScope {
   /// the section sets, else this scope, which is its view's.
   CardScope forSection(DashboardSection? section) {
     final own = metrics.forSection(section);
+    return identical(own, metrics)
+        ? this
+        : CardScope(
+            manager,
+            theme,
+            own,
+            preview: preview,
+            dashboard: dashboard,
+            viewPath: viewPath,
+          );
+  }
+
+  /// This scope for the cards of [dock]: square for a flat dock, and for
+  /// a floating one with the room between cards the dock sets, which the
+  /// stacks in it keep too.
+  CardScope forDock(DashboardDock dock) {
+    if (dock.flat) return square;
+    final own = metrics.withSpacing(cards: dock.cardSpacing);
     return identical(own, metrics)
         ? this
         : CardScope(
@@ -454,6 +473,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'clock-weather' => ClockWeatherCard(card: card, scope: scope),
     'picture-entity' => CameraCard(card: card, scope: scope),
     'cover' => CoverCard(card: card, scope: scope),
+    'vacuum' => VacuumCard(card: card, scope: scope),
     'navigation' => NavigationCard(card: card, scope: scope),
     'glance' => GlanceCard(card: card, scope: scope),
     'picture' => PictureCard(card: card, scope: scope),

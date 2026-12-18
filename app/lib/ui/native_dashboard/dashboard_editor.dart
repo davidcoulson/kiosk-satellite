@@ -59,6 +59,7 @@ String cardTypeName(BuildContext context, String type) {
     'clock-weather' => l.nativeDashboardsClockWeather,
     'picture-entity' => l.nativeDashboardsCamera,
     'cover' => l.nativeDashboardsCover,
+    'vacuum' => l.nativeDashboardsVacuum,
     'navigation' => l.settingsMenuNavigation,
     'glance' => l.nativeDashboardsGlance,
     'picture' => l.nativeDashboardsPicture,
@@ -107,6 +108,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
     'picture-entity' => l.nativeDashboardsCameraHint,
     'cover' => l.nativeDashboardsCoverHint,
+    'vacuum' => l.nativeDashboardsVacuumHint,
     'navigation' => l.nativeDashboardsNavigationHint,
     'glance' => l.nativeDashboardsGlanceHint,
     'picture' => l.nativeDashboardsPictureHint,
@@ -159,6 +161,7 @@ const _cardTypeIcons = {
   'clock-weather': 'mdi:weather-partly-cloudy',
   'picture-entity': 'mdi:cctv',
   'cover': 'mdi:window-shutter',
+  'vacuum': 'mdi:robot-vacuum',
   'navigation': 'mdi:compass-outline',
   'glance': 'mdi:view-grid-outline',
   'picture': 'mdi:image-outline',
@@ -187,6 +190,7 @@ const cardTypeGroups = {
     'light-studio',
     'thermostat',
     'cover',
+    'vacuum',
     'button',
     'media-control',
     'mini-media-player',
@@ -2039,7 +2043,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                           at: at,
                           hidden: _hiddenNow(card, at),
                           selected: at == selected,
-                          scope: d.dock.flat ? dockScope.square : dockScope,
+                          scope: dockScope.forDock(d.dock),
                           onTap: editor.select,
                         ),
                       ),
@@ -2050,7 +2054,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 Positioned.fromRect(
                   rect: r,
                   child: DockMoreButton(
-                    scope: d.dock.flat ? dockScope.square : dockScope,
+                    scope: dockScope.forDock(d.dock),
                     onTap: () => unawaited(_pickFolded(docks.folded, docksNow)),
                   ),
                 ),
@@ -4036,8 +4040,21 @@ class _DockSettingsPanelState extends State<DockSettingsPanel> {
         builder: (context, _) {
           final docks = editor.dashboard.docks;
           if (dock >= docks.length) return const SizedBox.shrink();
+          final rooms = dockRooms(
+            docks,
+            dock,
+            MediaQuery.sizeOf(context),
+            screen,
+            DashboardMetrics.of(screen),
+          );
           return _SchemaGroups(
-            groups: dockSettings(context, dockAt(editor.doc, dock), screen),
+            groups: dockSettings(
+              context,
+              dockAt(editor.doc, dock),
+              screen,
+              edges: (side) => rooms.margin(side).round(),
+              cardGap: rooms.cardGap.round(),
+            ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),
             manager: widget.manager,

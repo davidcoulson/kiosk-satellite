@@ -319,6 +319,7 @@ const dashboardFields = <String, Field>{
 const dashboardOwnKeys = {'schema', 'id', 'path'};
 
 const _margin = Field('n', min: 0, max: viewMarginMost);
+const _dockMargin = Field('n', min: 0, max: dockMarginMost);
 
 const viewFields = <String, Field>{
   'path': _text,
@@ -364,6 +365,17 @@ const dockFields = <String, Field>{
   'size': Field('n', min: dockSizeLeast, max: dockSizeMost),
   'style': Field('s', values: ['floating', 'flat']),
   'alignment': Field('s', values: ['start', 'center', 'end']),
+  'margins': Field(
+    'm',
+    shape: {
+      'top': _dockMargin,
+      'left': _dockMargin,
+      'bottom': _dockMargin,
+      'right': _dockMargin,
+    },
+  ),
+  // Between its cards alone.
+  'spacing': Field('m', shape: {'cards': Field('n', min: 0, max: spacingMost)}),
   'cards': Field('l'),
   'visibility': _conditions,
 };
@@ -422,6 +434,15 @@ const _templateRefresh = Field(
 const _ends = Field('s', values: ['start', 'center', 'end']);
 const _clockFormat = Field('sn', values: ['12', '24'], numbersToo: true);
 
+/// The buttons a vacuum shows, of the commands it supports.
+const _vacuumCommands = Field(
+  'l',
+  items: Field(
+    's',
+    values: ['start_pause', 'stop', 'clean_spot', 'locate', 'return_home'],
+  ),
+);
+
 /// A feature of a Tile card.
 const _tileFeatures = Field(
   'l',
@@ -442,6 +463,7 @@ const _tileFeatures = Field(
           'climate-hvac-modes',
           'target-temperature',
           'lock-commands',
+          'vacuum-commands',
           'alarm-modes',
           'numeric-input',
           'media-player-volume-slider',
@@ -458,6 +480,8 @@ const _tileFeatures = Field(
       'hvac_modes': _textList,
       // Cover open and close: the buttons that ask first.
       'confirmation': _coverConfirmation,
+      // Vacuum commands: the buttons to show.
+      'commands': _vacuumCommands,
       // Alarm modes: the modes to show.
       'modes': Field(
         'l',
@@ -656,6 +680,19 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_tilt_position_control': _flag,
     'opens': Field('s', values: ['left', 'right', 'both', 'up', 'down']),
     'confirmation': _coverConfirmation,
+    ..._tapAndHold,
+  },
+  'vacuum': const {
+    'entity': _entity,
+    'layout': Field(
+      's',
+      values: ['horizontal', 'vertical', 'compact', 'large'],
+    ),
+    'secondary_info': Field('s', values: ['state', 'last-changed', 'none']),
+    'commands': _vacuumCommands,
+    'show_fan_speed': _flag,
+    'battery_entity': _entity,
+    'icon_animation': _flag,
     ..._tapAndHold,
   },
   'mini-graph': {

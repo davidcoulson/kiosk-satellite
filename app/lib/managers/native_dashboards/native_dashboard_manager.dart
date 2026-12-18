@@ -31,6 +31,13 @@ import 'drive_time.dart';
 import 'entity_store.dart';
 import 'plugin_cards.dart';
 
+/// Whether the screensaver's view [view] covers a native dashboard, which
+/// then stops drawing and animating until it ends. Dim only lowers the
+/// backlight and Home Assistant Dashboard mode shows the page itself, so the
+/// dashboard stays visible under both.
+bool screensaverHidesDashboard(String? view) =>
+    view != null && view != 'dim' && view != 'dashboard';
+
 /// What a touch on a native dashboard gave: a press or a hold that ran
 /// something, or a drag crossing a step.
 enum TouchFeedback { tap, tick }
@@ -519,40 +526,54 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   final backgroundFetch = ValueNotifier<int>(0);
 
   Timer? _backgroundTimer;
+  int _backgroundMinutes = 0;
 
-  /// A refresh came while nothing showed the background: it is fetched
-  /// once [backgroundShown] says something does.
-  bool _backgroundDue = false;
+  /// Whether [backgroundFetch] has already stepped once since a dashboard was
+  /// last seen. One unseen step preloads the next picture behind a covering
+  /// screensaver and further ticks wait until someone sees it.
+  bool _backgroundUnseen = false;
   bool Function() _backgroundSeen = () => false;
 
   /// Fetches an Image URL background again every [minutes], 0 for never.
-  /// Only while [seen] says a native dashboard is on screen, as a screen
-  /// nobody sees should download nothing. A refresh missed meanwhile runs
-  /// when a dashboard opens or [backgroundShown] is called.
+  /// While hidden, at most one fetch runs so the next picture is already
+  /// decoded behind a screensaver when the screen wakes without polling
+  /// while nobody looks.
   void refreshBackgroundEvery(int minutes, {required bool Function() seen}) {
     _backgroundTimer?.cancel();
     _backgroundTimer = null;
-    _backgroundDue = false;
+    _backgroundMinutes = minutes;
+    _backgroundUnseen = false;
     _backgroundSeen = seen;
-    if (minutes <= 0) return;
+    _startBackgroundTimer();
+  }
+
+  void _startBackgroundTimer() {
+    _backgroundTimer?.cancel();
+    _backgroundTimer = null;
+    if (_backgroundMinutes <= 0) return;
     _backgroundTimer = Timer.periodic(
-      Duration(minutes: minutes),
+      Duration(minutes: _backgroundMinutes),
       (_) => _refreshBackground(),
     );
   }
 
-  /// Something now shows the background, such as the screensaver ending
-  /// over a dashboard.
+  /// Something may now show the background, such as a screensaver ending over
+  /// a dashboard. Starts the interval fresh once a preloaded picture comes on
+  /// screen so it does not swap right after wake.
   void backgroundShown() {
-    if (_backgroundDue) _refreshBackground();
+    if (!_backgroundUnseen || !_backgroundSeen()) return;
+    _backgroundUnseen = false;
+    _startBackgroundTimer();
   }
 
   void _refreshBackground() {
-    if (!_backgroundSeen()) {
-      _backgroundDue = _backgroundTimer != null;
+    if (_backgroundSeen()) {
+      _backgroundUnseen = false;
+      backgroundFetch.value++;
       return;
     }
-    _backgroundDue = false;
+    if (_backgroundUnseen) return;
+    _backgroundUnseen = true;
     backgroundFetch.value++;
   }
 
@@ -919,7 +940,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     home.addListener(_statusMoved);
     current.addListener(_statusMoved);
     // A background refresh missed while no dashboard showed.
-    current.addListener(backgroundShown);
+    for (final n in [home, current, screensaver]) {
+      n.addListener(backgroundShown);
+    }
     socket.connected.addListener(_statusMoved);
     socket.failure.addListener(_statusMoved);
     socket.connected.addListener(_reachMoved);
@@ -3065,6 +3088,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             : state[0].toUpperCase() + state.substring(1).replaceAll('_', ' '));
   }
 
+  /// The service a toggle calls on a vacuum in state [s]: `start`, or for
+  /// one that cleans `return_to_base`, or `stop` when it supports no
+  /// return (Home Assistant's RETURN_HOME bit, 16).
+  static String _vacuumToggle(EntityState? s) {
+    if (s?.state != 'cleaning' && s?.state != 'on') return 'start';
+    final features = s?.attributes['supported_features'];
+    return features is num && features.toInt() & 16 == 0
+        ? 'stop'
+        : 'return_to_base';
+  }
+
   /// Runs a card action: Home Assistant's `tap_action` shapes, `ks://`
   /// links for navigate and url, and `kiosk-action`, which runs the
   /// Kiosk Satellite action in `kiosk_action` as a gesture does.
@@ -3087,6 +3121,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             entities[entity]?.state == 'locked'
                 ? ('lock', 'unlock')
                 : ('lock', 'lock'),
+          // A vacuum has no toggle in Home Assistant: it starts, and one
+          // that cleans goes back to its dock, or stops where it has none.
+          'vacuum' => ('vacuum', _vacuumToggle(entities[entity])),
           _ => ('homeassistant', 'toggle'),
         };
         final ok = await socket.callService(
@@ -3845,7 +3882,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   @override
   Future<void> dispose() async {
     _backgroundTimer?.cancel();
-    current.removeListener(backgroundShown);
+    _backgroundTimer = null;
+    _backgroundMinutes = 0;
+    _backgroundUnseen = false;
+    for (final n in [home, current, screensaver]) {
+      n.removeListener(backgroundShown);
+    }
     home.removeListener(_statusMoved);
     current.removeListener(_statusMoved);
     socket.failure.removeListener(_statusMoved);

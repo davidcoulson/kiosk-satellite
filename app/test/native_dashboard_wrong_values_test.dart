@@ -289,6 +289,17 @@ final _samples = <String, Map<String, Object?>>{
     'tap_action': _tap,
     'hold_action': _hold,
   },
+  'vacuum': {
+    'entity': 'vacuum.a',
+    'layout': 'large',
+    'secondary_info': 'last-changed',
+    'commands': ['start_pause', 'stop', 'clean_spot', 'locate', 'return_home'],
+    'show_fan_speed': true,
+    'battery_entity': 'sensor.a',
+    'icon_animation': true,
+    'tap_action': _tap,
+    'hold_action': _hold,
+  },
   'mini-graph': {
     'entities': [
       {..._row, 'show_state': true},
@@ -1011,6 +1022,8 @@ void main() {
         'size': 80,
         'style': 'flat',
         'alignment': 'center',
+        'margins': {'top': 4, 'left': 4, 'bottom': 4, 'right': 4},
+        'spacing': {'cards': 6},
         'visibility': [_state],
         'cards': [
           {'type': 'navigation'},

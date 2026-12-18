@@ -33,6 +33,7 @@ const nativeCardTypes = {
   'clock-weather',
   'picture-entity',
   'cover',
+  'vacuum',
   'navigation',
   'glance',
   'picture',
@@ -617,6 +618,26 @@ class DashboardDock {
     'end' => 'end',
     _ => 'start',
   };
+
+  /// The room the dock keeps between its cards and its own edge on [side]
+  /// (`top`, `left`, `bottom` or `right` of the screen) in logical pixels,
+  /// from its `margins`. Null keeps the usual room. A flat dock keeps
+  /// none.
+  double? margin(String side) => switch (raw['margins']) {
+    final Map m => switch (m[side]) {
+      final num v when v.isFinite && v >= 0 => v.toDouble().clamp(
+        0,
+        dockMarginMost.toDouble(),
+      ),
+      _ => null,
+    },
+    _ => null,
+  };
+
+  /// The room the dock keeps between its cards in logical pixels, from the
+  /// `cards` of its `spacing`. Null keeps the usual room. A flat dock
+  /// keeps none.
+  double? get cardSpacing => ownSpacing(raw['spacing'], 'cards');
 }
 
 class DashboardSection {
@@ -882,6 +903,7 @@ class DashboardCard {
     'clock-weather',
     'picture-entity',
     'cover',
+    'vacuum',
     'glance',
     'picture',
     'badges',
@@ -970,6 +992,9 @@ class DashboardCard {
     // A picture across the section, as Home Assistant's.
     'picture-entity' => (12, 4),
     'cover' => (6, 2),
+    // A compact one is a row across the section, its buttons beside its
+    // name.
+    'vacuum' => (config['layout'] == 'compact' ? 12 : 6, 2),
     // A bar of buttons across a section.
     'navigation' => (12, 2),
     // Entities side by side, a picture across the section, and a row of
@@ -1053,6 +1078,8 @@ class DashboardCard {
     ?entity,
     ?_string(config['image_entity']),
     ?_string(config['toggle_entity']),
+    // A Vacuum card's battery sensor.
+    if (type == 'vacuum') ?_string(config['battery_entity']),
     // A Clock and weather card's temperature now, and the sun, which
     // tells day from night for its weather now.
     // A Weather card's glyph tells day from night by the sun too.
@@ -1133,6 +1160,10 @@ double? ownSpacing(Object? raw, String between) => switch (raw) {
 };
 const dockSizeLeast = 24;
 const dockSizeMost = 640;
+
+/// The room a dock keeps between its cards and one of its edges at most,
+/// in logical pixels.
+const dockMarginMost = 64;
 
 /// Whether a badge of a Badges card shows its state: its own `show_state`,
 /// else the card's, on unless turned off.
@@ -1242,13 +1273,15 @@ String? defaultTapKind(String type, String? entity) {
   if (const {'markdown', 'ha-calendar', 'todo-list'}.contains(type)) return null;
   if (type == 'media-control') return 'more-info';
   if (type == 'template') return 'more-info';
-  // A Cover card's own buttons move it: a tap opens its more info.
+  // A Cover card's own buttons move it, and a Vacuum card's start it: a
+  // tap opens its more info.
   if (const {
     'light',
     'light-studio',
     'music-dial',
     'thermostat',
     'cover',
+    'vacuum',
   }.contains(type)) {
     return 'more-info';
   }

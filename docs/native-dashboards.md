@@ -95,7 +95,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Pill, Light, Light studio, Thermostat, Cover, Button, Mini media player and Music dial |
+| Controls | Tile, Pill, Light, Light studio, Thermostat, Cover, Vacuum, Button, Mini media player and Music dial |
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Home Assistant calendar, To-do, Energy flow, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
@@ -122,6 +122,7 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 | Fan | **Fan speed** and **Toggle** |
 | Thermostat | **HVAC modes** and **Target temperature** |
 | Lock | **Lock commands** |
+| Vacuum | **Vacuum commands** |
 | Alarm | **Alarm modes** |
 | Number and input number | **Numeric input** |
 | Media player | **Media player volume slider** |
@@ -134,6 +135,7 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 - **Toggle** shows an off button and an on button.
 - **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
 - **Lock commands** shows a lock button and an unlock button.
+- **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
@@ -407,6 +409,27 @@ A tap on a circle or a row opens more info for its sensor. A **Tap** action of t
 
 In a dashboard's code the card is `type: energy-flow` with `layout` (`flow`, `list` or `compact`), `title`, `period` (written as the Statistic card's, such as `calendar: {period: day}` for today, and left out for now), `source` (`energy` for Home Assistant's Energy settings, left out for the card's own sensors), the objects `grid`, `solar`, `battery`, `home`, `low_carbon`, `gas` and `water`, the list `devices`, and `dots`, `idle_lines`, `line_width`, `circle_width`, `sort_devices`, `kilo_from`, `kw_decimals` and `max_power`. Each part's sensor is its `entity`.
 
+### Vacuum card
+
+A Vacuum card shows a robot vacuum's icon, name and state with a button for each command the vacuum supports. Its settings follow Mushroom's vacuum card, with the battery and the fan speed of vacuum-card.
+
+| Layout | What it shows |
+| --- | --- |
+| Horizontal | The icon beside the name, with the buttons in a row under them. |
+| Vertical | The icon over the name, with the buttons under them. |
+| Compact | One row, with the buttons beside the name. A new compact card spans the section. On a narrow card the buttons that do not fit are left out from the end. |
+| Large | A large icon with the fan speed and the battery above it, the name and the state under it and the buttons along the bottom. |
+
+- **Buttons** picks which commands show: **Start / Pause**, **Stop**, **Clean spot**, **Locate** and **Return to dock**. Only the commands the vacuum supports are listed. Start turns into Pause while the vacuum cleans. Stop is dimmed while the vacuum is docked or idle. Return to dock is dimmed while the vacuum is docked or on its way back.
+- **Fan speed** shows the vacuum's fan speed. Tap it to pick another. It is not available in the Compact layout.
+- **Battery sensor** picks the sensor that reports the vacuum's charge. In Home Assistant a vacuum's battery is a sensor of its own, so the card needs to know which one. The charge shows after the state, or at the top of the Large layout. If the vacuum still reports its own battery level, the card shows it with no sensor picked.
+- **Animate icon** moves the icon while the vacuum cleans or returns to its dock. It is off unless you turn it on.
+- **Secondary info** picks what shows under the name: the state, when it last changed or nothing.
+
+The icon is tinted while the vacuum cleans or returns to its dock and red when the vacuum reports an error. A tap on the card opens the vacuum's more info. In a dashboard's code the keys are `layout`, `commands`, `show_fan_speed`, `battery_entity`, `icon_animation` and `secondary_info`.
+
+A vacuum also works on the Tile, Button, Pill, Entities, Glance and Badges cards. Each one shows the vacuum icon and the vacuum's state, lit while it cleans or returns to its dock.
+
 ### Mini graphs
 
 A **Mini graph** draws the history of one or more sensors over **Hours to show**, all on one value scale. Two choices under **Show** add axes, both off by default:
@@ -515,8 +538,8 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
-| Toggle | Turns the entity on or off. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
+| Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
 | Perform action | Runs a Home Assistant action, with its target and data. |
 | Navigate | Goes to another view of the dashboard. |
@@ -541,6 +564,8 @@ A light's more info works as Home Assistant's does:
 - The buttons under the slider pick what it sets. **Brightness** is the one it starts on. **Color** shows a color wheel with every hue around it and white in the middle. Touch or drag anywhere on it to pick a color. **Color temperature** shows a slider from warm at the top to cool at the bottom. A light shows the buttons for what it supports.
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
+
+A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others.
 
 A person or a device tracker with a position shows on a map in its more info, as in Home Assistant's dialog, with its state under the map. Drag the map to pan, pinch or double tap to zoom and tap the full screen button to open it over the whole screen. The map moves with the person while the dialog is open. A person or a tracker with no position, such as one that is home by a router alone, shows only its state. The map comes from Home Assistant, as the [Map card](#maps)'s does.
 
@@ -617,7 +642,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each view has the same two settings under **Layout** in **View settings**. They start at **Dashboard default**. A view with a space of its own uses it in place of the dashboard's.
 - Each section has **Space between cards** under **Layout** in **Section settings**. It starts at **View default**. A section with a space of its own uses it for its cards and for the stacks in it, in place of the view's. The space between sections stays the view's.
 - For the same space everywhere, set both to the same value and set the view's **Margins** to it too.
-- The docks keep their own spacing.
+- The docks keep their own spacing, set in each dock's settings. See [Docks](#docks).
 - The spacing is part of the dashboard, so it is shared with the dashboard in a fleet.
 - In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels. A section takes `spacing` with `cards` alone.
 
@@ -640,6 +665,14 @@ In a dashboard's file the return setting is `idle_return`, with the view's path 
 ### Docks
 
 A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own, so give it a width such as 6 of 12 columns to center it. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
+
+A floating dock has two more groups in its settings. A flat dock has neither, since its cards fill it.
+
+- **Margins** has **Top**, **Left**, **Bottom** and **Right**, the space between the dock's cards and each edge of the dock, from 0 to 64 px. Each side starts at the space it has: 12 px from an edge of the screen and 6 px toward the view or another dock. On a small screen they are 9 and 4.5 px.
+- **Layout** has **Space between cards**, **Default** or **Custom** with **Spacing** from 0 to 64 px. **Default** is 12 px. On a small screen it is 9 px. The stacks in the dock use the same space between their cards.
+- The dock keeps its **Width** or **Height**. Wider margins leave its cards less room and do not make the dock larger.
+- For a dock that lines up with the view, set its margins to the view's **Margins** and its space between cards to the view's. See [Dashboard settings](#dashboard-settings).
+- In a dashboard's file they are `margins` with `top`, `left`, `bottom` and `right` and `spacing` with `cards` on the dock, in pixels.
 
 ### Top strip
 

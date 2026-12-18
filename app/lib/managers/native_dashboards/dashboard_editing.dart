@@ -803,6 +803,7 @@ Map<String, Object?> withViewField(
 const editableCardTypes = [
   'tile',
   'cover',
+  'vacuum',
   'light',
   'light-studio',
   'music-dial',
@@ -859,6 +860,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'ha-calendar' => const ['calendar'],
   'todo-list' => const ['todo'],
   'weather-forecast' => const ['weather'],
+  'vacuum' => const ['vacuum'],
   'mini-media-player' => const ['media_player'],
   _ => const [],
 };
@@ -880,6 +882,7 @@ bool cardNeedsEntity(String type) => const {
   'media-control',
   'todo-list',
   'weather-forecast',
+  'vacuum',
 }.contains(type);
 
 /// A new card of [type], before its entity is picked.
@@ -957,6 +960,7 @@ List<String> tileFeaturesFor(
     'input_select' || 'select' => const ['select-options'],
     'climate' => const ['climate-hvac-modes', 'target-temperature'],
     'lock' => const ['lock-commands'],
+    'vacuum' => const ['vacuum-commands'],
     'alarm_control_panel' => const ['alarm-modes'],
     'number' || 'input_number' => const ['numeric-input'],
     'media_player' => const ['media-player-volume-slider'],

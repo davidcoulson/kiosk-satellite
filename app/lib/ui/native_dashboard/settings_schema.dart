@@ -20,6 +20,7 @@ import '../../managers/native_dashboards/plugin_cards.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
 import 'cover_card.dart';
+import 'vacuum_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
 import 'dashboard_skins.dart';
@@ -2277,7 +2278,7 @@ List<SettingGroup> cardSettings(
         value: textOf(card['color']),
         apply: (v) => set('color', v),
       ),
-    ] else if (const {'tile', 'button', 'cover'}.contains(type)) ...[
+    ] else if (const {'tile', 'button', 'cover', 'vacuum'}.contains(type)) ...[
       SettingRow(
         id: 'icon',
         kind: 'icon',
@@ -2293,33 +2294,51 @@ List<SettingGroup> cardSettings(
         value: textOf(card['color']),
         apply: (v) => set('color', v),
       ),
-      SettingRow(
-        id: 'layout',
-        kind: 'choice',
-        title: l.nativeDashboardsLayout,
-        value:
-            switch (type) {
-              'tile' => card['vertical'] == true,
-              // A Mushroom cover card is horizontal unless it says
-              // vertical.
-              'cover' => card['layout'] == 'vertical',
-              _ => card['layout'] != 'horizontal',
-            }
-            ? 'vertical'
-            : 'horizontal',
-        options: [
-          ('vertical', l.nativeDashboardsVertical),
-          ('horizontal', l.nativeDashboardsHorizontal),
-        ],
-        apply: (v) {
-          final vertical = v == 'vertical';
-          return switch (type) {
-            'tile' => set('vertical', vertical ? true : null),
-            'cover' => set('layout', vertical ? 'vertical' : null),
-            _ => set('layout', vertical ? null : 'horizontal'),
-          };
-        },
-      ),
+      // A Vacuum card's layouts: Mushroom's two, one row with the buttons
+      // beside the name, and a large icon under the battery and the fan
+      // speed.
+      if (type == 'vacuum')
+        SettingRow(
+          id: 'layout',
+          kind: 'select',
+          title: l.nativeDashboardsLayout,
+          value: vacuumLayoutOf(card),
+          options: [
+            ('horizontal', l.nativeDashboardsHorizontal),
+            ('vertical', l.nativeDashboardsVertical),
+            ('compact', l.mediaCompact),
+            ('large', l.nativeDashboardsLarge),
+          ],
+          apply: (v) => set('layout', v == 'horizontal' ? null : v),
+        )
+      else
+        SettingRow(
+          id: 'layout',
+          kind: 'choice',
+          title: l.nativeDashboardsLayout,
+          value:
+              switch (type) {
+                'tile' => card['vertical'] == true,
+                // A Mushroom cover card is horizontal unless it says
+                // vertical.
+                'cover' => card['layout'] == 'vertical',
+                _ => card['layout'] != 'horizontal',
+              }
+              ? 'vertical'
+              : 'horizontal',
+          options: [
+            ('vertical', l.nativeDashboardsVertical),
+            ('horizontal', l.nativeDashboardsHorizontal),
+          ],
+          apply: (v) {
+            final vertical = v == 'vertical';
+            return switch (type) {
+              'tile' => set('vertical', vertical ? true : null),
+              'cover' => set('layout', vertical ? 'vertical' : null),
+              _ => set('layout', vertical ? null : 'horizontal'),
+            };
+          },
+        ),
       if (type == 'tile') showName,
       // A person's photo in place of the icon, as Home Assistant's tile.
       if (type == 'tile')
@@ -2352,8 +2371,8 @@ List<SettingGroup> cardSettings(
             v == 'last_changed' ? 'last_changed' : null,
           ),
         ),
-      if (type == 'cover')
-        // mushroom-cover-card's secondary_info.
+      if (type == 'cover' || type == 'vacuum')
+        // mushroom-cover-card's secondary_info, and mushroom-vacuum-card's.
         SettingRow(
           id: 'secondary_info',
           kind: 'select',
@@ -2369,6 +2388,15 @@ List<SettingGroup> cardSettings(
             ('none', l.fleetNone),
           ],
           apply: (v) => set('secondary_info', v == 'state' ? null : v),
+        ),
+      // The icon sways while the vacuum cleans and fades in and out on its
+      // way back, as mushroom-vacuum-card's icon_animation.
+      if (type == 'vacuum')
+        toggle(
+          'icon_animation',
+          l.nativeDashboardsVacuumAnimateIcon,
+          on: card['icon_animation'] == true,
+          store: (v) => v ? true : null,
         ),
       // Home Assistant's button show_name, show_icon and show_state: the
       // name and the icon show unless turned off, the state once asked.
@@ -2503,6 +2531,106 @@ List<SettingGroup> cardSettings(
       apply: (v) => set('opens', v == 'left' ? null : v),
     ),
   ];
+
+  // The buttons a vacuum shows, of those the vacuum supports once it is
+  // known. All of them follows the vacuum.
+  SettingRow vacuumButtons(
+    String id,
+    Object? own,
+    Map<String, Object?>? attributes,
+    Map<String, Object?> Function(Object? commands) store, {
+    String? parent,
+  }) {
+    final can = attributes == null
+        ? vacuumCommandNames
+        : [
+            for (final c in vacuumCommands(
+              EntityState(
+                entityId: 'vacuum.x',
+                state: 'docked',
+                attributes: attributes,
+              ),
+            ))
+              c.name,
+          ];
+    final offered = [
+      for (final name in vacuumCommandNames)
+        if (can.contains(name) || (own is List && own.contains(name))) name,
+    ];
+    return SettingRow(
+      id: id,
+      parent: parent,
+      kind: 'chips',
+      title: l.nativeDashboardsCoverButtons,
+      value: own is List
+          ? [
+              for (final name in offered)
+                if (own.contains(name)) name,
+            ]
+          : offered,
+      options: [
+        for (final name in offered)
+          (
+            name,
+            switch (name) {
+              'start_pause' => l.nativeDashboardsVacuumStartPause,
+              'stop' => l.nativeDashboardsVacuumStop,
+              'clean_spot' => l.nativeDashboardsVacuumCleanSpot,
+              'locate' => l.nativeDashboardsVacuumLocate,
+              _ => l.nativeDashboardsVacuumReturn,
+            },
+          ),
+      ],
+      apply: (v) => store(
+        v is List && v.length < offered.length
+            ? [
+                for (final name in offered)
+                  if (v.contains(name)) name,
+              ]
+            : null,
+      ),
+    );
+  }
+
+  final vacuumAttributes = type != 'vacuum'
+      ? null
+      : switch (card['entity']) {
+          final String id => manager?.entities[id]?.attributes,
+          _ => null,
+        };
+  final vacuumControls = type != 'vacuum'
+      ? const <SettingRow>[]
+      : [
+          vacuumButtons(
+            'commands',
+            card['commands'],
+            vacuumAttributes,
+            // An empty list stays, for a card with no buttons, where
+            // every other emptied list is taken off its card.
+            (v) => v is List && v.isEmpty
+                ? {...card, 'commands': const <String>[]}
+                : set('commands', v),
+          ),
+          // A compact card has no row for it.
+          if (vacuumLayoutOf(card) != 'compact')
+            toggle(
+              'show_fan_speed',
+              l.nativeDashboardsFanSpeed,
+              on: card['show_fan_speed'] == true,
+              store: (v) => v ? true : null,
+            ),
+          // The vacuum's battery, a sensor of its own in Home Assistant.
+          SettingRow(
+            id: 'battery_entity',
+            kind: 'entity',
+            title: l.nativeDashboardsVacuumBattery,
+            value: textOf(card['battery_entity']),
+            domains: const ['sensor'],
+            placeholder: l.entityPickerChoose,
+            allowClear: true,
+            apply: (v) => set('battery_entity', v),
+          ),
+        ];
 
   final entities = [
     SettingRow(
@@ -2940,6 +3068,7 @@ List<SettingGroup> cardSettings(
           'toggle' => l.nativeDashboardsFeatureToggle,
           'target-temperature' => l.nativeDashboardsFeatureTargetTemperature,
           'lock-commands' => l.nativeDashboardsFeatureLockCommands,
+          'vacuum-commands' => l.nativeDashboardsFeatureVacuumCommands,
           'alarm-modes' => l.nativeDashboardsFeatureAlarmModes,
           'numeric-input' => l.nativeDashboardsFeatureNumericInput,
           'media-player-volume-slider' => l.nativeDashboardsFeatureVolumeSlider,
@@ -2977,6 +3106,26 @@ List<SettingGroup> cardSettings(
           (v) => withFeature(f, 'confirmation', v),
           parent: 'feature:$f',
           suffix: ':$f',
+        ),
+      // Vacuum commands: which of the vacuum's buttons it shows.
+      if (featureOn.contains(f) && f == 'vacuum-commands')
+        vacuumButtons(
+          'commands:$f',
+          [
+            for (final x in listOf(card['features']))
+              if (x is Map && x['type'] == f) x['commands'],
+          ].first,
+          known,
+          (v) => v is List && v.isEmpty
+              ? set('features', [
+                  for (final x in listOf(card['features']))
+                    if (x is Map && x['type'] == f)
+                      {...x, 'commands': const <String>[]}
+                    else
+                      x,
+                ])
+              : withFeature(f, 'commands', v),
+          parent: 'feature:$f',
         ),
       // A climate mode feature: a dropdown or buttons, and which of the
       // entity's modes it offers.
@@ -3169,6 +3318,7 @@ List<SettingGroup> cardSettings(
         'picture-entity',
         'picture',
         'cover',
+        'vacuum',
         'template',
         'gauge',
         'pill',
@@ -3222,7 +3372,8 @@ List<SettingGroup> cardSettings(
     context,
     card['color_rules'],
     options: [
-      if (const {'tile', 'button', 'cover', 'pill'}.contains(type) || rowsRuled)
+      if (const {'tile', 'button', 'cover', 'vacuum', 'pill'}.contains(type) ||
+          rowsRuled)
         ('color', l.nativeDashboardsIconColor),
       if (type != 'entities' &&
           type != 'glance' &&
@@ -3300,6 +3451,8 @@ List<SettingGroup> cardSettings(
       SettingGroup('appearance', l.esphomeAppearance, appearance),
     if (type == 'cover')
       SettingGroup('controls', l.nativeDashboardsControls, controls),
+    if (type == 'vacuum')
+      SettingGroup('controls', l.nativeDashboardsControls, vacuumControls),
     if (type == 'light') ...[
       SettingGroup('controls', l.nativeDashboardsControls, lightControls),
       SettingGroup('scenes', l.nativeDashboardsTemplateScenes, [lightScenes]),
@@ -4211,11 +4364,17 @@ SettingRow navigationButtonsRow(
 }
 
 /// The settings of the dock [dock], as its settings panel groups them.
+/// [edges] gives the room the dock keeps on each side where it stands and
+/// [cardGap] the usual room between its cards on this screen, which a
+/// room of its own starts from. Without them the dock is taken to stand
+/// alone on its edge of a regular screen.
 List<SettingGroup> dockSettings(
   BuildContext context,
   Map<String, Object?> dock,
-  ScreenClass screen,
-) {
+  ScreenClass screen, {
+  int Function(String side)? edges,
+  int? cardGap,
+}) {
   final l = l10n(context);
   Map<String, Object?> set(String key, Object? value) =>
       withField(dock, key, value);
@@ -4229,6 +4388,17 @@ List<SettingGroup> dockSettings(
     final num v when v > 0 => v.round(),
     _ => usual,
   };
+  final flat = dock['style'] == 'flat';
+  final room = dockPadding(DashboardMetrics.of(screen));
+  // The side that faces the view keeps half the usual room.
+  final facing = switch (edge) {
+    'left' => 'right',
+    'right' => 'left',
+    'top' => 'bottom',
+    _ => 'top',
+  };
+  int margin(String side) =>
+      edges?.call(side) ?? (side == facing ? room / 2 : room).round();
   return [
     SettingGroup('general', l.voiceGeneral, [
       SettingRow(
@@ -4300,6 +4470,44 @@ List<SettingGroup> dockSettings(
         title: l.nativeDashboardsDockOrderHint,
       ),
     ]),
+    // A floating dock's own room between its cards and around them. A
+    // flat dock's cards fill it, so it has neither.
+    if (!flat) ...[
+      SettingGroup(
+        'layout',
+        l.nativeDashboardsLayout,
+        spacingRows(
+          context,
+          dock['spacing'],
+          inherit: l.nativeDashboardsThemeDefault,
+          cardGap: cardGap ?? room.round(),
+          part: (spacing) => set('spacing', spacing),
+        ),
+      ),
+      SettingGroup('margins', l.nativeDashboardsMargins, [
+        for (final (side, title) in [
+          ('top', l.nativeDashboardsMarginTop),
+          ('left', l.nativeDashboardsMarginLeft),
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('right', l.nativeDashboardsMarginRight),
+        ])
+          SettingRow(
+            id: 'margin:$side',
+            kind: 'step',
+            title: title,
+            value: margin(side),
+            shown: '${margin(side)} px',
+            min: 0,
+            max: dockMarginMost,
+            step: 2,
+            apply: (v) => set('margins', {
+              if (dock['margins'] case final Map old)
+                ...old.cast<String, Object?>(),
+              side: v,
+            }),
+          ),
+      ]),
+    ],
     SettingGroup('visibility', l.nativeDashboardsVisibility, [
       _visibility(context, dock),
     ]),

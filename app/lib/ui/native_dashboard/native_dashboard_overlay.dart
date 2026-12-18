@@ -26,12 +26,8 @@ import 'skins_worn.dart';
 import 'texture_view.dart';
 import 'top_strip.dart';
 
-/// Whether the screensaver's view [view] covers a native dashboard, which
-/// then stops drawing and animating until it ends. Dim only lowers the
-/// backlight and Home Assistant Dashboard mode shows the page itself, so the
-/// dashboard stays visible under both.
-bool screensaverHidesDashboard(String? view) =>
-    view != null && view != 'dim' && view != 'dashboard';
+export '../../managers/native_dashboards/native_dashboard_manager.dart'
+    show screensaverHidesDashboard;
 
 /// A native dashboard over the kiosk, shown while
 /// [NativeDashboardManager.current] holds one. Opened by a `ks://dashboard`
@@ -1095,9 +1091,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                             Positioned.fromRect(
                                               rect: r,
                                               child: DockMoreButton(
-                                                scope: d.dock.flat
-                                                    ? scope.square
-                                                    : scope,
+                                                scope: scope.forDock(d.dock),
                                                 onTap: () => unawaited(
                                                   showFoldedDocks(
                                                     context,
@@ -1125,9 +1119,7 @@ class _NativeDashboardScreenState extends State<NativeDashboardScreen>
                                                 24,
                                                 DashboardCardView(
                                                   card: d.dock.cards[c.card],
-                                                  scope: d.dock.flat
-                                                      ? scope.square
-                                                      : scope,
+                                                  scope: scope.forDock(d.dock),
                                                 ),
                                               ),
                                             ),
