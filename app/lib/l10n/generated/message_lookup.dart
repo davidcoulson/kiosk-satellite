@@ -190,6 +190,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'calendarScopeFollowing': (s) => s.calendarScopeFollowing,
   'calendarScopeAll': (s) => s.calendarScopeAll,
   'calendarEditingSection': (s) => s.calendarEditingSection,
+  'calendarTodoAllLists': (s) => s.calendarTodoAllLists,
   'calendarFreeNow': (s) => s.calendarFreeNow,
   'cameraViewerConnecting': (s) => s.cameraViewerConnecting,
   'cameraViewerReconnecting': (s) => s.cameraViewerReconnecting,
@@ -1542,6 +1543,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingCalendarWeatherEntityTitle,
   'settingCalendarWeatherEntityDescription': (s) =>
       s.settingCalendarWeatherEntityDescription,
+  'settingCalendarShowTodoTitle': (s) => s.settingCalendarShowTodoTitle,
+  'settingCalendarShowTodoDescription': (s) =>
+      s.settingCalendarShowTodoDescription,
+  'settingCalendarTodoListsTitle': (s) => s.settingCalendarTodoListsTitle,
+  'settingCalendarTodoListsDescription': (s) =>
+      s.settingCalendarTodoListsDescription,
   'settingCalendarAllowEditTitle': (s) => s.settingCalendarAllowEditTitle,
   'settingCalendarAllowEditDescription': (s) =>
       s.settingCalendarAllowEditDescription,
@@ -1625,6 +1632,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'cameraCameraBlocked': (s) => s.cameraCameraBlocked,
   'cameraCameraNeeded': (s) => s.cameraCameraNeeded,
   'cameraAppSettings': (s) => s.cameraAppSettings,
+  'cameraAnalysisPaused': (s) => s.cameraAnalysisPaused,
   'settingPersonSensorTitle': (s) => s.settingPersonSensorTitle,
   'settingPersonSensorDescription': (s) => s.settingPersonSensorDescription,
   'cameraPersonPage': (s) => s.cameraPersonPage,
@@ -3331,6 +3339,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingSendspinShowBluetoothTitle,
   'settingSendspinShowBluetoothDescription': (s) =>
       s.settingSendspinShowBluetoothDescription,
+  'settingSendspinMaGroupVolumeDescription': (s) =>
+      s.settingSendspinMaGroupVolumeDescription,
   'settingSendspinDuckPercentTitle': (s) => s.settingSendspinDuckPercentTitle,
   'settingSendspinDuckPercentDescription': (s) =>
       s.settingSendspinDuckPercentDescription,
@@ -3739,6 +3749,11 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsVacuumCleanSpot': (s) => s.nativeDashboardsVacuumCleanSpot,
   'nativeDashboardsVacuumLocate': (s) => s.nativeDashboardsVacuumLocate,
   'nativeDashboardsVacuumReturn': (s) => s.nativeDashboardsVacuumReturn,
+  'nativeDashboardsVacuumCleanRooms': (s) => s.nativeDashboardsVacuumCleanRooms,
+  'nativeDashboardsVacuumStartCleaning': (s) =>
+      s.nativeDashboardsVacuumStartCleaning,
+  'nativeDashboardsVacuumRoomsOrder': (s) => s.nativeDashboardsVacuumRoomsOrder,
+  'nativeDashboardsVacuumNoRooms': (s) => s.nativeDashboardsVacuumNoRooms,
   'nativeDashboardsControls': (s) => s.nativeDashboardsControls,
   'nativeDashboardsCoverButtons': (s) => s.nativeDashboardsCoverButtons,
   'nativeDashboardsCoverPosition': (s) => s.nativeDashboardsCoverPosition,
@@ -3757,6 +3772,14 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsLineColor': (s) => s.nativeDashboardsLineColor,
   'nativeDashboardsColorThresholds': (s) => s.nativeDashboardsColorThresholds,
   'nativeDashboardsAddColor': (s) => s.nativeDashboardsAddColor,
+  'nativeDashboardsColorRules': (s) => s.nativeDashboardsColorRules,
+  'nativeDashboardsColorRulesHint': (s) => s.nativeDashboardsColorRulesHint,
+  'nativeDashboardsColorIconRules': (s) => s.nativeDashboardsColorIconRules,
+  'nativeDashboardsColorIconRulesHint': (s) =>
+      s.nativeDashboardsColorIconRulesHint,
+  'nativeDashboardsAddColorOrIcon': (s) => s.nativeDashboardsAddColorOrIcon,
+  'nativeDashboardsCardEntity': (s) => s.nativeDashboardsCardEntity,
+  'nativeDashboardsEachEntity': (s) => s.nativeDashboardsEachEntity,
   'nativeDashboardsPointsPerHour': (s) => s.nativeDashboardsPointsPerHour,
   'nativeDashboardsPointValue': (s) => s.nativeDashboardsPointValue,
   'nativeDashboardsPointHighest': (s) => s.nativeDashboardsPointHighest,
@@ -4331,10 +4354,6 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsFloorPlanLookBlue,
   'nativeDashboardsFloorPlanFloors': (s) => s.nativeDashboardsFloorPlanFloors,
   'nativeDashboardsThemeWood': (s) => s.nativeDashboardsThemeWood,
-  'nativeDashboardsColorRules': (s) => s.nativeDashboardsColorRules,
-  'nativeDashboardsColorRulesHint': (s) => s.nativeDashboardsColorRulesHint,
-  'nativeDashboardsCardEntity': (s) => s.nativeDashboardsCardEntity,
-  'nativeDashboardsEachEntity': (s) => s.nativeDashboardsEachEntity,
   'nativeDashboardsDashboardSettings': (s) =>
       s.nativeDashboardsDashboardSettings,
   'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
@@ -4400,6 +4419,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingAdaptiveLightEntityTitle': (s) => s.settingAdaptiveLightEntityTitle,
   'settingAdaptiveLightEntityDescription': (s) =>
       s.settingAdaptiveLightEntityDescription,
+  'settingAdaptiveResponseDelayTitle': (s) =>
+      s.settingAdaptiveResponseDelayTitle,
+  'settingAdaptiveResponseDelayDescription': (s) =>
+      s.settingAdaptiveResponseDelayDescription,
   'settingAdaptiveMinBrightnessTitle': (s) =>
       s.settingAdaptiveMinBrightnessTitle,
   'settingAdaptiveMinBrightnessDescription': (s) =>
@@ -5654,6 +5677,11 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'screensaverDetectionWaiting': (s) => s.screensaverDetectionWaiting,
   'screensaverDetectionDetected': (s) => s.screensaverDetectionDetected,
   'screensaverDetectionClear': (s) => s.screensaverDetectionClear,
+  'screensaverDetectionAiLogging': (s) => s.screensaverDetectionAiLogging,
+  'screensaverDetectionAiLoggingOn': (s) => s.screensaverDetectionAiLoggingOn,
+  'screensaverDetectionAiLoggingOff': (s) => s.screensaverDetectionAiLoggingOff,
+  'screensaverDetectionOpen': (s) => s.screensaverDetectionOpen,
+  'screensaverDetectionOpenRemote': (s) => s.screensaverDetectionOpenRemote,
   'screensaverDetectionPermissions': (s) => s.screensaverDetectionPermissions,
   'screensaverDetectionLogAccess': (s) => s.screensaverDetectionLogAccess,
   'screensaverDetectionChecking': (s) => s.screensaverDetectionChecking,
@@ -6880,6 +6908,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'todoLayoutChips': (s) => s.todoLayoutChips,
   'todoLayoutCount': (s) => s.todoLayoutCount,
   'todoCardList': (s) => s.todoCardList,
+  'todoCardMoreLists': (s) => s.todoCardMoreLists,
   'todoCardItems': (s) => s.todoCardItems,
   'todoCardCompleted': (s) => s.todoCardCompleted,
   'todoCardDue': (s) => s.todoCardDue,

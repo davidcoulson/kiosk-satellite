@@ -245,6 +245,9 @@ class BackgroundBridge(
                 )
                 // The system settings app, for a gesture action (issue #99).
                 "openSystemSettings" -> result.success(openSystemSettings())
+                // Meta's AI service app on a Portal, where Enable AI logging
+                // lives (issue #2015).
+                "openPortalAiService" -> result.success(openPortalAiService())
                 // The home-launcher role (issue #219). These live on the
                 // engine-scoped bridge on purpose: releasing the role is
                 // the remote rescue for a kiosk whose UI is unreachable,
@@ -1299,6 +1302,24 @@ class BackgroundBridge(
 
     /// Open the Android Settings app.
     private fun openSystemSettings(): Boolean = AppLaunch.openSystemSettings(context)
+
+    /// The main screen of Meta's AI service app, by its component: the
+    /// package has a second launcher entry (its selfie screen) and the
+    /// Enable AI logging option is on this one.
+    private fun openPortalAiService(): Boolean = try {
+        val intent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+            .setClassName(
+                "com.facebook.portal.aiservice",
+                "com.facebook.alohaapp.app.MainActivity",
+            )
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        true
+    } catch (e: Exception) {
+        android.util.Log.w("kiosk_satellite", "openPortalAiService failed", e)
+        false
+    }
 
     /// The next alarm clock set on the device, whichever app set it: this is
     /// the same value the status bar's alarm icon reflects. Null when none is

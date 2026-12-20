@@ -2612,6 +2612,19 @@
       ]
     }
   },
+  "calendarTodoAllLists": "Tutte le liste",
+  "@calendarTodoAllLists": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Value of the Lists row while no to-do list is left out: the calendar shows every list.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Lists"
+      ]
+    }
+  },
   "calendarUpNextFor": "A seguire per {name}",
   "@calendarUpNextFor": {
     "context": "Calendar",
@@ -21364,6 +21377,58 @@
       ]
     }
   },
+  "settingCalendarShowTodoTitle": "Mostra le liste di cose da fare",
+  "@settingCalendarShowTodoTitle": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting label. A switch that shows the to-do lists of Home Assistant in the Calendar view.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Show to-do lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Show to-do lists"
+      ]
+    }
+  },
+  "settingCalendarShowTodoDescription": "Aggiunge le liste di cose da fare al calendario.",
+  "@settingCalendarShowTodoDescription": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting description. The lists stand beside the calendar on a wide screen and open from a To-do button on a small one.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Show to-do lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Show to-do lists"
+      ]
+    }
+  },
+  "settingCalendarTodoListsTitle": "Liste",
+  "@settingCalendarTodoListsTitle": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting label. Picks which to-do lists the Calendar view shows.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Lists"
+      ]
+    }
+  },
+  "settingCalendarTodoListsDescription": "Le liste di cose da fare mostrate nel calendario.",
+  "@settingCalendarTodoListsDescription": {
+    "context": "Settings > Calendar > To-do",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar > Lists"
+      ],
+      "remoteAdmin": [
+        "Calendar > Lists"
+      ]
+    }
+  },
   "settingCalendarAllowEditTitle": "Consenti di aggiungere e modificare eventi",
   "@settingCalendarAllowEditTitle": {
     "context": "Settings > Calendar > Editing",
@@ -22200,6 +22265,19 @@
   "@cameraAppSettings": {
     "context": "Settings > Camera > Enable camera",
     "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera > Enable camera"
+      ],
+      "remoteAdmin": [
+        "Camera > Enable camera"
+      ]
+    }
+  },
+  "cameraAnalysisPaused": "Nessun fotogramma ricevuto dalla fotocamera selezionata. Il rilevamento del movimento, dei volti e delle mani è sospeso.",
+  "@cameraAnalysisPaused": {
+    "context": "Settings > Camera > Enable camera",
+    "description": "Warning shown under Enable camera when the selected camera stops retrying after failing to deliver detection frames.",
     "x-locations": {
       "device": [
         "Settings > Camera > Enable camera"
@@ -41965,6 +42043,19 @@
       ]
     }
   },
+  "settingSendspinMaGroupVolumeDescription": "Quando il lettore seguito riproduce in un gruppo, il cursore del volume regola il volume dell'intero gruppo. Se disattivata, regola solo quello del lettore.",
+  "@settingSendspinMaGroupVolumeDescription": {
+    "context": "Settings > Media Player",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player"
+      ],
+      "remoteAdmin": [
+        "Media Player"
+      ]
+    }
+  },
   "settingSendspinDuckPercentTitle": "Abbassa il volume durante le interazioni vocali",
   "@settingSendspinDuckPercentTitle": {
     "context": "Settings > Media Player",
@@ -46412,6 +46503,50 @@
       ]
     }
   },
+  "nativeDashboardsVacuumCleanRooms": "Pulisci stanze",
+  "@nativeDashboardsVacuumCleanRooms": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show, and the title of the dialog it opens: pick which rooms the robot vacuum cleans.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode",
+        "Native dashboard > Vacuum rooms dialog"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumStartCleaning": "Avvia pulizia",
+  "@nativeDashboardsVacuumStartCleaning": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the Clean rooms dialog of a robot vacuum: it starts cleaning the rooms picked. The count of rooms picked follows it in brackets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumRoomsOrder": "Le stanze vengono pulite nell'ordine in cui le scegli.",
+  "@nativeDashboardsVacuumRoomsOrder": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Hint under the rooms in the Clean rooms dialog of a robot vacuum.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumNoRooms": "Nessuna stanza è configurata per questo aspirapolvere. Associa le sue stanze alle aree nelle impostazioni dell'aspirapolvere in Home Assistant.",
+  "@nativeDashboardsVacuumNoRooms": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Shown in the Clean rooms dialog of a robot vacuum that has no room mapped to a Home Assistant area yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
   "nativeDashboardsControls": "Controlli",
   "@nativeDashboardsControls": {
     "context": "Native Dashboards:Editor",
@@ -46585,6 +46720,83 @@
   "@nativeDashboardsAddColor": {
     "context": "Native Dashboards:Editor",
     "description": "Button under Colors by value in Mini graph card settings that adds another color and the value it starts at.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorRules": "Colori per stato",
+  "@nativeDashboardsColorRules": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group in a native dashboard card's settings: a list of colors, each with conditions such as an entity's state. The card wears a color while its conditions are met, for example a window's card that is green while closed and amber while open.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorRulesHint": "Viene mostrato il primo colore le cui condizioni sono soddisfatte.",
+  "@nativeDashboardsColorRulesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorIconRules": "Colori e icone per stato",
+  "@nativeDashboardsColorIconRules": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group in the settings of a native dashboard card that draws an entity's icon: a list of rules, each with an icon, colors and conditions such as an entity's state. The card wears the icon and the colors while their conditions are met, for example a washer's card with a running icon in blue while it runs and a check mark in green once it is done.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorIconRulesHint": "Vengono mostrati il primo colore e la prima icona le cui condizioni sono soddisfatte.",
+  "@nativeDashboardsColorIconRulesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint at the top of Colors and icons by state in a native dashboard card's settings. The rules are checked in order. The card wears the color of the first rule that has a color and whose conditions are met, and the icon of the first rule that has an icon and whose conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddColorOrIcon": "Aggiungi colore o icona",
+  "@nativeDashboardsAddColorOrIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under Colors and icons by state in a native dashboard card's settings that adds another rule: an icon, a color or both, with the conditions they show under.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCardEntity": "L'entità della scheda",
+  "@nativeDashboardsCardEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in a native dashboard card's settings, shown while no entity is picked: the condition is then about the entity the card itself shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsEachEntity": "Ogni entità della scheda",
+  "@nativeDashboardsEachEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "Placeholder in the Entity field of a condition under Colors by state in the settings of a native dashboard card that lists several entities, such as a Badges card, shown while no entity is picked: the condition is then checked for each entity of the card's list on its own.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -52750,50 +52962,6 @@
       ]
     }
   },
-  "nativeDashboardsColorRules": "Colori per stato",
-  "@nativeDashboardsColorRules": {
-    "context": "Native Dashboards:Editor",
-    "description": "Group in a native dashboard card's settings: a list of colors, each with conditions such as an entity's state. The card wears a color while its conditions are met, for example a window's card that is green while closed and amber while open.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsColorRulesHint": "Viene mostrato il primo colore le cui condizioni sono soddisfatte.",
-  "@nativeDashboardsColorRulesHint": {
-    "context": "Native Dashboards:Editor",
-    "description": "Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsCardEntity": "L'entità della scheda",
-  "@nativeDashboardsCardEntity": {
-    "context": "Native Dashboards:Editor",
-    "description": "Placeholder in the Entity field of a condition under Colors by state in a native dashboard card's settings, shown while no entity is picked: the condition is then about the entity the card itself shows.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
-  "nativeDashboardsEachEntity": "Ogni entità della scheda",
-  "@nativeDashboardsEachEntity": {
-    "context": "Native Dashboards:Editor",
-    "description": "Placeholder in the Entity field of a condition under Colors by state in the settings of a native dashboard card that lists several entities, such as a Badges card, shown while no entity is picked: the condition is then checked for each entity of the card's list on its own.",
-    "x-locations": {
-      "device": [
-        "Native dashboard in edit mode"
-      ],
-      "remoteAdmin": []
-    }
-  },
   "nativeDashboardsDashboardSettings": "Impostazioni della plancia",
   "@nativeDashboardsDashboardSettings": {
     "context": "Native Dashboards:Editor",
@@ -54158,6 +54326,32 @@
   "@settingAdaptiveLightEntityDescription": {
     "context": "Settings:Screen & Audio:Adaptive brightness",
     "description": "Help below the setting, shown until an entity is picked.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
+  "settingAdaptiveResponseDelayTitle": "Ritardo di risposta",
+  "@settingAdaptiveResponseDelayTitle": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screen & Audio > Adaptive brightness"
+      ],
+      "remoteAdmin": [
+        "Screen & Audio > Adaptive brightness"
+      ]
+    }
+  },
+  "settingAdaptiveResponseDelayDescription": "Attende questo tempo dopo un calo di luce prima di ridurre la luminosità dello schermo, così le ombre di passaggio non lo attenuano. Imposta 0 per attenuare subito.",
+  "@settingAdaptiveResponseDelayDescription": {
+    "context": "Settings:Screen & Audio:Adaptive brightness",
+    "description": "Help below the setting.",
     "x-locations": {
       "device": [
         "Settings > Screen & Audio > Adaptive brightness"
@@ -65080,6 +65274,90 @@
   },
   "screensaverDetectionClear": "Nessuna persona",
   "@screensaverDetectionClear": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionPeopleInView": "Persone visibili: {count}.",
+  "@screensaverDetectionPeopleInView": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many people the Meta Portal's person sensor sees, already formatted."
+      }
+    }
+  },
+  "screensaverDetectionAiLogging": "Registrazione IA",
+  "@screensaverDetectionAiLogging": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOn": "Attiva. La presenza si aggiorna in pochi secondi e include il numero di persone.",
+  "@screensaverDetectionAiLoggingOn": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionAiLoggingOff": "Attiva «Enable AI logging» nel servizio IA di Meta per aggiornare la presenza in pochi secondi e avere il numero di persone. L'opzione resta attiva dopo un riavvio.",
+  "@screensaverDetectionAiLoggingOff": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpen": "Apri",
+  "@screensaverDetectionOpen": {
+    "context": "Settings > Screensaver > Person Detection",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Person Detection"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Person Detection"
+      ]
+    }
+  },
+  "screensaverDetectionOpenRemote": "Apri sul dispositivo",
+  "@screensaverDetectionOpenRemote": {
     "context": "Settings > Screensaver > Person Detection",
     "description": "Label or guidance in this section.",
     "x-locations": {
@@ -76343,6 +76621,19 @@
   "@todoCardList": {
     "context": "Native dashboard editor > To-do",
     "description": "Row that picks the list a card shows.",
+    "x-locations": {
+      "device": [
+        "Native dashboard editor > To-do"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > the editor > To-do"
+      ]
+    }
+  },
+  "todoCardMoreLists": "Altre liste",
+  "@todoCardMoreLists": {
+    "context": "Native dashboard editor > To-do",
+    "description": "Row of chips that picks the other lists a List or Chips card adds to its own. With any picked the card has a chip for each list and shows the one tapped.",
     "x-locations": {
       "device": [
         "Native dashboard editor > To-do"

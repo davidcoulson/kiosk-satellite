@@ -113,6 +113,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `color_rules[].conditions` | list of [conditions](#visibility-conditions) |
 | `color_rules[].color` | color |
 | `color_rules[].background_color` | color |
+| `color_rules[].icon` | icon |
 | `grid_options` | object |
 | `grid_options.columns` | whole number, 1 to 12 |
 | `grid_options.rows` | whole number, 1 to 12 or `auto` |
@@ -219,7 +220,7 @@ The keys of each card type, besides those of every card.
 | `features[].confirmation.open` | `true` or `false` |
 | `features[].confirmation.close` | `true` or `false` |
 | `features[].confirmation.text` | text or number |
-| `features[].commands` | list of `start_pause`, `stop`, `clean_spot`, `locate`, `return_home` |
+| `features[].commands` | list of `start_pause`, `stop`, `clean_spot`, `clean_area`, `locate`, `return_home` |
 | `features[].modes` | list of `armed_home`, `armed_away`, `armed_night`, `armed_vacation`, `armed_custom_bypass`, `disarmed` |
 | `features_position` | `bottom`, `inline` |
 | `icon_scale` | whole number, 50 to 400 |
@@ -267,6 +268,7 @@ The keys of each card type, besides those of every card.
 | `entities[].color_rules[].conditions` | list of [conditions](#visibility-conditions) |
 | `entities[].color_rules[].color` | color |
 | `entities[].color_rules[].background_color` | color |
+| `entities[].color_rules[].icon` | icon |
 | `entities[].tap_action` | an [action](#actions) |
 | `entities[].hold_action` | an [action](#actions) |
 | `alignment` | `start`, `center`, `end` |
@@ -425,7 +427,12 @@ Takes any other key too, for its templates to read as `config`.
 | `entity` | entity ID |
 | `layout` | `horizontal`, `vertical`, `compact`, `large` |
 | `secondary_info` | `state`, `last-changed`, `none` |
-| `commands` | list of `start_pause`, `stop`, `clean_spot`, `locate`, `return_home` |
+| `commands` | list of `start_pause`, `stop`, `clean_spot`, `clean_area`, `locate`, `return_home` |
+| `entities` | list of entity IDs or objects. Needs `entity`. |
+| `entities[].entity` | entity ID |
+| `entities[].name` | text |
+| `entities[].icon` | icon |
+| `entities[].color` | color |
 | `show_fan_speed` | `true` or `false` |
 | `battery_entity` | entity ID |
 | `icon_animation` | `true` or `false` |
@@ -815,6 +822,7 @@ Takes any other key too: its keys are not listed here yet.
 | `layout` | `list`, `chips`, `today`, `lists`, `compact`, `count` |
 | `entity` | entity ID |
 | `lists` | list of texts |
+| `more_lists` | list of texts |
 | `items` | whole number, 1 to 30 |
 | `show_completed` | `true` or `false` |
 | `show_due` | `true` or `false` |
@@ -940,7 +948,7 @@ What `tap_action`, `hold_action` and `double_tap_action` hold. Each action uses 
 
 | Key | Value |
 | --- | --- |
-| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `popup`, `navigate`, `none` |
+| `action` | `toggle`, `perform-action`, `call-service`, `kiosk-action`, `player`, `more-info`, `popup`, `navigate`, `fullscreen`, `none` |
 | `confirmation` | `true` or `false` or object |
 | `confirmation.text` | text or number |
 | `perform_action` | action such as `light.turn_on` |

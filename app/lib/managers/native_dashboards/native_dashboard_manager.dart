@@ -42,6 +42,10 @@ bool screensaverHidesDashboard(String? view) =>
 /// something, or a drag crossing a step.
 enum TouchFeedback { tap, tick }
 
+/// A room a vacuum can clean: a Home Assistant area, with its icon when
+/// it has one.
+typedef VacuumRoom = ({String id, String name, String? icon});
+
 /// Native Dashboards: Home Assistant dashboards Kiosk Satellite draws itself,
 /// with no WebView. This manager keeps the stored dashboards, the one that is
 /// open, the entity states its cards read and the Home Assistant connection
@@ -1255,8 +1259,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   // kiosk or else the start dashboard, and starts again with every touch
   // and every change of view. It waits while the dashboard is edited,
   // during a voice turn, under a camera view and while the view is held.
-  // A screensaver that starts first takes the dashboard back at once,
-  // behind it, so the view is there when the screen wakes.
+  // It keeps counting while the screensaver is up and moves the dashboard
+  // behind it once the timeout expires, so the view is ready on wake.
 
   /// One "second" of the clock, which a test can shorten, as the Hold
   /// mode's release clock lets it.
@@ -1265,6 +1269,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   Timer? _idleReturnTimer;
   Timer? _idleReturnVoiceCeiling;
   bool _idleReturnScreensaver = false;
+  bool _idleReturnNowPlaying = false;
+  bool _idleReturnHeldForNowPlaying = false;
+  bool _idleReturnMovedUnderSaver = false;
+  bool _idleReturnCloseOverlaysOnWake = false;
+  String? _idleReturnStartView;
+  bool _idleReturnApplying = false;
   bool _idleReturnVoice = false;
   bool _idleReturnCamera = false;
   final _idleReturnSubs = <StreamSubscription<Object?>>[];
@@ -1273,9 +1283,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// the container, which calls [idleReturnMoved] when that changes.
   bool Function() viewHeld = () => false;
 
-  /// Whether a screensaver that starts on Now Playing leaves the dashboard
-  /// on the view it is on, as Now Playing's After dismissing asks with
-  /// Last view. Set by the container.
+  /// Whether a screensaver that ends on Now Playing leaves the dashboard
+  /// on the view it had when the screensaver started, as Now Playing's
+  /// After dismissing asks with Last view. Set by the container.
   bool Function() keepsViewUnderNowPlaying = () => false;
 
   /// Starts the clock again after what holds it changed.
@@ -1290,6 +1300,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   void _followIdleReturn() {
+    void onShownChanged() {
+      if (!_idleReturnApplying) _idleReturnMovedUnderSaver = false;
+      _armIdleReturn();
+    }
+
     for (final n in <Listenable>[
       current,
       viewPath,
@@ -1297,16 +1312,52 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       homeViewPath,
       editor,
     ]) {
-      n.addListener(_armIdleReturn);
+      n.addListener(onShownChanged);
     }
     _idleReturnSubs.addAll([
-      bus.on<ActivityDetected>().listen((_) => _armIdleReturn()),
+      bus.on<ActivityDetected>().listen((_) {
+        _idleReturnHeldForNowPlaying = false;
+        _armIdleReturn();
+      }),
       bus.on<ScreensaverStateChanged>().listen((e) {
         _idleReturnScreensaver = e.active;
-        if (e.active && !(e.nowPlaying && keepsViewUnderNowPlaying())) {
-          _returnWhenIdle();
+        if (e.active) {
+          _idleReturnNowPlaying = e.nowPlaying;
+          _idleReturnHeldForNowPlaying = false;
+          _idleReturnMovedUnderSaver = false;
+          _idleReturnCloseOverlaysOnWake = false;
+          _idleReturnStartView = _onScreen?.path.value;
+          return;
         }
-        _armIdleReturn();
+        final held = _idleReturnHeldForNowPlaying;
+        final movedUnderSaver = _idleReturnMovedUnderSaver;
+        final startView = _idleReturnStartView;
+        final closeOverlays = _idleReturnCloseOverlaysOnWake;
+        _idleReturnNowPlaying = false;
+        _idleReturnHeldForNowPlaying = false;
+        _idleReturnMovedUnderSaver = false;
+        _idleReturnCloseOverlaysOnWake = false;
+        _idleReturnStartView = null;
+        if (closeOverlays) {
+          closeMoreInfo();
+          popup.value = null;
+          answerConfirmation(false);
+        }
+        if (e.nowPlaying && keepsViewUnderNowPlaying()) {
+          final shown = _onScreen;
+          if (movedUnderSaver && shown != null && startView != null) {
+            _show(shown.dashboard, startView, shown.path);
+          } else if (held) {
+            _armIdleReturn();
+          }
+          return;
+        }
+        if (held) _returnWhenIdle();
+      }),
+      bus.on<FullscreenViewChanged>().listen((e) {
+        if (_idleReturnScreensaver && e.view == 'nowPlaying' && e.shown) {
+          _idleReturnNowPlaying = true;
+        }
       }),
       // Music is no turn: it plays behind whatever is on screen.
       bus.on<VoiceInteractionChanged>().listen((e) {
@@ -1340,11 +1391,23 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   void _armIdleReturn() {
     _idleReturnTimer?.cancel();
     _idleReturnTimer = null;
-    if (_idleReturnScreensaver || _idleReturnHeld) return;
+    if (_idleReturnHeld) {
+      _idleReturnHeldForNowPlaying = false;
+      return;
+    }
     final back = _onScreen?.dashboard.idleReturn;
-    if (back == null) return;
+    if (back == null) {
+      _idleReturnHeldForNowPlaying = false;
+      return;
+    }
     _idleReturnTimer = Timer(_idleReturnUnit * back.seconds, () {
       _idleReturnTimer = null;
+      if (_idleReturnScreensaver &&
+          _idleReturnNowPlaying &&
+          keepsViewUnderNowPlaying()) {
+        _idleReturnHeldForNowPlaying = true;
+        return;
+      }
       _returnWhenIdle();
     });
   }
@@ -1355,15 +1418,25 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final shown = _onScreen;
     final back = shown?.dashboard.idleReturn;
     if (shown == null || back == null || _idleReturnHeld) return;
-    closeMoreInfo();
-    popup.value = null;
-    answerConfirmation(false);
+    if (screensaver.value == null) {
+      closeMoreInfo();
+      popup.value = null;
+      answerConfirmation(false);
+    } else {
+      _idleReturnCloseOverlaysOnWake = true;
+    }
     if (shown.path.value == back.view) return;
+    if (_idleReturnScreensaver) _idleReturnMovedUnderSaver = true;
     log.info(
       name,
       'idle: ${shown.dashboard.path} goes back to its view ${back.view}',
     );
-    _show(shown.dashboard, back.view, shown.path);
+    _idleReturnApplying = true;
+    try {
+      _show(shown.dashboard, back.view, shown.path);
+    } finally {
+      _idleReturnApplying = false;
+    }
   }
 
   /// Opens the more info dialog of [entityId] over the dashboard.
@@ -2957,6 +3030,33 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }();
 
   final _entryRequests = <String, Future<Map<String, Object?>?>>{};
+
+  /// The rooms the vacuum [entityId] can be sent to clean with
+  /// `vacuum.clean_area`: the areas mapped to its segments in its settings
+  /// in Home Assistant (the entity's `options.vacuum.area_mapping`), in the
+  /// order Home Assistant lists its areas. None for a vacuum with no area
+  /// mapped, and null when Home Assistant cannot be asked.
+  Future<List<VacuumRoom>?> vacuumRooms(String entityId) async {
+    final entry = await registryEntry(entityId);
+    if (entry == null) return null;
+    final mapped = switch (entry['options']) {
+      {'vacuum': {'area_mapping': final Map mapping}} => mapping,
+      _ => const <Object?, Object?>{},
+    };
+    if (mapped.isEmpty) return const [];
+    final list = await socket.call({'type': 'config/area_registry/list'});
+    final areas = list?['success'] == false ? null : list?['result'];
+    if (areas is! List) return null;
+    return [
+      for (final a in areas)
+        if (a is Map && mapped.containsKey(a['area_id']))
+          (
+            id: '${a['area_id']}',
+            name: '${a['name'] ?? a['area_id']}',
+            icon: a['icon'] is String ? a['icon'] as String : null,
+          ),
+    ];
+  }
 
   /// Which of [entityIds] are hidden in Home Assistant, by the person or
   /// by an integration, as a group's members are when it hides them. None

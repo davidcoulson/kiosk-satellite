@@ -312,6 +312,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingAdaptiveLightEntityTitle",
     "description": "settingAdaptiveLightEntityDescription",
   },
+  "screen.adaptive_response_delay": {
+    "title": "settingAdaptiveResponseDelayTitle",
+    "description": "settingAdaptiveResponseDelayDescription",
+  },
   "screen.adaptive_min_brightness": {
     "title": "settingAdaptiveMinBrightnessTitle",
     "description": "settingAdaptiveMinBrightnessDescription",
@@ -1263,6 +1267,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "sendspin.show_bluetooth": {
     "title": "settingSendspinShowBluetoothTitle",
     "description": "settingSendspinShowBluetoothDescription",
+  },
+  "sendspin.ma_group_volume": {
+    "title": "settingSendspinSonosGroupVolumeTitle",
+    "description": "settingSendspinMaGroupVolumeDescription",
   },
   "sendspin.duck_percent": {
     "title": "settingSendspinDuckPercentTitle",
@@ -2823,6 +2831,14 @@ const settingMessageIds = <String, Map<String, String>>{
   "calendar.weather_entity": {
     "title": "settingCalendarWeatherEntityTitle",
     "description": "settingCalendarWeatherEntityDescription",
+  },
+  "calendar.show_todo": {
+    "title": "settingCalendarShowTodoTitle",
+    "description": "settingCalendarShowTodoDescription",
+  },
+  "calendar.todo_lists": {
+    "title": "settingCalendarTodoListsTitle",
+    "description": "settingCalendarTodoListsDescription",
   },
   "calendar.allow_edit": {
     "title": "settingCalendarAllowEditTitle",

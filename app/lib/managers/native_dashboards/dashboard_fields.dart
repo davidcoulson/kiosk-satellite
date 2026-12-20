@@ -168,6 +168,7 @@ const actionFields = <String, Field>{
       'more-info',
       'popup',
       'navigate',
+      'fullscreen',
       'none',
     ],
   ),
@@ -227,6 +228,7 @@ const _colorRules = Field(
       'conditions': _conditions,
       'color': _color,
       'background_color': _color,
+      'icon': _icon,
     },
   ),
 );
@@ -439,7 +441,14 @@ const _vacuumCommands = Field(
   'l',
   items: Field(
     's',
-    values: ['start_pause', 'stop', 'clean_spot', 'locate', 'return_home'],
+    values: [
+      'start_pause',
+      'stop',
+      'clean_spot',
+      'clean_area',
+      'locate',
+      'return_home',
+    ],
   ),
 );
 
@@ -682,14 +691,18 @@ final Map<String, Map<String, Field>> cardFields = {
     'confirmation': _coverConfirmation,
     ..._tapAndHold,
   },
-  'vacuum': const {
+  'vacuum': {
     'entity': _entity,
-    'layout': Field(
+    'layout': const Field(
       's',
       values: ['horizontal', 'vertical', 'compact', 'large'],
     ),
-    'secondary_info': Field('s', values: ['state', 'last-changed', 'none']),
+    'secondary_info': const Field(
+      's',
+      values: ['state', 'last-changed', 'none'],
+    ),
     'commands': _vacuumCommands,
+    'entities': _rows(),
     'show_fan_speed': _flag,
     'battery_entity': _entity,
     'icon_animation': _flag,
@@ -922,12 +935,13 @@ final Map<String, Map<String, Field>> cardFields = {
   },
   'todo': const {
     'title': _textOrNumber,
-    'layout': Field(
+    'layout': const Field(
       's',
       values: ['list', 'chips', 'today', 'lists', 'compact', 'count'],
     ),
     'entity': Field('s', format: 'entity'),
     'lists': Field('l', items: Field('s', format: 'entity')),
+    'more_lists': Field('l', items: Field('s', format: 'entity')),
     'items': Field('i', min: 1, max: 30),
     'show_completed': _flag,
     'show_due': _flag,

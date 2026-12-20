@@ -395,14 +395,16 @@ void main() {
       'visibility',
     ]);
     final colors = groups.singleWhere((g) => g.key == 'colors');
-    expect(colors.title, 'Colors by state');
+    expect(colors.title, 'Colors and icons by state');
     final rules = colors.rows.single;
     expect(rules.id, 'color_rules');
     expect(rules.kind, 'color_rules');
+    expect(rules.title, 'Colors and icons by state');
     expect(rules.value, isEmpty);
-    // Both colors, about the badge's own entity until a condition names
-    // another.
+    // The icon and both colors, about the badge's own entity until a
+    // condition names another.
     expect(rules.options, [
+      ('icon', 'Icon'),
       ('color', 'Icon color'),
       ('background_color', 'Background color'),
     ]);
@@ -416,6 +418,7 @@ void main() {
         ],
         'color': 'red',
         'background_color': '',
+        'icon': 'mdi:door-open',
       },
     ]);
     expect(next['entities'], [
@@ -428,6 +431,7 @@ void main() {
             'conditions': [
               {'condition': 'state', 'state': 'on'},
             ],
+            'icon': 'mdi:door-open',
             'color': 'red',
           },
         ],
@@ -989,10 +993,23 @@ void main() {
         'secondary_info',
         'icon_animation',
         'commands',
+        'entities',
         'show_fan_speed',
         'battery_entity',
       ]),
     );
+    // What else it shows of the vacuum, not on a compact card.
+    final entities = of(card, 'entities');
+    expect((entities.kind, entities.title), ('entities', 'Entities'));
+    expect(
+      entities.apply!([
+        {'entity': 'sensor.robo_progress'},
+      ])['entities'],
+      [
+        {'entity': 'sensor.robo_progress'},
+      ],
+    );
+    expect(ids({...card, 'layout': 'compact'}), isNot(contains('entities')));
     expect(of(card, 'entity').domains, ['vacuum']);
     // Horizontal unless set, and only another layout is kept.
     final layout = of(card, 'layout');
@@ -1029,6 +1046,7 @@ void main() {
       ('start_pause', 'Start / Pause'),
       ('stop', 'Stop'),
       ('clean_spot', 'Clean spot'),
+      ('clean_area', 'Clean rooms'),
       ('locate', 'Locate'),
       ('return_home', 'Return to dock'),
     ]);
@@ -1042,6 +1060,19 @@ void main() {
       row(cardSettings(context, card, h24: false), 'color_rules').options,
       contains(('color', 'Icon color')),
     );
+
+    // A Picture card can open its picture full screen on a tap or a hold.
+    // No other card offers it.
+    List<String> actions(String type, String key) => [
+      for (final o in of({'type': type}, key).options) o.$1,
+    ];
+    expect(actions('picture', 'tap_action'), contains('fullscreen'));
+    expect(actions('picture', 'hold_action'), contains('fullscreen'));
+    expect(actions('tile', 'tap_action'), isNot(contains('fullscreen')));
+    final picture = of({'type': 'picture'}, 'tap_action');
+    final opened = picture.apply!('fullscreen');
+    expect(opened['tap_action'], {'action': 'fullscreen'});
+    expect(of(opened, 'tap_action').value, 'fullscreen');
 
     // A Tile of a vacuum offers Vacuum commands, with the same buttons.
     const f = 'vacuum-commands';
@@ -2350,14 +2381,17 @@ void main() {
     ];
     final tile = {'type': 'tile', 'entity': 'binary_sensor.window'};
     final groups = cardSettings(context, tile, h24: false);
+    // A card that draws its entity's icon takes an icon by state too.
     expect(
       groups.firstWhere((g) => g.key == 'colors').title,
-      'Colors by state',
+      'Colors and icons by state',
     );
     final r = rules(tile);
     expect(r.kind, 'color_rules');
+    expect(r.title, 'Colors and icons by state');
     expect(r.value, isEmpty);
     expect(r.options, [
+      ('icon', 'Icon'),
       ('color', 'Icon color'),
       ('background_color', 'Background color'),
     ]);
@@ -2365,15 +2399,36 @@ void main() {
     // says so.
     expect(r.shown, 'binary_sensor.window');
     expect(r.placeholder, "The card's entity");
-    // A card with an icon to color and one with only a background.
-    for (final type in ['button', 'cover', 'pill']) {
+    // A card with an icon to color, one whose icon keeps its color and
+    // one with only a background, which stays Colors by state.
+    for (final type in ['button', 'cover', 'vacuum', 'pill']) {
       expect(colors({'type': type}), [
+        'icon',
         'color',
         'background_color',
       ], reason: type);
     }
-    for (final type in ['sensor', 'gauge', 'light', 'markdown', 'template']) {
+    for (final type in ['light', 'statistic', 'mini-graph']) {
+      expect(colors({'type': type}), [
+        'icon',
+        'background_color',
+      ], reason: type);
+    }
+    // A thermostat draws its icon in its compact layout alone.
+    expect(colors({'type': 'thermostat'}), ['background_color']);
+    expect(colors({'type': 'thermostat', 'layout': 'compact'}), [
+      'icon',
+      'background_color',
+    ]);
+    for (final type in ['sensor', 'gauge', 'markdown', 'template', 'map']) {
       expect(colors({'type': type}), ['background_color'], reason: type);
+      final plain = cardSettings(context, {'type': type}, h24: false);
+      expect(
+        plain.firstWhere((g) => g.key == 'colors').title,
+        'Colors by state',
+        reason: type,
+      );
+      expect(rules({'type': type}).title, 'Colors by state', reason: type);
     }
     // A card with no entity names one in each condition.
     final clock = rules({'type': 'clock'});
@@ -2386,11 +2441,15 @@ void main() {
       {'entity': 'binary_sensor.door'},
     ];
     final badges = rules({'type': 'badges', 'entities': rows});
-    expect(badges.options.map((o) => o.$1), ['color', 'background_color']);
+    expect(badges.options.map((o) => o.$1), [
+      'icon',
+      'color',
+      'background_color',
+    ]);
     expect(badges.shown, 'binary_sensor.window');
     expect(badges.placeholder, "Each of the card's entities");
-    expect(colors({'type': 'entities', 'entities': rows}), ['color']);
-    expect(colors({'type': 'glance', 'entities': rows}), ['color']);
+    expect(colors({'type': 'entities', 'entities': rows}), ['icon', 'color']);
+    expect(colors({'type': 'glance', 'entities': rows}), ['icon', 'color']);
     // Cards with nothing to color have no such group.
     for (final type in ['heading', 'separator', 'popup']) {
       expect(
@@ -2400,8 +2459,8 @@ void main() {
       );
     }
 
-    // What is stored: the conditions and the colors given, nothing else,
-    // and no list once the last rule went.
+    // What is stored: the conditions, the icon and the colors given,
+    // nothing else, and no list once the last rule went.
     final stored = r.apply!([
       {
         'conditions': [
@@ -2409,9 +2468,10 @@ void main() {
         ],
         'color': '',
         'background_color': '#00ff00',
+        'icon': 'mdi:window-closed',
         'junk': 1,
       },
-      {'conditions': <Object?>[], 'color': 'red'},
+      {'conditions': <Object?>[], 'color': 'red', 'icon': ''},
       'junk',
     ]);
     expect(stored['color_rules'], [
@@ -2419,6 +2479,7 @@ void main() {
         'conditions': [
           {'condition': 'state', 'state': 'off'},
         ],
+        'icon': 'mdi:window-closed',
         'background_color': '#00ff00',
       },
       {'color': 'red'},

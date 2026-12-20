@@ -365,7 +365,8 @@ const Map<String, String> subpageHints = {
   'Kiosk Satellite Service':
       'Status, what keeps it running, required permissions',
   'Remote Administration': 'Manage this kiosk from a browser on your network',
-  'Battery Saver Mode': 'Release locks and pause background work to save battery',
+  'Battery Saver Mode':
+      'Release locks and pause background work to save battery',
   'TLS': 'Connection encryption and certificates',
   'Updates': 'Where the app looks for new releases',
   'Shizuku': 'Connection, Android permissions and setup',
@@ -2136,6 +2137,28 @@ const adaptiveLightEntity = SettingDef<String>(
   subpage: 'Adaptive brightness',
   section: 'Adaptive brightness',
   dependsOn: 'screen.adaptive_use_entity',
+);
+
+// A hand reaching for a button or tapping the screen shades a bezel light
+// sensor for a second or two (discussion #2004). Waiting before dimming
+// lets passing shadows clear without moving the panel, while brightening
+// still happens right away when room lights come on.
+const adaptiveResponseDelay = SettingDef<num>(
+  key: 'screen.adaptive_response_delay',
+  type: SettingType.number,
+  defaultValue: 4,
+  min: 0,
+  max: 15,
+  step: 1,
+  unit: 's',
+  title: 'Response delay',
+  description:
+      'Wait this long after the light drops before dimming the screen, so '
+      'passing shadows do not dim it. Set to 0 to dim right away.',
+  category: 'Screen & Audio',
+  subpage: 'Adaptive brightness',
+  section: 'Adaptive brightness',
+  dependsOn: 'screen.adaptive_brightness',
 );
 
 const adaptiveMinBrightness = SettingDef<num>(
@@ -11368,11 +11391,11 @@ String? _validateRotationFadeSeconds(Object? value) {
 
 /// Return to the configured dashboard after inactivity (issue #83): the
 /// Fully Kiosk "Return to Start URL" for people who wander to a lights
-/// page and walk away. Runs its own idle clock, independent of the
-/// screensaver's; when the screensaver fires first, the return happens
-/// quietly behind it at start. Stands down entirely — and is forced off —
-/// while dashboard view rotation is on: rotation owns navigation on an
-/// idle kiosk.
+/// page and walk away. Runs its own idle clock independent of the
+/// screensaver's and keeps counting while the screensaver is up so the
+/// return happens quietly behind it once the timeout expires. Stands down
+/// and is forced off while dashboard view rotation is on, since rotation
+/// owns navigation on an idle kiosk.
 const haReturnHomeEnabled = SettingDef<bool>(
   key: 'ha.return_home_enabled',
   type: SettingType.boolean,
@@ -11668,6 +11691,24 @@ bool? sendspinInputsFromRetired(String source, Map<String, Object?> retired) {
   if (own != null) return retired[own] is bool ? retired[own] as bool : null;
   return retired.values.contains(true) ? true : null;
 }
+
+/// Whether the Now Playing volume slider, the mute button and the volume
+/// buttons act on the whole group a followed Music Assistant player plays
+/// in, the way this device's own player and a followed Sonos room do. A
+/// speaker other speakers were joined to stays a plain player in Music
+/// Assistant, so its own volume and mute reach that speaker alone.
+const sendspinMaGroupVolume = SettingDef<bool>(
+  key: 'sendspin.ma_group_volume',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Adjust the group volume',
+  description:
+      'While the followed player plays in a group, the volume slider sets '
+      "the whole group's volume. Off, only that player's.",
+  category: 'Sendspin',
+  dependsOn: 'sendspin.player_source',
+  dependsOnValue: ['ma'],
+);
 
 /// The Bluetooth input of a followed speaker (issue #1807). A phone
 /// playing music over it is worth a card, so it shows by default. A
@@ -15347,6 +15388,48 @@ const calendarWeatherEntity = SettingDef<String>(
   section: 'Display',
 );
 
+/// Home Assistant's to-do lists in the Calendar view: a panel beside the
+/// calendar on a wide screen, behind a To-do button on a short or a narrow
+/// one. Off leaves the calendar as it was.
+const calendarShowTodo = SettingDef<bool>(
+  key: 'calendar.show_todo',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show to-do lists',
+  description: 'Adds the to-do lists to the calendar.',
+  category: 'Calendar',
+  section: 'To-do',
+);
+
+/// The to-do lists the Calendar view keeps to, a JSON array of entity ids.
+/// Empty is every list this kiosk shows. Picked from the lists on both
+/// surfaces, never typed.
+const calendarTodoLists = SettingDef<String>(
+  key: 'calendar.todo_lists',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Lists',
+  description: 'The to-do lists the calendar shows.',
+  category: 'Calendar',
+  section: 'To-do',
+  dependsOn: 'calendar.show_todo',
+  validator: validateCalendarTodoLists,
+);
+
+/// The lists beside a wide calendar are open, as the To-do button in its
+/// header left them on this kiosk. A small calendar opens them over itself
+/// and never keeps them open.
+const calendarTodoOpen = SettingDef<bool>(
+  key: 'calendar.todo_open',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'To-do lists open',
+  description: 'The to-do lists are open beside the calendar on this kiosk.',
+  category: 'Calendar',
+  hidden: true,
+  perDevice: true,
+);
+
 /// New event, the empty-hour slot in Day and Edit on an event. Off keeps
 /// the calendar read only on the touch screen.
 const calendarAllowEdit = SettingDef<bool>(
@@ -15594,6 +15677,23 @@ const todoIdleCloseMinutes = SettingDef<String>(
     '10': '10 minutes',
   },
 );
+
+/// The to-do lists of the Calendar view must be a JSON array of to-do
+/// entity ids.
+String? validateCalendarTodoLists(Object? value) {
+  const message = 'Lists must be a JSON array of to-do entities.';
+  if (value is! String) return message;
+  try {
+    final raw = jsonDecode(value);
+    if (raw is! List) return message;
+    for (final item in raw) {
+      if (item is! String || !item.startsWith('todo.')) return message;
+    }
+    return null;
+  } catch (_) {
+    return message;
+  }
+}
 
 /// The calendars must decode, or the list is refused rather than stored:
 /// a bad write over the API would otherwise drop every calendar.
@@ -18365,6 +18465,7 @@ const List<SettingDef<Object>> allSettings = [
   adaptiveBrightness,
   adaptiveUseEntity,
   adaptiveLightEntity,
+  adaptiveResponseDelay,
   adaptiveMinBrightness,
   adaptiveMaxBrightness,
   adaptiveDarkLux,
@@ -18927,6 +19028,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinPlayer,
   sendspinDuckPercent,
   sendspinEsphomeEntities,
+  sendspinMaGroupVolume,
   sendspinVolumeKeys,
   sendspinVolumeKeyStep,
   sendspinShowInputs,
@@ -19184,6 +19286,9 @@ const List<SettingDef<Object>> allSettings = [
   calendarWeekStart,
   calendarClock24h,
   calendarWeatherEntity,
+  calendarShowTodo,
+  calendarTodoLists,
+  calendarTodoOpen,
   calendarAllowEdit,
   calendarAllowDelete,
   calendarFaceFocus,

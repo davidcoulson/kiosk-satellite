@@ -1354,6 +1354,50 @@
       ]
     }
   },
+  "nativeDashboardsVacuumCleanRooms": "Clean rooms",
+  "@nativeDashboardsVacuumCleanRooms": {
+    "context": "Native Dashboards:Editor",
+    "description": "One of the buttons a Vacuum card or a Tile card's Vacuum commands feature can show, and the title of the dialog it opens: pick which rooms the robot vacuum cleans.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode",
+        "Native dashboard > Vacuum rooms dialog"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumStartCleaning": "Start cleaning",
+  "@nativeDashboardsVacuumStartCleaning": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Button of the Clean rooms dialog of a robot vacuum: it starts cleaning the rooms picked. The count of rooms picked follows it in brackets.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumRoomsOrder": "Rooms are cleaned in the order you pick them.",
+  "@nativeDashboardsVacuumRoomsOrder": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Hint under the rooms in the Clean rooms dialog of a robot vacuum.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
+  "nativeDashboardsVacuumNoRooms": "No rooms are set up for this vacuum. Map its rooms to areas in the vacuum's settings in Home Assistant.",
+  "@nativeDashboardsVacuumNoRooms": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Shown in the Clean rooms dialog of a robot vacuum that has no room mapped to a Home Assistant area yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Vacuum rooms dialog"
+      ]
+    }
+  },
   "nativeDashboardsControls": "Controls",
   "@nativeDashboardsControls": {
     "context": "Native Dashboards:Editor",
@@ -1549,6 +1593,39 @@
   "@nativeDashboardsColorRulesHint": {
     "context": "Native Dashboards:Editor",
     "description": "Hint at the top of Colors by state in a native dashboard card's settings. The colors are checked in order and the first one whose conditions are met is the one the card wears.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorIconRules": "Colors and icons by state",
+  "@nativeDashboardsColorIconRules": {
+    "context": "Native Dashboards:Editor",
+    "description": "Group in the settings of a native dashboard card that draws an entity's icon: a list of rules, each with an icon, colors and conditions such as an entity's state. The card wears the icon and the colors while their conditions are met, for example a washer's card with a running icon in blue while it runs and a check mark in green once it is done.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsColorIconRulesHint": "The first color and the first icon whose conditions are met show.",
+  "@nativeDashboardsColorIconRulesHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint at the top of Colors and icons by state in a native dashboard card's settings. The rules are checked in order. The card wears the color of the first rule that has a color and whose conditions are met, and the icon of the first rule that has an icon and whose conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsAddColorOrIcon": "Add color or icon",
+  "@nativeDashboardsAddColorOrIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under Colors and icons by state in a native dashboard card's settings that adds another rule: an icon, a color or both, with the conditions they show under.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

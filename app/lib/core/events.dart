@@ -120,8 +120,9 @@ class ScreensaverStateChanged extends AppEvent {
   });
   final bool active;
 
-  /// The session starts with Now Playing up, so the return to the dashboard
-  /// can make way for the Now Playing dismissal target (issue #899).
+  /// Whether the session is showing Now Playing when it starts or ends, so
+  /// the return to the dashboard can make way for the Now Playing dismissal
+  /// target (issue #899).
   final bool nowPlaying;
 
   @override
@@ -603,6 +604,14 @@ class VoiceChimesChanged extends AppEvent {
 class ActivityDetected extends AppEvent {
   const ActivityDetected({required this.source});
   final String source; // 'touch' | 'motion' | 'remote' | 'page'
+}
+
+/// Physical touch or hardware button input observed at the device window,
+/// including volume keys and WebView scrolls that do not count as
+/// screensaver dismissal activity. Internal: adaptive brightness holds
+/// darkening back while a hand is at the device.
+class UserInputObserved extends AppEvent {
+  const UserInputObserved();
 }
 
 /// The owner whose interactions end together when it is replaced.
@@ -1207,11 +1216,18 @@ class PersonDetected extends AppEvent {
 }
 
 /// The device's person sensor reported someone in view, or the room empty
-/// again (discussion #353). Internal: the settings rows read the state;
-/// [PersonDetected] is what the screensaver consumes.
+/// again (discussion #353), or the number of people in view changed.
+/// Internal: the settings rows read the state; [PersonDetected] is what the
+/// screensaver consumes.
 class PersonSensorChanged extends AppEvent {
-  const PersonSensorChanged({required this.present});
+  const PersonSensorChanged({required this.present, this.people});
   final bool present;
+
+  /// How many people are in view, from the Portal's AI metrics log (issue
+  /// #2015). Null while that log is not being written, which is the
+  /// default: the presence heartbeat the sensor falls back to has no
+  /// count.
+  final int? people;
 }
 
 /// Something came close to the panel: the device's proximity sensor

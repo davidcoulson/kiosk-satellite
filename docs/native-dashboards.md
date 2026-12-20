@@ -135,7 +135,7 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 - **Toggle** shows an off button and an on button.
 - **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
 - **Lock commands** shows a lock button and an unlock button.
-- **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
+- **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
@@ -149,7 +149,7 @@ A Thermostat card shows the target temperature on a ring, with a step down and a
 
 A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. Each speed is sent as the percentage Home Assistant reports for it, rounded down, such as 16% for the first of six speeds. A fan's more info has the same bar and a power button. A fan with no speed control keeps its on and off toggle.
 
-A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors by state](#colors-by-state) replaces these colors with others.
+A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors and icons by state](#colors-and-icons-by-state) replaces these colors with others.
 
 The Mini media player card shows and controls the player the kiosk follows, the same one as the floating player and Now Playing. That is the kiosk's own player or an [external player](sendspin.md#following-another-player), such as a Music Assistant player, a Home Assistant media player or a Sonos speaker. It follows one player at a time. A stopped Sonos speaker that still holds a track or a station shows it on the card with the play button and the volume, also right after the app starts, and the floating player and Now Playing do not come up until the music plays.
 
@@ -167,7 +167,7 @@ A Button card shows its entity's icon and name. **Show name**, **Show icon** and
 
 A Tile card and a Light card have **Show name** under **Appearance** too. With it off, a Tile card shows its icon and its state, and a Light card keeps its buttons and its slider. In an Entities card, tap an entity under **Entities** and turn **Show name** off to hide the name of that row alone. A name typed under **Name** is kept while it is hidden. A card pasted from Home Assistant with `name: ""`, which Home Assistant writes when its Name field is emptied, shows no name here either.
 
-A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action.
+A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
 
@@ -197,18 +197,19 @@ A dashboard written by hand can give a color by name, such as `red`, `amber` or 
 
 Use them as the `color` and `background_color` of a card, of an entity in an Entities, Glance or Badges card and of an entry of `color_rules`. To keep an icon dark on a light skin and light on a dark one, use `text`. `black` stays black on both.
 
-### Colors by state
+### Colors and icons by state
 
-**Colors by state** in a card's settings changes the card's colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it.
+**Colors and icons by state** in a card's settings changes the card's icon and colors with the state of its entity. A window's card can be green while the window is closed, amber while it is open and red while Home Assistant cannot reach it. A washer's card can show one icon while it runs and another once it is done. On a card that has no entity icon to change the group is **Colors by state**.
 
-Tap **Add color**, pick an **Icon color**, a **Background color** or both and set the conditions it shows under. A new color starts with an **Entity state** condition on the state the entity is in now. The conditions are the ones [Visibility](#visibility) has, so a color can also follow a number, the time or who is at the kiosk.
+Tap **Add color or icon**, pick an **Icon**, an **Icon color**, a **Background color** or any of them together and set the conditions they show under. A new entry starts with an **Entity state** condition on the state the entity is in now. The conditions are the ones [Visibility](#visibility) has, so a color or an icon can also follow a number, the time or who is at the kiosk.
 
 - A condition with no entity picked reads the card's own entity. Pick an entity to read another one, such as an alarm that turns a card red.
-- The colors are checked in order. The icon takes the first color that has an **Icon color** and whose conditions are met, and the background takes the first that has a **Background color**. While none is met, the card keeps its own colors.
+- The entries are checked in order. The icon is the first **Icon** whose conditions are met, the icon's color is the first **Icon color** and the background is the first **Background color**. While none is met, the card keeps its own icon and colors.
 - An icon color from this list shows whatever the state, also while the entity is off.
-- Tile, Button, Cover and Pill cards take both colors. Other cards that have a **Background color** take only that one.
-- On an Entities, Glance or Badges card, the colors apply to each entity of the list by its own state, so one list covers every window on a Badges card. Entities and Glance cards color the icon. A badge takes a background color too.
-- A badge also has **Colors by state** of its own in its settings, for one badge that follows other colors than the rest. They are checked before the card's, and a condition with no entity picked reads the badge's entity.
+- An icon from this list shows in place of the card's own icon. Where the card shows entity pictures, it shows in place of a person's photo too.
+- Tile, Button, Cover, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
+- On an Entities, Glance or Badges card, the list applies to each entity by its own state, so one list covers every window on a Badges card. Entities and Glance cards change the icon and its color. A badge takes a background color too.
+- A badge also has **Colors and icons by state** of its own in its settings, for one badge that follows other colors or icons than the rest. They are checked before the card's. A condition with no entity picked reads the badge's entity.
 
 A dashboard written by hand keeps the list as `color_rules` on the card:
 
@@ -217,8 +218,8 @@ A dashboard written by hand keeps the list as `color_rules` on the card:
   "type": "tile",
   "entity": "binary_sensor.kitchen_window",
   "color_rules": [
-    { "conditions": [{ "condition": "state", "state": "off" }], "background_color": "green" },
-    { "conditions": [{ "condition": "state", "state": "on" }], "background_color": "amber" },
+    { "conditions": [{ "condition": "state", "state": "off" }], "icon": "mdi:window-closed-variant", "background_color": "green" },
+    { "conditions": [{ "condition": "state", "state": "on" }], "icon": "mdi:window-open-variant", "background_color": "amber" },
     { "conditions": [{ "condition": "state", "state": "unavailable" }], "color": "red", "background_color": "#7f1d1d" }
   ]
 }
@@ -234,7 +235,7 @@ Tap a badge in the card's **Entities** list to open its own settings, with **Bac
 
 - **General** sets its entity, name, icon, icon color and background color, and whether it shows its name, icon, entity picture and state. These start as the card's and follow it until the badge sets its own. A **Background color** makes one badge stand out from the rest, such as a red one for a warning, while the others keep the card's. Its name, state and icon stay readable on the color in every skin.
 - **Actions** sets what a tap and a hold on the badge run, such as a script or a view. **Default** runs the card's action.
-- **Colors by state** changes the badge's icon color and background color with its state, as described under [Colors by state](#colors-by-state).
+- **Colors and icons by state** changes the badge's icon, icon color and background color with its state, as described under [Colors and icons by state](#colors-and-icons-by-state).
 - **Visibility** shows the badge only while its conditions are met, such as a garage door badge only while the door is open or a weather alert badge only while an alert is active. The badges around it close the gap. When none of the card's badges show, the card takes no room.
 
 The editor shows every badge, its conditions met or not.
@@ -333,12 +334,13 @@ A **To-do** card, under **Information** in **Add card**, shows the [to-do lists]
 | Count | One list's number of open items in large text, with how many are overdue and a ring that fills as items are completed. It starts half a section wide and two rows tall. |
 
 - **To-do list**, under **General**, picks the list for List, Chips, Compact and Count. **Lists**, under **Appearance**, picks the ones Today and Lists keep to, all of them at first.
+- **More lists**, under **Appearance**, adds other lists to a List or Chips card. The card then has a chip for each list in place of the list's name, with its count of open items and a red dot when one is overdue. A tap on a chip shows that list. The card starts on its **To-do list**, and the plus and a tap on the card follow the list shown. In a dashboard's code the lists go under `more_lists`.
 - **Items to show** sets the most items listed, from 1 to 30. It starts at 5, and at 8 in Chips. The rest are counted in a line such as **+3 more**.
 - **Completed items** also lists up to five completed items under the open ones of a List card.
 - **Due dates** off leaves the due dates out of a List card.
 - **Add button** off takes away the plus, which asks for a name and adds it to the list. The plus also goes with **Allow adding and editing items** off under **Settings > To-do** and on a list that takes no new items.
 - **Ask before checking off** asks before an item is checked off. Off, the item is checked at once and a toast offers **Undo** for a few seconds.
-- **Title** replaces the list's name, or the heading of Today and Lists.
+- **Title** replaces the list's name, or the heading of Today and Lists. On a card with more lists it goes over the chips.
 - List, Chips, Today and Lists are as tall as what they show. Compact is always one row and Count two.
 - A card whose list was never picked or is gone says **No list picked**. While Home Assistant is unreachable the card dims, says so and nothing can be checked.
 
@@ -420,13 +422,15 @@ A Vacuum card shows a robot vacuum's icon, name and state with a button for each
 | Compact | One row, with the buttons beside the name. A new compact card spans the section. On a narrow card the buttons that do not fit are left out from the end. |
 | Large | A large icon with the fan speed and the battery above it, the name and the state under it and the buttons along the bottom. |
 
-- **Buttons** picks which commands show: **Start / Pause**, **Stop**, **Clean spot**, **Locate** and **Return to dock**. Only the commands the vacuum supports are listed. Start turns into Pause while the vacuum cleans. Stop is dimmed while the vacuum is docked or idle. Return to dock is dimmed while the vacuum is docked or on its way back.
+- **Buttons** picks which commands show: **Start / Pause**, **Stop**, **Clean spot**, **Clean rooms**, **Locate** and **Return to dock**. Only the commands the vacuum supports are listed. Start turns into Pause while the vacuum cleans. Stop is dimmed while the vacuum is docked or idle. Return to dock is dimmed while the vacuum is docked or on its way back.
+- **Clean rooms** opens the vacuum's rooms, as the button in Home Assistant's own dialog does. Tap the rooms to clean in the order to clean them, then **Start cleaning**. The rooms are the Home Assistant areas mapped to the vacuum's rooms in the vacuum's settings in Home Assistant. The button only shows for a vacuum that can clean by area.
+- **Entities** lists up to four entities to show under the name, each as a reading over its name, such as the cleaning progress, the current room or whether the vacuum is charging. If one of them is a charging sensor that is on, the battery of the Large layout shows a charging icon. They do not show in the Compact layout.
 - **Fan speed** shows the vacuum's fan speed. Tap it to pick another. It is not available in the Compact layout.
 - **Battery sensor** picks the sensor that reports the vacuum's charge. In Home Assistant a vacuum's battery is a sensor of its own, so the card needs to know which one. The charge shows after the state, or at the top of the Large layout. If the vacuum still reports its own battery level, the card shows it with no sensor picked.
 - **Animate icon** moves the icon while the vacuum cleans or returns to its dock. It is off unless you turn it on.
 - **Secondary info** picks what shows under the name: the state, when it last changed or nothing.
 
-The icon is tinted while the vacuum cleans or returns to its dock and red when the vacuum reports an error. A tap on the card opens the vacuum's more info. In a dashboard's code the keys are `layout`, `commands`, `show_fan_speed`, `battery_entity`, `icon_animation` and `secondary_info`.
+The icon is tinted while the vacuum cleans or returns to its dock and red when the vacuum reports an error. A tap on the card opens the vacuum's more info. In a dashboard's code the keys are `layout`, `commands`, `entities`, `show_fan_speed`, `battery_entity`, `icon_animation` and `secondary_info`.
 
 A vacuum also works on the Tile, Button, Pill, Entities, Glance and Badges cards. Each one shows the vacuum icon and the vacuum's state, lit while it cleans or returns to its dock.
 
@@ -541,6 +545,7 @@ Each card's **Tap** and **Hold** pick what it does:
 | Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
 | Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
+| Full screen | Opens a Picture card's picture over the whole screen. Only a Picture card has it. |
 | Perform action | Runs a Home Assistant action, with its target and data. |
 | Navigate | Goes to another view of the dashboard. |
 | Kiosk Satellite action | Runs one of the kiosk's own actions, such as opening the calendar or starting the screensaver. |
@@ -565,7 +570,7 @@ A light's more info works as Home Assistant's does:
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
-A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others.
+A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others. For a vacuum that can clean by area, **Clean rooms** opens its rooms to pick which ones to clean.
 
 A person or a device tracker with a position shows on a map in its more info, as in Home Assistant's dialog, with its state under the map. Drag the map to pan, pinch or double tap to zoom and tap the full screen button to open it over the whole screen. The map moves with the person while the dialog is open. A person or a tracker with no position, such as one that is home by a router alone, shows only its state. The map comes from Home Assistant, as the [Map card](#maps)'s does.
 
@@ -609,7 +614,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - Each dashboard has its own setting. A dashboard opened over another one follows its own and stays open.
 - The time starts again with every touch and every change of view. It waits during a voice turn, while a camera view is open, in **Hold mode** and while the dashboard is edited.
 - More info and popups left open close when the dashboard goes back.
-- When the screensaver starts first, the dashboard goes back right then, so the view is there when the screen wakes. With Now Playing's **After dismissing** set to **Last view**, a screensaver that starts on Now Playing leaves the dashboard where it is.
+- The countdown keeps running while the screensaver is up and returns the dashboard to its chosen view behind the screensaver once the time runs out, so that view is shown on wake. Dismissing the screensaver before then leaves the dashboard where it was. With Now Playing's **After dismissing** set to **Last view**, a session that ends on Now Playing keeps the view that was up when the screensaver started.
 - The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
 - A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
 

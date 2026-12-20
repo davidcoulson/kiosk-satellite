@@ -347,6 +347,7 @@ class UiStrings {
   String get calendarScopeFollowing => _msg('calendarScopeFollowing');
   String get calendarScopeAll => _msg('calendarScopeAll');
   String get calendarEditingSection => _msg('calendarEditingSection');
+  String get calendarTodoAllLists => _msg('calendarTodoAllLists');
   String calendarUpNextFor(String name) => _fmt('calendarUpNextFor', <String, String>{'name': name});
   String calendarMoreToday(String count) => _fmt('calendarMoreToday', <String, String>{'count': count});
   String get calendarFreeNow => _msg('calendarFreeNow');
@@ -1786,6 +1787,10 @@ class UiStrings {
   String get settingCalendarWeekStartAppLanguageDescription => _msg('settingCalendarWeekStartAppLanguageDescription');
   String get settingCalendarWeatherEntityTitle => _msg('settingCalendarWeatherEntityTitle');
   String get settingCalendarWeatherEntityDescription => _msg('settingCalendarWeatherEntityDescription');
+  String get settingCalendarShowTodoTitle => _msg('settingCalendarShowTodoTitle');
+  String get settingCalendarShowTodoDescription => _msg('settingCalendarShowTodoDescription');
+  String get settingCalendarTodoListsTitle => _msg('settingCalendarTodoListsTitle');
+  String get settingCalendarTodoListsDescription => _msg('settingCalendarTodoListsDescription');
   String get settingCalendarAllowEditTitle => _msg('settingCalendarAllowEditTitle');
   String get settingCalendarAllowEditDescription => _msg('settingCalendarAllowEditDescription');
   String get settingCalendarAllowDeleteTitle => _msg('settingCalendarAllowDeleteTitle');
@@ -1851,6 +1856,7 @@ class UiStrings {
   String get cameraCameraBlocked => _msg('cameraCameraBlocked');
   String get cameraCameraNeeded => _msg('cameraCameraNeeded');
   String get cameraAppSettings => _msg('cameraAppSettings');
+  String get cameraAnalysisPaused => _msg('cameraAnalysisPaused');
   String get settingPersonSensorTitle => _msg('settingPersonSensorTitle');
   String get settingPersonSensorDescription => _msg('settingPersonSensorDescription');
   String get cameraPersonPage => _msg('cameraPersonPage');
@@ -3355,6 +3361,7 @@ class UiStrings {
   String get settingSendspinPlayerDescription => _msg('settingSendspinPlayerDescription');
   String get settingSendspinShowBluetoothTitle => _msg('settingSendspinShowBluetoothTitle');
   String get settingSendspinShowBluetoothDescription => _msg('settingSendspinShowBluetoothDescription');
+  String get settingSendspinMaGroupVolumeDescription => _msg('settingSendspinMaGroupVolumeDescription');
   String get settingSendspinDuckPercentTitle => _msg('settingSendspinDuckPercentTitle');
   String get settingSendspinDuckPercentDescription => _msg('settingSendspinDuckPercentDescription');
   String get settingSendspinEsphomeEntitiesTitle => _msg('settingSendspinEsphomeEntitiesTitle');
@@ -3696,6 +3703,10 @@ class UiStrings {
   String get nativeDashboardsVacuumCleanSpot => _msg('nativeDashboardsVacuumCleanSpot');
   String get nativeDashboardsVacuumLocate => _msg('nativeDashboardsVacuumLocate');
   String get nativeDashboardsVacuumReturn => _msg('nativeDashboardsVacuumReturn');
+  String get nativeDashboardsVacuumCleanRooms => _msg('nativeDashboardsVacuumCleanRooms');
+  String get nativeDashboardsVacuumStartCleaning => _msg('nativeDashboardsVacuumStartCleaning');
+  String get nativeDashboardsVacuumRoomsOrder => _msg('nativeDashboardsVacuumRoomsOrder');
+  String get nativeDashboardsVacuumNoRooms => _msg('nativeDashboardsVacuumNoRooms');
   String get nativeDashboardsControls => _msg('nativeDashboardsControls');
   String get nativeDashboardsCoverButtons => _msg('nativeDashboardsCoverButtons');
   String get nativeDashboardsCoverPosition => _msg('nativeDashboardsCoverPosition');
@@ -3712,6 +3723,13 @@ class UiStrings {
   String get nativeDashboardsLineColor => _msg('nativeDashboardsLineColor');
   String get nativeDashboardsColorThresholds => _msg('nativeDashboardsColorThresholds');
   String get nativeDashboardsAddColor => _msg('nativeDashboardsAddColor');
+  String get nativeDashboardsColorRules => _msg('nativeDashboardsColorRules');
+  String get nativeDashboardsColorRulesHint => _msg('nativeDashboardsColorRulesHint');
+  String get nativeDashboardsColorIconRules => _msg('nativeDashboardsColorIconRules');
+  String get nativeDashboardsColorIconRulesHint => _msg('nativeDashboardsColorIconRulesHint');
+  String get nativeDashboardsAddColorOrIcon => _msg('nativeDashboardsAddColorOrIcon');
+  String get nativeDashboardsCardEntity => _msg('nativeDashboardsCardEntity');
+  String get nativeDashboardsEachEntity => _msg('nativeDashboardsEachEntity');
   String get nativeDashboardsPointsPerHour => _msg('nativeDashboardsPointsPerHour');
   String get nativeDashboardsPointValue => _msg('nativeDashboardsPointValue');
   String get nativeDashboardsPointHighest => _msg('nativeDashboardsPointHighest');
@@ -4212,10 +4230,6 @@ class UiStrings {
   String get nativeDashboardsFloorPlanLookBlue => _msg('nativeDashboardsFloorPlanLookBlue');
   String get nativeDashboardsFloorPlanFloors => _msg('nativeDashboardsFloorPlanFloors');
   String get nativeDashboardsThemeWood => _msg('nativeDashboardsThemeWood');
-  String get nativeDashboardsColorRules => _msg('nativeDashboardsColorRules');
-  String get nativeDashboardsColorRulesHint => _msg('nativeDashboardsColorRulesHint');
-  String get nativeDashboardsCardEntity => _msg('nativeDashboardsCardEntity');
-  String get nativeDashboardsEachEntity => _msg('nativeDashboardsEachEntity');
   String get nativeDashboardsDashboardSettings => _msg('nativeDashboardsDashboardSettings');
   String get nativeDashboardsReturnToView => _msg('nativeDashboardsReturnToView');
   String get nativeDashboardsReturnWhenIdle => _msg('nativeDashboardsReturnWhenIdle');
@@ -4313,6 +4327,8 @@ class UiStrings {
   String get settingAdaptiveUseEntityDescription => _msg('settingAdaptiveUseEntityDescription');
   String get settingAdaptiveLightEntityTitle => _msg('settingAdaptiveLightEntityTitle');
   String get settingAdaptiveLightEntityDescription => _msg('settingAdaptiveLightEntityDescription');
+  String get settingAdaptiveResponseDelayTitle => _msg('settingAdaptiveResponseDelayTitle');
+  String get settingAdaptiveResponseDelayDescription => _msg('settingAdaptiveResponseDelayDescription');
   String get settingAdaptiveMinBrightnessTitle => _msg('settingAdaptiveMinBrightnessTitle');
   String get settingAdaptiveMinBrightnessDescription => _msg('settingAdaptiveMinBrightnessDescription');
   String get settingAdaptiveMaxBrightnessTitle => _msg('settingAdaptiveMaxBrightnessTitle');
@@ -5154,6 +5170,12 @@ class UiStrings {
   String screensaverDetectionHoursAgo(String count) => _fmt('screensaverDetectionHoursAgo', <String, String>{'count': count});
   String get screensaverDetectionDetected => _msg('screensaverDetectionDetected');
   String get screensaverDetectionClear => _msg('screensaverDetectionClear');
+  String screensaverDetectionPeopleInView(String count) => _fmt('screensaverDetectionPeopleInView', <String, String>{'count': count});
+  String get screensaverDetectionAiLogging => _msg('screensaverDetectionAiLogging');
+  String get screensaverDetectionAiLoggingOn => _msg('screensaverDetectionAiLoggingOn');
+  String get screensaverDetectionAiLoggingOff => _msg('screensaverDetectionAiLoggingOff');
+  String get screensaverDetectionOpen => _msg('screensaverDetectionOpen');
+  String get screensaverDetectionOpenRemote => _msg('screensaverDetectionOpenRemote');
   String get screensaverDetectionPermissions => _msg('screensaverDetectionPermissions');
   String get screensaverDetectionLogAccess => _msg('screensaverDetectionLogAccess');
   String get screensaverDetectionChecking => _msg('screensaverDetectionChecking');
@@ -6233,6 +6255,7 @@ class UiStrings {
   String get todoLayoutChips => _msg('todoLayoutChips');
   String get todoLayoutCount => _msg('todoLayoutCount');
   String get todoCardList => _msg('todoCardList');
+  String get todoCardMoreLists => _msg('todoCardMoreLists');
   String get todoCardItems => _msg('todoCardItems');
   String get todoCardCompleted => _msg('todoCardCompleted');
   String get todoCardDue => _msg('todoCardDue');
