@@ -880,7 +880,6 @@ void main() {
           'btproxy.key',
           'sendspin.client_id',
           'sendspin.player',
-          'ha.satellite_entity',
           'camera.device',
           'motion.camera',
           'audio.mic_device',
@@ -923,7 +922,6 @@ void main() {
         expect(pushed.keys, contains('kiosk.enabled'));
         expect(pushed.keys, contains('ha.url'));
         expect(pushed.keys, isNot(contains('ha.token')));
-        expect(pushed.keys, isNot(contains('ha.satellite_entity')));
         expect(pushed.keys, isNot(contains('browser.start_url')));
         expect(pushed.keys, isNot(contains('screensaver.mode')));
         expect(pushed.keys, isNot(contains('device.name')));
@@ -971,7 +969,7 @@ void main() {
             'categories': [],
             'credentials': ['ha.token', 'bogus'],
           })!.describe(),
-          'Categories: 0 of 24. Credentials: 1 of 10. Excluded: 54.',
+          'Categories: 0 of 25. Credentials: 1 of 12. Excluded: 54.',
         );
         expect(
           withCreds['browser.start_url'],
@@ -2484,7 +2482,7 @@ void main() {
     expect(FleetSyncManager.syncs(defs.groundControlEnabled, gcOnly), isTrue);
     expect(FleetSyncManager.syncs(defs.groundControlAddress, gcOnly), isTrue);
     expect(FleetSyncManager.syncs(defs.voiceMatchEnabled, gcOnly), isTrue);
-    expect(FleetSyncManager.syncs(defs.voiceMatchPeople, gcOnly), isTrue);
+    expect(FleetSyncManager.syncs(defs.voiceMatchPolicy, gcOnly), isTrue);
     expect(FleetSyncManager.syncs(defs.visionMatchEnabled, gcOnly), isTrue);
     const voiceOnly = SyncProfile(categories: {'Voice Satellite'});
     expect(FleetSyncManager.syncs(defs.voiceMatchEnabled, voiceOnly), isFalse);

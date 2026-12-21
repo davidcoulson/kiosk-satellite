@@ -87,6 +87,19 @@ class GroundControlManager extends Manager {
   /// What Home Assistant says of the person entities Ground Control's
   /// people are linked to (their Person under What's theirs), by entity id,
   /// looked up once per people list. Null for an entity it doesn't have.
+  /// Overrides Ground Control's saved [thing] for [speaker] when configured
+  /// directly on a user in Users & Roles.
+  String? Function(String thing, Speaking speaker)? mineOverride;
+
+  /// Resolves a Ground Control person's Home Assistant `person.*` entity when
+  /// linked in Users & Roles.
+  String? Function(String personId)? personEntityOf;
+
+  /// Resolves the Voice Match policy and allowed Ground Control person IDs for
+  /// this kiosk from `voice_match.policy` and Users & Roles.
+  ({String policy, List<String> people}) Function(String policySetting)?
+  resolveVoiceMatchGate;
+
   /// What "my [thing]" is for a speaker Ground Control keeps none for, set
   /// by the composition root: the to-do list Settings > To-do links to
   /// their person or names after them.
@@ -94,6 +107,14 @@ class GroundControlManager extends Manager {
 
   /// Whether someone in the home has a [thing] of their own that way.
   bool Function(String thing)? mineOthers;
+
+  /// Whether a configured user in Users & Roles has [thing] set, independent
+  /// of Ground Control enrollment.
+  bool Function(String thing)? mineMultiUserOthers;
+
+  /// Enriched active speaker for voice turns (combining Voice Match with
+  /// Users & Roles and active-profile fallback when Voice Match is off).
+  Speaking? Function()? effectiveSpeaking;
 
   final _haPersons = <String, Future<HaPerson?>>{};
 
@@ -109,7 +130,8 @@ class GroundControlManager extends Manager {
   /// linked to, as an address to load with the Home Assistant token. Null
   /// when they have none.
   Future<String?> pictureOf(String personId) async {
-    final entity = thingsOf(personId, people)['person'];
+    final entity =
+        personEntityOf?.call(personId) ?? thingsOf(personId, people)['person'];
     if (entity == null || entity.isEmpty) return null;
     return (await _haPerson(entity))?.picture;
   }
@@ -298,7 +320,8 @@ class GroundControlManager extends Manager {
     defs.voiceCompanionMode.key,
     defs.voiceMatchEnabled.key,
     defs.voiceMatchPolicy.key,
-    defs.voiceMatchPeople.key,
+    defs.usersDirectory.key,
+    defs.usersAllowedProfiles.key,
     defs.voiceMatchEndOnOtherVoice.key,
     defs.voiceMatchIsolation.key,
     defs.voiceMatchWakeWordAligner.key,
@@ -328,15 +351,20 @@ class GroundControlManager extends Manager {
   /// Kiosks page of the Ground Control app.
   Map<String, Object?> get features {
     final s = _settings;
-    final people = [
-      for (final p in defs.decodeVoiceMatchPeople(s.get(defs.voiceMatchPeople)))
-        p.id,
-    ];
-    final chosen = s.get(defs.voiceMatchPolicy) == 'people';
+    final rawPolicy = s.get(defs.voiceMatchPolicy);
+    final gate = resolveVoiceMatchGate != null
+        ? resolveVoiceMatchGate!(rawPolicy)
+        : (
+            policy: (rawPolicy == 'allowed' || rawPolicy == 'people')
+                ? 'enrolled'
+                : 'anyone',
+            people: const <String>[],
+          );
     return {
       'voice_match': s.voiceSatelliteOn && s.get(defs.voiceMatchEnabled),
-      'policy': !chosen ? 'anyone' : (people.isEmpty ? 'enrolled' : 'people'),
-      if (chosen && people.isNotEmpty) 'people': people,
+      'policy': gate.policy,
+      if (gate.policy == 'people' && gate.people.isNotEmpty)
+        'people': gate.people,
       'trimming': s.get(defs.voiceMatchEndOnOtherVoice),
       'isolation': s.get(defs.voiceMatchIsolation),
       // Ground Control 2026.12.4 to 2026.12.7 had a Wake Word Verifier.
@@ -499,10 +527,12 @@ class GroundControlManager extends Manager {
               thing,
               p.containsKey('speaking')
                   ? Speaking.from(p['speaking'])
-                  : speaking,
+                  : (effectiveSpeaking?.call() ?? speaking),
               people,
+              override: (speaker) => mineOverride?.call(thing, speaker),
               fallback: (speaker) => mineFallback?.call(thing, speaker),
               othersHave: mineOthers?.call(thing) ?? false,
+              multiUserOthers: mineMultiUserOthers?.call(thing) ?? false,
             ),
           );
         },
@@ -531,7 +561,7 @@ class GroundControlManager extends Manager {
   /// Home Assistant person when Ground Control has one, the score and how
   /// it was placed. A voice nobody enrolled comes with an empty name.
   void _speakerEvent(VoiceSpeakerChanged e) {
-    final person = thingsOf(e.id, people)['person'];
+    final person = personEntityOf?.call(e.id ?? '') ?? thingsOf(e.id, people)['person'];
     bus.publish(
       HaEventRequested('kiosk_satellite_speaker', {
         'event_type': e.name.isEmpty ? 'unknown' : 'recognized',
@@ -655,6 +685,7 @@ class GroundControlManager extends Manager {
 
   /// Voice Match runs on this kiosk's voice turns: it is on and Ground
   /// Control is connected.
+  bool get voiceMatchOn => _voiceMatchOn;
   bool get _voiceMatchOn =>
       _enabled &&
       _settings.voiceSatelliteOn &&

@@ -51,7 +51,6 @@ void main() {
       c.deviceCamera,
       c.motion,
       c.wakeWord,
-      c.pipeline,
       c.audio,
       c.sendspin,
       c.dlna,

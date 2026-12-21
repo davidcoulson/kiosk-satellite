@@ -1,6 +1,8 @@
 import 'alarms_overlay.dart' show AlarmMusicSettingTile, AlarmsManageCard;
 import 'calendar_settings.dart';
+import 'profile_switcher.dart' show localizedRoleName, localizedUserName;
 import 'todo_settings.dart';
+import 'users_settings.dart';
 import '../l10n/fleet_messages.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -25,7 +27,7 @@ import '../managers/btproxy/ble_identity.dart' show rssiTier, sortNearbyJson;
 import '../managers/camera/models.dart'
     show decodeCameraViewIds, encodeCameraViewIds;
 import '../managers/launcher/app_launcher_manager.dart'
-    show LauncherApp, decodeKioskAllowedApps, decodeLauncherApps;
+    show LauncherApp, decodeLauncherApps;
 import '../managers/screensaver/immich_manager.dart'
     show ImmichNamed, decodeImmichNamed;
 import '../managers/notifications/notification_sounds.dart';
@@ -77,7 +79,6 @@ import 'import_options_dialog.dart';
 import 'intercom_settings.dart';
 import 'shared_timers_settings.dart';
 import 'timers_overlay.dart';
-import '../managers/home_assistant/custom_pages.dart' show viewPathUrl;
 import 'custom_pages_settings.dart';
 import 'url_filter_settings.dart';
 import 'custom_wake_models.dart';
@@ -270,8 +271,12 @@ const _categories = <(String, String, Object, String)>[
     Icons.space_dashboard_outlined,
     'Dashboards and user interface',
   ),
-  // How the kiosk is moved around: the drawer menu or Compass.
-  ('Navigation', 'Navigation', Icons.explore_outlined, 'Classic or Compass'),
+  (
+    'Navigation',
+    'Navigation',
+    Icons.explore_outlined,
+    'Compass layout and Quick Controls',
+  ),
   // Kiosk Satellite Ground Control and its features. It
   // wears the Kiosk Satellite mark, as the Ground Control app does.
   (
@@ -279,6 +284,12 @@ const _categories = <(String, String, Object, String)>[
     'Ground Control',
     'assets/svg/kiosk-satellite.svg',
     'Voice Match and Vision Match',
+  ),
+  (
+    'Users & Roles',
+    'Users & Roles',
+    Icons.people_outline,
+    'Local users, roles and account links',
   ),
   (
     'Home Assistant',
@@ -748,12 +759,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   List<SettingsSearchEntry> get _searchIndex => [
-    for (final entry in _staticSearchIndex)
-      if (matchesVoiceRuntime(
-        entry,
-        native: widget.container.voice.nativeRuntime,
-      ))
-        entry,
+    ..._staticSearchIndex,
     ...pluginSettingsSearchEntries(
       widget.container.plugins.installed.value,
       textFor: (text) => pluginText(context, text),
@@ -1202,6 +1208,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         ),
                                   icon: category == 'Plugins'
                                       ? Icons.extension_rounded
+                                      : category == 'Users & Roles'
+                                      ? usersSubpageIcon(_subpage!)
                                       : subpageIcon(_subpage!),
                                   onBack: () => setState(() => _subpage = null),
                                   child: _CategoryContent(
@@ -1766,6 +1774,19 @@ String pluginSubpageTitle(
   String category,
   String subpage,
 ) {
+  if (category == 'Users & Roles') {
+    if (subpage == userAddSubpage) return l10n(context).usersAddUser;
+    if (subpage == roleAddSubpage) return l10n(context).usersAddRole;
+    if (isRoleSubpage(subpage)) {
+      final rid = roleIdFromSubpage(subpage);
+      final role = rid == null
+          ? null
+          : container.users.roles.value.where((r) => r.id == rid).firstOrNull;
+      return role == null ? subpage : localizedRoleName(context, role);
+    }
+    final user = container.users.userById(subpage);
+    return user == null ? subpage : localizedUserName(context, user);
+  }
   if (category != 'Plugins') return subpage;
   if (subpage == pluginDirectoryPage) {
     return pluginText(context, 'Browse plugins');
@@ -1804,6 +1825,8 @@ class SubpageSettingsScreen extends StatelessWidget {
           children: [
             category == 'Plugins'
                 ? const Icon(Icons.extension_rounded)
+                : category == 'Users & Roles'
+                ? Icon(usersSubpageIcon(subpage))
                 : SubpageGlyph(subpage, size: 24),
             const SizedBox(width: 12),
             Flexible(
@@ -1932,8 +1955,6 @@ class _CategoryContentState extends State<_CategoryContent> {
     if (mounted && on != _btAdapterOn) setState(() => _btAdapterOn = on);
   }
 
-  Future<bool>? _vsDetected;
-
   StreamSubscription<FleetSyncChanged>? _fleetEcho;
 
   void _pluginScreensaversChanged() {
@@ -1953,9 +1974,6 @@ class _CategoryContentState extends State<_CategoryContent> {
     _fleetEcho = widget.container.bus.on<FleetSyncChanged>().listen((_) {
       if (mounted) setState(() {});
     });
-    if (widget.category == 'Voice Satellite') {
-      _vsDetected = widget.container.homeAssistant.detectVoiceSatellite();
-    }
     // These panes render differently on a camera-less device (disabled
     // switch, hidden rows); rebuild once the async probe has its answer.
     if (widget.category == 'Camera' || widget.category == 'Screensaver') {
@@ -2712,7 +2730,9 @@ class _CategoryContentState extends State<_CategoryContent> {
             replace: _rowReplacements(container),
             after: _rowExtras(container),
           ),
-        ] else if (widget.category == 'To-do') ...[
+        ] else if (widget.category == 'Users & Roles')
+          UsersSettingsPanel(container: container)
+        else if (widget.category == 'To-do') ...[
           // Open To-do, then the lists themselves (hand-built), then
           // Display, Editing and Kiosk from the definitions, then Voice
           // To-do. Mirrored on the remote's To-do page.
@@ -3456,26 +3476,6 @@ class _CategoryContentState extends State<_CategoryContent> {
         id: voiceTimersShareWith.key,
         child: SharedTimersShareWithRow(container: container),
       ),
-    // The people a kiosk on Chosen people answers: names and a checkbox
-    // list of everyone enrolled in Ground Control. Mirrored on the remote.
-    if (widget.category == 'Ground Control')
-      voiceMatchPeople.key: SearchLandingTarget(
-        id: voiceMatchPeople.key,
-        child: VoiceMatchPeopleRow(container: container),
-      ),
-    // The Ground Control Vision Match groups' People on Chosen people:
-    // the same picker.
-    for (final people in const [
-      (category: 'Screensaver', def: screensaverFacePeople),
-      (category: 'Kiosk', def: kioskFacePeople),
-      (category: 'Lockdown', def: lockdownFacePeople),
-      (category: 'Screensaver', def: screensaverGlanceFacePeople),
-    ])
-      if (widget.category == people.category)
-        people.def.key: SearchLandingTarget(
-          id: people.def.key,
-          child: VoiceMatchPeopleRow(container: container, def: people.def),
-        ),
     if (widget.category == 'Voice Satellite')
       voiceTtsOutput.key: SearchLandingTarget(
         id: voiceTtsOutput.key,
@@ -3747,21 +3747,17 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// Extra widgets rendered directly under a setting: notices, validate
   /// rows, live telemetry. Keyed and forwarded the same way.
   Map<String, Widget> _rowExtras(AppContainer container) => {
-    // Under the style cards while Classic is picked: the dashboard the kiosk
-    // starts on. It needs a working Home Assistant connection to list the
-    // dashboards. Compass picks a view on each tile of its layout.
-    // A custom start page (URL-1) leaves the picker nothing to choose.
-    if (widget.category == 'Navigation' &&
-        container.settings.get(navStyle) != 'compass' &&
-        container.settings.get(startPage) != 'custom')
-      navStyle.key: ValueListenableBuilder<bool>(
-        valueListenable: container.homeAssistant.connectionOk,
-        builder: (context, connected, _) => connected
-            ? SearchLandingTarget(
-                id: 'x:dashboard_picker',
-                child: _StartDashboardRow(container: container),
-              )
-            : const SizedBox.shrink(),
+    if (widget.category == 'Kiosk' && container.settings.get(kioskEnabled))
+      kioskAllowDrawer.key: ListTile(
+        title: Text(l10n(context).usersKioskGuestPermsTitle),
+        subtitle: Text(l10n(context).usersKioskGuestPermsDesc),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openSettingsSubpage(
+          context,
+          container,
+          'Users & Roles',
+          roleSubpageKey('guest'),
+        ),
       ),
     // Ground Control: whether the service was found, who is enrolled and
     // Open for its app, under the switch and the address it uses (the
@@ -4076,6 +4072,24 @@ class _CategoryContentState extends State<_CategoryContent> {
     // after it.
     if (widget.category == 'Fleet') {
       return [FleetProfilePage(container: container, name: subpage)];
+    }
+    if (widget.category == 'Users & Roles') {
+      if (isRoleSubpage(subpage)) {
+        return [
+          RoleEditSubpage(
+            key: ValueKey('role-subpage-$subpage'),
+            container: container,
+            roleId: roleIdFromSubpage(subpage),
+          ),
+        ];
+      }
+      return [
+        UserEditSubpage(
+          key: ValueKey('user-subpage-$subpage'),
+          container: container,
+          userId: subpage == userAddSubpage ? null : subpage,
+        ),
+      ];
     }
     void changed() => setState(() {});
     // The category's own replacements and extras come along: a validate row
@@ -4629,7 +4643,7 @@ class _CategoryContentState extends State<_CategoryContent> {
       ];
     }
 
-    if (widget.category == 'Voice Satellite' && container.voice.nativeRuntime) {
+    if (widget.category == 'Voice Satellite') {
       final pageDefs = [
         for (final def in _defsFor(widget.category))
           if (def.subpage == subpage) def,
@@ -4733,25 +4747,6 @@ class _CategoryContentState extends State<_CategoryContent> {
         default:
           return sectioned(pageDefs);
       }
-    }
-
-    if (widget.category == 'Voice Satellite' && subpage == 'Chimes') {
-      return [...sectioned(_chimeRows)];
-    }
-
-    // Voice Satellite's two pages are almost entirely live rows from the
-    // integration, so they render through the same section that draws them
-    // on the page above rather than from the definitions.
-    if (widget.category == 'Voice Satellite') {
-      return [
-        VsControlsSection(
-          container: container,
-          subpage: subpage,
-          detectionCard: subpage == 'Wake Word'
-              ? _vsDetectionCard(container)
-              : null,
-        ),
-      ];
     }
 
     switch (subpage) {
@@ -4864,19 +4859,8 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// Where the return-home timeout lands, so nobody has to guess which
   /// view "the dashboard" means. Wording shared with the remote admin
   /// (which carries its own copy in the HTML).
-  String _returnHomeTargetHint(AppContainer container) {
-    // Compass holds several dashboard views, each home to its own place.
-    if (container.settings.get(navStyle) == 'compass') {
-      return l10n(context).haReturnCompass;
-    }
-    final path = container.homeAssistant.homeViewPath();
-    return path == null
-        ? haText(
-            context,
-            'The configured dashboard has no view path to return to.',
-          )
-        : l10n(context).haReturnPath(path);
-  }
+  String _returnHomeTargetHint(AppContainer container) =>
+      l10n(context).haReturnCompass;
 
   /// For the native Voice Satellite page (an extension of this state).
   void _rebuild() {
@@ -4904,217 +4888,13 @@ class _CategoryContentState extends State<_CategoryContent> {
         ),
       ];
     }
-    if (container.voice.nativeRuntime) return _nativeVsContent(container);
-    return [
-      FutureBuilder<bool>(
-        future: _vsDetected,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return SettingsCard(
-              children: [
-                ListTile(
-                  title: Text(
-                    voiceText(context, 'Checking for Voice Satellite…'),
-                  ),
-                  trailing: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2.4),
-                  ),
-                ),
-              ],
-            );
-          }
-          if (snapshot.data != true) {
-            return SettingsCard(
-              children: [
-                ListTile(
-                  title: Text(
-                    voiceText(
-                      context,
-                      'Voice Satellite is not installed in Home Assistant',
-                    ),
-                  ),
-                  subtitle: Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: Text(
-                      voiceText(
-                        context,
-                        'Voice Satellite turns this kiosk into a full '
-                        'hands-free voice assistant for Home Assistant: '
-                        'wake word detection, conversations, timers and '
-                        'announcements, right on the dashboard.\n\n'
-                        'It is available in the default HACS repository. '
-                        'Install it on your Home Assistant instance, then '
-                        'come back here.',
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(24),
-                      onTap: () {
-                        final url =
-                            '${container.homeAssistant.baseUrl}'
-                            '/hacs/repository/1159616380';
-                        // Back to the kiosk, which then shows the HACS
-                        // page — installing happens in Home Assistant.
-                        Navigator.of(
-                          context,
-                        ).popUntil((route) => route.isFirst);
-                        container.commands.execute('loadUrl', {'url': url});
-                      },
-                      child: Semantics(
-                        label: voiceText(context, 'Open HACS repository'),
-                        child: SvgPicture.asset(
-                          'assets/branding/hacs.svg',
-                          height: 44,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: () {
-                        Navigator.of(
-                          context,
-                        ).popUntil((route) => route.isFirst);
-                        container.browser.showLinkOverlay(
-                          'https://github.com/jxlarrea/voice-satellite-card-integration',
-                        );
-                      },
-                      child: Text.rich(
-                        TextSpan(
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                          children: [
-                            TextSpan(
-                              text: voiceText(context, 'Learn more about '),
-                            ),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: SvgPicture.string(
-                                  _githubMark,
-                                  height: 15,
-                                  colorFilter: ColorFilter.mode(
-                                    Theme.of(context).colorScheme.primary,
-                                    BlendMode.srcIn,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            TextSpan(
-                              text: voiceText(
-                                context,
-                                'Voice Satellite on Github',
-                              ),
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.primary,
-                                decoration: TextDecoration.underline,
-                                decorationColor: Theme.of(
-                                  context,
-                                ).colorScheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Still on the integration's engine: the way to native.
-              VoiceMigrationNotice(container: container),
-              VsControlsSection(
-                container: container,
-                // An important switch lives with the important rows: pulled
-                // out of the detection card into General, below Auto start.
-                backgroundTile: container.settings.visible(wakeWordBackground)
-                    ? Column(
-                        children: [
-                          for (final def in [
-                            wakeWordBackground,
-                            wakeWordReturnToBackground,
-                          ])
-                            if (container.settings.visible(def))
-                              SettingTile(
-                                container: container,
-                                def: def,
-                                onChanged: () => setState(() {}),
-                              ),
-                        ],
-                      )
-                    : null,
-              ),
-              // The tester: a live look at what the engine hears and scores,
-              // for diagnosing "the wake word isn't triggering".
-              if (container.settings.get(wakeWordEnabled)) ...[
-                SectionHeading(voiceText(context, 'Wake Word Tester')),
-                SearchLandingTarget(
-                  id: 'x:wake_word_tester',
-                  child: SettingsCard(
-                    children: [
-                      WakeWordTesterTile(container: container),
-                      // Diagnostics answers the same question after the
-                      // fact, so its page opens from the tester's group.
-                      if (container.settings.visible(wakeWordDiagnostics))
-                        _SubpageEntryTile(
-                          container: container,
-                          category: 'Voice Satellite',
-                          subpage: 'Wake word diagnostics',
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-              // Last, and on their own card: these are the OS's to give,
-              // not ours to set, and every one of them is a thing that
-              // stops working rather than a preference. Only while we are
-              // the one listening — with detection off, the browser asks
-              // for the microphone through its own flow.
-              if (container.settings.get(wakeWordEnabled)) ...[
-                SectionHeading(
-                  voiceText(context, 'Required system permissions'),
-                ),
-                SearchLandingTarget(
-                  id: 'x:vs_permissions',
-                  child: SettingsCard(
-                    children: [SystemPermissionsTile(container: container)],
-                  ),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
-    ];
+    return _nativeVsContent(container);
   }
 }
 
 extension on _CategoryContentState {
-  /// Native Voice Satellite's page: the switch and status, the pages, the
-  /// tester and the permissions, and the way back to the integration while
-  /// it is still installed.
+  /// Voice Satellite's page: the switch and status, the pages, the tester
+  /// and the permissions.
   List<Widget> _nativeVsContent(AppContainer container) {
     final settings = container.settings;
     final enabled = settings.get(voiceEnabled);
@@ -5183,15 +4963,6 @@ extension on _CategoryContentState {
           ),
         ),
       ],
-      FutureBuilder<bool>(
-        future: _vsDetected,
-        builder: (context, snapshot) => snapshot.data == true
-            ? SearchLandingTarget(
-                id: 'x:vs_rollback',
-                child: VoiceRollbackCard(container: container),
-              )
-            : const SizedBox.shrink(),
-      ),
     ];
   }
 }
@@ -7264,9 +7035,9 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                           decoration: InputDecoration(
                             helperText: screensaverText(
                               context,
-                              'Show the widget only when its value is one of these, separated by commas. Leave empty to always show it.',
+                              'Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.',
                             ),
-                            helperMaxLines: 3,
+                            helperMaxLines: 4,
                           ),
                           onChanged: (v) => config['show_states'] = v.trim(),
                         ),
@@ -9828,49 +9599,6 @@ class _OptimizationsCardState extends State<_OptimizationsCard> {
 /// only shows for Classic. The kiosk navigates immediately, since picking a
 /// view and not seeing it would read as a failed tap. Mirrored on the
 /// remote (settings.js, renderStartDashboard).
-class _StartDashboardRow extends StatefulWidget {
-  const _StartDashboardRow({required this.container});
-
-  final AppContainer container;
-
-  @override
-  State<_StartDashboardRow> createState() => _StartDashboardRowState();
-}
-
-class _StartDashboardRowState extends State<_StartDashboardRow> {
-  AppContainer get c => widget.container;
-  String get _base => c.homeAssistant.baseUrl;
-
-  Future<void> _apply(String path) async {
-    final url = viewPathUrl(_base, path);
-    await c.settings.set(startUrl, url);
-    // A native dashboard needs no page: the start URL alone switches it.
-    if (!url.startsWith('ks:')) {
-      await c.commands.execute('loadUrl', {'url': url});
-    }
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final current =
-        dashboardPathOfUrl(
-          c.settings.get(startUrl),
-          _base,
-          pages: c.homeAssistant.customPages,
-        ) ??
-        '';
-    return DashboardViewRow(
-      container: c,
-      title: haText(context, 'Default dashboard'),
-      description: haText(context, 'The view the kiosk shows when it starts.'),
-      value: current,
-      onPick: _apply,
-      native: true,
-    );
-  }
-}
-
 /// Dashboard view rotation: the enable toggle, the dwell time, then (once
 /// on) the picked views in order with an Add views row that opens the
 /// dashboard picker. The selection is stored as a JSON array of navigation
@@ -12545,11 +12273,8 @@ class SettingTile extends StatelessWidget {
         onTap: () => openSettingRow(context, c, target),
       );
     }
-    // Settings > Navigation: the style cards and the Compass layout map,
-    // mirrored on the remote (compass.js).
-    if (def.key == navStyle.key) {
-      return CompassStyleRow(container: c, onChanged: onChanged);
-    }
+    // Settings > Navigation: the Compass layout map, mirrored on the remote
+    // (compass.js).
     if (def.key == navCompassLayout.key) {
       return CompassLayoutEditor(container: c, onChanged: onChanged);
     }
@@ -12946,54 +12671,6 @@ class SettingTile extends StatelessWidget {
             onTap: () => _pickLauncherApps(context),
           );
         }
-        // The launcher's apps a locked kiosk offers (issue #1067): a switch
-        // per launcher app, in the launcher's order. Mirrored on the remote
-        // (rows.js).
-        if (def.key == kioskAllowedApps.key) {
-          final apps = c.settings.get(launcherEnabled)
-              ? decodeLauncherApps(c.settings.get(launcherApps))
-              : const <LauncherApp>[];
-          if (apps.isEmpty) {
-            return ListTile(
-              title: settingTitle(context, def),
-              subtitle: Text(
-                kioskText(
-                  context,
-                  'Add apps in Settings > App Launcher first.',
-                ),
-              ),
-              enabled: false,
-            );
-          }
-          final allowed = decodeKioskAllowedApps(value as String);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final app in apps)
-                SwitchListTile(
-                  title: Text(app.label),
-                  subtitle: Text(
-                    app.package,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  value: allowed.contains(app.package),
-                  onChanged: (on) async {
-                    final next = {...allowed};
-                    on ? next.add(app.package) : next.remove(app.package);
-                    await c.settings.setFromJson(
-                      def.key,
-                      jsonEncode([
-                        for (final a in apps)
-                          if (next.contains(a.package)) a.package,
-                      ]),
-                    );
-                    onChanged();
-                  },
-                ),
-            ],
-          );
-        }
         // The Immich albums and the people and tag filters: names ticked
         // off the server's lists, never typed as JSON (issue #345).
         final immichNamed = _immichNamedRows[def.key];
@@ -13209,6 +12886,8 @@ class SettingTile extends StatelessWidget {
     final all = [
       for (final action in drawerPluginActions(c))
         drawerPluginItem('${action['pluginId']}', '${action['command']}'),
+      for (final view in c.pluginViews.all)
+        if (view.quickControls) drawerPluginViewItem(view.id),
       ...drawerItemOrder,
     ];
     final ids = await showItemMultiPicker(
@@ -13523,673 +13202,6 @@ class SettingTile extends StatelessWidget {
       await c.settings.setFromJson(def.key, value);
       onChanged();
     }
-  }
-}
-
-/// The Voice Satellite control surface: the settings that live in Home
-/// Assistant (the satellite binding and its sibling select entities) and
-/// in the page itself (auto start and appearance), editable from the kiosk
-/// and synced back. One snapshot read (the vsControls command) serves all
-/// three cards; entity writes re-read after a beat so dependent option
-/// lists (wake word models per engine, pipeline 2 availability) follow.
-class VsControlsSection extends StatefulWidget {
-  const VsControlsSection({
-    super.key,
-    required this.container,
-    this.subpage,
-    this.detectionCard,
-    this.backgroundTile,
-  });
-
-  final AppContainer container;
-
-  /// Which of this section's groups to render. Null is the Voice Satellite
-  /// page itself: the General card, then a row opening each of the two
-  /// second-level pages. 'Wake Word' and 'Appearance' render those pages.
-  /// One widget for all three so they share the entity snapshot's shape and
-  /// its refresh rules.
-  final String? subpage;
-
-  /// The app's own wake word detection card, shown under the live wake word
-  /// rows on the Wake Word page. Only that page passes one.
-  final Widget? detectionCard;
-
-  /// Background listening settings shown below Auto start in General.
-  /// Null while their dependency hides them.
-  final Widget? backgroundTile;
-
-  @override
-  State<VsControlsSection> createState() => _VsControlsSectionState();
-}
-
-class _VsControlsSectionState extends State<VsControlsSection> {
-  Map<String, dynamic>? _data;
-
-  /// External changes (the HA UI, the Voice Satellite panel, a voice
-  /// command) move these entities without touching this page, so the rows
-  /// follow: instantly on a wake state change, and on a slow poll for the
-  /// selects no wake event announces. Unchanged reads are dropped before
-  /// setState so the poll never disturbs the page.
-  Timer? _refresh;
-  StreamSubscription<WakeWordStateChanged>? _wakeSub;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-    _wakeSub = widget.container.bus.on<WakeWordStateChanged>().listen(
-      (_) => _load(),
-    );
-    _refresh = Timer.periodic(const Duration(seconds: 10), (_) {
-      // vsControls is an expensive round-trip, and a pushed second-level
-      // page leaves the page beneath it mounted with its own copy of this
-      // section. Only the one on screen polls.
-      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
-      _load();
-    });
-  }
-
-  @override
-  void dispose() {
-    _refresh?.cancel();
-    _wakeSub?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    final result = await widget.container.commands.execute(
-      'vsControls',
-      const {},
-    );
-    if (!mounted) return;
-    final next = result.ok && result.data is Map
-        ? (result.data as Map).cast<String, dynamic>()
-        : <String, dynamic>{};
-    if (_data != null && jsonEncode(next) == jsonEncode(_data)) return;
-    setState(() => _data = next);
-  }
-
-  Map<String, dynamic>? _entity(String key) {
-    final entities = _data?['entities'];
-    final entity = entities is Map ? entities[key] : null;
-    return entity is Map ? entity.cast<String, dynamic>() : null;
-  }
-
-  Map<String, dynamic>? get _browserConfig {
-    final browser = _data?['browser'];
-    final config = browser is Map ? browser['config'] : null;
-    return config is Map ? config.cast<String, dynamic>() : null;
-  }
-
-  Future<void> _selectOption(String key, String option) async {
-    final entity = _entity(key);
-    if (entity == null) return;
-    setState(() => entity['state'] = option);
-    await widget.container.commands.execute('haCallService', {
-      'domain': 'select',
-      'service': 'select_option',
-      'entity_id': entity['entity_id'],
-      'data': {'option': option},
-    });
-    // Engine and wake word picks reshape the sibling selects; re-read
-    // once Home Assistant has settled.
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (mounted) await _load();
-  }
-
-  bool _engineBusy = false;
-
-  Future<void> _engine(String action) async {
-    setState(() => _engineBusy = true);
-    await widget.container.commands.execute('vsEngine', {'action': action});
-    // Starting is a next-frame affair in the page; let it settle before
-    // re-reading so the row lands on the real state.
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    if (!mounted) return;
-    await _load();
-    if (mounted) setState(() => _engineBusy = false);
-  }
-
-  Widget? _engineRow(BuildContext context) {
-    final browser = _data?['browser'];
-    final engine = browser is Map ? browser['engine'] : null;
-    if (engine is! Map) return null;
-    final running = engine['running'] == true;
-    // Both halves must agree a start can work: the page's own answer AND a
-    // satellite actually assigned - without one there is nothing to start.
-    final canStart =
-        engine['canStart'] == true && '${_data?['satellite'] ?? ''}'.isNotEmpty;
-    final scheme = Theme.of(context).colorScheme;
-    return SettingsRow(
-      stack: true,
-      title: Text(voiceText(context, 'Engine')),
-      subtitle: Text(
-        voiceText(context, 'Start or Stop the Voice Satellite engine.'),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            running
-                ? voiceText(context, 'Running')
-                : voiceText(context, 'Stopped'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: running ? scheme.primary : scheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(width: 12),
-          FilledButton(
-            style: running
-                ? FilledButton.styleFrom(
-                    backgroundColor: scheme.error,
-                    foregroundColor: scheme.onError,
-                  )
-                : null,
-            onPressed: _engineBusy || (!running && !canStart)
-                ? null
-                : () => _engine(running ? 'stop' : 'start'),
-            child: Text(
-              _engineBusy
-                  ? '…'
-                  : (running
-                        ? voiceText(context, 'Stop')
-                        : voiceText(context, 'Start')),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _switchEntity(String key, bool on) async {
-    final entity = _entity(key);
-    if (entity == null) return;
-    setState(() => entity['state'] = on ? 'on' : 'off');
-    await widget.container.commands.execute('haCallService', {
-      'domain': 'switch',
-      'service': on ? 'turn_on' : 'turn_off',
-      'entity_id': entity['entity_id'],
-    });
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (mounted) await _load();
-  }
-
-  Widget? _entitySwitchRow(String key, String title, String description) {
-    final entity = _entity(key);
-    if (entity == null) return null;
-    if (entity['available'] != true) {
-      return ListTile(
-        title: Text(voiceText(context, title)),
-        subtitle: Text(voiceText(context, description)),
-        trailing: Text(
-          voiceText(context, 'Not available'),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      );
-    }
-    return SwitchListTile(
-      title: Text(voiceText(context, title)),
-      subtitle: Text(voiceText(context, description)),
-      value: '${entity['state']}' == 'on',
-      onChanged: (v) => _switchEntity(key, v),
-    );
-  }
-
-  Future<void> _applyBrowser(Map<String, Object?> partial) async {
-    final config = _browserConfig;
-    if (config == null) return;
-    setState(() => config.addAll(partial));
-    final result = await widget.container.commands.execute(
-      'vsSetBrowserSettings',
-      {'settings': partial},
-    );
-    if (!mounted) return;
-    final updated = result.ok && result.data is Map
-        ? (result.data as Map)['config']
-        : null;
-    if (updated is Map) {
-      setState(
-        () => (_data!['browser'] as Map)['config'] = updated
-            .cast<String, dynamic>(),
-      );
-    }
-  }
-
-  Future<void> _setSatellite(String entity) async {
-    setState(() => _data?['satellite'] = entity);
-    await widget.container.commands.execute('vsSetSatellite', {
-      'entity_id': entity,
-    });
-    // The page reloads to renegotiate; give it a moment before re-reading
-    // so the browser half answers for the new satellite.
-    await Future<void>.delayed(const Duration(seconds: 3));
-    if (mounted) await _load();
-  }
-
-  Widget? _entityRow(String key, String title, String description) {
-    final entity = _entity(key);
-    if (entity == null) return null;
-    final options = [
-      for (final o in (entity['options'] as List? ?? const [])) '$o',
-    ];
-    final state = '${entity['state'] ?? ''}';
-    if (entity['available'] != true || options.isEmpty) {
-      return ListTile(
-        title: Text(voiceText(context, title)),
-        subtitle: Text(voiceText(context, description)),
-        trailing: Text(
-          voiceText(context, 'Not available'),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      );
-    }
-    // Options whose values are bare lowercase words render like Home
-    // Assistant shows them; the raw value is what gets written.
-    String label(String o) => voiceEntityOption(context, key, o);
-    return DropdownRow<String>(
-      title: voiceText(context, title),
-      description: voiceText(context, description),
-      value: options.contains(state) ? state : null,
-      options: [for (final o in options) (o, label(o))],
-      onChanged: (v) {
-        if (v != null && v != state) _selectOption(key, v);
-      },
-    );
-  }
-
-  Widget _satelliteRow(BuildContext context) {
-    final title = voiceText(context, 'Assigned satellite');
-    final description = voiceText(
-      context,
-      'The assist_satellite entity this kiosk identifies as in Home '
-      'Assistant. Changing it reloads the dashboard.',
-    );
-    final list = _data?['satellites'];
-    final satellites = [
-      for (final s in (list is List ? list : const []))
-        if (s is Map) ('${s['entity_id']}', '${s['name']}'),
-    ];
-    final current = '${_data?['satellite'] ?? ''}';
-    if (satellites.isEmpty) {
-      return ListTile(
-        title: Text(title),
-        subtitle: Text(description),
-        trailing: Text(
-          current.isEmpty ? voiceText(context, 'None assigned') : current,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      );
-    }
-    final options = [
-      // Disabled clears the binding: this kiosk stops identifying as a
-      // satellite until one is picked again.
-      ('', voiceText(context, 'Disabled')),
-      ...satellites,
-      if (current.isNotEmpty && !satellites.any((s) => s.$1 == current))
-        (current, current),
-    ];
-    return DropdownRow<String>(
-      title: title,
-      description: description,
-      value: current,
-      options: options,
-      onChanged: (v) {
-        if (v != null && v != current) _setSatellite(v);
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final data = _data;
-    if (data == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SettingsCard(
-            children: [
-              ListTile(
-                title: Text(
-                  voiceText(context, 'Loading Voice Satellite controls…'),
-                ),
-                trailing: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.4),
-                ),
-              ),
-            ],
-          ),
-          // The app's own detection settings are not the integration's to
-          // report, so they are on screen while its controls load.
-          if (widget.detectionCard != null) widget.detectionCard!,
-          if (widget.subpage == null) ..._vsPageEntries(),
-        ],
-      );
-    }
-
-    final browser = _browserConfig;
-    // An outdated Voice Satellite runs without the settings hook; that
-    // asks for an update, not for showing the dashboard.
-    final browserHint = '${_data?['browserState']}' == 'outdated'
-        ? 'Update the Voice Satellite integration in Home Assistant to '
-              'control these settings from the kiosk.'
-        : 'Available while the kiosk is showing your Home Assistant '
-              'dashboard.';
-
-    final general = <Widget>[
-      ?_engineRow(context),
-      _satelliteRow(context),
-      if (browser != null)
-        SwitchListTile(
-          title: Text(voiceText(context, 'Auto start')),
-          subtitle: Text(
-            voiceText(context, 'Auto start Voice Satellite on dashboard load.'),
-          ),
-          value: browser['auto_start'] != false,
-          onChanged: (v) => _applyBrowser({'auto_start': v}),
-        ),
-      ?widget.backgroundTile,
-      ?_entitySwitchRow('mute', 'Mute', 'Stop listening for wake words.'),
-      ?_entityRow(
-        'pipeline',
-        'Assist pipeline 1',
-        'The Assist pipeline voice commands run through.',
-      ),
-      ?_entityRow(
-        'pipeline_2',
-        'Assist pipeline 2',
-        'The pipeline used when the second wake word triggers.',
-      ),
-      ?_entityRow(
-        'vad_sensitivity',
-        'Finished speaking detection',
-        'How long a pause ends a voice command.',
-      ),
-      // Only offered once the settings hook reports the key: an older
-      // Voice Satellite silently drops writes it does not know.
-      if (browser != null &&
-          browser.containsKey('disable_muted_microphone_warning'))
-        SwitchListTile(
-          title: Text(voiceText(context, 'Disable muted microphone warning')),
-          subtitle: Text(
-            voiceText(
-              context,
-              'Hide the muted microphone warning at startup and whenever '
-              'the satellite microphone is muted.',
-            ),
-          ),
-          value: browser['disable_muted_microphone_warning'] == true,
-          onChanged: (v) =>
-              _applyBrowser({'disable_muted_microphone_warning': v}),
-        ),
-      if (browser != null && browser.containsKey('debug'))
-        SwitchListTile(
-          title: Text(voiceText(context, 'Debug logging')),
-          subtitle: Text(
-            voiceText(
-              context,
-              'Show Voice Satellite debug info in the browser console.',
-            ),
-          ),
-          value: browser['debug'] == true,
-          onChanged: (v) => _applyBrowser({'debug': v}),
-        ),
-      if ('${_data?['version'] ?? ''}'.isNotEmpty)
-        ListTile(
-          title: Text(voiceText(context, 'Voice Satellite version')),
-          subtitle: Text(
-            voiceText(
-              context,
-              'The integration version installed in Home Assistant.',
-            ),
-          ),
-          trailing: Text(
-            'v${_data?['version']}',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-    ];
-
-    // With detection handed to the Home Assistant server or off entirely,
-    // the on-device rows (models, sensitivity, gate, stop word) configure
-    // nothing; only the engine select stays.
-    final engineState = '${_entity('wake_word_detection')?['state'] ?? ''}';
-    final onDevice =
-        engineState != 'Home Assistant' && engineState != 'Disabled';
-    final wake = <Widget>[
-      ?_entityRow(
-        'wake_word_detection',
-        'Wake word engine',
-        'Where detection runs and which engine listens.',
-      ),
-      if (onDevice) ...[
-        ?_entityRow(
-          'wake_word_model',
-          'Wake word 1',
-          'The word that starts a voice command.',
-        ),
-        ?_entityRow(
-          'wake_word_model_2',
-          'Wake word 2',
-          'A second wake word, answered by Assist pipeline 2.',
-        ),
-        ?_entityRow(
-          'wake_word_sensitivity',
-          'Wake word sensitivity',
-          'How easily the wake word triggers.',
-        ),
-        ?_entitySwitchRow(
-          'noise_gate',
-          'Wake word noise gate',
-          'Skip local wake word inference while the room is quiet, '
-              'saving CPU.',
-        ),
-        ?_entitySwitchRow(
-          'stop_word',
-          'Stop word interruption',
-          'Say the stop word to interrupt responses.',
-        ),
-      ],
-    ];
-
-    final appearance = <Widget>[
-      if (browser == null)
-        HintRow(voiceText(context, browserHint))
-      else ...[
-        DropdownRow<String>(
-          title: voiceText(context, 'Skin'),
-          description: voiceText(
-            context,
-            'The look of the voice assistant overlay.',
-          ),
-          value: '${browser['skin'] ?? 'default'}',
-          options: [
-            for (final s
-                in ((_data?['browser'] as Map?)?['skins'] as List? ?? const []))
-              if (s is Map) ('${s['value']}', '${s['label']}'),
-          ],
-          onChanged: (v) {
-            if (v != null) _applyBrowser({'skin': v});
-          },
-        ),
-        DropdownRow<String>(
-          title: voiceText(context, 'Theme mode'),
-          description: voiceText(
-            context,
-            'Light or dark rendering of the overlay.',
-          ),
-          value: '${browser['theme_mode'] ?? 'auto'}',
-          options: [
-            ('auto', voiceText(context, 'Auto')),
-            ('light', voiceText(context, 'Light')),
-            ('dark', voiceText(context, 'Dark')),
-          ],
-          onChanged: (v) {
-            if (v != null) _applyBrowser({'theme_mode': v});
-          },
-        ),
-        SwitchListTile(
-          title: Text(voiceText(context, 'Reactive activity bar')),
-          subtitle: Text(
-            voiceText(
-              context,
-              'The activity bar reacts to audio. NOT RECOMMENDED for '
-              'low-power devices like the Echo Show.',
-            ),
-          ),
-          value: browser['reactive_bar'] != false,
-          onChanged: (v) => _applyBrowser({'reactive_bar': v}),
-        ),
-        _VsSliderRow(
-          title: voiceText(context, 'Reactive bar update rate'),
-          description: voiceText(
-            context,
-            'How often the activity bar redraws. Higher is smoother and '
-            'uses more CPU.',
-          ),
-          min: 5,
-          max: 60,
-          step: 1,
-          unit: ' fps',
-          value:
-              (1000 /
-                      ((browser['reactive_bar_update_interval_ms'] as num?) ??
-                          33))
-                  .roundToDouble()
-                  .clamp(5, 60),
-          onChanged: (fps) => _applyBrowser({
-            'reactive_bar_update_interval_ms': (1000 / fps).round(),
-          }),
-        ),
-        _VsSliderRow(
-          title: voiceText(context, 'Text scale'),
-          description: voiceText(context, 'The size of the overlay text.'),
-          min: 50,
-          max: 200,
-          step: 5,
-          unit: '%',
-          value: ((browser['text_scale'] as num?) ?? 100).toDouble().clamp(
-            50,
-            200,
-          ),
-          onChanged: (v) => _applyBrowser({'text_scale': v.round()}),
-        ),
-      ],
-    ];
-
-    // No headings on the second-level pages: the bar already carries the
-    // name, and repeating it says it twice.
-    if (widget.subpage == 'Wake Word') {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SearchLandingTarget(
-            id: 'x:vs_wake',
-            child: SettingsCard(
-              children: wake.isEmpty
-                  ? [
-                      HintRow(
-                        voiceText(
-                          context,
-                          'Assign a satellite to control these settings.',
-                        ),
-                      ),
-                    ]
-                  : wake,
-            ),
-          ),
-          if (widget.detectionCard != null) widget.detectionCard!,
-        ],
-      );
-    }
-    if (widget.subpage == 'Appearance') {
-      return SearchLandingTarget(
-        id: 'x:vs_appearance',
-        child: SettingsCard(children: appearance),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(voiceText(context, 'General')),
-        SearchLandingTarget(
-          id: 'x:assigned_satellite',
-          child: SettingsCard(children: general),
-        ),
-        ..._vsPageEntries(),
-      ],
-    );
-  }
-
-  /// Entries for the Voice Satellite settings groups.
-  List<Widget> _vsPageEntries() => [
-    for (final page in const ['Wake Word', 'Appearance', 'Chimes'])
-      _subpageEntryCard(widget.container, 'Voice Satellite', page),
-  ];
-}
-
-/// A hand-built slider row for the Voice Satellite appearance card, where
-/// the value is the page's rather than a declared setting's. Same layout
-/// as the declarative slider rows.
-class _VsSliderRow extends StatefulWidget {
-  const _VsSliderRow({
-    required this.title,
-    required this.description,
-    required this.min,
-    required this.max,
-    required this.step,
-    required this.unit,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String description;
-  final double min;
-  final double max;
-  final double step;
-  final String unit;
-  final double value;
-  final ValueChanged<double> onChanged;
-
-  @override
-  State<_VsSliderRow> createState() => _VsSliderRowState();
-}
-
-class _VsSliderRowState extends State<_VsSliderRow> {
-  /// Value under the finger mid-drag; null reads the passed value.
-  double? _drag;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = (_drag ?? widget.value).clamp(widget.min, widget.max);
-    return Column(
-      children: [
-        ListTile(
-          title: Text(widget.title),
-          subtitle: Text(widget.description),
-          trailing: Text(
-            '${value.round()}${widget.unit}',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-          child: Slider(
-            value: value,
-            min: widget.min,
-            max: widget.max,
-            divisions: ((widget.max - widget.min) / widget.step).round(),
-            onChanged: (v) => setState(() => _drag = v),
-            onChangeEnd: (v) {
-              _drag = null;
-              widget.onChanged(v);
-            },
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -14625,18 +13637,14 @@ class _LibraryHiddenRow extends StatelessWidget {
   final VoidCallback onChanged;
 
   Future<void> _open(BuildContext context) async {
-    final hidden = decodeLibraryHidden(value);
-    final listed = container.musicLibrary.hideable();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (context) => _LibraryHiddenDialog(
-        title: settingTitle(context, def),
-        listed: listed,
-        hidden: hidden,
-      ),
+    final encoded = await showLibraryHiddenDialog(
+      context,
+      container: container,
+      title: settingTitle(context, def),
+      initialValue: value,
     );
-    if (saved != true) return;
-    await container.settings.setFromJson(def.key, encodeLibraryHidden(hidden));
+    if (encoded == null) return;
+    await container.settings.setFromJson(def.key, encoded);
     onChanged();
   }
 
@@ -14660,20 +13668,48 @@ class _LibraryHiddenRow extends StatelessWidget {
   }
 }
 
+/// Opens the Music Library lists-and-folders visibility dialog. Returns the
+/// encoded `library.hidden` JSON on Save, `'default'` when [resetLabel] is
+/// tapped, or null on Cancel.
+Future<String?> showLibraryHiddenDialog(
+  BuildContext context, {
+  required AppContainer container,
+  required Widget title,
+  required String initialValue,
+  String? resetLabel,
+}) async {
+  final hidden = decodeLibraryHidden(initialValue);
+  final listed = container.musicLibrary.hideable();
+  final outcome = await showDialog<String>(
+    context: context,
+    builder: (context) => _LibraryHiddenDialog(
+      title: title,
+      listed: listed,
+      hidden: hidden,
+      resetLabel: resetLabel,
+    ),
+  );
+  if (outcome == 'reset') return 'default';
+  if (outcome == 'save') return encodeLibraryHidden(hidden);
+  return null;
+}
+
 /// The dialog of [_LibraryHiddenRow]: each source's lists, then the
 /// entries at the root of its Browse. Unticking one adds it to [hidden],
 /// which keeps what it holds for entries not listed now, such as another
-/// Home Assistant speaker's. Pops true on Save.
+/// Home Assistant speaker's.
 class _LibraryHiddenDialog extends StatelessWidget {
   const _LibraryHiddenDialog({
     required this.title,
     required this.listed,
     required this.hidden,
+    this.resetLabel,
   });
 
   final Widget title;
   final Future<List<HideableSource>> listed;
   final Map<String, Set<String>> hidden;
+  final String? resetLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -14756,12 +13792,17 @@ class _LibraryHiddenDialog extends StatelessWidget {
             ),
           ),
           actions: [
+            if (resetLabel != null)
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'reset'),
+                child: Text(resetLabel!),
+              ),
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(context),
               child: Text(deviceText(context, 'Cancel')),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(context, 'save'),
               child: Text(deviceText(context, 'Save')),
             ),
           ],

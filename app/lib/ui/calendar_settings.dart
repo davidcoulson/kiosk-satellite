@@ -163,7 +163,6 @@ class _CalendarEditDialogState extends State<_CalendarEditDialog> {
     text: widget.source.name,
   );
   late String _color = widget.source.color;
-  late String _person = widget.source.person;
 
   @override
   void dispose() {
@@ -313,20 +312,6 @@ class _CalendarEditDialogState extends State<_CalendarEditDialog> {
                   ),
                 ],
               ),
-              PickRow(
-                title: s.calendarEditPerson,
-                description: s.calendarEditPersonHint,
-                dialogTitle: s.calendarPickPerson,
-                spec: entitySpec(
-                  context,
-                  widget.container.commands,
-                  domains: const ['person'],
-                ),
-                value: _person,
-                placeholder: s.calendarEditPersonNone,
-                allowClear: true,
-                onPick: (id) => setState(() => _person = id ?? ''),
-              ),
             ],
           ),
         ),
@@ -350,7 +335,6 @@ class _CalendarEditDialogState extends State<_CalendarEditDialog> {
                   ? widget.source.name
                   : _name.text.trim(),
               color: _color,
-              person: _person,
             ),
           )),
           child: Text(s.commonSave),
@@ -464,7 +448,10 @@ class _CalendarTodoListsRowState extends State<CalendarTodoListsRow> {
     builder: (context, _) {
       final s = l10n(context);
       final scheme = Theme.of(context).colorScheme;
-      final lists = c.todo.shown;
+      final lists = [
+        for (final l in c.todo.lists.value)
+          if (l.shown) l,
+      ];
       final pick = decodeTodoPick(c.settings.get(defs.calendarTodoLists));
       final kept = todoPanelLists(lists, pick);
       final all = kept.length == lists.length;

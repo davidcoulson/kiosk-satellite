@@ -122,6 +122,7 @@ export function settingsPageText(category, english) {
     // Its groups reuse the sidebar's group names.
     : category === 'Calendar' || category === 'calendar' ? calendarPageText(english)
     : category === 'To-do' || category === 'todo' ? todoPageText(english)
+    : ['Users & Roles', 'users'].includes(category) ? (english === 'This Kiosk' ? t('usersSectionThisKiosk', {}, english) : english)
     : category === 'Browser' || category === 'browser' ? browserPageText(english)
     : category === 'Sendspin' || category === 'sendspin' ? mediaText(english) : english;
 }
@@ -458,20 +459,6 @@ export function voiceVadOption(value) {
   const labels = {default: 'Default', relaxed: 'Relaxed', aggressive: 'Aggressive'};
   return Object.hasOwn(labels, value) ? voiceText(labels[value])
     : value ? value[0].toUpperCase() + value.slice(1) : value;
-}
-
-
-export function voiceEntityOption(key, value) {
-  if (key === 'vad_sensitivity') return voiceVadOption(value);
-  if (key === 'wake_word_sensitivity' && ['Slightly sensitive', 'Moderately sensitive', 'Very sensitive'].includes(value)) return voiceText(value);
-  if (key === 'wake_word_detection') {
-    if (value === 'Disabled' || value === 'On Device') return voiceText(value);
-    for (const engine of ['microWakeWord', 'openWakeWord', 'vsWakeWord']) {
-      if (value === `On Device (${engine})`) return t('voiceOnDeviceEngine', {engine});
-    }
-  }
-  if (key === 'wake_word_model_2' && value === 'Disabled') return voiceText(value);
-  return value;
 }
 
 export function overviewText(english) { return t(overviewTextMessageIds[english], {}, english); }

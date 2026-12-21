@@ -55,6 +55,7 @@ import { decorateAnnouncementsPage, renderIntercomPage } from './intercom.js';
 import { renderAlarmsPage } from './alarms.js';
 import { renderCalendarPage } from './calendar.js';
 import { refreshTodoPage, renderTodoPage } from './todo.js';
+import { openGuestRolePermissions, refreshUsersPage, renderUsersPage } from './users.js';
 import { renderTimersPage } from './timers.js';
 import { renderCustomPagesPage } from './custom_pages.js';
 import { renderUrlFilterPage } from './url_filter.js';
@@ -71,8 +72,7 @@ import {
   loadDashboards,
   pickDashboard,
 } from './dashboard_picker.js';
-import { loadVsPermissions, renderVsControls } from './vs.js';
-import { REALTIME_PROVIDER_SETTINGS, VS_SELECT_SETTINGS, renderNativeVs, vsMigrationNotice } from './vs_native.js';
+import { REALTIME_PROVIDER_SETTINGS, VS_SELECT_SETTINGS, loadVsPermissions, renderNativeVs } from './vs_native.js';
 import { mountWakeActivations } from './wake_activations.js';
 import { banner, copyBox, hintRow, messageBox, showToast } from './widgets.js';
 
@@ -245,6 +245,9 @@ const runtimeStateSettings = new Set([
   'calendar.calendars', 'calendar.hidden',
   // The To-do page redraws its Lists card itself.
   'todo.lists', 'todo.hidden', 'todo.sort', 'todo.show_completed', 'todo.last_list',
+  // The Users & Roles page redraws its Users, Roles and This Kiosk rows from usersStatus.
+  'users.directory', 'users.roles', 'users.pins', 'users.ha_tokens', 'users.ma_tokens',
+  'users.default_profile', 'users.allowed_profiles',
 ]);
 // The Announcements and Alarms text to speech rows and Voice Satellite's
 // Play sounds on, each a picker that repaints itself (intercom.js,
@@ -292,6 +295,9 @@ async function flushSettingsUpdates() {
     if (runtimeStateSettings.has(setting.key)) {
       if (setting.key === 'calendar.calendars') renderCalendarPage();
       if (setting.key === 'todo.lists' || setting.key === 'todo.hidden') refreshTodoPage();
+      if (setting.key.startsWith('users.') && document.querySelector('#tab-users.active')) {
+        refreshUsersPage();
+      }
       continue;
     }
     const shapeChanged = JSON.stringify({ ...previous, value: null })
@@ -337,7 +343,11 @@ async function flushSettingsUpdates() {
     // Slideshow card (issue #1522), and Fill the screen reveals Crop around
     // faces there (issue #1552), in place the same way.
     if (!shapeChanged && ['intercom.hangup_key', 'intercom.video', 'intercom.answer_mode',
-      'screensaver.immich_progress_bar', 'screensaver.immich_fill'].includes(setting.key)) {
+      'screensaver.immich_progress_bar', 'screensaver.immich_fill',
+      'users.vision_switch', 'users.vision_switch_pin',
+      'users.voice_switch', 'users.voice_switch_pin',
+      'users.show_in_drawer',
+      'users.idle_revert_minutes'].includes(setting.key)) {
       const byKey = Object.fromEntries(state.settings.map(s => [s.key, s]));
       if ((!rows.length && !depSatisfied(setting, byKey)) || (rows.length
           && rows.every(row => row.updateSetting?.() && syncGatedRows(setting.key, row)))) {
@@ -772,7 +782,7 @@ async function renderSettings({ cached = false } = {}) {
     if (tabId === 'tab-browser') renderUrlFilterPage(panels.get('URL Filter'));
     if (tabId === 'tab-groundcontrol') renderGroundControl(document.getElementById(tabId));
     if (tabId === 'tab-screensaver') renderPluginScreensaverEntry(document.getElementById(tabId), byKey['screensaver.mode']?.value);
-    if (tabId === 'tab-navigation') renderStartDashboard(document.getElementById(tabId), byKey);
+    if (tabId === 'tab-kiosk') renderKioskGuestPermissions(document.getElementById(tabId), byKey);
     if (tabId === 'tab-nativedashboards') {
       renderDashboardList(document.getElementById(tabId));
       renderDashboardBackground(document.getElementById(tabId), byKey);
@@ -1837,6 +1847,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   // The To-do tab: the Lists card over the Display, Editing and Kiosk
   // rows.
   renderTodoPage();
+  renderUsersPage();
   // The Timers tab: the timers themselves over the definition rows and
   // the Voice timers group under them.
   await renderTimersPage();
@@ -2070,68 +2081,11 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
       card.appendChild(readOnlyRow(voiceText('Home Assistant not connected'),
         voiceText('Validate the connection under Home Assistant Setup first.'), ''));
       root.appendChild(card);
-    } else if (byKey['voice.runtime']?.value === 'native') {
-      // Native: the kiosk is the satellite. The page is the settings plus
-      // what renderNativeVs adds, the integration's live rows never show.
+    } else {
       render(root, ['Voice Satellite'].filter((c) => (byCat[c] || []).length));
       mountChimeRows();
       mountWakeActivations(root);
       renderNativeVs(root, byKey).catch((error) => console.warn('Voice Satellite page failed', error));
-    } else if (!(byCat['Voice Satellite'] || []).length || !(await (async () => {
-      try {
-        const vs = await (await api('/api/commands/haDetectVoiceSatellite', { method: 'POST', body: '{}' })).json();
-        return vs.ok && vs.data === true;
-      } catch (_) { return false; }
-    })())) {
-      // Not installed: say what Voice Satellite is and hand over the HACS
-      // button (default repository), mirroring the device page.
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.appendChild(readOnlyRow(voiceText('Voice Satellite is not installed in Home Assistant'),
-        t('voiceInstallHelp'), ''));
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'padding:16px; text-align:center';
-      const a = document.createElement('a');
-      a.href = ((byKey['ha.url']?.value || '').trim().replace(/\/$/, '')) + '/hacs/repository/1159616380';
-      a.target = '_blank';
-      a.rel = 'noreferrer';
-      const img = document.createElement('img');
-      img.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDAiIGFyaWEtbGFiZWw9Ik9wZW4gSEFDUyByZXBvc2l0b3J5IG9uIE15IEhvbWUgQXNzaXN0YW50IiBzdHlsZT0iYm9yZGVyLXJhZGl1czoyNHB4O3dpZHRoOmF1dG8iIHZpZXdCb3g9IjAgMCA2OTcgOTYiPjx0aXRsZT5PcGVuIEhBQ1MgcmVwb3NpdG9yeSBvbiBNeSBIb21lIEFzc2lzdGFudDwvdGl0bGU+PHJlY3Qgd2lkdGg9IjY5NyIgaGVpZ2h0PSI5NiIgZmlsbD0iIzE4YmNmMiIgcng9IjQ4Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTUzLjI3IDYwLjZjNi45NiAwIDExLjkyLTUuMDIgMTEuOTItMTIuMDkgMC03LjEtNC45Ni0xMi4xMy0xMi4wMi0xMi4xMy03LjA0IDAtMTIgNC45OS0xMiAxMi4xMyAwIDcuMDcgNC45OSAxMi4wOSAxMi4xIDEyLjA5bTAtNC4xOWMtNC4zNiAwLTcuNDEtMy4yOC03LjQxLTcuOSAwLTQuNjYgMy4wMi03Ljk0IDcuMzEtNy45NCA0LjMyIDAgNy4zMyAzLjI4IDcuMzMgNy45NCAwIDQuNjItMi45OCA3LjktNy4yMyA3LjltMTYuMzEgMy43OWg0LjU5di03Ljc3aDQuNDljNC43MiAwIDguMDctMy4yOSA4LjA3LTcuODcgMC00LjU5LTMuNDgtNy44OC04LjQ0LTcuODRsLTQuNjYuMDNoLTQuMDVabTguNjEtMTkuMjZjMi4yOC0uMDQgMy44OSAxLjQ3IDMuODkgMy42MiAwIDIuMTQtMS40OCAzLjY1LTMuNTIgMy42NWgtNC4zOXYtNy4yN1pNOTAuNDUgNjAuMmgxNC45OHYtNC4xOUg5NS4wNHYtNS42Nmg4Ljg0di00LjA5aC04Ljg0di01LjMyaDEwLjI1di00LjE5SDkwLjQ1Wm0yMC40IDAgNC41OS4wM1Y0NC4xMkwxMjcuMSA2MC4yaDQuNTZWMzYuNzVoLTQuNTZ2MTUuODFsLTExLjQ2LTE1LjgxaC00Ljc5Wm0zNS4yMSAwIDQuNTkuMDN2LTkuOTFoMTAuODV2OS44OGg0LjU5VjM2Ljc1aC00LjU5djkuMzVoLTEwLjg1di05LjM1bC00LjU5LS4wM1ptMjMuNTIgMGg0Ljg2bDEuOTctNS4xNmg5LjcybDEuOTcgNS4xNmg0Ljg2bC05LjI0LTIzLjQ1aC00LjlabTguMzctOS4yMSAzLjMyLTguNjUgMy4zMiA4LjY1Wm0yNy45OCA5LjYxYzQuODUgMCA4Ljg3LTIuODEgMTAuNTUtNi45M2wtNC4yNi0xLjU0Yy0xLjE3IDIuNTQtMy4zNSA0LjMyLTYuMjMgNC4zMi00LjE1IDAtNy4xLTMuMjktNy4xLTcuOTggMC00LjY1IDIuOTItNy45MyA3LTcuOTMgMi43OCAwIDUuMDkgMS42NCA2LjI3IDQuMTJsNC4yNS0xLjU4Yy0xLjcxLTMuOTktNS42OS02LjczLTEwLjUyLTYuNzMtNi44NyAwLTExLjY5IDUuMDItMTEuNjkgMTIuMTIgMCA3LjExIDQuODYgMTIuMTMgMTEuNzMgMTIuMTNtMjIuNDcgMGM1LjQ2IDAgOC41NS0yLjc1IDguNTUtNi45MyAwLTMuMTItMi4zMi01LjktNi4zNy02LjlMMjI3LjUgNDZjLTEuNzQtLjQ0LTIuODEtMS4yNC0yLjgxLTIuNzIgMC0xLjg0IDEuMzQtMi45NSAzLjU4LTIuOTUgMi4xOCAwIDMuNjUgMS4yNCA0LjE5IDIuNzVsNC40NS0xLjM3Yy0xLjI0LTMuMjktNC4wMi01LjM2LTguNTEtNS4zNi01LjM2IDAtOC40IDIuNjEtOC40IDcuMDMgMCAzLjQ5IDIuMzQgNS43IDUuNzkgNi41N2wzLjA1LjhjMi4wOC41MSAzLjMyIDEuNTQgMy4zMiAzLjAyIDAgMS43MS0xLjY1IDIuODgtNC4wMiAyLjg1LTIuMjUtLjA0LTMuNzYtMS4yOC00LjMzLTIuODJsLTQuNDggMS4zNGMuNjcgMi44OCA0LjMyIDUuNDYgOS4wNyA1LjQ2bTIxLjc4LS40aDQuNTl2LTguMzFoMy41Mmw0Ljc5IDguMzFoNS4xOWwtNS40My05LjExYzIuNzItMS4yMSA0LjQ5LTMuNjkgNC40OS02Ljc3IDAtNC40NS0zLjQ4LTcuNjQtOC40NC03LjZsLTQuNjYuMDNoLTQuMDVabTguNTEtMTkuMjZjMi4yOCAwIDMuODggMS4zNyAzLjg4IDMuMzggMCAxLjk4LTEuNiAzLjM4LTMuNjUgMy4zOGgtNC4xNXYtNi43NlptMTMuNzcgMTkuMjZoMTQuOTd2LTQuMTloLTEwLjM4di01LjY2aDguODR2LTQuMDloLTguODR2LTUuMzJoMTAuMjV2LTQuMTloLTE0Ljg0Wm0yMC40IDBoNC41OXYtNy43N2g0LjQ5YzQuNzIgMCA4LjA3LTMuMjkgOC4wNy03Ljg3IDAtNC41OS0zLjQ4LTcuODgtOC40NC03Ljg0bC00LjY2LjAzaC00LjA1Wm04LjYxLTE5LjI2YzIuMjgtLjA0IDMuODggMS40NyAzLjg4IDMuNjIgMCAyLjE0LTEuNDcgMy42NS0zLjUxIDMuNjVoLTQuMzl2LTcuMjdabTIyLjk4IDE5LjY2YzYuOTcgMCAxMS45Mi01LjAyIDExLjkyLTEyLjA5IDAtNy4xLTQuOTUtMTIuMTMtMTIuMDItMTIuMTMtNy4wNCAwLTEyIDQuOTktMTIgMTIuMTMgMCA3LjA3IDUgMTIuMDkgMTIuMSAxMi4wOW0wLTQuMTljLTQuMzYgMC03LjQxLTMuMjgtNy40MS03LjkgMC00LjY2IDMuMDItNy45NCA3LjMxLTcuOTQgNC4zMiAwIDcuMzMgMy4yOCA3LjMzIDcuOTQgMCA0LjYyLTIuOTggNy45LTcuMjMgNy45bTI0LjE5IDQuMTljNS40NiAwIDguNTQtMi43NSA4LjU0LTYuOTMgMC0zLjEyLTIuMzEtNS45LTYuMzctNi45bC0zLjA4LS43N2MtMS43NC0uNDQtMi44MS0xLjI0LTIuODEtMi43MiAwLTEuODQgMS4zNC0yLjk1IDMuNTgtMi45NSAyLjE4IDAgMy42NSAxLjI0IDQuMTkgMi43NWw0LjQ1LTEuMzdjLTEuMjQtMy4yOS00LjAyLTUuMzYtOC41LTUuMzYtNS4zNiAwLTguNDEgMi42MS04LjQxIDcuMDMgMCAzLjQ5IDIuMzQgNS43IDUuNzkgNi41N2wzLjA1LjhjMi4wOC41MSAzLjMyIDEuNTQgMy4zMiAzLjAyIDAgMS43MS0xLjY0IDIuODgtNC4wMiAyLjg1LTIuMjUtLjA0LTMuNzUtMS4yOC00LjMyLTIuODJsLTQuNDkgMS4zNGMuNjcgMi44OCA0LjMyIDUuNDYgOS4wOCA1LjQ2bTEzLjEzLS40aDQuNTlWMzYuNzVoLTQuNTlabTE1LjMxIDBoNC41OVY0MC45NGg3di00LjE5aC0xOC42M3Y0LjE5aDcuMDRabTI1Ljk5LjRjNi45NyAwIDExLjkzLTUuMDIgMTEuOTMtMTIuMDkgMC03LjEtNC45Ni0xMi4xMy0xMi4wMy0xMi4xMy03LjAzIDAtMTEuOTkgNC45OS0xMS45OSAxMi4xMyAwIDcuMDcgNC45OSAxMi4wOSAxMi4wOSAxMi4wOW0wLTQuMTljLTQuMzUgMC03LjQtMy4yOC03LjQtNy45IDAtNC42NiAzLjAxLTcuOTQgNy4zLTcuOTQgNC4zMiAwIDcuMzQgMy4yOCA3LjM0IDcuOTQgMCA0LjYyLTIuOTggNy45LTcuMjQgNy45bTE2LjMyIDMuNzloNC41OXYtOC4zMWgzLjUxbDQuOCA4LjMxaDUuMTlsLTUuNDMtOS4xMWMyLjcxLTEuMjEgNC40OS0zLjY5IDQuNDktNi43NyAwLTQuNDUtMy40OC03LjY0LTguNDQtNy42bC00LjY2LjAzaC00LjA1Wm04LjUxLTE5LjI2YzIuMjcgMCAzLjg4IDEuMzcgMy44OCAzLjM4IDAgMS45OC0xLjYxIDMuMzgtMy42NSAzLjM4aC00LjE1di02Ljc2Wm0xOS43NiAxOS4yNmg0LjU5di05LjkybDguMzEtMTMuNTNoLTUuMjNsLTUuMzkgOS4wMS01LjM2LTkuMDFoLTUuMjNsOC4zMSAxMy41N1ptMzUuNzEuNGM2Ljk3IDAgMTEuOTMtNS4wMiAxMS45My0xMi4wOSAwLTcuMS00Ljk2LTEyLjEzLTEyLjAzLTEyLjEzLTcuMDMgMC0xMS45OSA0Ljk5LTExLjk5IDEyLjEzIDAgNy4wNyA0Ljk5IDEyLjA5IDEyLjA5IDEyLjA5bTAtNC4xOWMtNC4zNSAwLTcuNC0zLjI4LTcuNC03LjkgMC00LjY2IDMuMDEtNy45NCA3LjMtNy45NCA0LjMyIDAgNy4zNCAzLjI4IDcuMzQgNy45NCAwIDQuNjItMi45OCA3LjktNy4yNCA3LjltMTYuMzIgMy43OSA0LjU5LjAzVjQ0LjEybDExLjY1IDE2LjA4aDQuNTZWMzYuNzVoLTQuNTZ2MTUuODFsLTExLjQ1LTE1LjgxaC00Ljc5WiIvPjxnIHN0eWxlPSJ0cmFuc2Zvcm06dHJhbnNsYXRlKDIwMHB4LDApIj48cmVjdCB3aWR0aD0iMTM3IiBoZWlnaHQ9IjY0IiB4PSIzNDQiIHk9IjE2IiBmaWxsPSIjZjJmNGY5IiByeD0iMzIiLz48cGF0aCBmaWxsPSIjMThiY2YyIiBkPSJNMzk0LjQxOSAzNy4wNDdWNjAuNWgtNC4yOTdWNDYuNzk3TDM4NC43MTYgNjAuNWgtNC4xNTdsLTUuMzQzLTEzLjU5NFY2MC41aC00LjE4OFYzNy4wNDdoNC4xODhsNy40MjIgMTguMzYgNy40ODQtMTguMzZ6bTkuMzY1IDAgNS4zNDQgOS44OSA1LjM0NC05Ljg5aDQuNzY2bC03Ljk2OSAxNC4xNFY2MC41aC00LjM5MXYtOS4zMTJsLTguMDMxLTE0LjE0MXpNNDU3IDYwYzAgMS42NS0xLjM1IDMtMyAzaC0yNGMtMS42NSAwLTMtMS4zNS0zLTN2LTljMC0xLjY1Ljk1LTMuOTUgMi4xMi01LjEybDEwLjc2LTEwLjc2YTMgMyAwIDAgMSA0LjI0IDBsMTAuNzYgMTAuNzZjMS4xNyAxLjE3IDIuMTIgMy40NyAyLjEyIDUuMTJ6Ii8+PHBhdGggZmlsbD0iI2YyZjRmOSIgc3Ryb2tlPSIjZjJmNGY5IiBkPSJNNDQyIDQ1LjVhMiAyIDAgMSAwIDAtNCAyIDIgMCAwIDAgMCA0WiIvPjxwYXRoIGZpbGw9IiNmMmY0ZjkiIHN0cm9rZT0iI2YyZjRmOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBkPSJNNDQ5LjUgNTMuNWEyIDIgMCAxIDAgMC00IDIgMiAwIDAgMCAwIDRaTTQzNC41IDU3LjVhMiAyIDAgMSAwIDAtNCAyIDIgMCAwIDAgMCA0WiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZjRmOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIuMjUiIGQ9Ik00NDIgNDMuNDhWNjNsLTcuNS03LjVNNDQ5LjUgNTEuNDZsLTcuNDEgNy40MSIvPjwvZz48L3N2Zz4=';
-      img.height = 40;
-      img.alt = voiceText('Open HACS repository');
-      a.appendChild(img);
-      wrap.appendChild(a);
-      card.appendChild(wrap);
-      const learn = document.createElement('div');
-      learn.style.cssText = 'padding:16px; font-size:13.5px; color:var(--muted); text-align:center';
-      learn.innerHTML =
-        '<svg viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px;fill:var(--primary)">' +
-        '<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>' +
-        '<a href="https://github.com/jxlarrea/voice-satellite-card-integration" target="_blank" rel="noreferrer" style="color:var(--primary)"></a>';
-      learn.prepend(document.createTextNode(voiceText('Learn more about ')));
-      learn.querySelector('a').textContent = voiceText('Voice Satellite on Github');
-      card.appendChild(learn);
-      root.appendChild(card);
-    } else {
-      // render() clears the container, so it goes first: it leaves the
-      // General card's place empty, an entry row for each second-level page,
-      // and the panels behind them. Appearance is listed by hand because no
-      // setting declares it — its rows are all live entity controls, which
-      // renderVsControls then puts into both panels.
-      render(root, ['Voice Satellite'].filter((c) => (byCat[c] || []).length),
-        { extra: ['Appearance'] });
-      // Match the kiosk's page order: Wake Word, Appearance, Chimes.
-      const appearanceEntry = root.querySelector('[data-subpage-entry="Appearance"]')?.closest('.card');
-      const chimesEntry = root.querySelector('[data-subpage-entry="Chimes"]')?.closest('.card');
-      if (appearanceEntry && chimesEntry) appearanceEntry.after(chimesEntry);
-      // Wake word diagnostics stays where render() puts it, right under Wake
-      // Word: its setting follows the Wake Word ones in the schema. (The
-      // kiosk opens it from the tester's group, which is kiosk-only.)
-      mountChimeRows();
-      mountWakeActivations(root);
-      // Still on the integration's engine: the way to native, on top.
-      root.prepend(vsMigrationNotice());
-      renderVsControls(root).catch((error) => console.warn('Voice Satellite controls failed', error));
     }
   }
 
@@ -2652,7 +2606,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
           // on the switch), and on this tab that re-fetches every
           // dashboard — a full-page flash for one checkbox.
           const returnKeys = ['ha.return_home_enabled', 'ha.return_home_seconds',
-            'ha.rotation_enabled', 'nav.style'];
+            'ha.rotation_enabled'];
           const returnShown = () => JSON.stringify(returnKeys.map((k) => byKey[k]?.value));
           let shownReturn = '';
           const onReturnSettings = (e) => {
@@ -2684,23 +2638,10 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
             // The target, so nobody has to guess which view "the
             // dashboard" means. Kept identical to the device's copy in
             // settings_screen.dart.
-            let homePath = null;
-            try {
-              const u = new URL(byKey['browser.start_url']?.value || '');
-              homePath = u.pathname.replace(/^\/+|\/+$/g, '') || null;
-              // A hash in the start URL is a popup, which the return opens.
-              if (homePath && u.hash) homePath += u.search + u.hash;
-            } catch (_) {}
             const note = document.createElement('div');
             note.className = 'row';
             note.style.cssText = 'font-size:12.5px; color:var(--muted);';
-            // Compass holds several dashboard views, each home to its own
-            // place.
-            note.textContent = byKey['nav.style']?.value === 'compass'
-              ? t('haReturnCompass', {}, 'With Compass navigation, each dashboard view in the layout returns to the view picked for it after the timeout.')
-              : homePath
-                ? t('haReturnPath', {path: homePath})
-                : haText('The configured dashboard has no view path to return to.');
+            note.textContent = t('haReturnCompass', {}, 'With Compass navigation, each dashboard view in the layout returns to the view picked for it after the timeout.');
             hcard.appendChild(note);
             if (rhEnabled.value === true && rhSeconds) {
               hcard.appendChild(settingRow(rhSeconds));
@@ -3589,62 +3530,40 @@ function renderDashboardBackground(root, byKey) {
   row.appendChild(box);
 }
 
-// Settings > Navigation: the Default dashboard row under the style cards
-// while Classic is picked, as on the device (_StartDashboardRow). Its field
-// opens the dashboard picker, the pick becomes the start URL and the kiosk
-// goes there at once. Compass picks a view on each tile, so the row hides
-// for it, and it needs a working Home Assistant connection to list the
-// dashboards.
-function renderStartDashboard(root, byKey) {
-  const styleRow = root?.querySelector('[data-key="nav.style"]');
-  if (!styleRow || isHeadless()) return;
-  const holder = document.createElement('div');
-  holder.dataset.searchId = 'x:dashboard_picker';
-  styleRow.after(holder);
+function renderKioskGuestPermissions(root, byKey) {
+  const allowRow = root?.querySelector('[data-key="kiosk.allow_drawer"]');
+  if (!allowRow || isHeadless()) return;
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.style.cursor = 'pointer';
+  const info = document.createElement('div');
+  info.className = 'info';
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.textContent = t('usersKioskGuestPermsTitle', {}, 'Guest permissions');
+  const desc = document.createElement('div');
+  desc.className = 'desc';
+  desc.textContent = t(
+    'usersKioskGuestPermsDesc',
+    {},
+    'Choose which views, actions, apps, gestures and At a Glance actions guests can use while Kiosk Mode is locked.',
+  );
+  info.append(name, desc);
+  const chev = document.createElement('span');
+  chev.className = 'subpage-chevron';
+  chev.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  row.append(info, chev);
+  row.addEventListener('click', () => openGuestRolePermissions());
+  allowRow.after(row);
   const value = (key) => (state.settings || []).find((o) => o.key === key)?.value ?? byKey[key]?.value;
-  const paint = () => {
-    holder.replaceChildren();
-    holder.hidden = value('nav.style') === 'compass' || value('browser.start_page') === 'custom' || !state.haConnected;
-    if (holder.hidden) return;
-    const rawBase = String(value('ha.url') || '').trim().replace(/\/$/, '');
-    const startPath = dashboardPathOfUrl(value('browser.start_url') || '', rawBase) || '';
-    holder.appendChild(dashboardViewRow({
-      name: haText('Default dashboard'),
-      desc: haText('The view the kiosk shows when it starts.'),
-      value: startPath,
-      native: true,
-      onPick: async (path) => {
-        const url = viewPathUrl(rawBase, path);
-        await api('/api/settings', { method: 'PATCH',
-          body: JSON.stringify({ 'browser.start_url': url }) });
-        // A native dashboard needs no page: the start URL alone switches it.
-        if (!url.startsWith('ks:')) {
-          await api('/api/commands/loadUrl', { method: 'POST',
-            body: JSON.stringify({ url }) });
-        }
-        await loadSettings();
-      },
-    }));
-  };
+  const paint = () => { row.hidden = value('kiosk.enabled') !== true; };
   const onSettings = (e) => {
-    if (!holder.isConnected) {
+    if (!row.isConnected) {
       document.removeEventListener('ks-settings', onSettings);
       return;
     }
-    if ((e.detail || []).some((k) => ['nav.style', 'browser.start_url', 'browser.start_page', 'ha.url'].includes(k))) paint();
+    if ((e.detail || []).includes('kiosk.enabled')) paint();
   };
   document.addEventListener('ks-settings', onSettings);
-  // The connection is checked while the Home Assistant tab renders, after
-  // this one.
-  const onConnected = () => {
-    if (!holder.isConnected) {
-      document.removeEventListener('ks-ha-connected', onConnected);
-      return;
-    }
-    paint();
-  };
-  document.addEventListener('ks-ha-connected', onConnected);
-  // The style cards save without a settings round trip.
-  styleRow.addEventListener('click', () => setTimeout(paint, 0));
   paint();
 }

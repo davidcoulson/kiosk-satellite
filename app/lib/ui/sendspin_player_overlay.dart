@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'compass/compass_center.dart';
+import 'compass/compass_touch_claims.dart';
 import 'glance_row.dart';
 import 'lyrics_view.dart';
 import 'resized_image.dart';
@@ -284,6 +285,8 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     // whole layout, not just the row, so the view rebuilds with it.
     c.glance.entities.addListener(_onLayoutChanged);
     c.compassCenter.addListener(_onLayoutChanged);
+    c.users.activeUser.addListener(_onLayoutChanged);
+    c.users.revision.addListener(_onLayoutChanged);
     // The close and library buttons come and go with the lock, which a
     // chosen person opens while the view is up.
     c.screensaver.faceLocked.addListener(_onLayoutChanged);
@@ -306,6 +309,8 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     c.sendspin.lyricsPending.removeListener(_onLayoutChanged);
     c.glance.entities.removeListener(_onLayoutChanged);
     c.compassCenter.removeListener(_onLayoutChanged);
+    c.users.activeUser.removeListener(_onLayoutChanged);
+    c.users.revision.removeListener(_onLayoutChanged);
     c.screensaver.faceLocked.removeListener(_onLayoutChanged);
     _settingsSub?.cancel();
     super.dispose();
@@ -398,14 +403,14 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         // A screensaver only the chosen people dismiss takes no touches.
         !c.screensaver.faceLocked.value;
     final showPlayerChip =
-        c.settings.get(defs.sendspinSpeakerPill) &&
+        c.users.showNowPlayingSpeakerPill &&
         c.sendspin.playerChipName.isNotEmpty;
     // The way into the music library, beside the close button.
     final showLibrary =
         controls &&
         !widget.alongsideScreensaver &&
         c.settings.get(defs.libraryNowPlayingButton) &&
-        c.settings.get(defs.kioskAllowMusicLibrary) &&
+        c.users.canOpenMusicLibrary &&
         c.musicLibrary.available.isNotEmpty &&
         !c.screensaver.faceLocked.value;
     // The queue panel (controls only: its button lives there) and the
@@ -3963,7 +3968,9 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
 
   AppContainer get c => widget.container;
 
-  bool get _covered => c.screensaver.activeView.value != null;
+  bool get _covered =>
+      c.screensaver.activeView.value != null ||
+      c.nativeDashboards.editor.value != null;
   bool get _visible =>
       !_covered &&
       c.sendspin.nowPlaying.value != null &&
@@ -4044,8 +4051,12 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
     c.sendspin.nowPlaying.addListener(_onNowPlaying);
     c.sendspin.voiceActive.addListener(_onVoiceActive);
     c.screensaver.activeView.addListener(_onVisibility);
+    c.nativeDashboards.editor.addListener(_onVisibility);
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
-      if (e.key == defs.sendspinShowPlayer.key) _onVisibility();
+      if (e.key == defs.sendspinShowPlayer.key ||
+          e.key == defs.sendspinPlayerSize.key) {
+        _onVisibility();
+      }
     });
     _override.addListener(_onOverride);
     // The "Show the Sendspin player" gesture and the kiosk menu entry: a
@@ -4066,6 +4077,7 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
     c.sendspin.nowPlaying.removeListener(_onNowPlaying);
     c.sendspin.voiceActive.removeListener(_onVoiceActive);
     c.screensaver.activeView.removeListener(_onVisibility);
+    c.nativeDashboards.editor.removeListener(_onVisibility);
     _settingsSub?.cancel();
     _override.removeListener(_onOverride);
     _reveal?.cancel();
@@ -4186,12 +4198,13 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
       builder: (context, constraints) {
         final freeW = (constraints.maxWidth - _cardWidth).clamp(0.0, 1e6);
         final freeH = (constraints.maxHeight - _cardHeight).clamp(0.0, 1e6);
+        Widget claimTouches(Widget child) => CompassClaimTouches(child: child);
         return Stack(
           children: [
             Positioned(
               left: _fx * freeW,
               top: _fy * freeH,
-              child: GestureDetector(
+              child: claimTouches(GestureDetector(
                 onPanUpdate: (d) => setState(() {
                   if (freeW > 0) {
                     _fx = (_fx + d.delta.dx / freeW).clamp(0.0, 1.0);
@@ -4437,7 +4450,7 @@ class _SendspinPlayerOverlayState extends State<SendspinPlayerOverlay> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           ],
         );

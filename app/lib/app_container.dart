@@ -19,8 +19,9 @@ import 'core/manager.dart';
 import 'managers/plugins/plugin_camera.dart';
 import 'managers/plugins/plugin_manager.dart';
 import 'managers/plugins/plugin_host_api.dart';
+import 'managers/plugins/plugin_microphone.dart';
+import 'managers/plugins/plugin_views.dart';
 import 'managers/shizuku/shizuku_manager.dart';
-import 'managers/assist_pipeline/assist_pipeline_manager.dart';
 import 'managers/audio/audio_routing_manager.dart';
 import 'managers/audio/adaptive_volume_manager.dart';
 import 'managers/audio/noise_level_manager.dart';
@@ -37,12 +38,14 @@ import 'managers/airplay/airplay_manager.dart';
 import 'managers/dlna/dlna_manager.dart';
 import 'managers/dlna/headless_dlna_player.dart';
 import 'managers/files/files_manager.dart';
-import 'managers/gestures/gesture_mappings.dart' show pluginActionNames;
+import 'managers/gestures/gesture_mappings.dart'
+    show pluginActionNames, pluginViewNames;
 import 'managers/gestures/gestures_manager.dart';
 import 'managers/agent/agent_tools_manager.dart';
 import 'managers/gestures/hardware_buttons.dart';
 import 'managers/gestures/remote_keys_manager.dart';
 import 'managers/glance/glance_manager.dart';
+import 'managers/home_assistant/custom_pages.dart' show viewPathUrl;
 import 'managers/home_assistant/home_assistant_manager.dart';
 import 'managers/home_assistant/plugin_ha_socket.dart';
 import 'managers/sendspin/plugin_ma_socket.dart';
@@ -73,6 +76,8 @@ import 'managers/native_dashboards/dashboard_media.dart';
 import 'managers/native_dashboards/floor_plan.dart' show dashboardImageName;
 import 'managers/native_dashboards/dashboard_calendar.dart';
 import 'managers/native_dashboards/dashboard_todo.dart';
+import 'managers/native_dashboards/dashboard_users.dart';
+import 'managers/users/user_model.dart' show KioskRole, KioskUser;
 import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -109,6 +114,7 @@ import 'managers/voice/voice_requests_manager.dart';
 import 'managers/ground_control/ground_control_manager.dart';
 import 'managers/ground_control/mine.dart';
 import 'managers/ground_control/recognition_cards.dart';
+import 'managers/users/user_manager.dart';
 import 'managers/voice_timers/shared_timers_manager.dart';
 import 'managers/companion/companion_manager.dart';
 import 'managers/battery_saver/battery_saver_manager.dart';
@@ -221,10 +227,6 @@ class AppContainer {
     wakeWord = WakeWordManager(bus, commands, log, settings);
     noiseLevel = NoiseLevelManager(bus, commands, log, settings: settings);
     adaptiveVolume = AdaptiveVolumeManager(bus, commands, log, settings);
-    // After wakeWord: the native pipeline transport consumes the engine's
-    // in-process audio stream through it (issue-free: one consumer per
-    // turn, negotiated by Voice Satellite).
-    pipeline = AssistPipelineManager(bus, commands, log, settings, wakeWord);
     sendspin = SendspinManager(bus, commands, log, settings);
     dlna = DlnaManager(bus, commands, log, settings);
     airplay = AirPlayManager(bus, commands, log, settings);
@@ -313,9 +315,30 @@ class AppContainer {
         settings: settings,
         log: log,
       )
+      ..microphone = PluginMicrophone(
+        bus: bus,
+        commands: commands,
+        settings: settings,
+        log: log,
+      )
       ..runAction = gestures.runPluginSettingAction
       ..player = kioskMedia;
     pluginActionNames = plugins.actionNames;
+    pluginViews =
+        PluginViewsManager(plugins, commands.as('plugin_views'))
+          ..registerCommands(isLockedDown: () => kiosk.lockdownActive)
+          ..onWakeForOpen = (() async {
+            await commands.execute('stopScreensaver', const {});
+          })
+          ..onRequestClose = (() {
+            if (!(compassCloseToCenter?.call('plugin_view') ?? false)) {
+              pluginViews.hideView();
+            }
+          });
+    pluginViewNames = (id) {
+      final spec = pluginViews.byId(id);
+      return spec == null ? null : (plugin: spec.pluginName, title: spec.title);
+    };
     // A snapshot binding the camera mid-scan would take it from the scanner.
     deviceCamera.scannerActive = () => motion.scannerHeld;
     motion.onvifStill = deviceCamera.onvifStill;
@@ -394,12 +417,16 @@ class AppContainer {
     plugins.calendar = PluginCalendarFeed(
       calendars: calendar.calendars,
       hidden: calendar.hidden,
+      filter: (c) =>
+          users.calendarVisibleToActiveUser(c.entity, person: c.person),
     );
     plugins.todo = PluginTodoFeed(
       lists: todo.lists,
       read: todo.readLists,
       follow: (holder) => todo.watch(holder, entities: const {}),
       unfollow: todo.unwatch,
+      filter: (l) =>
+          users.todoListVisibleToActiveUser(l.entity, person: l.person),
     );
     nativeDashboards =
         NativeDashboardManager(
@@ -415,6 +442,7 @@ class AppContainer {
           ..timers = _KioskDashboardTimers(this)
           ..calendar = _KioskDashboardCalendar(this)
           ..todo = _KioskDashboardTodo(this)
+          ..users = _KioskDashboardUsers(this)
           ..onFeedback = _nativeDashboardFeedback
           ..cameraStream = homeAssistant.cameraStreamUrl
           ..cameraSnapshot = homeAssistant.cameraSnapshotTarget
@@ -490,6 +518,12 @@ class AppContainer {
         covered: nativeDashboards.current.value != null,
       ),
     );
+    pluginViews.activeViewId.addListener(
+      () => browser.setCovered(
+        'plugin view',
+        covered: pluginViews.activeViewId.value != null,
+      ),
+    );
     screensaver.nowPlayingCovers.addListener(
       () => browser.setCovered(
         'now playing',
@@ -511,19 +545,150 @@ class AppContainer {
     );
     groundControl = GroundControlManager(bus, commands, log, settings);
     recognitionCards = RecognitionCards(bus, commands, log, settings);
-    voiceRequests.speaking = () => groundControl.speaking;
-    // The calendar finds the people at the kiosk's calendars from what
-    // Ground Control keeps for them, as voice finds "my calendar".
-    calendar.personThings = (id) => thingsOf(id, groundControl.people);
-    todo.personThings = (id) => thingsOf(id, groundControl.people);
-    // Voice's "my list" for someone Ground Control keeps no list for: the
-    // one Settings > To-do links to their person or names after them.
-    groundControl.mineFallback = (thing, speaker) => thing == 'todo_list'
-        ? todo.listFor(speaker, everywhere: true)?.entity
-        : null;
+    users = UserManager(
+      bus,
+      commands,
+      log,
+      settings,
+      groundControlPeople: () => groundControl.people,
+      haSocket: homeAssistant.createSocketClient(),
+    );
+    browser.startUrlOverride = () => effectiveStartUrl;
+    homeAssistant.startUrlOverride = () => effectiveStartUrl;
+    musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
+    musicLibrary.activeMaToken = () => effectiveMaToken;
+    musicLibrary.hiddenOverride = () => users.effectiveLibraryHidden;
+    musicLibrary.resolveSpeakerMusic = (speaking) async {
+      final u = speaking == null
+          ? (users.activeUser.value.isGuest ? null : users.activeUser.value)
+          : users.userForSpeaker(speaking);
+      if (u == null || u.isGuest) {
+        return (playlistPick: null, maSource: null);
+      }
+      final playlistPick = users.personalPlaylistPickOf(u);
+      final maTok = users.maTokenOf(u.id)?.trim() ?? '';
+      final maSource = maTok.isEmpty
+          ? null
+          : musicLibrary.maSourceForToken(maTok);
+      return (playlistPick: playlistPick, maSource: maSource);
+    };
+    voice.realtimeHaToken = users.effectiveHaVoiceToken;
+    voice.realtimeFallbackSpeaker = () {
+      final u = users.activeUser.value;
+      return u.isGuest ? '' : u.name;
+    };
+    voice.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
+    groundControl.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
+    kiosk.users = users;
+    launcher.resolveRoleAccess = () {
+      if (!users.rolePermissionsEnforced) {
+        return (restricted: false, appsAllowed: true, allowedPackages: null);
+      }
+      final perms = users.activeRole.permissions;
+      if (perms.admin) {
+        return (restricted: false, appsAllowed: true, allowedPackages: null);
+      }
+      return (
+        restricted: true,
+        appsAllowed: perms.apps,
+        allowedPackages: perms.allowedApps?.toSet(),
+      );
+    };
+    screensaver.allowedFaceInView = users.anyAllowedUserInView;
+    motion.handsHeldOverride = () => users.rolePermissionsEnforced
+        ? !(users.activeRole.permissions.gestures ||
+            (users.multiUserConfigured && groundControl.faceRecognition))
+        : false;
+    gestures.touchAndClapsAllowed = () => users.rolePermissionsEnforced
+        ? users.activeRole.permissions.gestures
+        : true;
+    gestures.fingerCameraArmed = () => users.rolePermissionsEnforced
+        ? (users.activeRole.permissions.gestures ||
+            (users.multiUserConfigured && groundControl.faceRecognition))
+        : true;
+    gestures.fingersAllowedForFaces = (inView) => users.allowsFingerGestures(
+      facesInView: inView,
+      faceRecognitionActive: groundControl.faceRecognition,
+    );
+    gestures.faceUnlocksScreensaverGesture = users.anyFaceInViewAllowsGestures;
+    gestures.roleAllowsAction = (a) => switch ('${a['type']}') {
+      'native_dashboard' => users.allowsNativeDashboardPath(
+        '${a['path'] ?? ''}',
+        effectiveStartUrl: effectiveStartUrl,
+      ),
+      'navigate' => users.allowsHaViewPath(
+        '${a['path'] ?? ''}',
+        effectiveStartUrl: effectiveStartUrl,
+        effectiveHomeViewPath: homeAssistant.viewPathOfUrl(effectiveStartUrl),
+      ),
+      'music_library' => users.canOpenMusicLibrary,
+      'music_assistant' => users.canOpenMusicAssistantWeb,
+      'plugin_view' =>
+        !users.rolePermissionsEnforced ||
+            users.activeRole.permissions.allowsPluginView('${a['id'] ?? ''}'),
+      _ => true,
+    };
+    glance.evaluateTap = (inView, atKiosk) => users.evaluateGlanceTap(
+      facesInView: inView,
+      atKiosk: atKiosk,
+      faceRecognitionActive: groundControl.faceRecognition,
+    );
+    Speaking? resolvedSpeaking() => users.effectiveSpeaking(
+      groundControl.speaking,
+      voiceMatchActive: groundControl.voiceMatchOn,
+    );
+    voiceRequests.speaking = resolvedSpeaking;
+    groundControl.effectiveSpeaking = resolvedSpeaking;
+    // Personal calendars, to-do lists, playlists and Home Assistant person
+    // links come from Users & Roles when configured there, falling back to
+    // Ground Control's legacy person properties.
+    calendar.personThings = (id) => {
+      ...thingsOf(id, groundControl.people),
+      ...users.thingsForGroundControlId(id),
+    };
+    calendar.activeUserCalendar = () {
+      final u = users.activeUser.value;
+      if (u.isGuest || u.calendars.isEmpty) return null;
+      return (calendar: u.calendars.first, name: u.name);
+    };
+    calendar.resolvePerson = users.resolvedPersonForCalendar;
+    calendar.visibleToActiveUser = (c) =>
+        users.calendarVisibleToActiveUser(c.entity, person: c.person);
+    todo.personThings = (id) => {
+      ...thingsOf(id, groundControl.people),
+      ...users.thingsForGroundControlId(id),
+    };
+    todo.resolvePerson = users.resolvedPersonForTodo;
+    todo.activeUserTodoList = () {
+      final u = users.activeUser.value;
+      final entity = u.todoList.trim();
+      return u.isGuest || entity.isEmpty ? null : entity;
+    };
+    todo.visibleToActiveUser = (l) =>
+        users.todoListVisibleToActiveUser(l.entity, person: l.person);
+    todo.allowEditOverride = () => users.effectiveTodoAllowEdit;
+    todo.allowDeleteOverride = () => users.effectiveTodoAllowDelete;
+    groundControl.personEntityOf = (id) =>
+        users.thingsForGroundControlId(id)['person'];
+    groundControl.mineOverride = (thing, speaker) {
+      final matched = users.userForSpeaker(speaker);
+      return matched == null ? null : users.personalThingOf(matched, thing);
+    };
+    groundControl.mineFallback = (thing, speaker) {
+      final matched = users.userForSpeaker(speaker);
+      if (matched != null) {
+        final configured = users.personalThingOf(matched, thing);
+        if (configured != null) return configured;
+      }
+      return thing == 'todo_list'
+          ? todo.listFor(speaker, everywhere: true)?.entity
+          : null;
+    };
     groundControl.mineOthers = (thing) =>
-        thing == 'todo_list' &&
-        todo.lists.value.any((l) => l.on && l.person.isNotEmpty);
+        users.anyUserHasThing(thing) ||
+        (thing == 'todo_list' &&
+            todo.lists.value.any((l) => l.on && l.person.isNotEmpty));
+    groundControl.mineMultiUserOthers = users.anyUserHasThing;
     // It follows what the managers above are doing, through the bus and
     // the media players' own states.
     leds = LedManager(
@@ -549,7 +714,7 @@ class AppContainer {
       screensaverView: screensaver.activeView,
       cameraView: camera.activeViewId,
       mediaSummary: () => sendspin.mediaSummary,
-    );
+    )..haKioskModeOverride = () => users.effectiveHaKioskMode;
   }
 
   final bus = EventBus();
@@ -575,6 +740,9 @@ class AppContainer {
   /// Set by Compass while it runs: shows a view of the layout, such as a
   /// native dashboard just set as the default (CompassController.showView).
   Future<bool> Function(CompassView view)? compassShowView;
+
+  /// Marks that the current touch went down inside a native plugin platform view.
+  VoidCallback? onNativePluginViewPointerDown;
 
   late final SettingsManager settings;
   late final DeviceManager device;
@@ -615,7 +783,6 @@ class AppContainer {
   late final WakeWordManager wakeWord;
   late final NoiseLevelManager noiseLevel;
   late final AdaptiveVolumeManager adaptiveVolume;
-  late final AssistPipelineManager pipeline;
   late final SendspinManager sendspin;
   late final DlnaManager dlna;
   late final AirPlayManager airplay;
@@ -631,6 +798,7 @@ class AppContainer {
   late final AndroidUpdatePolicyManager androidUpdates;
   late final ShizukuManager shizuku;
   late final PluginManager plugins;
+  late final PluginViewsManager pluginViews;
   late final RemoteManager remote;
   late final FleetManager fleet;
   late final FleetSyncManager fleetSync;
@@ -641,6 +809,37 @@ class AppContainer {
   late final CalendarManager calendar;
   late final TodoManager todo;
   late final NativeDashboardManager nativeDashboards;
+
+  /// The start dashboard URL for the active user session: their personal
+  /// Home Assistant view or Native Dashboard when configured, else the
+  /// kiosk's `ha.start_url`.
+  String get effectiveStartUrl {
+    final personal = users.activeUser.value.dashboard.trim();
+    if (personal.isNotEmpty) {
+      if (personal.startsWith('ks:') ||
+          personal.startsWith('http://') ||
+          personal.startsWith('https://')) {
+        return personal;
+      }
+      final base = homeAssistant.baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+      if (base.isNotEmpty) return viewPathUrl(base, personal);
+    }
+    return settings.get(startUrl);
+  }
+
+  /// The Home Assistant access token for the dashboard WebView: the active
+  /// user's personal token when saved, else the main Home Assistant token.
+  String get effectiveHaWebToken {
+    final personal = users.haTokenOf(users.activeUser.value.id)?.trim() ?? '';
+    return personal.isNotEmpty ? personal : settings.get(haToken);
+  }
+
+  /// The Music Assistant access token for the active user session: their
+  /// personal token when saved, else the shared Music Assistant server token.
+  String get effectiveMaToken {
+    final personal = users.maTokenOf(users.activeUser.value.id)?.trim() ?? '';
+    return personal.isNotEmpty ? personal : settings.get(sendspinMaToken);
+  }
 
   /// The player Now Playing shows, as native dashboards and plugins read
   /// and steer it.
@@ -699,6 +898,13 @@ class AppContainer {
       for (final p in groundControl.people)
         if (p['id'] case final String id) (id: id, name: '${p['name'] ?? id}'),
     ];
+    d.userList = () => [
+      for (final u in users.users.value) (id: u.id, name: u.name),
+      (id: KioskUser.guest.id, name: KioskUser.guest.name),
+    ];
+    d.roleList = () => [
+      for (final r in users.roles.value) (id: r.id, name: r.name),
+    ];
     // This kiosk first, named when the fleet knows it.
     d.kiosks = () {
       final known = [for (final k in fleet.devices) (id: k.id, name: k.name)];
@@ -720,13 +926,6 @@ class AppContainer {
   Future<CommandResult> _setDefaultNativeDashboard(String path) async {
     final d = nativeDashboards.byPath(path);
     if (d == null) return const CommandResult.fail('no such dashboard');
-    if (settings.get(navStyle) != 'compass') {
-      // Classic starts on it, and shows it now in place of any dashboard
-      // opened over the start one.
-      await settings.set(startUrl, 'ks://dashboard/${d.path}');
-      nativeDashboards.close();
-      return CommandResult.ok({'navigation': 'classic', 'path': d.path});
-    }
     final view = CompassView('native_dashboard', path: d.path);
     final layout = CompassLayout.decode(
       settings.get(navCompassLayout),
@@ -951,6 +1150,7 @@ class AppContainer {
   late final VoiceRequestsManager voiceRequests;
   late final GroundControlManager groundControl;
   late final RecognitionCards recognitionCards;
+  late final UserManager users;
   late final LedManager leds;
   late final PageStateManager pageState;
 
@@ -997,7 +1197,6 @@ class AppContainer {
     personSensor,
     audio,
     wakeWord,
-    pipeline,
     sendspin,
     dlna,
     glance,
@@ -1038,6 +1237,7 @@ class AppContainer {
     browser,
     camera,
     if (_jsApiBuilt) jsApi,
+    users,
     kiosk,
     // After kiosk: it listens for the AppLaunched its launchApp emits,
     // and its bringToFront/screenOn calls resolve at execute time.
@@ -1086,7 +1286,6 @@ class AppContainer {
     noiseLevel,
     // After noiseLevel, whose windows it counts.
     adaptiveVolume,
-    pipeline,
     sendspin,
     dlna,
     // After sendspin: the surfaces it drives follow an AirPlay session.
@@ -1304,15 +1503,25 @@ class AppContainer {
       }
     });
     // The dashboard page exists only while something uses it.
-    followDashboardPage(settings, bus, browser.pageNeeded);
-    // The start dashboard takes the page's place only in Classic with no
-    // page in use. Compass opens it as one of its native dashboard views.
-    nativeDashboards.homeInPlace = () =>
-        !browser.pageNeeded.value && settings.get(navStyle) != 'compass';
+    followDashboardPage(
+      settings,
+      bus,
+      browser.pageNeeded,
+      startUrlOverride: () => effectiveStartUrl,
+    );
+    // Compass opens a native start dashboard as one of its native dashboard
+    // views rather than taking the dashboard page's place directly.
+    nativeDashboards.homeInPlace = () => false;
     nativeDashboards.pageInUse = () => browser.pageNeeded.value;
     browser.pageNeeded.addListener(nativeDashboards.placeHome);
     browser.pageNeeded.addListener(nativeDashboards.statusMoved);
-    nativeDashboards.setHomeLink(settings.get(startUrl));
+    nativeDashboards.setHomeLink(effectiveStartUrl);
+    bus.on<ActiveUserChanged>().listen((_) {
+      nativeDashboards.setHomeLink(effectiveStartUrl);
+    });
+    bus.on<UsersDirectoryChanged>().listen((_) {
+      nativeDashboards.setHomeLink(effectiveStartUrl);
+    });
     // A dashboard that goes back to a view when idle stays where it is in
     // Hold mode, and under a Now Playing whose After dismissing is Last
     // view.
@@ -1569,10 +1778,9 @@ class AppContainer {
         plugins.haSocket?.restart();
         nativeDashboards.socket.reconnect();
       }
-      if (e.key == startUrl.key) {
-        nativeDashboards.setHomeLink('${e.value ?? ''}');
+      if (e.key == startUrl.key || e.key == haUrl.key) {
+        nativeDashboards.setHomeLink(effectiveStartUrl);
       }
-      if (e.key == navStyle.key) nativeDashboards.placeHome();
       if (e.key == nativeDashboardsTheme.key) {
         nativeDashboards.themeId.value = settings.get(nativeDashboardsTheme);
         // Only the skins worn keep their images and baked cards in
@@ -1644,6 +1852,7 @@ class AppContainer {
     screensaver.nowPlayingCovers.removeListener(
       nativeDashboards.backgroundShown,
     );
+    pluginViews.dispose();
     for (final manager in _ordered.reversed) {
       await manager.dispose();
     }
@@ -1805,6 +2014,48 @@ class _KioskDashboardCalendar implements DashboardCalendar {
   void unwatch(Object holder) => c.calendar.unwatch(holder);
 }
 
+class _KioskDashboardUsers implements DashboardUsers {
+  _KioskDashboardUsers(this.c);
+
+  final AppContainer c;
+
+  @override
+  late final Listenable changes = Listenable.merge([
+    c.users.activeUser,
+    c.users.revision,
+    c.users.pictures,
+  ]);
+
+  @override
+  KioskUser get activeUser => c.users.activeUser.value;
+
+  @override
+  KioskRole get activeRole => c.users.activeRole;
+
+  @override
+  List<KioskUser> get selectableUsers => c.users.selectableUsers;
+
+  @override
+  bool get canSwitch =>
+      c.users.selectableUsers.length > 1 && c.users.activeCanSwitchProfiles;
+
+  @override
+  KioskRole roleOf(KioskUser user) => c.users.roleOf(user);
+
+  @override
+  bool requiresPin(KioskUser user) => c.users.requiresPinForManualSwitch(user);
+
+  @override
+  ({String url, Map<String, String> headers})? picture(String personEntity) =>
+      c.users.pictureRequest(personEntity);
+
+  @override
+  void openSwitcher({String? userId}) {
+    if (!canSwitch) return;
+    c.bus.publish(ProfileSwitcherRequested(targetUserId: userId));
+  }
+}
+
 class _KioskDashboardTodo implements DashboardTodo {
   _KioskDashboardTodo(this.c);
 
@@ -1816,16 +2067,25 @@ class _KioskDashboardTodo implements DashboardTodo {
     c.todo.items,
     c.todo.link,
     c.todo.pictures,
+    c.users.activeUser,
+    c.users.revision,
   ]);
 
   @override
   List<TodoList> get lists => c.todo.shown;
 
   @override
-  List<TodoList> get all => c.todo.lists.value;
+  List<TodoList> get all => [
+    for (final l in c.todo.lists.value)
+      if (c.todo.visibleToActiveUser?.call(l) ?? true) l,
+  ];
 
   @override
-  TodoList? list(String entity) => c.todo.list(entity);
+  TodoList? list(String entity) {
+    final l = c.todo.list(entity);
+    if (l == null) return null;
+    return (c.todo.visibleToActiveUser?.call(l) ?? true) ? l : null;
+  }
 
   @override
   List<TodoItem>? items(String entity) => c.todo.items.value[entity];

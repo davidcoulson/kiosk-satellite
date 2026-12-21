@@ -16,6 +16,7 @@ import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
+import 'profile_switcher_card.dart';
 import 'camera_card.dart';
 import 'card_picture.dart';
 import 'clock_card.dart';
@@ -59,10 +60,15 @@ class CardScope {
     this.preview = false,
     this.dashboard,
     this.viewPath,
+    this.verticalDock,
   });
   final NativeDashboardManager manager;
   final DashboardTheme theme;
   final DashboardMetrics metrics;
+
+  /// Whether the dock this card stands in runs down a side (`true`) or
+  /// along the top or bottom (`false`). Null outside a dock.
+  final bool? verticalDock;
 
   /// This scope with [theme] in place of its own, as for a card of its own
   /// background color.
@@ -73,6 +79,7 @@ class CardScope {
     preview: preview,
     dashboard: dashboard,
     viewPath: viewPath,
+    verticalDock: verticalDock,
   );
 
   /// The dashboard the cards are on, and its view on screen, for the
@@ -130,6 +137,7 @@ class CardScope {
             preview: preview,
             dashboard: dashboard,
             viewPath: viewPath,
+            verticalDock: verticalDock,
           );
   }
 
@@ -158,6 +166,7 @@ class CardScope {
             preview: preview,
             dashboard: dashboard,
             viewPath: viewPath,
+            verticalDock: verticalDock,
           );
   }
 
@@ -174,16 +183,28 @@ class CardScope {
             preview: preview,
             dashboard: dashboard,
             viewPath: viewPath,
+            verticalDock: verticalDock,
           );
   }
 
   /// This scope for the cards of [dock]: square for a flat dock, and for
   /// a floating one with the room between cards the dock sets, which the
   /// stacks in it keep too.
-  CardScope forDock(DashboardDock dock) {
-    if (dock.flat) return square;
+  CardScope forDock(DashboardDock dock, {bool? vertical}) {
+    final next = vertical ?? verticalDock;
+    if (dock.flat) {
+      return CardScope(
+        manager,
+        theme,
+        metrics.withRadius(0),
+        preview: preview,
+        dashboard: dashboard,
+        viewPath: viewPath,
+        verticalDock: next,
+      );
+    }
     final own = metrics.withSpacing(cards: dock.cardSpacing);
-    return identical(own, metrics)
+    return identical(own, metrics) && next == verticalDock
         ? this
         : CardScope(
             manager,
@@ -192,8 +213,22 @@ class CardScope {
             preview: preview,
             dashboard: dashboard,
             viewPath: viewPath,
+            verticalDock: next,
           );
   }
+
+  /// This scope in a dock oriented per [vertical], keeping its radius.
+  CardScope inDock({required bool vertical}) => vertical == verticalDock
+      ? this
+      : CardScope(
+          manager,
+          theme,
+          metrics,
+          preview: preview,
+          dashboard: dashboard,
+          viewPath: viewPath,
+          verticalDock: vertical,
+        );
 
   /// This scope with square cards, for a flat dock.
   CardScope get square => CardScope(
@@ -203,6 +238,7 @@ class CardScope {
     preview: preview,
     dashboard: dashboard,
     viewPath: viewPath,
+    verticalDock: verticalDock,
   );
 
   /// This scope on [dashboard], showing the view at [viewPath].
@@ -214,6 +250,7 @@ class CardScope {
         preview: preview,
         dashboard: dashboard,
         viewPath: viewPath,
+        verticalDock: verticalDock,
       );
 
   /// Drawn offscreen for the remote admin's editor: a still picture, no
@@ -328,6 +365,7 @@ bool _sameCardScope(CardScope a, CardScope b) =>
     identical(a, b) ||
     (identical(a.manager, b.manager) &&
         a.preview == b.preview &&
+        a.verticalDock == b.verticalDock &&
         identical(a.viewPath, b.viewPath) &&
         a.theme == b.theme &&
         a.metrics == b.metrics &&
@@ -486,6 +524,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'timers' => TimersCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
     'todo' => TodoCard(card: card, scope: scope),
+    'profile-switcher' => ProfileSwitcherCard(card: card, scope: scope),
     'energy-flow' => EnergyFlowCard(card: card, scope: scope),
     'markdown' => MarkdownCard(card: card, scope: scope),
     'floor-plan' => FloorPlanCard(card: card, scope: scope),
@@ -981,6 +1020,46 @@ class CardDisc extends StatelessWidget {
   }
 }
 
+/// The height of a Tile card sized to its content at [width], as its icon,
+/// lines and feature rows stand.
+double tileCardHeight(
+  DashboardCard card,
+  double width,
+  DashboardMetrics m,
+) {
+  final measured = measuredCardHeights.of(card, width);
+  if (measured != null) return measured;
+  final vertical = card.config['vertical'] == true;
+  final features = [
+    if (card.config['features'] case final List list)
+      for (final f in list)
+        if (f is Map && _TileCard._drawn.contains(f['type'])) f,
+  ].take(maxTileFeatures).length;
+  final inline = card.featuresInline && features > 0;
+  final runs = const {
+    'script',
+    'scene',
+    'button',
+    'input_button',
+  }.contains(card.entity?.split('.').first);
+  final hasName = showsOwnName(card.config);
+  final hasInfo = !runs && card.config['hide_state'] != true;
+  var disc = m.disc * m.iconScale;
+  if (disc > m.disc) {
+    final room = vertical ? width - 2 * m.inset : (width - 2 * m.inset) / 2;
+    disc = math.max(m.disc, math.min(disc, room));
+  }
+  if (!vertical) {
+    final head = math.max(m.rowHeight, disc + 2 * m.inset);
+    if (inline) return head;
+    return head + features * (m.featureHeight + m.inset);
+  }
+  final lines =
+      (hasName ? m.name * 1.25 : 0.0) + (hasInfo ? m.state * 1.25 : 0.0);
+  final head = 2 * m.inset + disc + (lines > 0 ? m.gap + lines : 0.0);
+  return head + features * (m.featureHeight + m.inset);
+}
+
 class _TileCard extends StatelessWidget {
   const _TileCard(this.card, this.scope);
   final DashboardCard card;
@@ -1017,21 +1096,28 @@ class _TileCard extends StatelessWidget {
     final inline = card.featuresInline && features.isNotEmpty;
     // What shows under the name, as Home Assistant's tile `hide_state`
     // and `state_content`: the state, when it last changed, or nothing.
+    final state = runs || card.config['hide_state'] == true
+        ? ''
+        : stateText(scope, s);
     final Widget? info = runs || card.config['hide_state'] == true
         ? null
         : card.config['state_content'] == 'last_changed'
-        ? ChangedAgoBuilder(
-            since: s?.lastChanged,
-            preview: scope.preview,
-            builder: (context, ago) => Text(
-              ago,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: scope.secondaryText,
-            ),
-          )
+        ? (s?.lastChanged == null
+              ? null
+              : ChangedAgoBuilder(
+                  since: s?.lastChanged,
+                  preview: scope.preview,
+                  builder: (context, ago) => Text(
+                    ago,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: scope.secondaryText,
+                  ),
+                ))
+        : state.isEmpty
+        ? null
         : Text(
-            stateText(scope, s),
+            state,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: scope.secondaryText,
@@ -1079,6 +1165,7 @@ class _TileCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: scope.titleText,
           );
+    final auto = card.autoHeight;
     // A vertical tile stacks its icon over its name, centered across
     // the card, as Home Assistant's tile with `vertical`.
     Widget row(double size) => Row(
@@ -1087,6 +1174,7 @@ class _TileCard extends StatelessWidget {
         SizedBox(width: m.inset),
         Expanded(
           child: Column(
+            mainAxisSize: auto ? MainAxisSize.min : MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [?name, ?info],
@@ -1099,11 +1187,19 @@ class _TileCard extends StatelessWidget {
         ? Container(
             width: double.infinity,
             // A scaled disc keeps a little room from the card's edges.
-            padding: scaled ? EdgeInsets.symmetric(vertical: m.gap / 2) : null,
+            padding: !auto && scaled
+                ? EdgeInsets.symmetric(vertical: m.gap / 2)
+                : null,
             child: Column(
+              mainAxisSize: auto ? MainAxisSize.min : MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (scaled) iconInColumn(discAt(want)) else discAt(m.disc),
+                if (scaled)
+                  auto
+                      ? FittedBox(fit: BoxFit.scaleDown, child: discAt(want))
+                      : iconInColumn(discAt(want))
+                else
+                  discAt(m.disc),
                 if (name != null || info != null) SizedBox(height: m.gap),
                 if (name != null)
                   DefaultTextStyle.merge(
@@ -1120,10 +1216,127 @@ class _TileCard extends StatelessWidget {
           )
         : scaled
         ? LayoutBuilder(
-            builder: (context, box) =>
-                row(iconInRow(want, box.maxHeight - m.gap, box.maxWidth)),
+            builder: (context, box) => row(
+              auto
+                  ? math.max(0, math.min(want, box.maxWidth / 2))
+                  : iconInRow(want, box.maxHeight - m.gap, box.maxWidth),
+            ),
           )
         : row(m.disc);
+    final stack = Stack(
+      children: [
+        Positioned.fill(
+          child: InkWell(
+            onTap: runCardAction(
+              scope,
+              tapAction(card, card.entity),
+              card.entity,
+            ),
+            onLongPress: runCardAction(
+              scope,
+              holdAction(card, card.entity),
+              card.entity,
+            ),
+          ),
+        ),
+        if (inline)
+          // The name keeps three fifths of the row, so a longer
+          // one still reads beside the bar.
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: auto ? m.rowHeight : 0),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: auto ? m.inset : 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: IgnorePointer(
+                      child: Padding(
+                        padding: EdgeInsets.only(left: m.inset),
+                        child: top,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: m.gap),
+                  Expanded(
+                    flex: 2,
+                    child: Padding(
+                      padding: EdgeInsets.only(right: m.inset),
+                      child: SizedBox(
+                        height: m.featureHeight,
+                        child: _feature(features.first, s, color),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (auto)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: vertical ? 0 : m.rowHeight,
+                ),
+                child: IgnorePointer(
+                  child: Padding(padding: EdgeInsets.all(m.inset), child: top),
+                ),
+              ),
+              for (final f in features)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(m.inset, 0, m.inset, m.inset),
+                  child: SizedBox(
+                    height: m.featureHeight,
+                    child: _feature(f, s, color),
+                  ),
+                ),
+            ],
+          )
+        else
+          Column(
+            children: [
+              Expanded(
+                child: IgnorePointer(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: m.inset),
+                    // Over its features the disc keeps the card's
+                    // inset from the top, as it does from the side:
+                    // the row stands at the top of the room it has,
+                    // one row of the grid tall, or as tall as its
+                    // two lines at a larger Text scale. A stacked
+                    // tile and a disc at its own Icon scale take the
+                    // whole room.
+                    child: features.isEmpty || vertical || scaled
+                        ? top
+                        : Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: math.max(
+                                  m.rowHeight,
+                                  (m.name + m.state) * 1.5,
+                                ),
+                              ),
+                              child: top,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              for (final f in features)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(m.inset, 0, m.inset, m.inset),
+                  child: SizedBox(
+                    height: m.featureHeight,
+                    child: _feature(f, s, color),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
     return CardShell(
       scope: scope,
       on: active,
@@ -1135,97 +1348,7 @@ class _TileCard extends StatelessWidget {
           // The ink lies under the whole card, so a press lights the
           // card behind its feature rows too. The rows sit above it and
           // take their own taps, and the name lets taps through.
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: InkWell(
-                  onTap: runCardAction(
-                    scope,
-                    tapAction(card, card.entity),
-                    card.entity,
-                  ),
-                  onLongPress: runCardAction(
-                    scope,
-                    holdAction(card, card.entity),
-                    card.entity,
-                  ),
-                ),
-              ),
-              if (inline)
-                // The name keeps three fifths of the row, so a longer
-                // one still reads beside the bar.
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: IgnorePointer(
-                        child: Padding(
-                          padding: EdgeInsets.only(left: m.inset),
-                          child: top,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: m.gap),
-                    Expanded(
-                      flex: 2,
-                      child: Padding(
-                        padding: EdgeInsets.only(right: m.inset),
-                        child: SizedBox(
-                          height: m.featureHeight,
-                          child: _feature(features.first, s, color),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                Column(
-                  children: [
-                    Expanded(
-                      child: IgnorePointer(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: m.inset),
-                          // Over its features the disc keeps the card's
-                          // inset from the top, as it does from the side:
-                          // the row stands at the top of the room it has,
-                          // one row of the grid tall, or as tall as its
-                          // two lines at a larger Text scale. A stacked
-                          // tile and a disc at its own Icon scale take the
-                          // whole room.
-                          child: features.isEmpty || vertical || scaled
-                              ? top
-                              : Align(
-                                  alignment: Alignment.topCenter,
-                                  child: ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxHeight: math.max(
-                                        m.rowHeight,
-                                        (m.name + m.state) * 1.5,
-                                      ),
-                                    ),
-                                    child: top,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                    for (final f in features)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          m.inset,
-                          0,
-                          m.inset,
-                          m.inset,
-                        ),
-                        child: SizedBox(
-                          height: m.featureHeight,
-                          child: _feature(f, s, color),
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
+          child: auto ? reportCardHeight(card, stack) : stack,
         ),
       ),
     );
@@ -2618,13 +2741,29 @@ class _SkinMenu extends StatelessWidget {
       math.min(360.0, screen.width - 16),
     );
     final left = anchor.left.clamp(8.0, screen.width - width - 8);
-    // Under the anchor when it fits, else over it, in the room there.
+    // Under the anchor when it fits, else over it when it fits there.
+    // On a short screen such as an Echo Show 5 where neither side alone can
+    // hold a menu, let it overlap the anchor so the whole list still fits.
     final below = screen.height - pad.bottom - anchor.bottom - 8;
     final above = anchor.top - pad.top - 8;
+    final avail = math.max(0.0, screen.height - pad.top - pad.bottom - 16);
     final full = options.length * _row + 12;
-    final under = below >= math.min(full, 240) || below >= above;
-    final height = math.min(full, under ? below : above);
-    final top = under ? anchor.bottom + 4 : anchor.top - 4 - height;
+    final under =
+        below >= full || (above < full && (below >= 240 || below >= above));
+    final side = under ? below : above;
+    final overlay = side < full && side < 240 && avail > side;
+    final height = math.min(full, overlay ? avail : side);
+    final top = overlay
+        ? (anchor.center.dy - height / 2)
+              .clamp(
+                pad.top + 8.0,
+                math.max(
+                  pad.top + 8.0,
+                  screen.height - pad.bottom - 8.0 - height,
+                ),
+              )
+              .toDouble()
+        : (under ? anchor.bottom + 4 : anchor.top - 4 - height);
     final text = TextStyle(
       fontSize: 15,
       color: t.text,

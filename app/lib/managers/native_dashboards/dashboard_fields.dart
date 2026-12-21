@@ -19,6 +19,7 @@ import '../settings/definitions.dart'
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
 import 'dashboard_model.dart';
+import 'dashboard_users.dart' show profileSwitcherLayouts;
 import 'dashboard_yaml.dart';
 import 'plugin_cards.dart';
 
@@ -99,6 +100,8 @@ const conditionFields = <String, Field>{
       'screen',
       'time',
       'person_at_kiosk',
+      'active_user',
+      'active_role',
       'this_kiosk',
       'kiosk_state',
       'and',
@@ -119,6 +122,8 @@ const conditionFields = <String, Field>{
     items: Field('s', values: _weekdays),
   ),
   'people': Field('sl', items: _text),
+  'users': Field('sl', items: _text),
+  'roles': Field('sl', items: _text),
   'kiosks': Field('sl', items: _text),
   'conditions': _conditions,
 };
@@ -935,7 +940,7 @@ final Map<String, Map<String, Field>> cardFields = {
   },
   'todo': const {
     'title': _textOrNumber,
-    'layout': const Field(
+    'layout': Field(
       's',
       values: ['list', 'chips', 'today', 'lists', 'compact', 'count'],
     ),
@@ -948,6 +953,11 @@ final Map<String, Map<String, Field>> cardFields = {
     'add_button': _flag,
     'confirm': _flag,
     ..._tapAndHold,
+  },
+  'profile-switcher': const {
+    'name': _textOrNumber,
+    'layout': Field('s', values: profileSwitcherLayouts),
+    'show_role': _flag,
   },
   // Each part of the diagram is an object of its own, with its sensor
   // under `entity`.

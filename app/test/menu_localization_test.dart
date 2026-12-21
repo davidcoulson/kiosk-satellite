@@ -1129,7 +1129,7 @@ void main() {
   testWidgets(
     'drawer localizes conditional actions and preserves plugin values',
     (tester) async {
-      final container = await containerFor(tester, const Size(360, 2200));
+      final container = await containerFor(tester, const Size(1400, 2200));
       await container.settings.setFromJson(defs.haHoldMenu.key, true);
       container.plugins.enabled.value = true;
       container.plugins.installed.value = [
@@ -1164,13 +1164,12 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Open view (Device)'), findsOneWidget);
-      expect(find.text('Instalar versión test-2'), findsOneWidget);
-      expect(find.text('Activar modo de pausa'), findsOneWidget);
-      await tester.tap(find.text('Activar modo de pausa'));
+      // Quick Controls tiles; strings the Spanish catalog lacks fall back to English.
+      expect(find.text('Update available'), findsOneWidget);
+      await tester.tap(find.text('Hold Mode'));
       await tester.pump();
       expect(container.settings.get(defs.haHoldMode), isTrue);
-      expect(find.text('Desactivar modo de pausa'), findsOneWidget);
-      expect(find.text('Pausa activa'), findsOneWidget);
+      expect(find.text('On'), findsOneWidget);
       await tester.tap(find.text('Salir de la aplicación'));
       await tester.pumpAndSettle();
       expect(find.text('¿Cerrar la aplicación?'), findsOneWidget);

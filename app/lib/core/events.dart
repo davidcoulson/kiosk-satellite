@@ -1341,51 +1341,6 @@ class AudioChunk extends AppEvent {
   };
 }
 
-// ── Native pipeline transport ──────────────────────────────────────────
-
-/// One event from a delegated voice_satellite/run_pipeline subscription,
-/// forwarded verbatim to the page. Internal-only (no wireName), like
-/// [AudioChunk]: streaming intent-progress deltas would otherwise flood the
-/// remote admin feed. The JS API bridge dispatches it explicitly as
-/// `kiosksatellite:pipeline`.
-class PipelineEvent extends AppEvent {
-  const PipelineEvent({required this.runId, required this.message});
-  final String runId;
-  final Map<String, Object?> message;
-
-  @override
-  Map<String, Object?> toJson() => {'runId': runId, 'message': message};
-}
-
-/// A delegated run's transport died underneath it (the app's HA websocket
-/// closed mid-run). Subscriptions cannot be resumed, so the page's pipeline
-/// recovery restarts the turn. Internal-only; dispatched explicitly as
-/// `kiosksatellite:pipeline-closed`.
-class PipelineClosed extends AppEvent {
-  const PipelineClosed({required this.runId, required this.reason});
-  final String runId;
-  final String reason;
-
-  @override
-  Map<String, Object?> toJson() => {'runId': runId, 'reason': reason};
-}
-
-/// Speech-weighted mic levels during a delegated turn, batched (~4/s).
-/// The page's reactive bar animates to audio it never receives. [levels]
-/// carries per-chunk entries as {o: ms offset from the first, v: level};
-/// the page replays them locally so the bar still moves at chunk cadence
-/// while the bridge is called a third as often. [level] is the newest
-/// value, for zero-forcing and older consumers. Internal-only; dispatched
-/// explicitly as `kiosksatellite:pipeline-level`.
-class PipelineMicLevel extends AppEvent {
-  const PipelineMicLevel({required this.level, this.levels = const []});
-  final double level;
-  final List<Map<String, Object?>> levels;
-
-  @override
-  Map<String, Object?> toJson() => {'level': level, 'levels': levels};
-}
-
 /// The stop word fired during an interruptible state (TTS, media, a ringing
 /// timer). The page decides what to interrupt; we only report the word.
 class StopWordDetected extends AppEvent {
@@ -1957,4 +1912,66 @@ class SharedTimerDismissRequested extends AppEvent {
 /// The device certificate was replaced or renewed.
 class TlsIdentityChanged extends AppEvent {
   const TlsIdentityChanged();
+}
+
+/// The active user or their resolved role changed on this kiosk.
+class ActiveUserChanged extends AppEvent {
+  const ActiveUserChanged({
+    required this.userId,
+    required this.name,
+    required this.roleId,
+    this.dashboard = '',
+    this.previousDashboard = '',
+  });
+
+  final String userId;
+  final String name;
+  final String roleId;
+  final String dashboard;
+  final String previousDashboard;
+
+  @override
+  String get wireName => 'active-user';
+
+  @override
+  Map<String, Object?> toJson() => {
+    'userId': userId,
+    'name': name,
+    'roleId': roleId,
+  };
+}
+
+/// The users directory, roles or per-user tokens/PINs changed.
+class UsersDirectoryChanged extends AppEvent {
+  const UsersDirectoryChanged();
+}
+
+/// Vision Match automatically switched the active profile to [name].
+class FaceProfileSwitched extends AppEvent {
+  const FaceProfileSwitched({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+/// Vision Match recognized [name] and asks to show a tappable recognition
+/// card offering to switch to [userId].
+class FaceProfilePromptRequested extends AppEvent {
+  const FaceProfilePromptRequested({
+    required this.id,
+    required this.name,
+    required this.userId,
+  });
+
+  final String id;
+  final String name;
+  final String userId;
+}
+
+/// A gesture, `ks://` link or dashboard card asked to open the Profile
+/// Switcher overlay, or switch directly to [targetUserId] when set.
+class ProfileSwitcherRequested extends AppEvent {
+  const ProfileSwitcherRequested({this.targetUserId});
+
+  final String? targetUserId;
 }

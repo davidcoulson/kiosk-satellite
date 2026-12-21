@@ -2,7 +2,7 @@
 
 Timers are set by voice or by hand and show in a full screen Timers view. Home Assistant holds every timer, so the same timer answers to voice, the screen, the remote admin and your automations. A kiosk can also share its timers, so they show and ring on other kiosks.
 
-Open the view from **Timers** in the [drawer menu](drawer-menu.md), from **Manage timers** under **Settings > Timers**, from the **Open the timers** [gesture action](gestures.md), from a dashboard button pointed at `ks://timers` (see [Dashboard Links](dashboard-links.md)) or as a view of the [Compass layout](navigation.md). **Kiosk Mode > Allowed Actions > Timers** decides whether the locked kiosk's menu and Compass offer it.
+Open the view from **Timers** in [Quick Controls](drawer-menu.md), from **Manage timers** under **Settings > Timers**, from the **Open the timers** [gesture action](gestures.md), from a dashboard button pointed at `ks://timers` (see [Dashboard Links](dashboard-links.md)) or as a view of the [Compass layout](navigation.md). Each role's **Alarms & Timers** permission under [Users & Roles](users.md) decides whether non-admin users and locked **Guest** kiosks offer it in Quick Controls and Compass.
 
 ## The Timers view
 
@@ -30,13 +30,13 @@ Ask for a timer the way you would on any Assist satellite:
 
 Home Assistant has timers built in, so this works with the default **Home Assistant** conversation agent. No blueprint or LLM conversation agent is needed.
 
-The kiosk needs [Voice Satellite](voice-satellite.md) enabled. With the Voice Satellite integration running in the dashboard instead, its timers show in the same view. They can then be set by voice only.
+The kiosk needs [Voice Satellite](voice-satellite.md) enabled.
 
 A named timer is easier to manage by voice. Home Assistant finds the timer you ask about by its name. A timer without a name is found by the length it was started with. Two timers on one kiosk with the same name cannot be told apart by voice.
 
 ## Setting and changing timers by hand
 
-Timers can also be set from the Timers view and from the remote admin, with native Voice Satellite enabled on the kiosk. Home Assistant holds them like the ones set by voice.
+Timers can also be set from the Timers view and from the remote admin, with Voice Satellite enabled on the kiosk. Home Assistant holds them like the ones set by voice.
 
 - **Set a timer:** tap **Set a timer** in the Timers view, beside the view's name while a timer runs. Pick hours, minutes and seconds on the wheels, give it a name if you want one and tap **Start**.
 - **Change the time left:** tap a timer's time, move the wheels and tap **Set**. Home Assistant has no way to rename a timer, so the name stays.
@@ -110,7 +110,7 @@ The timer list is sent again every 30 seconds while timers run, which covers an 
 If you handle timers your own way in Home Assistant, such as with custom intents, scripts or an LLM tool, turn off **Enable timers** under **Settings > Timers**. The kiosk then tells Home Assistant that it has no timers:
 
 - Home Assistant answers its own timer sentences on this kiosk with "Device does not support timers", and LLM agents get no timer tools for it. Your own intents and tools are the only ones left.
-- The Timers view, the pills and shared timers are gone. The kiosk does not share its timers and does not show the ones other kiosks share. The **Timers** row of the drawer menu is hidden and a swipe skips the Timers view of the Compass layout. A layout with Timers in the center shows the dashboard the kiosk starts on instead. The **Open the timers** gesture action and `ks://timers` do nothing.
+- The Timers view, the pills and shared timers are gone. The kiosk does not share its timers and does not show the ones other kiosks share. The **Timers** tile in Quick Controls is hidden and a swipe skips the Timers view of the Compass layout. A layout with Timers in the center shows the dashboard the kiosk starts on instead. The **Open the timers** gesture action and `ks://timers` do nothing.
 - The **VS Timers**, **VS Next timer** and **VS Mute timers** entities and the `vs_` timer actions are removed from the kiosk's ESPHome device.
 
 The rest of the Timers page hides while the switch is off and keeps its settings for when timers are back on. Turning the switch on or off restarts the kiosk's ESPHome server, so Home Assistant picks up the change within a few seconds. Timers running on the kiosk at that moment are cancelled and a ringing timer stops. [Alarms](alarms.md) are not affected.
@@ -123,7 +123,7 @@ The rest of the Timers page hides while the switch is off and keeps its settings
 |---|---|---|
 | | Enable timers | On by default. Off, the kiosk has no timers and the other rows hide. See [Turning timers off](#turning-timers-off). |
 | | Timers view scale | From 75 to 200 percent, 100 by default. The size of the timer names, the buttons and the list of other timers in the Timers view. See [The Timers view](#the-timers-view). |
-| | Show in the kiosk menu | Opens **Drawer menu items**, where the **Timers** row is turned on or off. |
+| | Show in Quick Controls | Opens [Quick Controls items](drawer-menu.md), where the **Timers** tile is turned on or off. |
 | | Show timers as | **Full screen view** by default. **Full screen view** opens the Timers view when a timer starts, nears its end or finishes. **Pills** floats the timers over the screen. **Audio only** shows no timer on screen, for a dashboard that draws them itself. Timers ring with every choice. See [Timers on your own dashboard](#timers-on-your-own-dashboard). |
 | Timers | Manage timers | Opens the Timers view. In the remote admin, the list of timers itself. |
 | **Full screen view** page | Show Timers view when a timer starts | On by default. Off, starting a timer leaves the screen as it is and the view waits for the near completion mark or the finish. |

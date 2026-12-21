@@ -114,10 +114,6 @@ void main() {
       tester.getTopLeft(find.text('Render scale')).dy,
       lessThan(tester.getTopLeft(find.text('Zoom level')).dy),
     );
-    expect(
-      tester.getTopLeft(find.text('Render scale')).dy,
-      greaterThan(tester.getTopLeft(find.text('Enable pull to refresh')).dy),
-    );
   });
 
   group('the box', () {

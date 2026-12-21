@@ -20,6 +20,7 @@ import '../mdi_icon.dart';
 import '../picker_dialog.dart';
 import '../plugin_list_setting.dart';
 import '../toast.dart';
+import '../profile_switcher.dart' show usersMsg;
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
@@ -69,6 +70,11 @@ String cardTypeName(BuildContext context, String type) {
     'timers' => l.voiceTimers,
     'calendar' => l.calendarTitle,
     'todo' => l.todoTitle,
+    'profile-switcher' => usersMsg(
+      context,
+      'usersCardTitle',
+      'Profile switcher',
+    ),
     'energy-flow' => l.nativeDashboardsEnergyFlow,
     'markdown' => l.nativeDashboardsMarkdown,
     'template' => l.nativeDashboardsTemplateCard,
@@ -118,6 +124,11 @@ String _cardTypeHint(BuildContext context, String type) {
     'timers' => l.nativeDashboardsTimersHint,
     'calendar' => l.nativeDashboardsCalendarHint,
     'todo' => l.nativeDashboardsTodoHint,
+    'profile-switcher' => usersMsg(
+      context,
+      'usersCardHint',
+      'Show the active user and switch profiles.',
+    ),
     'energy-flow' => l.nativeDashboardsEnergyFlowHint,
     'markdown' => l.nativeDashboardsMarkdownHint,
     'template' => l.nativeDashboardsTemplateCardHint,
@@ -171,6 +182,7 @@ const _cardTypeIcons = {
   'timers': 'mdi:timer-outline',
   'calendar': 'mdi:calendar',
   'todo': 'mdi:format-list-checks',
+  'profile-switcher': 'mdi:account-switch-outline',
   'energy-flow': 'mdi:home-lightning-bolt-outline',
   'markdown': 'mdi:language-markdown-outline',
   'template': 'mdi:code-braces',
@@ -197,6 +209,7 @@ const cardTypeGroups = {
     'music-dial',
     'todo-list',
     'timers',
+    'profile-switcher',
   ],
   'information': [
     'sensor',
@@ -1454,9 +1467,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
         viewPanel ||
         (_settings &&
             (pickedCard || pickedSection != null || pickedDock != null));
-    final docksNow = identical(doc, editor.doc)
-        ? editor.dashboard.docks
-        : NativeDashboard.fromJson(doc).docks;
+    final dashboardNow = identical(doc, editor.doc)
+        ? editor.dashboard
+        : NativeDashboard.fromJson(doc);
+    final docksNow = dashboardNow.docks;
     if (_reveal) {
       _reveal = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1502,6 +1516,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
           laid,
           screen,
           dockMetrics,
+          dashboard: dashboardNow,
           endSlot: _dockEnd,
         ).taller(extra);
         _baseDocks = identical(docksNow, editor.dashboard.docks)
@@ -1511,6 +1526,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 laid,
                 screen,
                 dockMetrics,
+                dashboard: editor.dashboard,
                 endSlot: _dockEnd,
               ).taller(extra).docks;
         final free = docks.free;
@@ -2043,7 +2059,10 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                           at: at,
                           hidden: _hiddenNow(card, at),
                           selected: at == selected,
-                          scope: dockScope.forDock(d.dock),
+                          scope: dockScope.forDock(
+                            d.dock,
+                            vertical: d.vertical,
+                          ),
                           onTap: editor.select,
                         ),
                       ),
@@ -2054,7 +2073,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
                 Positioned.fromRect(
                   rect: r,
                   child: DockMoreButton(
-                    scope: dockScope.forDock(d.dock),
+                    scope: dockScope.forDock(d.dock, vertical: d.vertical),
                     onTap: () => unawaited(_pickFolded(docks.folded, docksNow)),
                   ),
                 ),
@@ -5548,6 +5567,8 @@ String conditionTypeName(BuildContext context, String type) {
     'screen' => l.nativeDashboardsConditionScreen,
     'time' => l.alarmsTime,
     'person_at_kiosk' => l.nativeDashboardsConditionPerson,
+    'active_user' => l.usersConditionActiveUser,
+    'active_role' => l.usersConditionActiveRole,
     'this_kiosk' => l.nativeDashboardsConditionKiosk,
     'kiosk_state' => l.nativeDashboardsConditionKioskState,
     'and' => l.nativeDashboardsConditionAnd,
@@ -5877,6 +5898,29 @@ class _ConditionBoxState extends State<_ConditionBox> {
             for (final p in widget.manager.people()) (p.id, p.name),
           ], none: l.screensaverFaceWhoOptionAnyone),
         ];
+      case 'active_user':
+        return [
+          _chips('users', [
+            for (final u in widget.manager.userList())
+              (u.id, u.id == 'guest' ? l.usersGuestName : u.name),
+          ], none: l.usersConditionAnyUser),
+        ];
+      case 'active_role':
+        return [
+          _chips('roles', [
+            for (final r in widget.manager.roleList())
+              (
+                r.id,
+                switch (r.id) {
+                  'admin' when r.name == 'Admin' => l.usersRoleAdmin,
+                  'household' when r.name == 'Household' => l.usersRoleHousehold,
+                  'restricted' when r.name == 'Restricted' => l.usersRoleRestricted,
+                  'guest' when r.name == 'Guest' => l.usersRoleGuest,
+                  _ => r.name,
+                },
+              ),
+          ], none: l.usersConditionAnyRole),
+        ];
       case 'this_kiosk':
         return [
           _chips('kiosks', [
@@ -5991,6 +6035,8 @@ class _PreviewAsDialog extends StatelessWidget {
         final p = preview ?? const VisibilityPreview();
         void set({
           Object? people = _keep,
+          Object? activeUser = _keep,
+          Object? activeRole = _keep,
           Object? time = _keep,
           Object? screen = _keep,
           Object? kiosk = _keep,
@@ -5998,6 +6044,12 @@ class _PreviewAsDialog extends StatelessWidget {
         }) {
           final next = VisibilityPreview(
             people: people == _keep ? p.people : people as Set<String>?,
+            activeUser: activeUser == _keep
+                ? p.activeUser
+                : activeUser as String?,
+            activeRole: activeRole == _keep
+                ? p.activeRole
+                : activeRole as String?,
             time: time == _keep ? p.time : time as DateTime?,
             screen: screen == _keep ? p.screen : screen as String?,
             kiosk: kiosk == _keep ? p.kiosk : kiosk as String?,
@@ -6048,6 +6100,50 @@ class _PreviewAsDialog extends StatelessWidget {
                           '\u0000nobody' => <String>{},
                           final id => {id},
                         },
+                      ),
+                    ),
+                  ),
+                  _Row(
+                    title: l.usersConditionActiveUser,
+                    child: KsDropdown<String>(
+                      value: p.activeUser ?? '',
+                      items: [
+                        asItIs(),
+                        for (final u in manager.userList())
+                          DropdownMenuItem(
+                            value: u.id,
+                            child: Text(
+                              u.id == 'guest' ? l.usersGuestName : u.name,
+                            ),
+                          ),
+                      ],
+                      onChanged: (v) => set(
+                        activeUser: (v == null || v.isEmpty) ? null : v,
+                      ),
+                    ),
+                  ),
+                  _Row(
+                    title: l.usersConditionActiveRole,
+                    child: KsDropdown<String>(
+                      value: p.activeRole ?? '',
+                      items: [
+                        asItIs(),
+                        for (final r in manager.roleList())
+                          DropdownMenuItem(
+                            value: r.id,
+                            child: Text(switch (r.id) {
+                              'admin' when r.name == 'Admin' => l.usersRoleAdmin,
+                              'household' when r.name == 'Household' =>
+                                l.usersRoleHousehold,
+                              'restricted' when r.name == 'Restricted' =>
+                                l.usersRoleRestricted,
+                              'guest' when r.name == 'Guest' => l.usersRoleGuest,
+                              _ => r.name,
+                            }),
+                          ),
+                      ],
+                      onChanged: (v) => set(
+                        activeRole: (v == null || v.isEmpty) ? null : v,
                       ),
                     ),
                   ),

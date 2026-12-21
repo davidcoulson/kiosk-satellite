@@ -43,6 +43,7 @@ const nativeCardTypes = {
   'timers',
   'calendar',
   'todo',
+  'profile-switcher',
   'energy-flow',
   'markdown',
   'template',
@@ -876,14 +877,24 @@ class DashboardCard {
   /// set, else the size Home Assistant gives the type.
   /// Whether the card's height comes from its content, as Home Assistant's
   /// `grid_options` `rows: auto`: the default for a Button, a Mini graph
-  /// and a Clock and weather card, unless the card sets its rows.
+  /// and a Clock and weather card, unless the card sets its rows. A
+  /// Navigation card with no `grid_options` fills its dock, and fits its
+  /// buttons once `grid_options` has no fixed rows.
   bool get autoHeight {
     final options = config['grid_options'];
     final rows = options is Map ? options['rows'] : null;
     if (rows == 'auto') return true;
     if (rows is int) return false;
-    return fitsContent(type);
+    if (type == 'navigation') return options is Map;
+    return canFitContent;
   }
+
+  /// Whether this card can size its height to its content: one of
+  /// [fitsContent], or a vertical Tile or Template card.
+  bool get canFitContent =>
+      fitsContent(type) ||
+      (type == 'tile' && config['vertical'] == true) ||
+      (type == 'template' && config['layout'] == 'vertical');
 
   /// Whether a card of [type] can be as tall as its content: one of
   /// [contentHeightTypes], or a plugin's card whose manifest sets its
@@ -906,6 +917,7 @@ class DashboardCard {
     'picture-entity',
     'cover',
     'vacuum',
+    'navigation',
     'glance',
     'picture',
     'badges',
@@ -918,6 +930,7 @@ class DashboardCard {
     'timers',
     'calendar',
     'todo',
+    'profile-switcher',
     'energy-flow',
     'markdown',
   };
@@ -999,6 +1012,8 @@ class DashboardCard {
     'vacuum' => (config['layout'] == 'compact' ? 12 : 6, 2),
     // A bar of buttons across a section.
     'navigation' => (12, 2),
+    'profile-switcher' =>
+      config['layout'] == 'chips' ? (12, 2) : (6, 1),
     // Entities side by side, a picture across the section, and a row of
     // badges as tall as its chips.
     'glance' => (12, 2),

@@ -217,6 +217,10 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         AccessibilityKeeper.install(applicationContext)
         // Other apps' playback (now playing); idle without notification access.
         MediaSessions.attach(applicationContext, messenger)
+        engine.platformViewsController.registry.registerViewFactory(
+            me.jxl.kiosk_satellite.plugins.PluginViewHost.VIEW_TYPE,
+            plugins.pluginViews,
+        )
         // A process Android started with no Activity, on a kiosk that was
         // on screen when its last process ended, gets its screen back.
         if (!headless) CrashSelfHeal.watchStart(this)

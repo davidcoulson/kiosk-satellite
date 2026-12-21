@@ -4,12 +4,11 @@ import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/managers/home_assistant/custom_pages.dart';
 import 'package:kiosk_satellite/ui/dashboard_view_picker.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
-import 'package:kiosk_satellite/ui/settings_search.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The Default dashboard row lives on Settings > Navigation under the
-/// Classic style, not on Settings > Home Assistant. Compass picks a view on
-/// each tile of its layout, so the row hides for it.
+/// The start-dashboard picker is gone (Compass picks a view on each tile of
+/// its layout); neither Navigation nor Home Assistant shows a Default
+/// dashboard row.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -42,18 +41,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
   }
-
-  testWidgets('Navigation shows the Default dashboard under Classic', (
-    tester,
-  ) async {
-    await open(tester);
-    await tab(tester, 'Navigation');
-    expect(find.text('Default dashboard'), findsOneWidget);
-    expect(
-      find.text('The view the kiosk shows when it starts.'),
-      findsOneWidget,
-    );
-  });
 
   testWidgets('Compass hides the Default dashboard', (tester) async {
     await open(tester, style: 'compass');
@@ -91,14 +78,5 @@ void main() {
       viewPathUrl('http://ha.local:8123', 'lovelace/0'),
       'http://ha.local:8123/lovelace/0',
     );
-  });
-
-  test('search finds the Default dashboard on Navigation', () {
-    final entry = handBuiltSearchEntries.firstWhere(
-      (e) => e.anchorId == 'x:dashboard_picker',
-    );
-    expect(entry.category, 'Navigation');
-    expect(entry.textCategory, 'Home Assistant');
-    expect(entry.title, 'Default dashboard');
   });
 }

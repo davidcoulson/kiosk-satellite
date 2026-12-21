@@ -19,6 +19,7 @@ import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
 import 'dashboard_calendar.dart';
 import 'dashboard_todo.dart';
+import 'dashboard_users.dart';
 import 'dashboard_conditions.dart';
 import 'dashboard_editing.dart';
 import 'dashboard_energy.dart';
@@ -444,6 +445,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// included, for the editor's visibility conditions. Set by the
   /// container.
   List<({String id, String name})> Function() people = () => const [];
+  List<({String id, String name})> Function() userList = () => const [];
+  List<({String id, String name})> Function() roleList = () => const [];
   List<({String id, String name})> Function() kiosks = () => const [];
 
   /// Bumped each minute while a dashboard reads the clock, for `time`.
@@ -467,6 +470,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     width: width,
     now: DateTime.now(),
     peopleAtKiosk: peopleAtKiosk.value,
+    activeUserId: users?.activeUser.id ?? 'guest',
+    activeRoleId: users?.activeRole.id ?? 'guest',
     kioskId: kioskId,
     kioskStates: {
       ...kioskStates.value,
@@ -506,6 +511,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       preview,
       for (final id in ids) entities.watch(id),
       if (types.contains('person_at_kiosk')) peopleAtKiosk,
+      if ((types.contains('active_user') || types.contains('active_role')) &&
+          users != null)
+        users!.changes,
       if (types.contains('kiosk_state')) ...[kioskStates, socket.connected],
       if (types.contains('time')) _minute,
     ]);
@@ -871,6 +879,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// container.
   DashboardTodo? todo;
 
+  /// The kiosk's users and active profile, for the Profile switcher card.
+  DashboardUsers? users;
+
   /// Plays the feedback for a touch with the theme's [sound]: set by the
   /// container to follow Settings > Native Dashboards.
   void Function(TouchFeedback kind, String sound)? onFeedback;
@@ -960,6 +971,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       networkUp.value = e.up;
       if (e.up) socket.retryNow();
     });
+    _activeUserSub = bus.on<ActiveUserChanged>().listen(
+      (_) => _syncVisibleViewsForUser(),
+    );
+    _usersDirSub = bus.on<UsersDirectoryChanged>().listen(
+      (_) => _syncVisibleViewsForUser(),
+    );
     homeViewPath.addListener(_follow);
     moreInfo.addListener(_follow);
     popup.addListener(_follow);
@@ -1052,13 +1069,34 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
     final d = byPath('${link!['path']}');
     if (d != null) {
-      // The same start dashboard stays on the view it is on.
-      final keep = home.value?.id == d.id ? homeViewPath.value : null;
-      if (keep == null || !d.views.any((v) => v.path == keep)) {
-        _show(d, keep ?? link['view'] as String?, homeViewPath);
+      final explicitView = link['view'] as String?;
+      if (explicitView != null && explicitView.isNotEmpty) {
+        _show(d, explicitView, homeViewPath);
+      } else {
+        // The same start dashboard stays on the view it is on.
+        final keep = home.value?.id == d.id ? homeViewPath.value : null;
+        if (keep == null || !d.views.any((v) => v.path == keep)) {
+          _show(d, keep, homeViewPath);
+        }
       }
     }
     home.value = d;
+  }
+
+  void _syncVisibleViewsForUser() {
+    if (editor.value != null) return;
+    final inputs = _ownInputs(_screenWidth);
+    void check(NativeDashboard? d, ValueNotifier<String?> path) {
+      if (d == null) return;
+      final shown = d.view(path.value);
+      if (!visibilityMet(shown.raw['visibility'], inputs)) {
+        final fallback = startView(d).path;
+        if (path.value != fallback) path.value = fallback;
+      }
+    }
+
+    check(home.value, homeViewPath);
+    check(current.value, viewPath);
   }
 
   /// The view [d] opens on when nothing names one: its first view whose
@@ -2046,6 +2084,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return 'ks://dashboard/${d.path}/$view';
   }
 
+  /// True while a standalone declarative plugin view is open on screen so
+  /// the Home Assistant socket stays open for entity updates and actions.
+  final pluginViewOpen = ValueNotifier<bool>(false);
+
+  void setPluginViewOpen(bool open) {
+    if (pluginViewOpen.value == open) return;
+    pluginViewOpen.value = open;
+    _follow();
+    _reachMoved();
+  }
+
   String? _toldShown;
 
   void _tellShown() {
@@ -2076,7 +2125,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           home.value != null ||
           _keptViews.isNotEmpty ||
           editor.value != null ||
-          screensaver.value != null,
+          screensaver.value != null ||
+          pluginViewOpen.value,
     );
     // A dashboard that opens with no connection, as on a kiosk that starts
     // offline, counts toward the pill too, not only a connection that drops.
@@ -3430,13 +3480,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   Timer? _unreachableGrace;
   StreamSubscription<NetworkStateChanged>? _network;
   StreamSubscription<VoiceInteractionChanged>? _voice;
+  StreamSubscription<ActiveUserChanged>? _activeUserSub;
+  StreamSubscription<UsersDirectoryChanged>? _usersDirSub;
 
   void _reachMoved() {
     final onScreen =
         current.value != null ||
         home.value != null ||
         editor.value != null ||
-        screensaver.value != null;
+        screensaver.value != null ||
+        pluginViewOpen.value;
     // Connected, or with nothing on screen that wants a connection.
     if (!onScreen || socket.connected.value || !socket.running) {
       _unreachableGrace?.cancel();
@@ -3997,6 +4050,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     await _network?.cancel();
     await _voice?.cancel();
     _popupTimer?.cancel();
+    await _activeUserSub?.cancel();
+    await _usersDirSub?.cancel();
     _idleReturnTimer?.cancel();
     _idleReturnVoiceCeiling?.cancel();
     for (final sub in _idleReturnSubs) {

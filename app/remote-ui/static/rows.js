@@ -50,9 +50,9 @@ import { describeGestureAction, loadPluginActionNames } from './gestures.js';
 import { drawerItemsText, openDrawerItemsPicker } from './drawer_items.js';
 import { decodeLibraryHidden, encodeLibraryHidden, libraryHiddenText, openLibraryHiddenPicker } from './library_hidden.js';
 import { calendarTodoText, loadTodoLists, openCalendarTodoPicker } from './todo.js';
-import { compassLayoutRow, compassStyleRow } from './compass.js';
+import { compassLayoutRow } from './compass.js';
 import { KIOSK_ICON, openShareWithPicker, shareKiosksSpec, shareWithPicked, shareWithText } from './timers.js';
-import { PERSON_ICON, groundControlTag, groundControlValueText, openPeoplePicker, peopleChosen, peopleMissingText, peopleText, voiceMatchPeopleSpec } from './ground_control.js';
+import { groundControlTag, groundControlValueText } from './ground_control.js';
 import { SEARCH_CATEGORY_TABS, jumpToResult } from './search.js';
 import { updatePlayerRow } from './panels.js';
 import {
@@ -695,36 +695,6 @@ export function settingRow(s) {
     return row;
   }
 
-  // People under Answer on Ground Control's Voice Match page, mirroring
-  // the device's row: the chosen people by name in a dropdown-style box that
-  // opens a checkbox dialog over everyone enrolled. A JSON list of {id, name}.
-  if (['voice_match.people', 'screensaver.face_people', 'kiosk.face_people', 'lockdown.face_people', 'gestures.face_people', 'screensaver.glance_face_people'].includes(s.key)) {
-    const missing = document.createElement('div');
-    missing.className = 'desc dp-missing';
-    missing.hidden = true;
-    row.querySelector('.info .name').after(missing);
-    const paint = () => {
-      field.setText(peopleText(s.key));
-      field.setIcon(peopleChosen(s.key));
-      missing.textContent = peopleMissingText(s.key);
-      missing.hidden = !missing.textContent;
-    };
-    const field = choiceBox(peopleText(s.key), async () => {
-      const value = await openPeoplePicker(s.title, s.key);
-      if (value == null) return;
-      await save(value);
-      paint();
-    }, { iconPath: PERSON_ICON });
-    const spec = voiceMatchPeopleSpec(s.key);
-    onListLoaded(spec.key, field.el, paint);
-    loadList(spec);
-    bindUpdate(field.el, paint);
-    paint();
-    row.classList.add('dp-field-row');
-    row.appendChild(field.el);
-    return row;
-  }
-
   // Share with on the Timers page, mirroring the device's row: the picked
   // kiosks by name in a dropdown-style box that opens a checkbox dialog
   // over the kiosks on the network. Stored as a JSON list of {id, name}.
@@ -810,9 +780,8 @@ export function settingRow(s) {
     return row;
   }
 
-  // Settings > Navigation: the style cards and the Compass layout map,
-  // mirroring the device (compass_settings.dart).
-  if (s.key === 'nav.style') return compassStyleRow(row, s, save);
+  // Settings > Navigation: the Compass layout map, mirroring the device
+  // (compass_settings.dart).
   if (s.key === 'nav.compass_layout') return compassLayoutRow(row, s, save);
 
   // The kiosk menu's rows (issue #1194), picked and arranged in the shared
@@ -876,68 +845,6 @@ export function settingRow(s) {
     controls.append(val, btn);
     row.appendChild(controls);
     return row;
-  }
-
-  // The launcher's apps a locked kiosk offers (issue #1067), mirroring the
-  // device's rows: a switch per launcher app, in the launcher's order.
-  if (s.key === 'kiosk.allowed_apps') {
-    const value = (key) => (state.settings || []).find((o) => o.key === key)?.value;
-    let apps = [];
-    try {
-      if (value('launcher.enabled') === true) apps = JSON.parse(value('launcher.apps') || '[]') || [];
-    } catch (_) {}
-    apps = apps.filter((a) => a && typeof a.package === 'string' && a.package);
-    if (!apps.length) {
-      info.querySelector('.desc').textContent = kioskText('Add apps in Settings > App Launcher first.');
-      return row;
-    }
-    const allowed = () => {
-      try {
-        const list = JSON.parse(value(s.key) ?? s.value ?? '[]');
-        return new Set(Array.isArray(list) ? list : []);
-      } catch (_) { return new Set(); }
-    };
-    const fragment = document.createDocumentFragment();
-    for (const app of apps) {
-      const appRow = document.createElement('div'); appRow.className = 'row';
-      const appInfo = document.createElement('div'); appInfo.className = 'info';
-      appInfo.innerHTML = `<div class="name"></div><div class="desc"></div>`;
-      appInfo.querySelector('.name').textContent = app.label || app.package;
-      appInfo.querySelector('.desc').textContent = app.package;
-      const lbl = document.createElement('label'); lbl.className = 'switch';
-      const cb = document.createElement('input'); cb.type = 'checkbox';
-      const paint = () => { cb.checked = allowed().has(app.package); };
-      paint();
-      cb.addEventListener('change', async () => {
-        const next = allowed();
-        if (cb.checked) next.add(app.package); else next.delete(app.package);
-        const picked = JSON.stringify(apps.map((a) => a.package).filter((p) => next.has(p)));
-        try {
-          const res = await api('/api/settings', { method: 'PATCH', body: JSON.stringify({ [s.key]: picked }) });
-          const out = await res.json().catch(() => null);
-          if (!res.ok || out?.ok !== true || out.rejected?.includes(s.key)) {
-            throw new Error(out?.errors?.[s.key] || out?.error
-              || 'Could not save this setting. Try again.');
-          }
-        } catch (error) {
-          paint();
-          showRowError(appRow, error?.message || 'Could not save this setting. Try again.', null);
-          return;
-        }
-        clearRowError(appRow);
-        const cached = (state.settings || []).find((o) => o.key === s.key);
-        if (cached) cached.value = picked;
-        paint();
-      });
-      const sl = document.createElement('span'); sl.className = 'slider';
-      lbl.append(cb, sl);
-      appRow.append(appInfo, lbl);
-      // Every app's row repaints when the list changes elsewhere.
-      appRow.dataset.key = s.key;
-      appRow.updateSetting = () => { paint(); return true; };
-      fragment.appendChild(appRow);
-    }
-    return fragment;
   }
 
   if (s.key === 'esphome.excluded_entities') {
@@ -1691,7 +1598,7 @@ export function settingRow(s) {
             input.style.maxWidth = 'none';
             const hint = document.createElement('span');
             hint.className = 'desc';
-            hint.textContent = screensaverText('Show the widget only when its value is one of these, separated by commas. Leave empty to always show it.');
+            hint.textContent = screensaverText('Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.');
             wrap.append(title, hint, input);
             return { wrap, input };
           })();

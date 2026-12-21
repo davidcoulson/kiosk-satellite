@@ -167,6 +167,9 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     c.musicLibrary.source.addListener(_sourceChanged);
     c.musicLibrary.reopened.addListener(_reopen);
     c.musicLibrary.pick.addListener(_pickChanged);
+    c.users.activeUser.addListener(_onUserOrRoleChanged);
+    c.users.revision.addListener(_onUserOrRoleChanged);
+    _lastEffectiveHidden = c.users.effectiveLibraryHidden;
     c.musicLibrary.backHandler = _onBack;
     _looks = c.bus.on<SettingChanged>().listen((e) {
       if (mounted &&
@@ -180,7 +183,10 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
               e.key == defs.librarySpeakerPill.key)) {
         setState(() {});
       }
-      if (mounted && e.key == defs.libraryHidden.key) _hiddenChanged();
+      if (mounted && e.key == defs.libraryHidden.key) {
+        _lastEffectiveHidden = c.users.effectiveLibraryHidden;
+        _hiddenChanged();
+      }
     });
     _sourceChanged();
     _takeOpening();
@@ -243,6 +249,8 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
     c.musicLibrary.source.removeListener(_sourceChanged);
     c.musicLibrary.reopened.removeListener(_reopen);
     c.musicLibrary.pick.removeListener(_pickChanged);
+    c.users.activeUser.removeListener(_onUserOrRoleChanged);
+    c.users.revision.removeListener(_onUserOrRoleChanged);
     if (c.musicLibrary.backHandler == _onBack) {
       c.musicLibrary.backHandler = null;
     }
@@ -271,15 +279,43 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
   void _sourceChanged() {
     final source = c.musicLibrary.source.value;
     if (identical(source, _source) && _source != null) return;
+    final prevPlace = _place;
+    final prevSearched = _searched;
+    final prevSearchKind = _searchKind;
+    final prevQuery = _query.text;
     setState(() {
       _source = source;
       _stack.clear();
       _futures.clear();
+      _categories = source == null ? null : _loadCategories(source);
+      _roots = source is HaLibrarySource ? _loadRoots(source) : null;
+      if (source != null &&
+          prevPlace.nav == 'library' &&
+          prevPlace.category != null) {
+        final sameCat = source.shownCategories
+            .where((cat) => cat.key == prevPlace.category!.key)
+            .firstOrNull;
+        if (sameCat != null) {
+          _searched = '';
+          _searchKind = null;
+          _query.clear();
+          _place = _Place('library', category: sameCat);
+          return;
+        }
+      }
+      if (source != null &&
+          prevPlace.nav == 'search' &&
+          source.hasSearch &&
+          prevSearched.isNotEmpty) {
+        _searched = prevSearched;
+        _searchKind = prevSearchKind;
+        _query.text = prevQuery;
+        _place = _Place('search');
+        return;
+      }
       _searched = '';
       _searchKind = null;
       _query.clear();
-      _categories = source == null ? null : _loadCategories(source);
-      _roots = source is HaLibrarySource ? _loadRoots(source) : null;
       _place = source == null || source.hasDiscover
           ? _Place('discover')
           : source is HaLibrarySource || source is PluginLibrarySource
@@ -332,6 +368,19 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       setState(() => _place = _Place('library', category: listed.firstOrNull));
     }
     return listed;
+  }
+
+  String _lastEffectiveHidden = '';
+
+  void _onUserOrRoleChanged() {
+    if (!mounted) return;
+    final nextHidden = c.users.effectiveLibraryHidden;
+    if (nextHidden != _lastEffectiveHidden) {
+      _lastEffectiveHidden = nextHidden;
+      _hiddenChanged();
+      return;
+    }
+    setState(() {});
   }
 
   /// Show lists and folders changed: the lists and the root of Browse
@@ -678,10 +727,9 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
   };
 
   /// Whether the library shows its source, which Show source selection
-  /// can turn off.
+  /// (or the active role) can turn off.
   bool get _showsSource =>
-      c.musicLibrary.available.isNotEmpty &&
-      c.settings.get(defs.librarySourcePicker);
+      c.musicLibrary.available.isNotEmpty && c.users.showLibrarySourcePicker;
 
   /// Whether the source can be switched here: more than one is set up and
   /// the picker is shown.
@@ -689,8 +737,8 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
       _showsSource && c.musicLibrary.available.length > 1;
 
   /// Whether the header carries the speaker pill, which Show speaker
-  /// selection pill can turn off.
-  bool get _showsSpeakerPill => c.settings.get(defs.librarySpeakerPill);
+  /// selection pill (or the active role) can turn off.
+  bool get _showsSpeakerPill => c.users.showLibrarySpeakerPill;
 
   Future<void> _pickSource() async {
     final s = l10n(context);

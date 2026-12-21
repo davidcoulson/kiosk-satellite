@@ -39,7 +39,6 @@ void main() {
   double? cpuClock = 1785.6;
   var cameraFacings = <String>['front', 'back'];
   var bluetooth = <String, Object?>{};
-  var vsState = <String, Object?>{};
   var ips = <String, Object?>{};
   var deviceIp = '192.168.1.5';
   var dashboardsUnreachable = false;
@@ -68,11 +67,6 @@ void main() {
     dashboardsUnreachable = false;
     catalogChanges = 0;
     cameraFacings = ['front', 'back'];
-    vsState = {
-      'config': {'auto_start': true},
-      'satellite': 'assist_satellite.office_tablet',
-      'engine': {'running': true, 'canStart': true},
-    };
     ips = {
       'ipv4': {
         'wlan0': ['192.168.1.5'],
@@ -222,18 +216,6 @@ void main() {
         handler: (_) async => CommandResult.ok(bluetooth),
       ),
     );
-    commands.register(
-      Command(
-        name: 'vsEngineState',
-        description: 'stub',
-        handler: (_) async {
-          executed.add(('vsEngineState', const {}));
-          return vsState.isEmpty
-              ? const CommandResult.fail('no hook')
-              : CommandResult.ok(vsState);
-        },
-      ),
-    );
     stub('btProxyNearby', {'count': 13});
     esphomeStatus = () => {
       'connections': ['AA:BB:CC:DD:EE:FF'],
@@ -305,8 +287,6 @@ void main() {
       'installUpdate',
       'checkUpdateNow',
       'takeCameraSnapshot',
-      'vsEngine',
-      'vsSetBrowserSettings',
       'dismissNotification',
     ]) {
       stub(name, null);
@@ -418,13 +398,11 @@ void main() {
   });
 
   group('ESPHome vs_cancel', () {
-    test('is advertised only while Voice Satellite runs natively', () async {
+    test('is advertised only while Voice Satellite is enabled', () async {
       bool advertised() =>
           surface.buildServices().any((s) => s['name'] == 'vs_cancel');
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.voiceEnabled, true);
       expect(advertised(), isFalse);
-      await settings.set(defs.voiceRuntime, 'native');
+      await settings.set(defs.voiceEnabled, true);
       expect(advertised(), isTrue);
       final action = surface.buildServices().singleWhere(
         (service) => service['name'] == 'vs_cancel',
@@ -924,16 +902,12 @@ void main() {
   });
 
   group('the Voice Satellite sensor', () {
-    test('is listed only while Voice Satellite runs natively', () async {
+    test('is listed only while Voice Satellite is enabled', () async {
       Future<List<String>> ids() async => [
         for (final d in await surface.build()) '${d['objectId']}',
       ];
-      await settings.set(defs.haSatelliteEntity, 'assist_satellite.office');
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.voiceEnabled, true);
       expect(await ids(), isNot(contains('voice_satellite_state')));
-      expect(await ids(), contains('voice_satellite'));
-      await settings.set(defs.voiceRuntime, 'native');
+      await settings.set(defs.voiceEnabled, true);
       final catalog = await surface.build();
       final sensor = catalog.singleWhere(
         (d) => d['objectId'] == 'voice_satellite_state',
@@ -947,7 +921,6 @@ void main() {
     });
 
     test('is seeded at attach and follows the turn', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       commands.register(
         Command(
@@ -978,15 +951,13 @@ void main() {
       'finished': finished,
     };
 
-    test('are listed only while Voice Satellite runs natively', () async {
+    test('are listed only while Voice Satellite is enabled', () async {
       Future<List<String>> ids() async => [
         for (final d in await surface.build()) '${d['objectId']}',
       ];
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(defs.voiceEnabled, true);
       expect(await ids(), isNot(contains('vs_timers')));
       expect(await ids(), isNot(contains('vs_next_timer')));
-      await settings.set(defs.voiceRuntime, 'native');
+      await settings.set(defs.voiceEnabled, true);
       final catalog = await surface.build();
       final count = catalog.singleWhere((d) => d['objectId'] == 'vs_timers');
       expect(count['type'], 'sensor');
@@ -1003,7 +974,6 @@ void main() {
     test('go with Enable timers, with Mute timers and the actions', () async {
       // Issue #1508: a kiosk that leaves timers to the user's own setup
       // lists none of them.
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       const timerEntities = {'vs_timers', 'vs_next_timer', 'vs_mute_timers'};
       const timerActions = {
@@ -1032,7 +1002,6 @@ void main() {
     });
 
     test('count pending timers and show the soonest running end', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       commands.register(
         Command(
@@ -1070,7 +1039,6 @@ void main() {
     });
 
     test('vs_list_timers answers with the list', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       final action = surface.buildServices().singleWhere(
         (service) => service['name'] == 'vs_list_timers',
@@ -1092,7 +1060,6 @@ void main() {
     });
 
     test('the timer actions run voiceTimerControl', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       final names = [for (final s in surface.buildServices()) '${s['name']}'];
       expect(
@@ -3374,81 +3341,6 @@ void main() {
     expect(byId['last_interaction'], '2026-08-18T20:00:00.000Z');
   });
 
-  group('the Voice Satellite switches (issue #288)', () {
-    setUp(() async {
-      // The integration's engine in the dashboard: the kiosk runs no
-      // satellite of its own.
-      await settings.set(defs.voiceRuntime, 'dashboard');
-      await settings.set(
-        defs.haSatelliteEntity,
-        'assist_satellite.office_tablet',
-      );
-    });
-
-    test('exist only while a satellite is bound', () async {
-      var ids = [for (final d in await surface.build()) '${d['objectId']}'];
-      expect(ids, contains('voice_satellite'));
-      expect(ids, contains('voice_satellite_auto_start'));
-
-      // Nothing to start without a binding, so neither switch is published.
-      await settings.set(defs.haSatelliteEntity, '');
-      ids = [for (final d in await surface.build()) '${d['objectId']}'];
-      expect(ids, isNot(contains('voice_satellite')));
-      expect(ids, isNot(contains('voice_satellite_auto_start')));
-    });
-
-    test('report what the page says, not what was asked for', () async {
-      await surface.build();
-      await attach();
-      var byId = {for (final (id, value) in pushed) id: value};
-      expect(byId['voice_satellite'], true);
-      expect(byId['voice_satellite_auto_start'], true);
-
-      // A start the page refuses (no session behind it) must not leave the
-      // switch reading on.
-      vsState = {
-        'config': {'auto_start': false},
-        'engine': {'running': false, 'canStart': false},
-      };
-      pushed.clear();
-      executed.clear();
-      await surface.handleCommand('voice_satellite', true);
-      byId = {for (final (id, value) in pushed) id: value};
-      expect(executed.first.$1, 'vsEngine');
-      expect(executed.first.$2['action'], 'start');
-      expect(byId['voice_satellite'], false);
-    });
-
-    test(
-      'stop rides the same page path, auto start the settings hook',
-      () async {
-        await surface.build();
-        await attach();
-        executed.clear();
-        await surface.handleCommand('voice_satellite', false);
-        expect(executed.first.$1, 'vsEngine');
-        expect(executed.first.$2['action'], 'stop');
-
-        executed.clear();
-        await surface.handleCommand('voice_satellite_auto_start', false);
-        expect(executed.first.$1, 'vsSetBrowserSettings');
-        expect(executed.first.$2['settings'], {'auto_start': false});
-      },
-    );
-
-    test('a page with no Voice Satellite keeps the last known state', () async {
-      await surface.build();
-      await attach();
-      pushed.clear();
-      // Showing a website, or mid-load: the hook cannot answer, and a
-      // guess would be worse than the value Home Assistant already has.
-      vsState = {};
-      bus.publish(const WakeWordStateChanged(active: false, listening: false));
-      await Future<void>.delayed(const Duration(milliseconds: 900));
-      expect(pushed.any((p) => p.$1 == 'voice_satellite'), isFalse);
-    });
-  });
-
   group('the Ambient light limiter (issue #521)', () {
     List<Object?> lux() => [
       for (final p in pushed)
@@ -3864,7 +3756,6 @@ void main() {
     });
 
     test('an agent lists no Voice Satellite entities or actions', () async {
-      await settings.set(defs.voiceRuntime, 'native');
       await settings.set(defs.voiceEnabled, true);
       final native = (await surface.build()).map((e) => '${e['objectId']}');
       expect(native.where((id) => id.startsWith('vs_')), isNotEmpty);
@@ -4424,5 +4315,136 @@ void main() {
       expect(screenOrientationOf(Size.zero), isNull);
       expect(screenOrientationOf(null), isNull);
     });
+  });
+
+  group('Active user and Active role entities', () {
+    test(
+      'omits active_user and active_role when single-user and exposes them with live switching once users exist',
+      () async {
+        final initialCatalog = await surface.build();
+        expect(
+          initialCatalog.any((e) => e['objectId'] == 'active_user'),
+          isFalse,
+        );
+        expect(
+          initialCatalog.any((e) => e['objectId'] == 'active_role'),
+          isFalse,
+        );
+
+        var activeId = 'guest';
+        var activeName = 'Guest';
+        var activeRoleName = 'Guest';
+        var directoryUsers = <Map<String, Object?>>[
+          {
+            'id': 'u_xavier',
+            'name': 'Xavier',
+            'roleId': 'admin',
+            'allowedOnThisKiosk': true,
+          },
+          {
+            'id': 'u_maya',
+            'name': 'Maya',
+            'roleId': 'household',
+            'allowedOnThisKiosk': true,
+          },
+        ];
+
+        commands.register(
+          Command(
+            name: 'usersStatus',
+            description: 'stub',
+            handler: (_) async => CommandResult.ok({
+              'activeUserId': activeId,
+              'activeUserName': activeName,
+              'activeRoleName': activeRoleName,
+              'users': directoryUsers,
+            }),
+          ),
+        );
+        commands.register(
+          Command(
+            name: 'getActiveUser',
+            description: 'stub',
+            handler: (_) async => CommandResult.ok({
+              'id': activeId,
+              'name': activeName,
+              'isGuest': activeId == 'guest',
+              'role': {'name': activeRoleName},
+            }),
+          ),
+        );
+        Map<String, Object?>? lastSwitchArgs;
+        commands.register(
+          Command(
+            name: 'usersSwitchActive',
+            description: 'stub',
+            handler: (p) async {
+              lastSwitchArgs = Map<String, Object?>.from(p);
+              final targetId = '${p['userId']}';
+              if (targetId == 'u_xavier') {
+                activeId = 'u_xavier';
+                activeName = 'Xavier';
+                activeRoleName = 'Admin';
+              }
+              bus.publish(
+                ActiveUserChanged(
+                  userId: activeId,
+                  name: activeName,
+                  roleId: activeId == 'u_xavier' ? 'admin' : 'guest',
+                ),
+              );
+              return const CommandResult.ok();
+            },
+          ),
+        );
+
+        final catalog = await surface.build();
+        final userEntity = catalog.firstWhere(
+          (e) => e['objectId'] == 'active_user',
+        );
+        final roleEntity = catalog.firstWhere(
+          (e) => e['objectId'] == 'active_role',
+        );
+        expect(userEntity['type'], 'select');
+        expect(userEntity['options'], ['Xavier', 'Maya', 'Guest']);
+        expect(roleEntity['type'], 'text_sensor');
+
+        surface.attach(
+          (objectId, value) async => pushed.add((objectId, value)),
+          (objectId, jpeg) async => images.add((objectId, jpeg)),
+        );
+        await pumpEventQueue();
+        expect(pushed, contains(('active_user', 'Guest')));
+        expect(pushed, contains(('active_role', 'Guest')));
+
+        // Selecting Xavier from Home Assistant calls usersSwitchActive with bypassPin: true.
+        pushed.clear();
+        await surface.handleCommand('active_user', 'Xavier');
+        await pumpEventQueue();
+        expect(lastSwitchArgs, {'userId': 'u_xavier', 'bypassPin': true});
+        expect(pushed, contains(('active_user', 'Xavier')));
+        expect(pushed, contains(('active_role', 'Admin')));
+
+        // Editing non-name user fields fires UsersDirectoryChanged without bouncing the ESPHome catalog.
+        final beforeChanges = catalogChanges;
+        bus.publish(const UsersDirectoryChanged());
+        await pumpEventQueue();
+        expect(catalogChanges, beforeChanges);
+
+        // Adding or renaming a user changes selectable options and triggers onCatalogChanged once.
+        directoryUsers = [
+          ...directoryUsers,
+          {
+            'id': 'u_leo',
+            'name': 'Leo',
+            'roleId': 'restricted',
+            'allowedOnThisKiosk': true,
+          },
+        ];
+        bus.publish(const UsersDirectoryChanged());
+        await pumpEventQueue();
+        expect(catalogChanges, beforeChanges + 1);
+      },
+    );
   });
 }

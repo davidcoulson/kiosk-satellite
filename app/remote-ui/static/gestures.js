@@ -50,7 +50,7 @@ const HEADLESS_TRIGGERS = new Set(['button', 'claps', 'plugin']);
 const DISPLAY_ACTIONS = new Set([
   'navigate', 'refresh', 'url', 'camera_view', 'sendspin_player', 'now_playing',
   'music_assistant', 'app_launcher', 'intercom_open', 'screensaver', 'screensaver_stop',
-  'hold_mode', 'ha_kiosk', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
+  'hold_mode', 'ha_kiosk', 'profile_switcher', 'plugin_view', 'launch_app', 'open_uri', 'android_settings', 'calendar', 'todo',
   'music_library', 'alarms', 'alarm_next', 'timers',
 ]);
 // The buttons that reach the app. The Echo Dot's LineageOS build keeps the
@@ -99,6 +99,8 @@ export const GESTURE_ACTION_GROUPS = [
     ['screensaver_stop', 'Stop the screensaver', 'sun'],
     ['hold_mode', 'Toggle hold mode', 'pauseCircle'],
     ['ha_kiosk', 'Toggle HA kiosk mode', 'fullscreen'],
+    ['profile_switcher', 'Switch user', 'user'],
+    ['plugin_view', 'Open a plugin view', 'grid'],
     ['plugin_action', 'Run a plugin action', 'playCircle'],
   ]],
   ['Android', [
@@ -166,14 +168,23 @@ export function remoteKeyName(trigger) {
 // plugin action saves only its IDs, since a plugin can rename itself or its
 // commands in any update, so every row looks the names up when it draws.
 let pluginActionNames = new Map();
+let pluginViewNames = new Map();
 let pluginActionsLoad = null;
 
 export function loadPluginActionNames({ refresh = false } = {}) {
   if (!pluginActionsLoad || refresh) {
-    pluginActionsLoad = cmd('getPluginActions').then((result) => {
-      if (!result.ok || !Array.isArray(result.data)) return pluginActionNames;
-      pluginActionNames = new Map(result.data.map((action) =>
-        [`${action.pluginId}/${action.command}`, { plugin: action.pluginName, title: action.title }]));
+    pluginActionsLoad = Promise.all([
+      cmd('getPluginActions').catch(() => ({ ok: false })),
+      cmd('getPluginViews').catch(() => ({ ok: false })),
+    ]).then(([actionsRes, viewsRes]) => {
+      if (actionsRes?.ok && Array.isArray(actionsRes.data)) {
+        pluginActionNames = new Map(actionsRes.data.map((action) =>
+          [`${action.pluginId}/${action.command}`, { plugin: action.pluginName, title: action.title }]));
+      }
+      if (viewsRes?.ok && Array.isArray(viewsRes.data)) {
+        pluginViewNames = new Map(viewsRes.data.map((view) =>
+          [view.id, { plugin: view.pluginName, title: view.title }]));
+      }
       return pluginActionNames;
     }).catch(() => pluginActionNames);
   }
@@ -185,6 +196,11 @@ export function describeGestureAction(a) {
     // Actions saved before the names were looked up carry their own.
     const names = pluginActionNames.get(`${a.pluginId}/${a.command}`);
     return `${names?.plugin || a.pluginName || a.pluginId}: ${names?.title || a.title || a.command}`;
+  }
+  if (a.type === 'plugin_view') {
+    if (a.mode === 'hide') return gestureText('Close the plugin view');
+    const names = pluginViewNames.get(a.id);
+    return t('gestureOpen', { value: names?.title || a.title || a.id });
   }
   switch (a.type) {
     case 'navigate': return t('gestureGoTo', {value: a.path});
@@ -211,6 +227,7 @@ export function describeGestureAction(a) {
     case 'calendar': return gestureText('Open the calendar');
     case 'todo': return gestureText('Open the to-do lists');
     case 'music_library': return gestureText('Open Music Library');
+    case 'profile_switcher': return gestureText('Switch user');
     case 'voice_wake': return gestureText('Start a voice command');
     case 'voice_stop': return gestureText('Stop the voice assistant');
     case 'voice_mute': return gestureText('Mute or unmute Voice Satellite');
@@ -576,6 +593,17 @@ export async function pickGestureAction(current, { toggle = false } = {}) {
         selected: carried?.pluginId === action.pluginId && carried?.command === action.command,
       })));
     }
+    case 'plugin_view': {
+      const result = await cmd('getPluginViews');
+      if (!result.ok) { await messageBox({ title: gestureText('Plugin views'), message: result.error || gestureText('Could not load plugin views.') }); return null; }
+      const views = (Array.isArray(result.data) ? result.data : []).filter((view) => view.available);
+      if (!views.length) { await messageBox({ title: gestureText('Plugin views'), message: gestureText('Enable a plugin with views in Plugin Manager first.') }); return null; }
+      return gestureListModal(gestureText('Plugin view'), views.map((view) => ({
+        name: view.title || view.label || view.id, desc: view.pluginName,
+        value: { type, id: view.id },
+        selected: carried?.id === view.id,
+      })));
+    }
     case 'android_settings': case 'sendspin_player': case 'app_launcher':
     case 'screensaver': case 'screensaver_stop': case 'hold_mode':
     case 'ha_kiosk': case 'now_playing': case 'music_assistant':
@@ -919,14 +947,6 @@ export async function loadGestures() {
     settings.find((s) => s.key === key)?.value;
   const refresh = () => loadGestures();
 
-  if (value('kiosk.enabled') === true && value('kiosk.disable_gestures') === true) {
-    const off = document.createElement('div');
-    off.className = 'card';
-    off.appendChild(cameraListRow(gestureText('Gestures are off'),
-      gestureText('Disable Gestures is on in Kiosk Mode settings.'), []));
-    root.appendChild(off);
-  }
-
   const heading = document.createElement('h2');
   heading.className = 'card-title';
   heading.textContent = gestureText('Gestures');
@@ -1041,21 +1061,6 @@ export async function loadGestures() {
     group.appendChild(settingRow(hold));
     root.appendChild(group);
   }
-  // Mirrors the device's Ground Control Vision Match section: whose
-  // fingers run Show fingers gestures, with Face Recognition on.
-  const who = settings.find((s) => s.key === 'gestures.face_who');
-  if (who && !who.hidden) {
-    const heading = document.createElement('h2');
-    heading.className = 'card-title';
-    heading.textContent = gestureText('Ground Control Vision Match');
-    root.appendChild(heading);
-    const group = document.createElement('div');
-    group.className = 'card';
-    group.appendChild(settingRow(who));
-    const people = settings.find((s) => s.key === 'gestures.face_people');
-    if (people && !people.hidden) group.appendChild(settingRow(people));
-    root.appendChild(group);
-  }
 }
 
 /* ---- Settings ---- */
@@ -1066,6 +1071,7 @@ export const CATEGORY_TABS = [
   ['tab-nativedashboards', ['Native Dashboards']],
   ['tab-navigation', ['Navigation']],
   ['tab-groundcontrol', ['Ground Control']],
+  ['tab-users', ['Users & Roles']],
   // The URL Filter page, which no setting draws (url_filter.js).
   ['tab-browser', ['Browser'], { extra: ['URL Filter'] }],
   ['tab-kiosk', ['Kiosk']],

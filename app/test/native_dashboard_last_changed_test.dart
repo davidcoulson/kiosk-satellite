@@ -106,7 +106,7 @@ void main() {
     final font = FontLoader('Rubik')
       ..addFont(rootBundle.load('assets/fonts/Rubik.ttf'));
     await font.load();
-    scratchRoot = Directory('/mnt/dev/scratchpad-gemini/kiosk-satellite');
+    scratchRoot = Directory('${Directory.systemTemp.path}/kiosk-satellite');
     await scratchRoot.create(recursive: true);
     dir = await scratchRoot.createTemp('last-changed-test-');
     final log = Logger();

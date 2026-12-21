@@ -154,6 +154,14 @@ class CalendarManager extends Manager implements CalendarStore {
   Map<String, String> Function(String id) personThings = _noThings;
   static Map<String, String> _noThings(String _) => const {};
 
+  /// Active Kiosk Satellite user's personal calendar and display name, used
+  /// as fallback focus when no face is recognized by Vision Match.
+  ({String calendar, String name})? Function()? activeUserCalendar;
+
+  /// Optional privacy filter checking whether a calendar is visible to the
+  /// currently active user on this kiosk.
+  bool Function(CalendarSource source)? visibleToActiveUser;
+
   /// Settings > Calendar > Focus on who is at the kiosk: the calendars of
   /// the people Face Recognition names at the kiosk.
   late final faceFocus = CalendarFaceFocus(
@@ -164,7 +172,43 @@ class CalendarManager extends Manager implements CalendarStore {
         _settings.get(defs.calendarFaceFocus),
   );
 
-  ValueListenable<CalendarFocus> get focus => faceFocus.value;
+  final _effectiveFocus = ValueNotifier<CalendarFocus>(CalendarFocus.none);
+
+  ValueListenable<CalendarFocus> get focus => _effectiveFocus;
+
+  void _syncEffectiveFocus() {
+    final face = faceFocus.value.value;
+    if (!face.isEmpty) {
+      _effectiveFocus.value = face;
+      return;
+    }
+    final active = activeUserCalendar?.call();
+    if (active != null &&
+        active.calendar.isNotEmpty &&
+        enabled.any((c) => c.entity == active.calendar)) {
+      _effectiveFocus.value = CalendarFocus(
+        entities: [active.calendar],
+        lead: active.calendar,
+        leadName: active.name,
+      );
+      return;
+    }
+    _effectiveFocus.value = CalendarFocus.none;
+  }
+
+  /// Optional resolver supplying a calendar's Home Assistant `person.*` link
+  /// from Users & Roles.
+  String Function(String entity, {String storedPerson})? resolvePerson;
+
+  Map<String, String> _rawStoredPersons = const {};
+
+  void _onUserVisibilityChanged() {
+    _readCalendars();
+    faceFocus.refresh();
+    _syncEffectiveFocus();
+    snapshot.value = snapshot.value.copyWith(events: _merged());
+    if (_windows.isNotEmpty) _requestSync();
+  }
 
   /// Set by [open] just before [visible] goes true: the view and day the
   /// overlay starts on.
@@ -214,11 +258,11 @@ class CalendarManager extends Manager implements CalendarStore {
   @override
   String get name => 'calendar';
 
-  /// The calendars that are on, in order.
+  /// The calendars that are on and visible to the active user, in order.
   @override
   List<CalendarSource> get enabled => [
     for (final c in calendars.value)
-      if (c.on) c,
+      if (c.on && (visibleToActiveUser?.call(c) ?? true)) c,
   ];
 
   /// An enabled calendar by entity.
@@ -234,11 +278,22 @@ class CalendarManager extends Manager implements CalendarStore {
     _readCalendars();
     _readHidden();
     _registerCommands();
+    faceFocus.value.addListener(_syncEffectiveFocus);
+    calendars.addListener(_syncEffectiveFocus);
+    _syncEffectiveFocus();
     shownView.addListener(
       () => bus.publish(CalendarViewChanged(shownView.value)),
     );
     _subs
       ..add(bus.on<FaceInViewChanged>().listen(faceFocus.inView))
+      ..add(
+        bus.on<ActiveUserChanged>().listen((_) => _onUserVisibilityChanged()),
+      )
+      ..add(
+        bus.on<UsersDirectoryChanged>().listen(
+          (_) => _onUserVisibilityChanged(),
+        ),
+      )
       ..add(
         bus.on<SettingChanged>().listen((e) {
           if (e.key == defs.calendarCalendars.key) {
@@ -252,8 +307,6 @@ class CalendarManager extends Manager implements CalendarStore {
           } else if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
             unawaited(_socket.close());
             _requestSync(force: true);
-          } else if (e.key == defs.kioskAllowCalendar.key && e.value != true) {
-            visible.value = false;
           }
           // The setting, its Face Recognition gate or the calendars moved.
           faceFocus.refresh();
@@ -285,7 +338,10 @@ class CalendarManager extends Manager implements CalendarStore {
     }
     await _unsubscribeAll();
     await _socket.close();
+    faceFocus.value.removeListener(_syncEffectiveFocus);
+    calendars.removeListener(_syncEffectiveFocus);
     faceFocus.dispose();
+    _effectiveFocus.dispose();
     visible.dispose();
     compassView.dispose();
     screensaverShown.dispose();
@@ -301,7 +357,18 @@ class CalendarManager extends Manager implements CalendarStore {
   }
 
   void _readCalendars() {
-    calendars.value = decodeCalendars(_settings.get(defs.calendarCalendars));
+    final decoded = decodeCalendars(_settings.get(defs.calendarCalendars));
+    _rawStoredPersons = {
+      for (final c in decoded)
+        if (c.person.isNotEmpty) c.entity: c.person,
+    };
+    final resolve = resolvePerson;
+    calendars.value = resolve == null
+        ? decoded
+        : [
+            for (final c in decoded)
+              c.copyWith(person: resolve(c.entity, storedPerson: c.person)),
+          ];
   }
 
   void _readHidden() {
@@ -337,8 +404,13 @@ class CalendarManager extends Manager implements CalendarStore {
     await _settings.set(defs.calendarHidden, jsonEncode(next.toList()));
   }
 
-  Future<void> saveCalendars(List<CalendarSource> list) =>
-      _settings.set(defs.calendarCalendars, encodeCalendars(list));
+  Future<void> saveCalendars(List<CalendarSource> list) => _settings.set(
+    defs.calendarCalendars,
+    encodeCalendars([
+      for (final c in list)
+        c.copyWith(person: _rawStoredPersons[c.entity] ?? ''),
+    ]),
+  );
 
   Future<void> open({
     String? view,

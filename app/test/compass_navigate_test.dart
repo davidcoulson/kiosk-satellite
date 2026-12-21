@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
@@ -107,17 +110,18 @@ void main() {
         ),
       );
       c.nativeDashboards.dashboards.value = {
-        for (final path in const ['wall', 'office']) path: native(path),
+        for (final path in const ['wall', 'office', 'xavier', 'maya'])
+          path: native(path),
       };
       late CompassController compass;
       () async {
         await c.settings.init();
+        await c.users.init();
         await c.screensaver.init();
         await c.settings.setFromJson(
           defs.navCompassLayout.key,
           jsonEncode(layout),
         );
-        await c.settings.setFromJson(defs.navStyle.key, style);
         compass = CompassController(c)..start();
         compass.behindAnotherApp = () async => false;
       }();
@@ -129,6 +133,7 @@ void main() {
       body(async, c, compass);
 
       compass.dispose();
+      c.users.dispose();
       c.screensaver.dispose();
       c.settings.dispose();
       c.bus.dispose();
@@ -304,15 +309,6 @@ void main() {
         },
       );
     });
-
-    test('Classic leaves it to the command', () {
-      withCompass(pageCenter, style: 'classic', (async, c, compass) {
-        c.voiceTimers.visible.value = true;
-        expect(navigate(async, c, 'lovelace/garden'), isNull);
-        expect(c.voiceTimers.visible.value, isTrue);
-        expect(location, 'http://ha.test:8123/lovelace/home');
-      });
-    });
   });
 
   group('a native dashboard opened from another view', () {
@@ -420,5 +416,238 @@ void main() {
         expect(c.voiceTimers.visible.value, isTrue);
       });
     });
+  });
+
+  group('active user switches', () {
+    final multiUserLayout = {
+      'center': {'kind': 'native_dashboard', 'path': 'wall'},
+      'up': [
+        {'kind': 'menu'},
+      ],
+      'right': [
+        {'kind': 'calendar'},
+      ],
+      'down': [
+        {'kind': 'timers'},
+      ],
+    };
+
+    void seedUsers(FakeAsync async, AppContainer c) {
+      () async {
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+          'dashboard': 'ks://dashboard/xavier',
+        });
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+          'dashboard': 'ks://dashboard/maya',
+        });
+      }();
+      async.flushMicrotasks();
+    }
+
+    test('stays on Quick Controls and Compass side arms across user switches', () {
+      withCompass(multiUserLayout, (async, c, compass) {
+        seedUsers(async, c);
+        c.users.switchActiveUser('guest', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+
+        // Open Quick Controls as Guest, then switch to Xavier (who has a
+        // personal dashboard). Quick Controls stays open in place.
+        compass.goMenu();
+        async.flushMicrotasks();
+        expect(compass.current.value, up);
+        expect(compass.menuVisible.value, isTrue);
+
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(compass.current.value, up);
+        expect(compass.menuVisible.value, isTrue);
+
+        // Move to Calendar as Xavier, then switch to Maya (who also has a
+        // different personal dashboard). Calendar stays open in place.
+        compass.show(right);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, right);
+        expect(c.calendar.visible.value, isTrue);
+
+        c.users.switchActiveUser('u_maya', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(compass.current.value, right);
+        expect(c.calendar.visible.value, isTrue);
+
+        // Going back to center afterward lands on Maya's personal dashboard.
+        compass.goCenter();
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.calendar.visible.value, isFalse);
+        expect(c.nativeDashboards.current.value?.path, 'maya');
+      });
+    });
+
+    test('returns to home only when the new role forbids the current view', () {
+      withCompass(multiUserLayout, (async, c, compass) {
+        seedUsers(async, c);
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+
+        compass.show(right);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, right);
+        expect(c.calendar.visible.value, isTrue);
+
+        // Guest's default role does not permit Calendar & To-do, so reverting
+        // to Guest leaves Calendar and lands on Guest's center dashboard.
+        c.users.switchActiveUser('guest', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.calendar.visible.value, isFalse);
+        expect(c.nativeDashboards.current.value?.path, 'wall');
+      });
+    });
+
+    test('keeps allowed overlays open over center while updating center underneath', () {
+      withCompass(
+        {
+          'center': {'kind': 'native_dashboard', 'path': 'wall'},
+        },
+        (async, c, compass) {
+          seedUsers(async, c);
+          c.users.switchActiveUser('u_maya', bypassPin: true);
+          async.elapse(const Duration(milliseconds: 200));
+          expect(c.nativeDashboards.current.value?.path, 'maya');
+
+          // Open Calendar as a link overlay over the center (Calendar is not a
+          // Compass arm in this layout), then switch to Xavier.
+          c.commands.execute('openCalendar', const {});
+          async.elapse(const Duration(milliseconds: 500));
+          expect(compass.current.value, CompassSlot.center);
+          expect(c.calendar.visible.value, isTrue);
+
+          c.users.switchActiveUser('u_xavier', bypassPin: true);
+          async.elapse(const Duration(milliseconds: 500));
+          expect(c.calendar.visible.value, isTrue);
+          expect(c.nativeDashboards.current.value?.path, 'xavier');
+        },
+      );
+    });
+
+    test('swaps center dashboard in place when viewing center', () {
+      withCompass(multiUserLayout, (async, c, compass) {
+        seedUsers(async, c);
+        c.users.switchActiveUser('guest', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.nativeDashboards.current.value?.path, 'wall');
+
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        async.elapse(const Duration(milliseconds: 200));
+        expect(compass.current.value, CompassSlot.center);
+        expect(c.nativeDashboards.current.value?.path, 'xavier');
+      });
+    });
+
+    testWidgets(
+      'invalidates cached Compass snapshots on user switch and theme changes, ignoring pre-switch in-flight captures',
+      (tester) async {
+        Future<ui.Image> makeImage() async {
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder);
+          canvas.drawRect(
+            const Rect.fromLTWH(0, 0, 8, 8),
+            Paint()..color = const Color(0xFF488284),
+          );
+          final picture = recorder.endRecording();
+          final img = await picture.toImage(8, 8);
+          picture.dispose();
+          return img;
+        }
+
+        final shot = await tester.runAsync(makeImage);
+        addTearDown(() => shot?.dispose());
+
+        SharedPreferences.setMockInitialValues({
+          'ks.nav.style': 'compass',
+          'ks.nav.compass_layout': jsonEncode(multiUserLayout),
+          'ks.users.idle_revert_minutes': '0',
+        });
+        final c = AppContainer();
+        await c.settings.init();
+        await c.users.init();
+        var compassDisposed = false;
+        final compass = CompassController(c)..start();
+        addTearDown(() async {
+          if (!compassDisposed) compass.dispose();
+          await c.users.dispose();
+        });
+
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Xavier',
+          'roleId': 'admin',
+        });
+        await c.commands.execute('usersSaveUser', {
+          'name': 'Maya',
+          'roleId': 'household',
+        });
+
+        const calendarView = CompassView('calendar');
+        const menuView = CompassView('menu');
+        compass.captureOverride = ({required width}) async => shot!.clone();
+
+        c.users.switchActiveUser('u_xavier', bypassPin: true);
+        await tester.pump();
+
+        // Populate snapshots under Xavier.
+        (await compass.capture(calendarView, width: 320))?.dispose();
+        (await compass.capture(menuView, width: 320))?.dispose();
+        expect(compass.shotOf(calendarView), isNotNull);
+        expect(compass.shotOf(menuView), isNotNull);
+
+        // Start an in-flight capture right before switching to Maya.
+        final pending = Completer<ui.Image?>();
+        compass.captureOverride = ({required width}) => pending.future;
+        final inFlight = compass.capture(calendarView, width: 320);
+
+        // Switch user: all cached snapshots clear immediately.
+        c.users.switchActiveUser('u_maya', bypassPin: true);
+        await tester.pump();
+        expect(compass.shotOf(calendarView), isNull);
+        expect(compass.shotOf(menuView), isNull);
+
+        // When the pre-switch capture resolves later, it must NOT repopulate
+        // the cache with Xavier's stale frame.
+        pending.complete(shot!.clone());
+        (await inFlight)?.dispose();
+        expect(compass.shotOf(calendarView), isNull);
+
+        // Populate snapshots again under Maya, then switch ui.theme to light.
+        compass.captureOverride = ({required width}) async => shot.clone();
+        (await compass.capture(calendarView, width: 320))?.dispose();
+        (await compass.capture(menuView, width: 320))?.dispose();
+        expect(compass.shotOf(calendarView), isNotNull);
+        expect(compass.shotOf(menuView), isNotNull);
+
+        await c.settings.set(defs.uiTheme, 'light');
+        await tester.pump();
+        expect(compass.shotOf(calendarView), isNull);
+        expect(compass.shotOf(menuView), isNull);
+
+        // System / Home Assistant ThemeStateChanged events also clear shots.
+        (await compass.capture(menuView, width: 320))?.dispose();
+        expect(compass.shotOf(menuView), isNotNull);
+        c.bus.publish(
+          const ThemeStateChanged({
+            'app': {'mode': 'system', 'dark': true},
+          }),
+        );
+        await tester.pump();
+        expect(compass.shotOf(menuView), isNull);
+
+        compassDisposed = true;
+        compass.dispose();
+      },
+    );
   });
 }

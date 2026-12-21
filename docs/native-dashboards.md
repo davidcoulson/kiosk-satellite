@@ -36,10 +36,7 @@ A dashboard opened over a Home Assistant page has a close button in its top righ
 
 ### Set as default
 
-**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows:
-
-- With **Classic** navigation, it becomes the **Default dashboard** and opens right away.
-- With **Compass** navigation, it replaces the native dashboard in the layout. If there is none, it replaces the Home Assistant dashboard. If there is neither, it takes a free spot. Compass then shows it. If the layout has no free spot, remove a view from it first.
+**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows: it replaces the native dashboard in the [Compass](navigation.md) layout (or replaces the Home Assistant dashboard if there is none or takes a free spot) and opens right away. If the layout has no free spot, remove a view from it first.
 
 ## The dashboard menu
 
@@ -53,7 +50,7 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 | Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |
 | Duplicate | Makes a copy with its own name. |
 | Rename | Changes its name. |
-| Delete | Asks first. Links that open it stop working. With [Compass](navigation.md#compass) navigation it is removed from the layout. If it was the center, the center goes back to the dashboard the kiosk starts on. |
+| Delete | Asks first. Links that open it stop working. With [Compass](navigation.md#compass-layout) navigation it is removed from the layout. If it was the center, the center goes back to the dashboard the kiosk starts on. |
 
 ## Editing
 
@@ -536,6 +533,13 @@ A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards 
 
 A **Grid** keeps several cards together in rows, as Home Assistant's grid card does. **Columns** sets how many stand side by side, from 1 to 6, and it starts at 3. The cards fill the rows in order, each column is the same width and each row is as tall as its tallest card. **Square cells** makes every cell as tall as it is wide instead, as Home Assistant's grid is by default. It suits cards that fill their cell, such as a Button, a Gauge or a Picture card, and it is off unless you turn it on. Use it for a grid of cards on a tab of a Tabs card or on a page of a Swipe card. Its **Cards** list works as a stack's does. A grid holds plain cards only, so it cannot hold a stack or another grid, and a stack cannot hold a grid.
 
+### Profile switcher
+
+A **Profile switcher** card under **Controls** shows who is active on the kiosk and switches between the profiles set up under [Users & Roles](users.md). Its **Layout** picks how:
+
+- **Compact** shows the active user's picture (or colored initial) and name in one card, with a tap opening the full-screen profile switcher.
+- **User chips** shows a row of chips for every user allowed on this kiosk so switching takes one tap (or opens the PIN keypad for a PIN-protected user).
+
 ### Tap and hold
 
 Each card's **Tap** and **Hold** pick what it does:
@@ -570,6 +574,8 @@ A light's more info works as Home Assistant's does:
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
+A climate entity's more info has its target temperature, chips for its HVAC modes and dropdowns for its preset, fan, swing and horizontal swing modes when the entity supports them.
+
 A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others. For a vacuum that can clean by area, **Clean rooms** opens its rooms to pick which ones to clean.
 
 A person or a device tracker with a position shows on a map in its more info, as in Home Assistant's dialog, with its state under the map. Drag the map to pan, pinch or double tap to zoom and tap the full screen button to open it over the whole screen. The map moves with the person while the dialog is open. A person or a tracker with no position, such as one that is home by a router alone, shows only its state. The map comes from Home Assistant, as the [Map card](#maps)'s does.
@@ -584,6 +590,8 @@ A card or section can show only when every condition is met:
 | Numeric state | An entity's value is above or below a number. |
 | Screen size | The screen matches a size, such as a phone. |
 | Person at the kiosk | A person is recognized at the kiosk by [Vision Match](vision-match.md). |
+| Active user | One of the picked [user profiles](users.md) is active on the kiosk. |
+| Active role | The active user holds one of the picked [roles](users.md#roles-and-permissions). |
 | Kiosk | The dashboard shows on one of the kiosks picked. |
 | Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
 | All of, Any of | A group of conditions, all or any of them met. |
@@ -669,7 +677,7 @@ In a dashboard's file the return setting is `idle_return`, with the view's path 
 
 ### Docks
 
-A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own, so give it a width such as 6 of 12 columns to center it. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
+A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own. Give it a width such as 6 of 12 columns to center it along a bar or turn on **Fit to content** under **Size** to size it to its buttons down a rail. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
 
 A floating dock has two more groups in its settings. A flat dock has neither, since its cards fill it.
 
@@ -818,7 +826,7 @@ The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on 
 
 ### Dashboard carousel
 
-Turn on **Enable dashboard carousel** to move between a dashboard's views with a swipe. The view slides away with your finger and the next one slides in beside it. Let go past a third of the way or flick to land on it. A shorter swipe slides back. One swipe moves one view. It works with Classic and Compass navigation.
+Turn on **Enable dashboard carousel** to move between a dashboard's views with a swipe. The view slides away with your finger and the next one slides in beside it. Let go past a third of the way or flick to land on it. A shorter swipe slides back. One swipe moves one view.
 
 **Swipe direction** sets where the views are: **Horizontal** puts them side by side and **Vertical** puts one under the other. Swipe left or up for the next view and swipe right or down for the previous one.
 
@@ -827,9 +835,8 @@ Turn on **Enable dashboard carousel** to move between a dashboard's views with a
 - A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control.
 - With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
 - Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
-- In Classic, a swipe from the left edge still opens the drawer menu.
 
-With [Compass](navigation.md#compass), a swipe past the first or last view moves to the Compass view on that side, with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
+With [Compass](navigation.md), a swipe past the first or last view moves to the Compass view on that side with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
 
 ## Plugins
 
