@@ -334,7 +334,7 @@ object ImpellerBackend {
 
     /**
      * Reads the engine's backend line once the first frame is up, only on
-     * the first start after an install or system update. Reading logcat
+     * the first start after a system update. Reading logcat
      * makes Android 13 and later ask the user for log access when READ_LOGS
      * is declared but not granted, so later starts reuse the saved answer.
      */
@@ -350,7 +350,7 @@ object ImpellerBackend {
         }
         Thread {
             // No line, as when the user declines log access, is kept too, so
-            // the dialog shows at most once per install or system update.
+            // the dialog shows at most once per system update.
             // Anything but Vulkan keeps the CPU resize, the safe side.
             val backend = read() ?: "unknown"
             thisProcess = backend
@@ -383,14 +383,12 @@ object ImpellerBackend {
         null
     }
 
-    // The engine can pick differently after any install of the app or a
-    // system update, so the first start after either asks again.
-    private fun stamp(context: Context): String {
-        val installed = try {
-            context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
-        } catch (_: Exception) {
-            0L
-        }
-        return "$installed|${Build.FINGERPRINT}"
-    }
+    // ks-local: keyed on the system build alone, not the app's install time
+    // too, so Android 15's log-access prompt shows after a system update
+    // rather than after every app update (the kitchen Apolosign).
+    // shortcut: a Flutter upgrade that changes the engine's pick keeps the
+    // old answer until the next system update; key on the engine version if
+    // that ever bites.
+    @Suppress("UNUSED_PARAMETER")
+    private fun stamp(context: Context): String = Build.FINGERPRINT
 }
