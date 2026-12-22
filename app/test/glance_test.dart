@@ -398,8 +398,10 @@ void main() {
     final glancePage = defs.allSettings
         .where((d) => d.subpage == 'At a Glance')
         .toList();
-    // The switches lead under the subpage's own heading, the entities get a
-    // group of their own and the Appearance group closes the page.
+    // The switches lead under the subpage's own heading, the entities get
+    // a group of their own and the Appearance group closes the page. Who
+    // may run tap actions is a role permission under Users & Roles, so the
+    // page has no Ground Control Vision Match group.
     expect(
       [for (final d in glancePage) d.section],
       [

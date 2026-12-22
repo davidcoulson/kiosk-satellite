@@ -653,7 +653,9 @@ class DashboardTheme {
       muted: scheme.onSurfaceVariant,
       primary: scheme.primary,
       fill: scheme.primary,
-      dialog: dark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLowest,
+      dialog: dark
+          ? scheme.surfaceContainerHigh
+          : scheme.surfaceContainerLowest,
       inactive: scheme.outline,
       fontFamily: Ks.displayFont,
       haColors: true,
@@ -925,8 +927,29 @@ class DashboardTheme {
     );
   }
 
+  /// This theme on a popup's sheet of its own [color], for its header and
+  /// its cards: dark or light ink as the color is light or dark, so a
+  /// heading or text with no box of its own stays readable on the sheet,
+  /// and the cards a shade away from the sheet, so they still stand out
+  /// from it. A skin that draws a card's own color in its own way, as
+  /// Glass tints, Wood stains and Notebook marks, draws the cards so.
+  DashboardTheme onSheet(Color color) {
+    final on = onCard(color);
+    if (glass || wood || sketch || skin?.material != null) return on;
+    return on._copy(
+      card: Color.lerp(color, on.text, .06),
+      box: Color.lerp(color, on.text, .16),
+    );
+  }
+
+  /// This theme with [color] as its accent, a card's own accent color, for
+  /// what the card would draw in the skin's.
+  DashboardTheme withAccent(Color color) => _copy(primary: color, fill: color);
+
   DashboardTheme _copy({
     bool? dark,
+    Color? primary,
+    Color? fill,
     Color? card,
     Color? cardBorder,
     Color? box,
@@ -943,8 +966,8 @@ class DashboardTheme {
     box: box ?? this.box,
     text: text ?? this.text,
     muted: muted ?? this.muted,
-    primary: primary,
-    fill: fill,
+    primary: primary ?? this.primary,
+    fill: fill ?? this.fill,
     tapSound: tapSound,
     glass: glass,
     daylight: daylight,
@@ -1773,8 +1796,8 @@ Color _googleHomeStateColor(EntityState? s, _Palette p) {
       'heat_cool' => p.amber,
       _ => p.red,
     },
-    'cover' || 'valve' || 'humidifier' => p.blue,
-    'fan' => p.cyan,
+    // A fan in the blue of a thermostat that cools, as in the other skins.
+    'cover' || 'valve' || 'humidifier' || 'fan' => p.blue,
     'lock' => switch (state) {
       'locked' => p.green,
       'locking' || 'unlocking' || 'opening' => p.orange,
@@ -2020,14 +2043,29 @@ double? fanPercentage(EntityState? s) {
 int fanSpeedIndex(double percentage, int count) =>
     (percentage * count / 100).round().clamp(0, count);
 
-/// The action that sets a fan to [percentage]: off at 0, as Home
-/// Assistant's own speed buttons turn it off.
-Map<String, Object?> fanSpeedAction(String entity, int percentage) => {
-  'action': 'perform-action',
-  'perform_action': percentage <= 0 ? 'fan.turn_off' : 'fan.set_percentage',
-  'target': {'entity_id': entity},
-  if (percentage > 0) 'data': {'percentage': percentage},
-};
+/// The one of the speeds of [s] nearest to [fraction] of its range, as the
+/// percentage to send.
+int fanSpeedAt(EntityState? s, double fraction) {
+  final count = fanSpeedCount(s);
+  return fanSpeeds(count)[fanSpeedIndex(fraction * 100, count)];
+}
+
+/// The action that sets the fan [s] to [percentage]: off at 0, as Home
+/// Assistant's own speed buttons turn it off. A fan that takes no speed is
+/// turned on, since Home Assistant refuses a percentage for one.
+Map<String, Object?> fanSpeedAction(EntityState s, int percentage) {
+  final speed = percentage > 0 && fanHasSpeed(s);
+  return {
+    'action': 'perform-action',
+    'perform_action': percentage <= 0
+        ? 'fan.turn_off'
+        : speed
+        ? 'fan.set_percentage'
+        : 'fan.turn_on',
+    'target': {'entity_id': s.entityId},
+    if (speed) 'data': {'percentage': percentage},
+  };
+}
 
 /// The color modes a light supports, from Home Assistant's
 /// `supported_color_modes`.

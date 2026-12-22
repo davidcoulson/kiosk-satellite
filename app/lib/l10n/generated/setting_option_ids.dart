@@ -587,6 +587,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "timers.silence_after": {
     "0": "calendarIdleNever",
+    "15": "intercomOptionAnswer15",
     "30": "intercomOptionAnswer30",
     "60": "calendarIdle1Minute",
     "120": "calendarIdle2Minutes",
@@ -597,6 +598,7 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   },
   "timers.dismiss_after": {
     "0": "calendarIdleNever",
+    "15": "intercomOptionAnswer15",
     "30": "intercomOptionAnswer30",
     "60": "calendarIdle1Minute",
     "120": "calendarIdle2Minutes",
@@ -650,6 +652,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "low": "intercomOptionVideoLow",
     "medium": "intercomOptionVideoMedium",
     "high": "intercomOptionVideoHigh"
+  },
+  "nav.compass_trigger": {
+    "edges": "navigationTriggerEdges",
+    "anywhere": "navigationTriggerAnywhere",
+    "two_finger": "navigationTriggerTwoFinger"
   },
   "nav.compass_animation": {
     "zoom": "navigationZoom",

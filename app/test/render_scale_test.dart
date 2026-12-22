@@ -114,6 +114,12 @@ void main() {
       tester.getTopLeft(find.text('Render scale')).dy,
       lessThan(tester.getTopLeft(find.text('Zoom level')).dy),
     );
+    // Pull to refresh went with Classic navigation, so the row now follows
+    // Auto-reload on error.
+    expect(
+      tester.getTopLeft(find.text('Render scale')).dy,
+      greaterThan(tester.getTopLeft(find.text('Auto-reload on error')).dy),
+    );
   });
 
   group('the box', () {

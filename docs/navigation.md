@@ -10,8 +10,7 @@ The center view is the one the kiosk rests on. Each side holds up to two views s
 
 - Swipe left to show the view on the right and swipe right to come back.
 - Swipe down to show the view above and swipe up to come back.
-- Swiping past the last view on a side pulls the view slightly and springs it back.
-- A swipe across a side does nothing. From the view on the right, swipe right to go back toward the center first.
+- Swiping in a direction with no view from your current place pulls the view slightly and springs it back. From a view on a side, swipe back toward the center first before moving onto another side.
 
 The **[Quick Controls](drawer-menu.md)** view holds switches and one-tap actions as quick controls, then **Settings** and the pages they open as square cards. When multiple users are configured under [Users & Roles](users.md) and **Allow manual profile switching** is on, the active user's pill sits in the top right of Quick Controls while the theme switcher sits at the bottom left. A new layout places Quick Controls on the left of the center. The first time the home dashboard opens on a device, a short tutorial overlay shows how swiping from the left edge reveals Quick Controls and Settings. Quick Controls is optional and can go on any side. With remote admin off, a layout without Quick Controls gets it on the left anyway so Settings can always be reached.
 
@@ -49,6 +48,8 @@ That setting is for Home Assistant dashboard views. A native dashboard goes back
 
 If the page moves to a dashboard view of the layout on its own, such as through a navigation card or the Dashboard view select in Home Assistant, the layout follows so that view is the one you swipe from next.
 
+If the page goes anywhere else from a dashboard view, such as to **History** from Home Assistant's sidebar or to a view the layout does not hold, it is still that dashboard view's page. Open Quick Controls, the calendar or any other view that is not a Home Assistant dashboard view, go back and the page is where you left it. A swipe to another dashboard view shows that view, and the swipe back shows the first one's own view again. To take the page home after a while, use **Return to home dashboard view**.
+
 ### Going to a dashboard from another view
 
 A command that asks for a dashboard view takes the kiosk there from any view. The Dashboard view select in Home Assistant, the **Go to a dashboard view** gesture action and a plugin's `haNavigate` move the kiosk to the dashboard view that holds the path. The view that was on screen, such as Timers or the calendar, closes.
@@ -69,13 +70,26 @@ On a phone, the layout shows as a list for each side with arrows to change the o
 
 ### Swipes and the page
 
-A swipe that starts on a slider, a map or a card that scrolls sideways stays with the page. On a dashboard that scrolls, swipe down at the top of the page or swipe up at the bottom to move up or down. Lists in the Music Library or the calendar work the same way: scroll to the end first.
+By default (**Swipe trigger** set to **Screen edges**), one-finger Compass swipes start at the screen edges and pull inward. Pull right from the left edge, left from the right edge, down from the top edge or up from the bottom edge. One-finger touches anywhere else on screen stay with the view so sliders, carousels, horizontal artwork strips and swipeable dashboard cards work without interference. If a recessed wall frame covers the screen edges, increase **Edge swipe width** so edge swipes can start further inward.
+
+Two-finger parallel swipes work anywhere on screen while **Enable two-finger swipe** is on or **Swipe trigger** is set to **Two-finger swipe only**. Drag two fingers together in the same direction to move across your Compass layout without reaching for a screen edge. Pinch and zoom gestures are ignored. When **Swipe trigger** is set to **Two-finger swipe only**, all one-finger touches stay with the view even along the screen edges.
+
+When **Swipe trigger** is set to **Anywhere on screen**, a one-finger swipe anywhere on screen also moves Compass unless it starts on a slider, a color picker, a carousel, a map or a card that scrolls sideways, including custom cards that restrict browser panning with CSS `touch-action` (`pan-y`, `pan-x` or `none`). Add `data-ks-no-swipe` to any element on a web page to keep one-finger swipes on that element with the page (or `data-ks-no-swipe="x"` and `data-ks-no-swipe="y"` for horizontal or vertical swipes only). On a dashboard or list that scrolls vertically, scroll to the top or bottom edge first before a one-finger interior swipe moves up or down.
+
+A layout with one view has nowhere to swipe to, so Compass takes no swipes at all. Every touch goes to the view, including pulls from the screen edges and two-finger swipes. This suits a dashboard with its own swipe navigation. Quick Controls can only be left out of the layout while the remote admin is on. The exit gesture opens Settings then.
 
 A swipe only works while the view on screen is the one in the layout. A camera view opened by a doorbell, a ringing alarm, an intercom call, an opened link or the screensaver keeps the swipe off until it closes.
 
-### Native dashboard views
+### Dashboard carousel
 
-With **Enable dashboard carousel** on under **Settings > Native Dashboards > User Interface**, a swipe along its **Swipe direction** moves between the views of a native dashboard first. Past its first or last view, the swipe moves to the Compass view on that side. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
+A dashboard with several views can take one place in the layout. Turn on **Enable dashboard carousel** and a one-finger swipe moves between the views of the dashboard on screen. Swipe past its first or last view to move to the Compass view on that side. The swipe back lands on the dashboard view you left.
+
+Home Assistant dashboards and native dashboards each have their own setting, both off by default:
+
+- **Settings > Home Assistant > User Interface** has the one for Home Assistant dashboards. Swipe left for the next view and right for the previous one. Subviews and views hidden from the signed-in user are skipped. A swipe that starts on a slider, a map, a pop-up or a card with its own swipes stays with that card. Turn on **Capture swipe gestures over cards** to also move from cards that react to swipes, such as a video that fills the view. Sliders, maps, pop-ups and rows that scroll sideways keep their swipes either way.
+- **Settings > Native Dashboards > User Interface** has the one for native dashboards, with a **Swipe direction**. See [Dashboard carousel](native-dashboards.md#dashboard-carousel).
+
+The carousel works from anywhere on screen with **Swipe trigger** set to **Screen edges** or **Anywhere on screen**. In **Screen edges** mode, a pull inward from a screen edge skips the rest of the dashboard and moves straight to the Compass view on that side. A two-finger swipe does the same. With **Two-finger swipe only**, one finger moves between the dashboard's views and two fingers move between Compass views.
 
 ### Plugin overlays
 
@@ -103,6 +117,9 @@ When [Users & Roles](users.md) is configured or [Kiosk Mode](kiosk.md) is locked
 
 ### Options
 
+- **Swipe trigger** chooses **Screen edges** (the default), **Anywhere on screen** or **Two-finger swipe only**.
+- **Edge swipe width** sets how far from each screen edge a one-finger swipe can start while **Swipe trigger** is set to **Screen edges**.
+- **Enable two-finger swipe** allows two-finger parallel swipes anywhere on screen while **Swipe trigger** is set to **Screen edges** or **Anywhere on screen**.
 - **Swipe animation** chooses **Zoom** or **Slide** when moving between views.
 - **Show position while swiping** shows a small map of the layout in the corner with your place marked.
 - **Return to center** goes back to the center view after no touch for this long. Set it to 0 to stay on the view. It waits while Hold Mode is on and while the Timers view shows a timer that has finished or reached the **Show Timers view when near completion** mark.

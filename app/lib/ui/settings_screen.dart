@@ -3094,11 +3094,12 @@ class _CategoryContentState extends State<_CategoryContent> {
             ],
           ),
         ],
-        // Return automatically's grants (issue #317), only while it is on:
-        // the launcher without it needs nothing from the OS.
+        // The grants of the ways back (issues #317, #2076), only while one
+        // is on: the launcher without them needs nothing from the OS.
         if (widget.category == 'Launcher' &&
             container.settings.get(launcherEnabled) &&
-            container.settings.get(launcherAutoReturn)) ...[
+            (container.settings.get(launcherAutoReturn) ||
+                container.settings.get(launcherReturnButton))) ...[
           SectionHeading(launcherText(context, 'Required system permissions')),
           SearchLandingTarget(
             id: 'x:launcher_permissions',
@@ -5350,7 +5351,8 @@ class _LauncherAppDisplays extends StatelessWidget {
 }
 
 /// The App Launcher's Required system permissions group (issue #317):
-/// what Return automatically leans on, in the Kiosk group's shape.
+/// what Return automatically leans on, in the Kiosk group's shape. The
+/// return button (issue #2076) on its own needs the overlay grant alone.
 class _LauncherPermissionsTile extends StatefulWidget {
   const _LauncherPermissionsTile({required this.container});
 
@@ -5428,6 +5430,7 @@ class _LauncherPermissionsTileState extends State<_LauncherPermissionsTile>
 
   @override
   Widget build(BuildContext context) {
+    final autoReturn = widget.container.settings.get(launcherAutoReturn);
     return Column(
       children: separatedRows([
         _row(
@@ -5436,35 +5439,42 @@ class _LauncherPermissionsTileState extends State<_LauncherPermissionsTile>
           title: launcherText(context, 'Display over other apps'),
           held: launcherText(
             context,
-            'Kiosk Satellite can bring itself back in the foreground and '
-            'notice touches in the other app.',
+            autoReturn
+                ? 'Kiosk Satellite can bring itself back in the foreground and '
+                      'notice touches in the other app.'
+                : 'The return button can show over the other app and bring '
+                      'the kiosk back.',
           ),
           missing: launcherText(
             context,
-            'Without this the kiosk cannot come back on its own, and '
-            'touches in the other app go unseen.',
+            autoReturn
+                ? 'Without this the kiosk cannot come back on its own, and '
+                      'touches in the other app go unseen.'
+                : 'Without this the return button cannot show over the other app.',
           ),
           onGrant: () => requestOsPermission(Permission.systemAlertWindow),
         ),
-        _row(
-          granted: _perms?.batteryUnrestricted,
-          missingIcon: Icons.battery_alert_outlined,
-          title: launcherText(context, 'Unrestricted battery'),
-          held: launcherText(
-            context,
-            'Allows the process to run in the background without being '
-            'paused or killed.',
+        if (autoReturn)
+          _row(
+            granted: _perms?.batteryUnrestricted,
+            missingIcon: Icons.battery_alert_outlined,
+            title: launcherText(context, 'Unrestricted battery'),
+            held: launcherText(
+              context,
+              'Allows the process to run in the background without being '
+              'paused or killed.',
+            ),
+            missing: launcherText(
+              context,
+              'Android may pause the app behind the other one, and a paused '
+              'clock never brings the kiosk back.',
+            ),
+            onGrant: BackgroundListening.requestBatteryUnrestricted,
           ),
-          missing: launcherText(
-            context,
-            'Android may pause the app behind the other one, and a paused '
-            'clock never brings the kiosk back.',
-          ),
-          onGrant: BackgroundListening.requestBatteryUnrestricted,
-        ),
         // Wait during media and calls reads other apps' media sessions
         // (issue #1055), which Android shows to no one without this.
-        if (widget.container.settings.get(launcherAutoReturnMedia))
+        if (autoReturn &&
+            widget.container.settings.get(launcherAutoReturnMedia))
           _row(
             granted: _perms?.notificationAccess,
             missingIcon: Icons.notifications_off_outlined,
@@ -7003,45 +7013,49 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                           onChanged: (v) => config['label'] = v.trim(),
                         ),
                       ),
-                      LabeledField(
-                        label: screensaverText(context, 'Displayed value'),
-                        child: ChoiceBox(
-                          text: '${config['attribute'] ?? ''}'.isEmpty
-                              ? screensaverText(context, 'State')
-                              : '${config['attribute']}',
-                          onTap: weatherEntity.isEmpty
-                              ? null
-                              : () async {
-                                  final picked = await showEntityValuePicker(
-                                    context,
-                                    widget.container,
-                                    entityId: weatherEntity,
-                                    current: '${config['attribute'] ?? ''}',
-                                  );
-                                  if (picked != null) {
-                                    setDialogState(
-                                      () => config['attribute'] = picked,
+                      // An image entity shows its picture, which has no value
+                      // to pick, to compare with or to put an icon beside.
+                      if (!entityWidgetShowsPicture(weatherEntity)) ...[
+                        LabeledField(
+                          label: screensaverText(context, 'Displayed value'),
+                          child: ChoiceBox(
+                            text: '${config['attribute'] ?? ''}'.isEmpty
+                                ? screensaverText(context, 'State')
+                                : '${config['attribute']}',
+                            onTap: weatherEntity.isEmpty
+                                ? null
+                                : () async {
+                                    final picked = await showEntityValuePicker(
+                                      context,
+                                      widget.container,
+                                      entityId: weatherEntity,
+                                      current: '${config['attribute'] ?? ''}',
                                     );
-                                  }
-                                },
-                        ),
-                      ),
-                      // Compared with the displayed value above, so the
-                      // list follows whatever that shows.
-                      LabeledField(
-                        label: screensaverText(context, 'Visible states'),
-                        child: TextField(
-                          controller: statesCtrl,
-                          decoration: InputDecoration(
-                            helperText: screensaverText(
-                              context,
-                              'Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.',
-                            ),
-                            helperMaxLines: 4,
+                                    if (picked != null) {
+                                      setDialogState(
+                                        () => config['attribute'] = picked,
+                                      );
+                                    }
+                                  },
                           ),
-                          onChanged: (v) => config['show_states'] = v.trim(),
                         ),
-                      ),
+                        // Compared with the displayed value above, so the
+                        // list follows whatever that shows.
+                        LabeledField(
+                          label: screensaverText(context, 'Visible states'),
+                          child: TextField(
+                            controller: statesCtrl,
+                            decoration: InputDecoration(
+                              helperText: screensaverText(
+                                context,
+                                'Show the widget only when its value is one of these, separated by commas. Prefix a value with ! to hide it instead. Leave empty to always show it.',
+                              ),
+                              helperMaxLines: 4,
+                            ),
+                            onChanged: (v) => config['show_states'] = v.trim(),
+                          ),
+                        ),
+                      ],
                       colorRow(),
                       scaleRow(),
                       fontRow(),
@@ -7050,10 +7064,11 @@ class _WidgetsEditorState extends State<_WidgetsEditor> {
                         screensaverText(context, 'Show name'),
                         'show_name',
                       ),
-                      toggle(
-                        screensaverText(context, 'Show icon'),
-                        'show_icon',
-                      ),
+                      if (!entityWidgetShowsPicture(weatherEntity))
+                        toggle(
+                          screensaverText(context, 'Show icon'),
+                          'show_icon',
+                        ),
                     ],
                   ],
                 ),
@@ -9593,12 +9608,6 @@ class _OptimizationsCardState extends State<_OptimizationsCard> {
   );
 }
 
-/// The Default dashboard row on Settings > Navigation, under the Classic
-/// style: its field opens the dashboard picker and the chosen view becomes
-/// the start URL. Compass picks a view on each tile instead, so the row
-/// only shows for Classic. The kiosk navigates immediately, since picking a
-/// view and not seeing it would read as a failed tap. Mirrored on the
-/// remote (settings.js, renderStartDashboard).
 /// Dashboard view rotation: the enable toggle, the dwell time, then (once
 /// on) the picked views in order with an Add views row that opens the
 /// dashboard picker. The selection is stored as a JSON array of navigation

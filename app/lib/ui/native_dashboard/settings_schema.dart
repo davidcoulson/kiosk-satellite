@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../l10n/generated/ui_strings.dart';
 import '../../l10n/messages.dart';
 import '../../managers/camera/kiosk_cameras.dart';
+import '../../managers/native_dashboards/dashboard_alarms.dart';
 import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/dashboard_users.dart';
@@ -16,12 +17,15 @@ import '../../managers/native_dashboards/dashboard_energy.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/floor_plan.dart' show floorLookOf;
 import '../../managers/native_dashboards/light_studio.dart';
+import '../../managers/native_dashboards/dashboard_popup.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../../managers/settings/definitions.dart' as defs;
 import '../entity_picker.dart';
+import 'clock_card.dart' show clockCardFont;
 import 'cover_card.dart';
+import 'fan_card.dart';
 import 'vacuum_card.dart';
 import 'dashboard_editor.dart' show cardTypeName;
 import 'dashboard_layout.dart';
@@ -264,8 +268,9 @@ Color? settingColor(Object? value) {
   return namedCardColors[value];
 }
 
-/// The attribute listing a climate mode feature's modes, and the one
-/// holding the current mode (null for the HVAC mode, the entity's state).
+/// The attribute listing the modes of a climate's or a fan's mode feature,
+/// and the one holding the current mode (null for the HVAC mode, the
+/// entity's state).
 const climateModeLists = <String, (String, String?)>{
   'climate-hvac-modes': ('hvac_modes', null),
   'climate-fan-modes': ('fan_modes', 'fan_mode'),
@@ -275,6 +280,7 @@ const climateModeLists = <String, (String, String?)>{
     'swing_horizontal_mode',
   ),
   'climate-preset-modes': ('preset_modes', 'preset_mode'),
+  'fan-preset-modes': ('preset_modes', 'preset_mode'),
 };
 
 /// The features a card's entity offers. With the entity's [attributes], a
@@ -492,6 +498,14 @@ List<SettingGroup> cardSettings(
   final swipe = type == 'swipe';
   final tabs = type == 'tabs';
   final holds = holderCardTypes.contains(type);
+  // Where a popup opens, how large it is, what it looks like and how it
+  // closes: its own, over what Dashboard settings give every popup.
+  final popupLook = popupLookRows(
+    context,
+    popup ? card : const {},
+    inherit: l.nativeDashboardsPopupPositionDashboard,
+    part: set,
+  );
   final general = <SettingRow>[
     // Home Assistant's two stacks are one card here: its Layout picks
     // which, and a frame draws its cards as one.
@@ -584,6 +598,7 @@ List<SettingGroup> cardSettings(
         type == 'clock' ||
         type == 'map' ||
         type == 'timers' ||
+        (type == 'time-alarm' && alarmLayoutOf(card) != 'compact') ||
         // One row for the next event has no room for a title.
         (type == 'calendar' && calendarLayoutOf(card) != 'compact') ||
         type == 'todo' ||
@@ -799,6 +814,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'time-alarm',
           'calendar',
           'todo',
           'profile-switcher',
@@ -837,6 +853,7 @@ List<SettingGroup> cardSettings(
           'clock',
           'mini-media-player',
           'timers',
+          'time-alarm',
           'calendar',
           'todo',
           'energy-flow',
@@ -1063,24 +1080,16 @@ List<SettingGroup> cardSettings(
             set('auto_close', v is num && v > 0 ? v.round() * 1000 : null),
       ),
       // Its own place on the screen. With none it opens where Dashboard
-      // settings put the dashboard's popups. A list, since the three
-      // names do not fit side by side in every language.
+      // settings put the dashboard's popups.
+      ...popupLook.place,
+      // Next to the card touched to open it, as a menu opens next to its
+      // button. Its position is where it opens when nothing was touched.
       SettingRow(
-        id: 'position',
-        kind: 'select',
-        title: l.nativeDashboardsPopupPosition,
-        value: switch (card['position']) {
-          'bottom' => 'bottom',
-          'center' => 'center',
-          _ => 'default',
-        },
-        options: [
-          ('default', l.nativeDashboardsPopupPositionDashboard),
-          ('bottom', l.nativeDashboardsMarginBottom),
-          ('center', l.nativeDashboardsAlignCenter),
-        ],
-        apply: (v) =>
-            set('position', v == 'bottom' || v == 'center' ? v : null),
+        id: 'anchor',
+        kind: 'switch',
+        title: l.nativeDashboardsPopupAtTap,
+        value: card['anchor'] == 'tap',
+        apply: (v) => set('anchor', v == true ? 'tap' : null),
       ),
     ],
     // A Swipe card turns its pages on its own every few seconds when
@@ -1575,6 +1584,42 @@ List<SettingGroup> cardSettings(
         ],
         apply: (v) => set('alignment', v == 'center' ? null : v),
       ),
+      // The Clock screensaver's fonts and weights. Default is the skin's
+      // font and a light time, and writes nothing (#2055).
+      SettingRow(
+        id: 'font',
+        kind: 'select',
+        title: l.settingScreensaverClockFontTitle,
+        value: clockCardFont(card) ?? 'default',
+        options: [
+          ('default', l.screensaverFontDefault),
+          for (final font in defs.fontFamilyOptions)
+            (font, defs.fontFamilyLabels[font] ?? font),
+        ],
+        apply: (v) => set('font', v == 'default' ? null : v),
+      ),
+      SettingRow(
+        id: 'font_weight',
+        kind: 'select',
+        title: l.settingScreensaverClockFontWeightTitle,
+        value: switch (card['font_weight']) {
+          'light' => 'light',
+          'regular' => 'regular',
+          'medium' => 'medium',
+          'bold' => 'bold',
+          'black' => 'black',
+          _ => 'default',
+        },
+        options: [
+          ('default', l.screensaverFontDefault),
+          ('light', l.screensaverFontLight),
+          ('regular', l.screensaverFontRegular),
+          ('medium', l.screensaverFontMedium),
+          ('bold', l.screensaverFontBold),
+          ('black', l.screensaverFontBlack),
+        ],
+        apply: (v) => set('font_weight', v == 'default' ? null : v),
+      ),
     ] else if (type == 'todo-list') ...[
       toggle(
         'hide_completed',
@@ -1668,6 +1713,73 @@ List<SettingGroup> cardSettings(
                 : picked,
           );
         },
+      ),
+    ] else if (type == 'time-alarm') ...[
+      // How the card shows the alarms.
+      SettingRow(
+        id: 'layout',
+        kind: 'select',
+        title: l.nativeDashboardsLayout,
+        value: alarmLayoutOf(card),
+        options: [
+          ('list', l.todoLayoutList),
+          ('tiles', l.nativeDashboardsAlarmTiles),
+          ('next', l.alarmsNextWidget),
+          ('ring', l.nativeDashboardsGaugeRing),
+          ('flip', l.screensaverStyleFlip),
+          ('week', l.calendarViewWeek),
+          ('compact', l.mediaCompact),
+        ],
+        apply: (v) => set('layout', v == 'list' ? null : v),
+      ),
+      // All of them until a count is picked. A line counts the rest.
+      if (alarmCardListing.contains(alarmLayoutOf(card)))
+        SettingRow(
+          id: 'alarms',
+          kind: 'select',
+          title: l.nativeDashboardsAlarmCount,
+          value: '${alarmCountOf(card) ?? 'all'}',
+          options: [
+            ('all', l.entityPickerAll),
+            for (var i = 1; i <= 12; i++) ('$i', '$i'),
+          ],
+          apply: (v) => set('alarms', int.tryParse('$v')),
+        ),
+      if (const {'list', 'tiles'}.contains(alarmLayoutOf(card)))
+        toggle(
+          'show_off',
+          l.nativeDashboardsAlarmShowOff,
+          on: alarmShowsOff(card),
+          store: (v) => v ? null : false,
+        ),
+      // The plus sets an alarm on the card, on a wheel or a keypad. One
+      // row has no plus.
+      if (alarmLayoutOf(card) != 'compact')
+        SettingRow(
+          id: 'alarm_input',
+          kind: 'choice',
+          title: l.nativeDashboardsAlarmInput,
+          value: alarmKeypad(card) ? 'keypad' : 'wheel',
+          options: [
+            ('wheel', l.nativeDashboardsAlarmWheel),
+            ('keypad', l.nativeDashboardsTimerKeypad),
+          ],
+          apply: (v) => set('alarm_input', v == 'keypad' ? v : null),
+        ),
+      if (alarmCardSkipping.contains(alarmLayoutOf(card)))
+        toggle(
+          'show_skip',
+          l.settingAlarmsSkipMinutesTitle,
+          on: alarmShowsSkip(card),
+          store: (v) => v ? null : false,
+        ),
+      // The skin's accent until one is picked.
+      SettingRow(
+        id: 'color',
+        kind: 'color',
+        title: l.settingLedVoiceAccentColorTitle,
+        value: textOf(card['color']),
+        apply: (v) => set('color', v),
       ),
     ] else if (type == 'mini-media-player' || type == 'media-control') ...[
       // The artwork always shows beside the track. mini-media-player's
@@ -1893,10 +2005,7 @@ List<SettingGroup> cardSettings(
         value: profileSwitcherLayoutOf(card),
         options: [
           ('compact', l.mediaCompact),
-          (
-            'chips',
-            usersMsg(context, 'usersCardLayoutChips', 'User chips'),
-          ),
+          ('chips', usersMsg(context, 'usersCardLayoutChips', 'User chips')),
         ],
         apply: (v) => set('layout', v == 'compact' ? null : v),
       ),
@@ -2338,7 +2447,13 @@ List<SettingGroup> cardSettings(
         value: textOf(card['color']),
         apply: (v) => set('color', v),
       ),
-    ] else if (const {'tile', 'button', 'cover', 'vacuum'}.contains(type)) ...[
+    ] else if (const {
+      'tile',
+      'button',
+      'cover',
+      'fan',
+      'vacuum',
+    }.contains(type)) ...[
       SettingRow(
         id: 'icon',
         kind: 'icon',
@@ -2368,6 +2483,22 @@ List<SettingGroup> cardSettings(
             ('vertical', l.nativeDashboardsVertical),
             ('compact', l.mediaCompact),
             ('large', l.nativeDashboardsLarge),
+          ],
+          apply: (v) => set('layout', v == 'horizontal' ? null : v),
+        )
+      // A Fan card's: the same first three, and its speed as a ring around
+      // a large icon.
+      else if (type == 'fan')
+        SettingRow(
+          id: 'layout',
+          kind: 'select',
+          title: l.nativeDashboardsLayout,
+          value: fanLayoutOf(card),
+          options: [
+            ('horizontal', l.nativeDashboardsHorizontal),
+            ('vertical', l.nativeDashboardsVertical),
+            ('compact', l.mediaCompact),
+            ('ring', l.nativeDashboardsGaugeRing),
           ],
           apply: (v) => set('layout', v == 'horizontal' ? null : v),
         )
@@ -2437,7 +2568,7 @@ List<SettingGroup> cardSettings(
             v == 'last_changed' ? 'last_changed' : null,
           ),
         ),
-      if (type == 'cover' || type == 'vacuum')
+      if (const {'cover', 'fan', 'vacuum'}.contains(type))
         // mushroom-cover-card's secondary_info, and mushroom-vacuum-card's.
         SettingRow(
           id: 'secondary_info',
@@ -2456,8 +2587,9 @@ List<SettingGroup> cardSettings(
           apply: (v) => set('secondary_info', v == 'state' ? null : v),
         ),
       // The icon sways while the vacuum cleans and fades in and out on its
-      // way back, as mushroom-vacuum-card's icon_animation.
-      if (type == 'vacuum')
+      // way back, as mushroom-vacuum-card's icon_animation. A fan's turns
+      // while it runs.
+      if (type == 'vacuum' || type == 'fan')
         toggle(
           'icon_animation',
           l.nativeDashboardsVacuumAnimateIcon,
@@ -2716,6 +2848,92 @@ List<SettingGroup> cardSettings(
             placeholder: l.entityPickerChoose,
             allowClear: true,
             apply: (v) => set('battery_entity', v),
+          ),
+        ];
+
+  // The controls a fan shows, of those it supports once it is known and
+  // its layout has room for. All of them follows the fan.
+  final fanOffered = type != 'fan'
+      ? const <String>[]
+      : () {
+          final attributes = switch (card['entity']) {
+            final String id => manager?.entities[id]?.attributes,
+            _ => null,
+          };
+          final can = attributes == null
+              ? fanControlNames
+              : fanControls(
+                  EntityState(
+                    entityId: 'fan.x',
+                    state: 'off',
+                    attributes: attributes,
+                  ),
+                );
+          final own = card['controls'];
+          final compact = fanLayoutOf(card) == 'compact';
+          return [
+            for (final name in fanControlNames)
+              if (!compact || fanCompactControls.contains(name))
+                if (can.contains(name) || (own is List && own.contains(name)))
+                  name,
+          ];
+        }();
+  final fanRows = type != 'fan'
+      ? const <SettingRow>[]
+      : [
+          SettingRow(
+            id: 'controls',
+            kind: 'chips',
+            title: l.nativeDashboardsControls,
+            value: switch (card['controls']) {
+              final List own => [
+                for (final name in fanOffered)
+                  if (own.contains(name)) name,
+              ],
+              _ => fanOffered,
+            },
+            options: [
+              for (final name in fanOffered)
+                (
+                  name,
+                  switch (name) {
+                    'speed' => l.nativeDashboardsFanSpeed,
+                    'preset_modes' => l.nativeDashboardsPresetModes,
+                    'oscillate' => l.nativeDashboardsFanOscillation,
+                    'direction' => l.nativeDashboardsFanDirection,
+                    _ => l.nativeDashboardsPowerButton,
+                  },
+                ),
+            ],
+            // An empty list stays, for a card with no controls, where every
+            // other emptied list is taken off its card. The controls this
+            // layout or this fan has no place for keep their choice.
+            apply: (v) {
+              final picked = v is List ? v : const <Object?>[];
+              final own = card['controls'];
+              final next = [
+                for (final name in fanControlNames)
+                  if (fanOffered.contains(name)
+                      ? picked.contains(name)
+                      : own is! List || own.contains(name))
+                    name,
+              ];
+              return next.length == fanControlNames.length
+                  ? set('controls', null)
+                  : {...card, 'controls': next};
+            },
+          ),
+          // The light of a ceiling fan, an entity of its own in Home
+          // Assistant.
+          SettingRow(
+            id: 'light_entity',
+            kind: 'entity',
+            title: l.nativeDashboardsLightCard,
+            value: textOf(card['light_entity']),
+            domains: const ['light', 'switch'],
+            placeholder: l.entityPickerChoose,
+            allowClear: true,
+            apply: (v) => set('light_entity', v),
           ),
         ];
 
@@ -3150,6 +3368,9 @@ List<SettingGroup> cardSettings(
           'cover-open-close' => l.nativeDashboardsCoverOpenClose,
           'select-options' => l.nativeDashboardsSelectOptions,
           'fan-speed' => l.nativeDashboardsFanSpeed,
+          'fan-preset-modes' => l.nativeDashboardsPresetModes,
+          'fan-oscillate' => l.nativeDashboardsFanOscillation,
+          'fan-direction' => l.nativeDashboardsFanDirection,
           'light-color-temp' => l.nativeDashboardsFeatureLightColorTemp,
           'cover-position' => l.nativeDashboardsFeatureCoverPosition,
           'toggle' => l.nativeDashboardsFeatureToggle,
@@ -3214,8 +3435,8 @@ List<SettingGroup> cardSettings(
               : withFeature(f, 'commands', v),
           parent: 'feature:$f',
         ),
-      // A climate mode feature: a dropdown or buttons, and which of the
-      // entity's modes it offers.
+      // A climate's or a fan's mode feature: a dropdown or buttons, and
+      // which of the entity's modes it offers.
       if (featureOn.contains(f) && climateModeLists.containsKey(f))
         ...() {
           final (list, field) = climateModeLists[f]!;
@@ -3232,7 +3453,7 @@ List<SettingGroup> cardSettings(
               ? m
               : field == null
               ? manager.stateWord('climate', m)
-              : manager.attributeWord('climate', field, m);
+              : manager.attributeWord(f.split('-').first, field, m);
           return [
             SettingRow(
               id: 'style:$f',
@@ -3405,6 +3626,7 @@ List<SettingGroup> cardSettings(
         'picture-entity',
         'picture',
         'cover',
+        'fan',
         'vacuum',
         'template',
         'gauge',
@@ -3460,7 +3682,14 @@ List<SettingGroup> cardSettings(
     card['color_rules'],
     options: [
       if (cardDrawsRuledIcon(card)) ('icon', l.intercomCallButtonIcon),
-      if (const {'tile', 'button', 'cover', 'vacuum', 'pill'}.contains(type) ||
+      if (const {
+            'tile',
+            'button',
+            'cover',
+            'fan',
+            'vacuum',
+            'pill',
+          }.contains(type) ||
           rowsRuled)
         ('color', l.nativeDashboardsIconColor),
       if (type != 'entities' &&
@@ -3541,6 +3770,8 @@ List<SettingGroup> cardSettings(
       SettingGroup('controls', l.nativeDashboardsControls, controls),
     if (type == 'vacuum')
       SettingGroup('controls', l.nativeDashboardsControls, vacuumControls),
+    if (type == 'fan')
+      SettingGroup('controls', l.nativeDashboardsControls, fanRows),
     if (type == 'light') ...[
       SettingGroup('controls', l.nativeDashboardsControls, lightControls),
       SettingGroup('scenes', l.nativeDashboardsTemplateScenes, [lightScenes]),
@@ -3572,6 +3803,35 @@ List<SettingGroup> cardSettings(
       SettingGroup('features', l.groundControlFeatures, features),
     if (type == 'pill')
       SettingGroup('sub_buttons', l.nativeDashboardsSubButtons, subButtons),
+    // A popup's header, then its size, the room around it and its look.
+    if (popup) ...[
+      SettingGroup('header', l.nativeDashboardsHeader, [
+        SettingRow(
+          id: 'show_header',
+          kind: 'switch',
+          title: l.nativeDashboardsPopupShowHeader,
+          value: card['show_header'] != false,
+          apply: (v) => set('show_header', v == false ? false : null),
+        ),
+        if (card['show_header'] != false) ...[
+          // The line under its name, in place of its entity's state.
+          template(
+            'subtitle',
+            l.nativeDashboardsHeadingStyleSubtitle,
+            placeholder: "{{ states('sensor.temperature') }} °C",
+          ),
+          ...subButtons,
+        ],
+        ...popupLook.closing,
+      ]),
+      SettingGroup('size', l.nativeDashboardsSize, popupLook.size),
+      SettingGroup('margins', l.nativeDashboardsMargins, popupLook.margins),
+      SettingGroup(
+        'appearance',
+        l.screensaverOverlayAppearance,
+        popupLook.look,
+      ),
+    ],
     if (hasActions)
       SettingGroup('actions', l.pluginActions, [
         ...action('tap_action', l.nativeDashboardsTap),
@@ -4026,6 +4286,304 @@ List<SettingGroup> viewSettings(
   ];
 }
 
+/// The rows of a popup's look: where it opens ([place]), how large it is
+/// ([size]), the room it keeps from the screen's edges ([margins]), its
+/// sheet and the page behind it ([look]) and how it closes ([closing]).
+///
+/// [raw] is a Popup card, whose keys are the look's own, or a dashboard
+/// document, which names each with [prefix] in front, for all its popups.
+/// A card's rows give the card with the new value through [part] and name
+/// [inherit] for a value of none of its own, which leaves it to the
+/// dashboard. A dashboard's rows give the document through [doc].
+({
+  List<SettingRow> place,
+  List<SettingRow> size,
+  List<SettingRow> margins,
+  List<SettingRow> look,
+  List<SettingRow> closing,
+})
+popupLookRows(
+  BuildContext context,
+  Map<String, Object?> raw, {
+  String prefix = '',
+  String? inherit,
+  Map<String, Object?> Function(String key, Object? value)? part,
+  Map<String, Object?> Function(
+    Map<String, Object?> doc,
+    String key,
+    Object? value,
+  )?
+  doc,
+}) {
+  final l = l10n(context);
+  Object? at(String key) => raw['$prefix$key'];
+  // A row that stores what [store] makes of its value under [key].
+  SettingRow row({
+    required String id,
+    required String key,
+    required String kind,
+    required String title,
+    required Object? value,
+    required Object? Function(Object? value) store,
+    List<(String, String)> options = const [],
+    String? placeholder,
+    String? parent,
+  }) => SettingRow(
+    id: '$prefix$id',
+    kind: kind,
+    title: title,
+    value: value,
+    options: options,
+    placeholder: placeholder,
+    parent: parent == null ? null : '$prefix$parent',
+    merge: kind == 'text',
+    apply: part == null ? null : (v) => part(key, store(v)),
+    applyDoc: doc == null ? null : (d, v) => doc(d, key, store(v)),
+  );
+  // A length typed in: pixels, or a percent of the screen.
+  SettingRow length(String key, String title, String usual) => row(
+    id: key,
+    key: key,
+    kind: 'text',
+    title: title,
+    value: PopupLength.parse(at(key))?.shown ?? '',
+    placeholder: inherit ?? usual,
+    store: (v) => PopupLength.parse('${v ?? ''}'.trim())?.stored,
+  );
+  String plain(num n) => n == n.roundToDouble() ? '${n.round()}' : '$n';
+  // A number typed in, from 0 to [most]. [scale] is what the field shows
+  // of what is stored, such as 100 for a percent of a share.
+  num? typed(Object? v, num most, [num scale = 1]) {
+    final n = num.tryParse('${v ?? ''}'.replaceAll('%', '').trim());
+    if (n == null || !n.isFinite || n < 0) return null;
+    final stored = (n > most * scale ? most * scale : n) / scale;
+    return stored == stored.roundToDouble() ? stored.round() : stored;
+  }
+
+  // One part of an object such as `margins`, left out when empty. The
+  // object goes with its last part.
+  Map<String, Object?>? withPart(String key, String name, Object? value) {
+    final next = {...mapOf(at(key))};
+    if (value == null) {
+      next.remove(name);
+    } else {
+      next[name] = value;
+    }
+    return next.isEmpty ? null : next;
+  }
+
+  num? numberAt(String key, [String? name]) {
+    final v = name == null ? at(key) : mapOf(at(key))[name];
+    return v is num && v.isFinite && v >= 0 ? v : null;
+  }
+
+  final position = switch (at('position')) {
+    final String p when popupPositions.contains(p) => p,
+    _ => null,
+  };
+  final height = popupHeight(at('height'));
+  final closes = at('close_button');
+  final outside = at('close_on_backdrop');
+  final onOff = [('true', l.pluginOn), ('false', l.screensaverOff)];
+  return (
+    place: [
+      // A list, since the names do not fit side by side in every
+      // language. A dashboard's popups are at the bottom until it says,
+      // so the bottom writes nothing there.
+      row(
+        id: 'position',
+        key: 'position',
+        kind: 'select',
+        title: l.nativeDashboardsPopupPosition,
+        value: position ?? (inherit == null ? 'bottom' : 'default'),
+        options: [
+          if (inherit != null) ('default', inherit),
+          ('bottom', l.nativeDashboardsMarginBottom),
+          ('center', l.nativeDashboardsAlignCenter),
+          ('top', l.nativeDashboardsMarginTop),
+          ('left', l.nativeDashboardsMarginLeft),
+          ('right', l.nativeDashboardsMarginRight),
+          ('top-left', l.screensaverMediaTopLeft),
+          ('top-right', l.screensaverMediaTopRight),
+          ('bottom-left', l.screensaverMediaBottomLeft),
+          ('bottom-right', l.screensaverMediaBottomRight),
+        ],
+        store: (v) =>
+            popupPositions.contains(v) && (inherit != null || v != 'bottom')
+            ? v
+            : null,
+      ),
+    ],
+    size: [
+      length('width', l.nativeDashboardsWidth, plain(popupWidth)),
+      // As tall as its cards, its maximum height, or a height of its
+      // own, which starts at half the screen.
+      row(
+        id: 'height',
+        key: 'height',
+        kind: 'select',
+        title: l.nativeDashboardsHeight,
+        value: switch (height) {
+          'content' => 'content',
+          'full' => 'full',
+          PopupLength() => 'own',
+          _ => inherit == null ? 'content' : 'default',
+        },
+        options: [
+          if (inherit != null) ('default', inherit),
+          ('content', l.nativeDashboardsFitContent),
+          ('full', l.nativeDashboardsPopupMaxHeight),
+          ('own', l.calendarColorCustom),
+        ],
+        store: (v) => switch (v) {
+          'full' => 'full',
+          'own' => height is PopupLength ? height.stored : '50%',
+          // A dashboard's popups fit their cards until it says.
+          'content' when inherit != null => 'content',
+          _ => null,
+        },
+      ),
+      if (height is PopupLength)
+        row(
+          id: 'height_value',
+          key: 'height',
+          kind: 'text',
+          title: l.nativeDashboardsHeight,
+          value: height.shown,
+          parent: 'height',
+          store: (v) =>
+              (PopupLength.parse('${v ?? ''}'.trim()) ?? height).stored,
+        ),
+      length(
+        'max_height',
+        l.nativeDashboardsPopupMaxHeight,
+        '${plain(popupMaxHeight * 100)}%',
+      ),
+      SettingRow(
+        id: '${prefix}size_note',
+        kind: 'note',
+        title: l.nativeDashboardsPopupSizeHint,
+      ),
+    ],
+    margins: [
+      for (final (side, title) in [
+        ('top', l.nativeDashboardsMarginTop),
+        ('bottom', l.nativeDashboardsMarginBottom),
+        ('left', l.nativeDashboardsMarginLeft),
+        ('right', l.nativeDashboardsMarginRight),
+      ])
+        row(
+          id: 'margin_$side',
+          key: 'margins',
+          kind: 'text',
+          title: title,
+          value: switch (numberAt('margins', side)) {
+            final n? => plain(n),
+            _ => '',
+          },
+          // What its position gives it.
+          placeholder: inherit ?? l.nativeDashboardsAuto,
+          store: (v) => withPart('margins', side, typed(v, popupMarginMost)),
+        ),
+    ],
+    look: [
+      row(
+        id: 'radius',
+        key: 'radius',
+        kind: 'text',
+        title: l.nativeDashboardsPopupRadius,
+        value: switch (numberAt('radius')) {
+          final n? => plain(n),
+          _ => '',
+        },
+        placeholder: inherit ?? l.nativeDashboardsThemeDefault,
+        store: (v) => typed(v, popupRadiusMost),
+      ),
+      row(
+        id: 'background_color',
+        key: 'background_color',
+        kind: 'color',
+        title: l.voiceBackground,
+        value: textOf(at('background_color')),
+        store: (v) => v is String && v.isNotEmpty ? v : null,
+      ),
+      // How dark the page behind it goes, typed as a percent and kept
+      // as a share of 1.
+      row(
+        id: 'backdrop_dim',
+        key: 'backdrop',
+        kind: 'text',
+        title: l.nativeDashboardsPopupDim,
+        value: switch (numberAt('backdrop', 'dim')) {
+          final n? => '${plain(((n > 1 ? 1 : n) * 100).roundToDouble())}%',
+          _ => '',
+        },
+        placeholder: inherit ?? l.nativeDashboardsThemeDefault,
+        store: (v) => withPart('backdrop', 'dim', typed(v, 1, 100)),
+      ),
+      row(
+        id: 'backdrop_blur',
+        key: 'backdrop',
+        kind: 'text',
+        title: l.nativeDashboardsPopupBlur,
+        value: switch (numberAt('backdrop', 'blur')) {
+          final n? => plain(n),
+          _ => '',
+        },
+        placeholder: inherit ?? '0',
+        store: (v) => withPart('backdrop', 'blur', typed(v, popupBlurMost)),
+      ),
+      SettingRow(
+        id: '${prefix}backdrop_note',
+        kind: 'note',
+        title: l.nativeDashboardsPopupBlurHint,
+      ),
+    ],
+    closing: [
+      // A popup with no handle to drag it away by has a close button
+      // until it says.
+      row(
+        id: 'close_button',
+        key: 'close_button',
+        kind: 'select',
+        title: l.nativeDashboardsShowCloseButton,
+        value: closes is bool ? '$closes' : '',
+        options: [('', inherit ?? l.nativeDashboardsAuto), ...onOff],
+        store: (v) => switch (v) {
+          'true' => true,
+          'false' => false,
+          _ => null,
+        },
+      ),
+      // A touch outside a popup closes it until it says. A card says
+      // either, over its dashboard.
+      if (inherit != null)
+        row(
+          id: 'close_on_backdrop',
+          key: 'close_on_backdrop',
+          kind: 'select',
+          title: l.nativeDashboardsPopupCloseOutside,
+          value: outside is bool ? '$outside' : '',
+          options: [('', inherit), ...onOff],
+          store: (v) => switch (v) {
+            'true' => true,
+            'false' => false,
+            _ => null,
+          },
+        )
+      else
+        row(
+          id: 'close_on_backdrop',
+          key: 'close_on_backdrop',
+          kind: 'switch',
+          title: l.nativeDashboardsPopupCloseOutside,
+          value: outside != false,
+          store: (v) => v == false ? false : null,
+        ),
+    ],
+  );
+}
+
 /// The rows of a dashboard's or a view's own room between cards and
 /// between sections ([raw], its `spacing`): for each a choice of
 /// [inherit] or Custom, and with Custom the room in pixels. Custom starts
@@ -4322,22 +4880,36 @@ List<SettingGroup> dashboardSettings(
         title: l.nativeDashboardsShortNamesHint,
       ),
     ]),
-    // Where the dashboard's popups open, but for a Popup card with a
-    // position of its own. The group is there with no Popup card too,
-    // since a plugin card can bring a popup of its own.
-    SettingGroup('popup', l.nativeDashboardsPopup, [
-      SettingRow(
-        id: 'popup_position',
-        kind: 'choice',
-        title: l.nativeDashboardsPopupPosition,
-        value: d.popupsCentered ? 'center' : 'bottom',
-        options: [
-          ('bottom', l.nativeDashboardsMarginBottom),
-          ('center', l.nativeDashboardsAlignCenter),
-        ],
-        applyDoc: (doc, v) => withPopupPosition(doc, centered: v == 'center'),
-      ),
-    ]),
+    // Where the dashboard's popups open, how large they are, what they
+    // look like and how they close, but for a Popup card with its own.
+    // The groups are there with no Popup card too, since a plugin card
+    // can bring a popup of its own.
+    ...() {
+      final rows = popupLookRows(
+        context,
+        d.raw,
+        prefix: 'popup_',
+        doc: withPopupDefault,
+      );
+      String under(String title) => '${l.nativeDashboardsPopup} · $title';
+      return [
+        SettingGroup('popup', l.nativeDashboardsPopup, [
+          ...rows.place,
+          ...rows.closing,
+        ]),
+        SettingGroup('popup_size', under(l.nativeDashboardsSize), rows.size),
+        SettingGroup(
+          'popup_margins',
+          under(l.nativeDashboardsMargins),
+          rows.margins,
+        ),
+        SettingGroup(
+          'popup_appearance',
+          under(l.screensaverOverlayAppearance),
+          rows.look,
+        ),
+      ];
+    }(),
     // The room every view keeps between its cards and between its
     // sections, but for a view with a room of its own. [cardGap] and
     // [sectionGap] are the usual ones on this screen.
@@ -4877,6 +5449,7 @@ const ruledIconCardTypes = {
   'tile',
   'button',
   'cover',
+  'fan',
   'vacuum',
   'pill',
   'light',

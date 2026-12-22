@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/messages.dart';
-import '../../managers/native_dashboards/dashboard_popup.dart';
+import '../../managers/native_dashboards/voice_popup.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../build_failure.dart';
 import 'dashboard_cards.dart';

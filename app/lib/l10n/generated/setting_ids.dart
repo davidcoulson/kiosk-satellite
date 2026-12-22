@@ -180,6 +180,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingShowInQuickControlsTitle",
     "description": "settingQuickControlsItemsDesc",
   },
+  "ha.dashboard_carousel": {
+    "title": "settingHaDashboardCarouselTitle",
+    "description": "settingHaDashboardCarouselDescription",
+  },
+  "ha.carousel_over_cards": {
+    "title": "settingHaCarouselOverCardsTitle",
+    "description": "settingHaCarouselOverCardsDescription",
+  },
   "ha.haptics": {
     "title": "settingHaHapticsTitle",
     "description": "settingHaHapticsDescription",
@@ -1596,6 +1604,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingLauncherDisplayTitle",
     "description": "settingLauncherDisplayDescription",
   },
+  "launcher.return_button": {
+    "title": "settingLauncherReturnButtonTitle",
+    "description": "settingLauncherReturnButtonDescription",
+  },
   "launcher.auto_return": {
     "title": "settingLauncherAutoReturnTitle",
     "description": "settingLauncherAutoReturnDescription",
@@ -2939,6 +2951,18 @@ const settingMessageIds = <String, Map<String, String>>{
   "nav.compass_layout": {
     "title": "settingNavCompassLayoutTitle",
     "description": "settingNavCompassLayoutViewsDescription",
+  },
+  "nav.compass_trigger": {
+    "title": "settingNavCompassTriggerTitle",
+    "description": "settingNavCompassTriggerDescription",
+  },
+  "nav.compass_edge_width": {
+    "title": "settingNavCompassEdgeWidthTitle",
+    "description": "settingNavCompassEdgeWidthDescription",
+  },
+  "nav.compass_two_finger": {
+    "title": "settingNavCompassTwoFingerTitle",
+    "description": "settingNavCompassTwoFingerDescription",
   },
   "nav.compass_animation": {
     "title": "settingNavCompassAnimationTitle",

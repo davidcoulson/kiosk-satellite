@@ -39,6 +39,7 @@ import '../core/events.dart';
 import '../managers/browser/preload_views_script.dart';
 import '../managers/native_dashboards/dashboard_model.dart'
     show NativeDashboard;
+import '../managers/browser/carousel_script.dart';
 import '../managers/browser/dashboard_page.dart' show isNativeDashboardLink;
 import '../managers/screensaver/screensaver_manager.dart';
 import '../managers/browser/color_scheme_script.dart';
@@ -626,7 +627,25 @@ class _KioskScreenState extends State<KioskScreen>
               c.users.showSwitcherInMenus));
 
   /// Compass's page probe, live while the screensaver is down.
-  bool get _compassPageEnabled => !c.screensaver.isActive;
+  ///
+  /// The dashboard carousel in the page stands down with it: a swipe must
+  /// not take the screensaver's view away. The probe also runs for the
+  /// carousel alone, when the layout holds nothing to swipe to, since it
+  /// tells whose touch it is. The sync call makes the carousel build its
+  /// previews now, or take them down.
+  String get _pageSwipesJs {
+    final awake = !c.screensaver.isActive;
+    final carousel = awake && c.settings.get(defs.haDashboardCarousel);
+    return 'window.__ksCompassEnabled = '
+        '${awake && (_compass.swipes.value || carousel)};'
+        'window.__ksCompassEdge = ${_compass.pageEdge.toStringAsFixed(4)};'
+        'window.__ksCarouselEnabled = $carousel;'
+        'window.__ksCarouselOverCards = '
+        '${c.settings.get(defs.haCarouselOverCards)};'
+        'if (window.__ksCarouselSync) window.__ksCarouselSync();';
+  }
+
+  void _syncPageSwipes() => unawaited(c.browser.runJs(_pageSwipesJs));
 
   /// Bumped to force a WebView rebuild for settings that are only read at
   /// creation (mixed content, SSL trust). Rebuilding re-reads initialSettings.
@@ -732,6 +751,14 @@ class _KioskScreenState extends State<KioskScreen>
         e.key == defs.screensaverDashboardHideHeader.key ||
         e.key == defs.screensaverDashboardHideSidebar.key) {
       await _applyKioskMode();
+      return;
+    }
+    // What the page needs to tell a carousel swipe from a Compass one.
+    if (e.key == defs.haDashboardCarousel.key ||
+        e.key == defs.haCarouselOverCards.key ||
+        e.key == defs.navCompassTrigger.key ||
+        e.key == defs.navCompassEdgeWidth.key) {
+      _syncPageSwipes();
       return;
     }
     // Mixed-content / SSL / cache / zoom are read only at WebView creation —
@@ -1059,9 +1086,7 @@ class _KioskScreenState extends State<KioskScreen>
     // pull gestures stand down with it.
     _saverSub = c.bus.on<ScreensaverStateChanged>().listen((_) {
       _syncNavCapture();
-      unawaited(
-        c.browser.runJs('window.__ksCompassEnabled = $_compassPageEnabled;'),
-      );
+      _syncPageSwipes();
     });
     _backSub = c.bus.on<KioskBackPressed>().listen((_) {
       if (!mounted || _settingsOpen) return;
@@ -1104,6 +1129,8 @@ class _KioskScreenState extends State<KioskScreen>
     c.pluginViews.activeViewId.addListener(_onOverlayChanged);
     c.plugins.windows.addListener(_onOverlayChanged);
     _compass.menuVisible.addListener(_onOverlayChanged);
+    _compass.swipes.addListener(_syncPageSwipes);
+    _compass.layerSize.addListener(_syncPageSwipes);
     c.nativeDashboards.current.addListener(_onOverlayChanged);
     _dlnaCover.addListener(_onOverlayChanged);
     c.plugins.installed.addListener(_onDrawerItemsChanged);
@@ -1421,7 +1448,7 @@ class _KioskScreenState extends State<KioskScreen>
     ),
     // Compass's page probe: always-injected, flag-gated contract.
     UserScript(
-      source: 'window.__ksCompassEnabled = $_compassPageEnabled;',
+      source: _pageSwipesJs,
       injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
     ),
     UserScript(
@@ -1438,6 +1465,11 @@ class _KioskScreenState extends State<KioskScreen>
     ),
     UserScript(
       source: preloadViewsScript,
+      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+    ),
+    // The dashboard carousel, after the probe it asks about each touch.
+    UserScript(
+      source: dashboardCarouselScript,
       injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
     ),
     // Haptics and the tap sound: same always-injected, flag-gated contract.
@@ -2567,6 +2599,10 @@ class _KioskScreenState extends State<KioskScreen>
     final fromStart =
         _rebuildFromStart || _webViewEpoch == 0 || c.browser.currentUrl.isEmpty;
     _rebuildFromStart = false;
+    // Only the first build of a WebView opens a page. The builds after it
+    // keep the WebView and the page it is on.
+    final opens = _openedEpoch != _webViewEpoch;
+    _openedEpoch = _webViewEpoch;
     // The page back for a Compass dashboard view on screen opens on it:
     // Compass could not move a page that was not there yet.
     final view = _compass.currentView;
@@ -2577,9 +2613,18 @@ class _KioskScreenState extends State<KioskScreen>
         view.path.isNotEmpty &&
         c.homeAssistant.baseUrl.isNotEmpty;
     _pageReturning = false;
-    if (onView) return viewPathUrl(c.homeAssistant.baseUrl, view.path);
-    return fromStart ? _initialUrl : c.browser.currentUrl;
+    if (onView) {
+      final url = viewPathUrl(c.homeAssistant.baseUrl, view.path);
+      if (opens) c.browser.notePageLoad(url);
+      return url;
+    }
+    if (!fromStart) return c.browser.currentUrl;
+    if (opens) c.browser.notePageLoad(_initialUrl);
+    return _initialUrl;
   }
+
+  /// The WebView [_rebuildUrl] last opened a page for.
+  int _openedEpoch = -1;
 
   /// The page is being built again after [_onPageNeeded] closed it.
   bool _pageReturning = false;
@@ -2911,6 +2956,15 @@ class _KioskScreenState extends State<KioskScreen>
           _compass.pageTouched(args.isEmpty ? null : args.first);
         },
       );
+      // The carousel reports when a slide starts and ends, so the native
+      // scrollbars stay asleep while it moves (see carousel_script).
+      controller.addJavaScriptHandler(
+        handlerName: 'ksCarouselDrag',
+        callback: (args) {
+          final active = args.isNotEmpty && args.first == true;
+          unawaited(c.browser.setDragScrollBars(hidden: active));
+        },
+      );
       // Touch feedback: one message per accepted tap or slider step (see
       // haptics_script). Each setting is re-checked here so a page that
       // missed a toggle's live flag still cannot buzz or click while it
@@ -2953,7 +3007,7 @@ class _KioskScreenState extends State<KioskScreen>
       }
     },
     onLoadStop: (controller, url) {
-      c.browser.runJs('window.__ksCompassEnabled = $_compassPageEnabled;');
+      _syncPageSwipes();
       c.browser.runJs(
         'window.__ksHapticsEnabled = '
         '${c.settings.get(defs.haHaptics)};'

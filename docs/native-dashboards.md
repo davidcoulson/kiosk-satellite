@@ -92,7 +92,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 
 | Group | Cards |
 | --- | --- |
-| Controls | Tile, Pill, Light, Light studio, Thermostat, Cover, Vacuum, Button, Mini media player and Music dial |
+| Controls | Tile, Pill, Light, Light studio, Thermostat, Cover, Fan, Vacuum, Button, Mini media player, Music dial, Timers and Time Alarm |
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Home Assistant calendar, To-do, Energy flow, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
@@ -116,7 +116,7 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 | --- | --- |
 | Light | **Light brightness**, **Light color temperature** and **Toggle** |
 | Cover | **Cover open and close** and **Cover position** |
-| Fan | **Fan speed** and **Toggle** |
+| Fan | **Fan speed**, **Preset modes**, **Oscillation**, **Direction** and **Toggle** |
 | Thermostat | **HVAC modes** and **Target temperature** |
 | Lock | **Lock commands** |
 | Vacuum | **Vacuum commands** |
@@ -130,6 +130,8 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 - **Cover position** is a bar from closed to open. It is listed only for a cover that takes a position.
 - **Cover open and close** shows an open, a stop and a close button. **Ask before opening** and **Ask before closing** under it make that button ask first, as described under [Tap and hold](#tap-and-hold).
 - **Toggle** shows an off button and an on button.
+- **Fan speed** shows a button for each speed or a bar, as described below. **Preset modes** shows the fan's modes, such as Auto and Sleep, as a dropdown or as buttons, and **Modes** picks which ones.
+- **Oscillation** and **Direction** each show two buttons, one for each way the fan can run. They are listed only for a fan that supports them, and so is **Preset modes**.
 - **HVAC modes** shows the thermostat's modes as a dropdown or as buttons, and **Modes** picks which ones. **Target temperature** shows the target between a step down and a step up. A thermostat that holds a range, as in heat and cool, shows its low and its high target side by side.
 - **Lock commands** shows a lock button and an unlock button.
 - **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
@@ -144,7 +146,7 @@ A Cover card's **Position slider** fills as the cover opens. Turn on **Invert sl
 
 A Thermostat card shows the target temperature on a ring, with a step down and a step up beside it. A thermostat that holds a range, as in heat and cool, shows its low and its high target on the ring instead, each with a knob of its own. Drag a knob to move that target, or tap the low or the high target in the middle of the ring to pick the one the step buttons move. The low target stops at the high one. The **Compact** layout and the thermostat's more info show both targets the same way.
 
-A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. Each speed is sent as the percentage Home Assistant reports for it, rounded down, such as 16% for the first of six speeds. A fan's more info has the same bar and a power button. A fan with no speed control keeps its on and off toggle.
+A fan's Tile card can show **Fan speed** under its name. A fan with four speeds or fewer gets a button for off and one for each speed, with the speed it runs at filled in. A fan with more speeds gets a bar to drag, which stops at the nearest speed. Each speed is sent as the percentage Home Assistant reports for it, rounded down, such as 16% for the first of six speeds. A fan with no speed control has an off and an on button. The [Fan card](#fan-card) has every control of a fan on one card.
 
 A lock shows its state's color whether it is locked or not: green while locked, red while unlocked or jammed and orange while it locks or unlocks. A battery sensor is green from 70%, orange from 30% and red under that, and its icon follows the charge. Both apply in every theme and on Tile, Pill, Entities, Glance and Badges cards. [Colors and icons by state](#colors-and-icons-by-state) replaces these colors with others.
 
@@ -157,6 +159,8 @@ A Home Assistant media player that can be turned on or off, such as a TV or a re
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
+
+The Digital clock card draws in the skin's font with a light time. **Font Family** in its settings picks one of the [Clock screensaver's fonts](screensavers.md#clock) for the title, the time and the date. **Font weight** sets how heavy the time is, from **Light** to **Black**. **Bold** and **Black** make the date heavier too, which helps a clock over a busy background picture stay readable from across the room. **Default** in either row keeps the card as it is, except that Nunito is bold until a weight is set. A font with a single weight, such as LCD or Casual, only gets heavier at **Bold** and **Black**.
 
 An entity with a picture, such as a person with a photo, shows the picture in place of its icon in Entities and Glance cards, as in Home Assistant. A Tile card shows it with **Show entity picture**. An icon set on the card or the entity in the card's list replaces the picture.
 
@@ -204,7 +208,7 @@ Tap **Add color or icon**, pick an **Icon**, an **Icon color**, a **Background c
 - The entries are checked in order. The icon is the first **Icon** whose conditions are met, the icon's color is the first **Icon color** and the background is the first **Background color**. While none is met, the card keeps its own icon and colors.
 - An icon color from this list shows whatever the state, also while the entity is off.
 - An icon from this list shows in place of the card's own icon. Where the card shows entity pictures, it shows in place of a person's photo too.
-- Tile, Button, Cover, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
+- Tile, Button, Cover, Fan, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
 - On an Entities, Glance or Badges card, the list applies to each entity by its own state, so one list covers every window on a Badges card. Entities and Glance cards change the icon and its color. A badge takes a background color too.
 - A badge also has **Colors and icons by state** of its own in its settings, for one badge that follows other colors or icons than the rest. They are checked before the card's. A condition with no entity picked reads the badge's entity.
 
@@ -282,11 +286,43 @@ A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers 
 
 - A paused timer turns amber. A finished one turns red and glows, with **Time's up** and **Dismiss**. Finished timers come first, then the running ones by when they end, and the paused ones last.
 - A running timer has a minute more (**+1**), **Pause** or **Resume** and **Cancel**.
-- The plus in the card's header sets a timer of any length on the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
+- **Title** puts a title and a timer icon over the card. Leave it blank for a card without them.
+- The plus sets a timer of any length on the card. It is in the header of a card with a title. Without one it is beside the quick timers, or a **Set a timer** button at the foot of the card. **Timer input** picks how: **Buttons** starts at 5 minutes with a minute less or more and buttons that add 5, 10 and 30 minutes, and **Keypad** takes the digits from the right, as on a microwave, so 1, 3, 0 is a minute and a half. **Start** starts it and the cross closes it.
 - **Quick timers** picks the lengths offered as buttons under the timers, 1, 5, 10 and 15 minutes until set. One tap starts a timer of that length.
+- On a narrow card, such as one at half width, each timer's buttons are on a line under it and the quick timers take as many lines as they need.
 - While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
 - The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
+
+### Time Alarm card
+
+A **Time Alarm** card, under **Controls** in **Add card**, shows the kiosk's [alarms](alarms.md) on the dashboard. You can set an alarm, turn one on or off and skip the next one without leaving the page.
+
+**Layout** picks how the alarms show:
+
+| Layout | What it shows |
+| --- | --- |
+| List | A row for each alarm with its time, its name, the days it repeats on and a switch. The next one has the time until it rings. |
+| Tiles | A tile for each alarm, two to a line where the card has the room, with the seven days under the time. |
+| Next alarm | The next alarm in large text with the time until it rings, over a line for each alarm after it. |
+| Ring | The next alarm inside a dial of ticks, lit for the time left. |
+| Flip Clock | The next alarm's time on flip cards. |
+| Week | The next seven days, each with the times that ring on it. A card half a section wide shows four days. |
+| Compact | The next alarm on one row, the size of a Tile card. |
+
+- **Title** puts a title and an alarm icon over the card. Leave it blank for a card without them.
+- The plus sets an alarm on the card. It is in the header of a card with a title. Without one it is beside **Skip**, or a **Set an alarm** button at the foot of List, Tiles and a card half a section wide. **Alarm input** picks how: **Wheel** turns to the time and **Keypad** takes its digits. Pick the days it repeats on or none for a one time alarm, then tap **Set**. Tap **Edit** in the message that follows to give it a name, music or a sunrise.
+- Tap an alarm to open its details in the Alarms view.
+- **Skip** leaves out the next ring. The card then shows which ring is skipped with an **Undo** until its time is past. Turn it off with **Skip button** in the card's settings.
+- A snoozed alarm turns amber and has a **Stop** button.
+- **Accent color** colors the icon, the switches, the days, the dial, the time left and the **Set** button. The card uses the skin's accent until you pick one. A snoozed alarm stays amber.
+- **Alarms to show** sets the most alarms listed in List, Tiles and Next alarm. The rest are counted in a line such as **+3 more**.
+- **Show alarms that are off**, on until you change it, lists the alarms that are switched off in List and Tiles. The other layouts only show alarms that ring.
+- In Compact, **Set an alarm** opens the Alarms view, since one row has no room for the wheel.
+- A user whose role does not allow alarms sees them but cannot turn them on or off, set one or skip one. **Stop** still works.
+- While you edit the dashboard and no alarm is set, the card shows sample alarms so you can see the layout you pick.
+- Times follow **24-hour clock** under **Settings > Alarms**.
+- The card is as tall as what it shows. Add a **Kiosk state** condition with **Alarm ringing** under **Visibility** to show a card only while one rings.
 
 ### Calendar card
 
@@ -408,6 +444,28 @@ A tap on a circle or a row opens more info for its sensor. A **Tap** action of t
 
 In a dashboard's code the card is `type: energy-flow` with `layout` (`flow`, `list` or `compact`), `title`, `period` (written as the Statistic card's, such as `calendar: {period: day}` for today, and left out for now), `source` (`energy` for Home Assistant's Energy settings, left out for the card's own sensors), the objects `grid`, `solar`, `battery`, `home`, `low_carbon`, `gas` and `water`, the list `devices`, and `dots`, `idle_lines`, `line_width`, `circle_width`, `sort_devices`, `kilo_from`, `kw_decimals` and `max_power`. Each part's sensor is its `entity`.
 
+### Fan card
+
+A Fan card shows a fan's icon, name and speed with the controls the fan supports. It can also show the light of a ceiling fan.
+
+| Layout | What it shows |
+| --- | --- |
+| Horizontal | The icon beside the name with the power button at the end and the other controls in rows under them. |
+| Vertical | The icon over the name with the controls in rows under them. |
+| Compact | One row, with the speed, the light and the power button beside the name. A new compact card spans the section. On a narrow card the speed is left out first, then the light. |
+| Ring | The speed as a ring around a large icon. Drag along the ring to set the speed. |
+
+- **Controls** picks what shows: **Fan speed**, **Preset modes**, **Oscillation**, **Direction** and **Power button**. Only the ones the fan supports are listed. The Compact layout has the speed and the power button.
+- **Fan speed** is a button for off and one for each speed on a fan with four speeds or fewer, and a bar to drag on a fan with more. The bar and the ring stop at the fan's own speeds. If the fan runs in a preset mode that reports no speed, such as Auto on an air purifier, no speed is picked.
+- **Direction** is one button that is lit while the fan runs in reverse. **Oscillation** is one button that is lit while the fan turns from side to side.
+- **Light** picks the light of a ceiling fan, which is an entity of its own in Home Assistant. It takes a light or a switch. Its button turns it on and off, and a hold on the button opens the light's more info. A light that dims has its brightness beside the button, except in the Compact layout.
+- **Animate icon** turns the icon while the fan runs, faster at a higher speed and the other way in reverse. It is off unless you turn it on.
+- **Secondary info** picks what shows under the name: the state, when it last changed or nothing. The state is the speed while the fan runs, followed by its preset mode.
+
+A new card is as tall as its controls. If you set its **Rows**, the controls that do not fit are left out from the end. A tap on the card opens the fan's more info. In a dashboard's code the keys are `layout`, `controls` (a list of `speed`, `preset_modes`, `oscillate`, `direction` and `power`), `light_entity`, `icon_animation` and `secondary_info`.
+
+A fan also works on the Tile, Button, Pill, Entities, Glance and Badges cards. A Pill card of the **Slider** type sets the fan's speed.
+
 ### Vacuum card
 
 A Vacuum card shows a robot vacuum's icon, name and state with a button for each command the vacuum supports. Its settings follow Mushroom's vacuum card, with the battery and the fan speed of vacuum-card.
@@ -519,9 +577,96 @@ A **Popup** holds cards that show in a sheet over the dashboard. It takes no roo
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
-- **Position** sets where this popup opens: **Bottom**, **Center** or **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings). It starts at **Dashboard default**.
+- **Position** sets where this popup opens. It starts at **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings).
 
-The sheet slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view. To open a dashboard's popups in the middle of the screen, set **Position** to **Center** in its [Dashboard settings](#dashboard-settings). To do it for one popup, set its own **Position**.
+Until you change its settings, the popup is a sheet that slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view.
+
+**Position** takes nine places:
+
+| Position | How the popup opens |
+| --- | --- |
+| **Bottom** | A sheet against the bottom edge that slides up. A swipe down on its header closes it. On a phone it is as wide as the screen. |
+| **Top** | A sheet against the top edge that slides down. |
+| **Center** | A dialog in the middle of the screen that fades in. |
+| **Left** and **Right** | A panel 16 px from that side, halfway up the screen, that slides in from the side. |
+| **Top left**, **Top right**, **Bottom left** and **Bottom right** | A box 16 px from that corner that fades in, such as a small menu. |
+
+Every position except **Bottom** has a close button in place of the handle and the swipe.
+
+**Open where tapped** opens the popup next to the card that was tapped to open it, as a menu opens next to its button. It opens above or below the card where there is room, centered on the tap. If the card is a rail down the side of the screen, it opens beside the rail. **Position** still applies when nothing was tapped, such as when a link from Home Assistant opens the popup.
+
+**Header** sets the row at the top of the popup:
+
+- Turn **Show header** off to remove it, so the cards start at the top of the popup. A sheet at the bottom keeps its handle.
+- **Subtitle** is the line under the name, in place of the entity's state. It takes a template that Home Assistant renders, such as `{{ states('sensor.hall_lights_on') }} lights on`.
+- **Sub-buttons** adds small buttons to the right of the name, as on a [Pill card](#pills). Each is an entity with its own name and icon. A tap toggles it and a hold opens its more info dialog. In the popup's code, a sub-button also takes a `tap_action` and a `hold_action` and needs no entity.
+- **Show close button** sets whether the header has a close button. **Dashboard default** follows [Dashboard settings](#dashboard-settings).
+- **Close on tap outside** sets whether a tap on the dashboard outside the popup closes it. If a popup has no handle and no close button, a tap outside always closes it.
+
+**Size** sets how large the popup is:
+
+- **Width** and **Maximum height** take pixels or a percent of the screen, such as `860` or `70%`. Until you set them, a popup is 760 px wide and grows to 88% of the screen's height. Its cards scroll once they are taller than that.
+- **Height** is **Fit to content**, **Maximum height** or **Custom**. **Fit to content** makes the popup as tall as its cards. **Maximum height** keeps it at its maximum height whatever it holds, so it stays the same size when a list grows or a tab changes. **Custom** takes pixels or a percent of the screen.
+
+**Margins** keeps room free between the popup and each edge of the screen, in pixels. Set **Top** to 56 to keep a full height sheet below a bar at the top of the screen, or **Bottom** to 96 to lift a popup above a dock. A side left empty keeps the margin its position gives it: 16 px, or none at the edge a sheet opens against.
+
+**Appearance** sets how the popup and the dashboard behind it look:
+
+- **Corner radius** sets how round the corners are, in pixels up to 64. A corner at an edge the popup opens against stays square. The Notebook skin keeps its own corners, since it draws the popup in a hand-drawn box.
+- **Background** sets the color of the sheet. The popup's text turns dark or light so it stays readable, and its cards take a shade of the same color. A skin draws the color in its own way, as it does a card's own background: Glass tints the glass and keeps its light text, Wood stains the board and Notebook colors the paper.
+- **Backdrop dim** sets how dark the dashboard behind the popup gets, from 0% to 100%.
+- **Backdrop blur** blurs the dashboard behind the popup, in pixels up to 40. Blur is off on devices with about 1 GB of memory, such as the Echo Show 5.
+
+The popup always stays on the screen. If a width, a height or the margins are too large for the screen, they shrink to fit, so one popup works on a phone, an 8 inch panel and a large tablet.
+
+Every row except the ones under **Header** is also under **Popup** in [Dashboard settings](#dashboard-settings), where it applies to all the dashboard's popups. A Popup card's own value takes priority over the dashboard's. **Show close button** and **Close on tap outside** are there too.
+
+In a dashboard's [code](#editing-as-code), a popup with a fixed size and a header looks like this:
+
+```yaml
+type: popup
+name: Hall
+hash: hall
+entity: light.hall
+width: 860
+height: full
+max_height: 92%
+margins:
+  top: 56
+radius: 32
+background_color: '#141415'
+backdrop:
+  dim: 0.6
+  blur: 8
+subtitle: "{{ states('sensor.hall_lights_on') }} lights on"
+sub_button:
+  - icon: mdi:power
+    tap_action:
+      action: perform-action
+      perform_action: light.turn_off
+      target:
+        entity_id: light.hall
+cards: []
+```
+
+A small menu that opens next to its button, or in the bottom right corner above a dock when a link opens it:
+
+```yaml
+type: popup
+hash: more
+anchor: tap
+position: bottom-right
+margins:
+  right: 16
+  bottom: 96
+width: 320
+show_header: false
+backdrop:
+  dim: 0.2
+cards: []
+```
+
+`height` takes `content`, `full`, pixels or a percent. `auto_close` is in milliseconds. The dashboard's keys are the same with `popup_` in front, such as `popup_width`, `popup_margins` and `popup_backdrop`. [Native dashboard keys](native-dashboard-keys.md) lists them all.
 
 ### Stacks
 
@@ -575,6 +720,8 @@ A light's more info works as Home Assistant's does:
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
 A climate entity's more info has its target temperature, chips for its HVAC modes and dropdowns for its preset, fan, swing and horizontal swing modes when the entity supports them.
+
+A fan's more info has a bar for its speed, which stops at the fan's own speeds, and a power button. Buttons for its oscillation and its direction stand beside the power button and a dropdown under them has its preset modes, when the fan supports them.
 
 A vacuum's more info has a button for each command the vacuum supports and its fan speed, which opens the list of the others. For a vacuum that can clean by area, **Clean rooms** opens its rooms to pick which ones to clean.
 
@@ -639,13 +786,15 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - The switch also sets the name in badges, rows, markers, more info and popups.
 - The short name is the same on every Home Assistant version. On one from before 2026.6, an entity that carries its device's name in its own has it taken off, as Home Assistant itself does since then.
 
-**Popup** has **Position**, which sets where the dashboard's [popups](#popups) open. It starts at **Bottom**: a popup is a sheet that slides up from the bottom edge. **Center** opens it in the middle of the screen with all four corners round. Use it for a tablet on a wall, where a sheet at the bottom edge sits below eye level.
+**Popup** sets how the dashboard's [popups](#popups) open: their **Position**, **Show close button** and **Close on tap outside**, then their size, margins and appearance in the three groups after it. Each row works as the row of the same name on a Popup card.
 
+- **Position** starts at **Bottom**: a popup is a sheet that slides up from the bottom edge. **Center** opens it in the middle of the screen with all four corners round. Use it for a tablet on a wall, where a sheet at the bottom edge sits below eye level.
 - A centered popup fades in. It has no handle and no swipe down to close. It has a close button in its top right corner, which the sheet does not have, and a tap outside it or back closes it too.
 - It is as wide as the sheet. On a phone, where the sheet is as wide as the screen, it keeps a margin on each side.
-- A Popup card with its own **Position** set to **Bottom** or **Center** opens there, whatever the dashboard's setting is.
-- A popup that a plugin card brings follows the dashboard's setting.
-- Each dashboard has its own setting, and it is shared with the dashboard in a fleet.
+- **Show close button** starts at **Auto**, which shows the button on every popup except a sheet at the bottom. **On** shows it there too and **Off** hides it everywhere.
+- A Popup card with a value of its own for a row uses that value, whatever the dashboard's setting is.
+- A popup that a plugin card brings has no Popup card, so it follows the dashboard's settings.
+- Each dashboard has its own settings, and they are shared with the dashboard in a fleet.
 - More info opens as before.
 
 **Layout** has **Space between cards** and **Space between sections**, which set how far apart the cards and the sections of every view are. Both start at **Default**: cards are 8 px apart, a section is 12 px from the one under it and columns are 16 px apart. On a small screen they are 6, 10 and 12 px. Pick **Custom** and set **Spacing** from 0 to 64 px. It starts at 8 px between cards and 16 px between sections. On a small screen it starts at 6 and 12 px.
@@ -836,7 +985,7 @@ Turn on **Enable dashboard carousel** to move between a dashboard's views with a
 - With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
 - Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
 
-With [Compass](navigation.md), a swipe past the first or last view moves to the Compass view on that side with the Compass swipe animation. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
+With [Compass](navigation.md), a swipe past the first or last view moves to the Compass view on that side with the Compass swipe animation. It can start anywhere on screen unless **Swipe trigger** is **Two-finger swipe only**. The swipe back lands on the view you left. A swipe across the carousel's direction moves between Compass views from any view of the dashboard. When you come back that way, the dashboard opens on its first view. A dashboard opened over the layout by a link moves between its own views only.
 
 ## Plugins
 

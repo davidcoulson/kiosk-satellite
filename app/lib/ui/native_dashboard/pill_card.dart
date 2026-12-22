@@ -127,11 +127,8 @@ class PillLevel {
           0,
           100,
           attr('percentage_step', 1),
-          readOnly || down
-              ? null
-              : (f) => call('fan.set_percentage', {
-                  'percentage': (f * 100).round(),
-                }),
+          // To the nearest of the fan's own speeds.
+          readOnly || down ? null : (f) => fanSpeedAction(s, fanSpeedAt(s, f)),
         );
       case 'climate':
         final lo = own('min_value', attr('min_temp', 7));
@@ -316,6 +313,8 @@ class _PillBodyState extends State<_PillBody> {
       }.contains(s?.domain);
       final info = s?.domain == 'media_player'
           ? VolumeRange.of(_config).textAt(_dragging!)
+          : s?.domain == 'fan'
+          ? '${fanSpeedAt(s, _dragging!)}%'
           : pct
           ? '${(_dragging! * 100).round()}%'
           : '${NumberFormat.decimalPattern().format(v)}'
@@ -425,7 +424,7 @@ class _PillBodyState extends State<_PillBody> {
             ),
             if (!tall && subs.isNotEmpty) ...[
               SizedBox(width: pad),
-              _Subs(scope: scope, subs: subs, height: disc * .85),
+              PillSubButtons(scope: scope, subs: subs, height: disc * .85),
             ],
             SizedBox(width: pad * 1.5),
           ],
@@ -439,7 +438,7 @@ class _PillBodyState extends State<_PillBody> {
                     const Spacer(),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: _Subs(
+                      child: PillSubButtons(
                         scope: scope,
                         subs: subs,
                         height: math.min(disc * .85, h - top - pad),
@@ -577,11 +576,16 @@ class _Disc extends StatelessWidget {
   }
 }
 
-/// The sub-buttons at the end of the pill or under it: each an icon, and
-/// its name or state when asked, on a background that lights with its
-/// entity, running its own tap and hold.
-class _Subs extends StatelessWidget {
-  const _Subs({required this.scope, required this.subs, required this.height});
+/// The sub-buttons at the end of the pill or under it, and in a popup's
+/// header: each an icon, and its name or state when asked, on a background
+/// that lights with its entity, running its own tap and hold.
+class PillSubButtons extends StatelessWidget {
+  const PillSubButtons({
+    super.key,
+    required this.scope,
+    required this.subs,
+    required this.height,
+  });
 
   final CardScope scope;
   final List<PillSub> subs;

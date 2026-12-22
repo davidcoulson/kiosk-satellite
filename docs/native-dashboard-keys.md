@@ -19,7 +19,22 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `idle_return.view` | text |
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
-| `popup_position` | `bottom`, `center` |
+| `popup_position` | `bottom`, `center`, `top`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `popup_width` | pixels as a number or a percent such as `70%` |
+| `popup_height` | `content`, `full`, pixels as a number or a percent such as `70%` |
+| `popup_max_height` | pixels as a number or a percent such as `70%` |
+| `popup_margins` | object |
+| `popup_margins.top` | number, 0 to 2000 |
+| `popup_margins.left` | number, 0 to 2000 |
+| `popup_margins.bottom` | number, 0 to 2000 |
+| `popup_margins.right` | number, 0 to 2000 |
+| `popup_radius` | number, 0 to 64 |
+| `popup_background_color` | color |
+| `popup_backdrop` | object |
+| `popup_backdrop.dim` | number, 0 to 1 |
+| `popup_backdrop.blur` | number, 0 to 40 |
+| `popup_close_button` | `true` or `false` |
+| `popup_close_on_backdrop` | `true` or `false` |
 | `short_names` | `true` or `false` |
 | `skin` | text |
 | `spacing` | object |
@@ -210,12 +225,13 @@ The keys of each card type, besides those of every card.
 | `state_content` | text or list of texts |
 | `show_entity_picture` | `true` or `false` |
 | `features` | list of objects. Needs `type`. |
-| `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `vacuum-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
+| `features[].type` | `light-brightness`, `light-color-temp`, `cover-open-close`, `cover-position`, `select-options`, `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle`, `climate-hvac-modes`, `target-temperature`, `lock-commands`, `vacuum-commands`, `alarm-modes`, `numeric-input`, `media-player-volume-slider` |
 | `features[].style` | `icons`, `dropdown`, `buttons`, `slider` |
 | `features[].min_value` | number, 0 to 100 |
 | `features[].max_value` | number, 0 to 100 |
 | `features[].step` | number, at least 0.001 |
 | `features[].hvac_modes` | list of texts |
+| `features[].preset_modes` | list of texts |
 | `features[].confirmation` | object |
 | `features[].confirmation.open` | `true` or `false` |
 | `features[].confirmation.close` | `true` or `false` |
@@ -439,6 +455,21 @@ Takes any other key too, for its templates to read as `config`.
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
+### Fan
+
+`type: fan`
+
+| Key | Value |
+| --- | --- |
+| `entity` | entity ID |
+| `layout` | `horizontal`, `vertical`, `compact`, `ring` |
+| `secondary_info` | `state`, `last-changed`, `none` |
+| `controls` | list of `speed`, `preset_modes`, `oscillate`, `direction`, `power` |
+| `light_entity` | entity ID |
+| `icon_animation` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
+
 ### Mini graph
 
 `type: mini-graph`
@@ -509,6 +540,8 @@ Takes any other key too, for its templates to read as `config`.
 | `show_seconds` | `true` or `false` |
 | `show_date` | `true` or `false` |
 | `alignment` | `start`, `center`, `end` |
+| `font` | `default`, `rubik`, `nunito`, `inter`, `oswald`, `roboto_slab`, `system`, `serif`, `condensed`, `monospace`, `casual`, `cursive`, `lcd` |
+| `font_weight` | `default`, `light`, `regular`, `medium`, `bold`, `black` |
 
 ### Gauge
 
@@ -615,7 +648,34 @@ Takes any other key too, for its templates to read as `config`.
 | `entity` | entity ID |
 | `hash` | text |
 | `auto_close` | number, 1000 to 86400000 |
-| `position` | `bottom`, `center` |
+| `position` | `bottom`, `center`, `top`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `width` | pixels as a number or a percent such as `70%` |
+| `height` | `content`, `full`, pixels as a number or a percent such as `70%` |
+| `max_height` | pixels as a number or a percent such as `70%` |
+| `margins` | object |
+| `margins.top` | number, 0 to 2000 |
+| `margins.left` | number, 0 to 2000 |
+| `margins.bottom` | number, 0 to 2000 |
+| `margins.right` | number, 0 to 2000 |
+| `radius` | number, 0 to 64 |
+| `backdrop` | object |
+| `backdrop.dim` | number, 0 to 1 |
+| `backdrop.blur` | number, 0 to 40 |
+| `close_button` | `true` or `false` |
+| `close_on_backdrop` | `true` or `false` |
+| `anchor` | `tap` |
+| `show_header` | `true` or `false` |
+| `subtitle` | text |
+| `sub_button` | list of objects |
+| `sub_button[].entity` | entity ID |
+| `sub_button[].name` | text |
+| `sub_button[].icon` | icon |
+| `sub_button[].show_name` | `true` or `false` |
+| `sub_button[].show_state` | `true` or `false` |
+| `sub_button[].show_icon` | `true` or `false` |
+| `sub_button[].show_background` | `true` or `false` |
+| `sub_button[].tap_action` | an [action](#actions) |
+| `sub_button[].hold_action` | an [action](#actions) |
 | `tap_action` | an [action](#actions) |
 
 ### Swipe
@@ -795,6 +855,19 @@ Takes any other key too: its keys are not listed here yet.
 | `layout` | `horizontal`, `vertical` |
 | `timer_input` | `buttons`, `keypad` |
 | `quick_timers` | list of numbers, 1 to 1439 or `true` or `false` |
+
+### Time Alarm
+
+`type: time-alarm`
+
+| Key | Value |
+| --- | --- |
+| `title` | text or number |
+| `layout` | `list`, `tiles`, `next`, `ring`, `flip`, `week`, `compact` |
+| `alarms` | whole number, 1 to 12 |
+| `show_off` | `true` or `false` |
+| `alarm_input` | `wheel`, `keypad` |
+| `show_skip` | `true` or `false` |
 
 ### Calendar
 

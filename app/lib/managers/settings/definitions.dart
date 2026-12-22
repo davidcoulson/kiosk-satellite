@@ -1555,6 +1555,22 @@ const launcherAppDisplays = SettingDef<String>(
   hidden: true,
 );
 
+// The way back by hand on a device with no Home key and no gesture
+// navigation (issue #2076): a button over an app opened through launchApp.
+// Independent of Return automatically and shown on the same trigger. It
+// needs the same draw-over-apps grant.
+const launcherReturnButton = SettingDef<bool>(
+  key: 'launcher.return_button',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show return button',
+  description:
+      'Shows a button over the other app that brings the kiosk back. Drag '
+      'it to move it.',
+  category: 'Launcher',
+  dependsOn: 'launcher.enabled',
+);
+
 // The way back without a gesture or a hand: after an app opened through
 // launchApp (the launcher, a gesture, an ESPHome button), an idle clock brings the
 // kiosk to the front again. Idle, not elapsed (issue #317): a touch
@@ -9759,9 +9775,20 @@ const voiceMuteTimers = SettingDef<bool>(
 
 /// The choices of Silence after and Dismiss after, in seconds. 0 never
 /// does it.
-const _timerAlertLimits = ['0', '30', '60', '120', '300', '600', '900', '1800'];
+const _timerAlertLimits = [
+  '0',
+  '15',
+  '30',
+  '60',
+  '120',
+  '300',
+  '600',
+  '900',
+  '1800',
+];
 const _timerAlertLimitLabels = {
   '0': 'Never',
+  '15': '15 seconds',
   '30': '30 seconds',
   '60': '1 minute',
   '120': '2 minutes',
@@ -10376,6 +10403,24 @@ const haPreloadViews = SettingDef<bool>(
   subpage: 'User Interface',
 );
 
+/// Swipe navigation between the current dashboard's views (in-page script,
+/// see carousel_script.dart), the twin of [nativeDashboardsCarousel]. The
+/// natural companion to hiding the header: on a small screen the view tabs
+/// are the last navigation left, and this gives their job to the whole
+/// screen instead. Past the first or last view the swipe is Compass's.
+const haDashboardCarousel = SettingDef<bool>(
+  key: 'ha.dashboard_carousel',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable dashboard carousel',
+  description:
+      'Swipe left or right on the dashboard to move between its views. '
+      'Swipes on sliders, maps and scrolling cards are left alone.',
+  category: 'Home Assistant',
+  section: 'User Interface',
+  subpage: 'User Interface',
+);
+
 /// Categories to leave out of the on-device settings list, as a JSON array
 /// of category names ("Screensaver", "DLNA", ...). The pages still exist --
 /// this hides entry points, it does not disable features -- and Remote
@@ -10451,6 +10496,31 @@ Set<String> decodeStringSet(String value) {
   } catch (_) {}
   return {};
 }
+
+/// Carousel priority over gesture-handling cards (#238). By default a
+/// swipe that starts on a media element or a card that handles swipes
+/// itself is never claimed, which makes a fullscreen camera card (a
+/// fullscreen video under the finger) a dead zone for view navigation.
+/// With this on, the carousel claims those swipes and eats the touch and
+/// pointer streams once a drag locks, so the card cannot also react.
+/// Sliders, dialogs, maps, form controls and natively scrolling cards
+/// stay protected either way: a natively scrolling card cannot be
+/// silenced (only preventDefault stops native scroll, and the carousel's
+/// listeners are passive), and a slider swallowing a swipe is exactly
+/// the regression the reporter warned about.
+const haCarouselOverCards = SettingDef<bool>(
+  key: 'ha.carousel_over_cards',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Capture swipe gestures over cards',
+  description:
+      'Switch views even when the swipe starts on a card that reacts '
+      'to swipes. Sliders still work normally.',
+  category: 'Home Assistant',
+  section: 'User Interface',
+  subpage: 'User Interface',
+  dependsOn: 'ha.dashboard_carousel',
+);
 
 /// Haptic feedback for the dashboard (in-page script, see
 /// haptics_script.dart): a short native click whenever a tap lands on
@@ -16721,6 +16791,55 @@ const navCompassLayout = SettingDef<String>(
   normalizer: normalizeCompassLayout,
 );
 
+const navCompassTrigger = SettingDef<String>(
+  key: 'nav.compass_trigger',
+  type: SettingType.select,
+  defaultValue: 'edges',
+  options: ['edges', 'anywhere', 'two_finger'],
+  optionLabels: {
+    'edges': 'Screen edges',
+    'anywhere': 'Anywhere on screen',
+    'two_finger': 'Two-finger swipe only',
+  },
+  title: 'Swipe trigger',
+  description:
+      'Start one-finger swipes at the screen edges, allow one-finger swipes '
+      'anywhere on screen or require a two-finger swipe.',
+  category: 'Navigation',
+  section: 'Compass options',
+);
+
+const navCompassEdgeWidth = SettingDef<num>(
+  key: 'nav.compass_edge_width',
+  type: SettingType.number,
+  defaultValue: 96,
+  min: 16,
+  max: 176,
+  step: 4,
+  unit: 'px',
+  title: 'Edge swipe width',
+  description:
+      'How far from each screen edge a one-finger swipe can start. Increase '
+      'this if a recessed wall frame covers the edges.',
+  category: 'Navigation',
+  section: 'Compass options',
+  dependsOn: 'nav.compass_trigger',
+  dependsOnValue: 'edges',
+);
+
+const navCompassTwoFinger = SettingDef<bool>(
+  key: 'nav.compass_two_finger',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable two-finger swipe',
+  description:
+      'Swipe with two fingers anywhere on screen to move between views.',
+  category: 'Navigation',
+  section: 'Compass options',
+  dependsOn: 'nav.compass_trigger',
+  dependsOnValue: ['edges', 'anywhere'],
+);
+
 const navCompassAnimation = SettingDef<String>(
   key: 'nav.compass_animation',
   type: SettingType.select,
@@ -17901,6 +18020,9 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsTapSound,
   nativeDashboardsTapSoundVolume,
   navCompassLayout,
+  navCompassTrigger,
+  navCompassEdgeWidth,
+  navCompassTwoFinger,
   navCompassAnimation,
   navCompassPosition,
   navCompassReturnMinutes,
@@ -17956,6 +18078,7 @@ const List<SettingDef<Object>> allSettings = [
   homeKeepPinning,
   launcherEnabled,
   launcherApps,
+  launcherReturnButton,
   launcherAutoReturn,
   launcherAutoReturnSeconds,
   launcherAutoReturnMedia,
@@ -18490,6 +18613,8 @@ const List<SettingDef<Object>> allSettings = [
   uiHiddenPages,
   uiCollapsedGroups,
   haPreloadViews,
+  haDashboardCarousel,
+  haCarouselOverCards,
   haHaptics,
   haHapticsStrength,
   haTapSound,

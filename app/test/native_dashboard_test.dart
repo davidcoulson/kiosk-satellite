@@ -30,6 +30,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/entity_store.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/kit.dart' show KsDropdown;
+import 'package:kiosk_satellite/ui/native_dashboard/timers_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/confirm_dialog.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/light_studio_look.dart'
     show StudioCardBox;
@@ -7608,11 +7609,7 @@ void main() {
         'grid_options': {'columns': 12},
       });
       final name = tester.getRect(find.text('Hall'));
-      final bar = tester.getRect(
-        find.byWidgetPredicate(
-          (w) => w.runtimeType.toString() == '_BrightnessFeature',
-        ),
-      );
+      final bar = tester.getRect(find.byType(BrightnessFeature));
       // The bar sits to the right of the name, on the same line.
       expect(bar.left, greaterThan(name.right));
       expect((bar.center.dy - name.center.dy).abs(), lessThan(20));
@@ -9424,6 +9421,130 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a digital clock draws in its font and font weight', (
+      tester,
+    ) async {
+      // The skin's font and a light time until set, then one of the Clock
+      // screensaver's fonts and weights (#2055).
+      const title = 'Kitchen time';
+      TextStyle styleOf(bool Function(String) matches) {
+        final found = find.byWidgetPredicate(
+          (w) => w is RichText && matches(w.text.toPlainText()),
+        );
+        expect(found, findsOneWidget);
+        return tester.widget<RichText>(found).text.style!;
+      }
+
+      Future<List<TextStyle>> styles({String? font, String? weight}) async {
+        await pumpCard(tester, {
+          'type': 'clock',
+          'title': title,
+          'time_format': '24',
+          'show_date': true,
+          'font': ?font,
+          'font_weight': ?weight,
+        });
+        expect(tester.takeException(), isNull);
+        final date = fullDate(DateTime.now());
+        return [
+          styleOf((t) => t == title),
+          styleOf(RegExp(r'^\d\d:\d\d$').hasMatch),
+          styleOf((t) => t == date),
+        ];
+      }
+
+      // As it was drawn before the keys: no family of the card's own, a
+      // light time and a medium date.
+      final [plainTitle, plainTime, plainDate] = await styles();
+      expect(plainTime.fontWeight, FontWeight.w300);
+      expect(plainTime.fontVariations, isNull);
+      expect(plainDate.fontWeight, FontWeight.w500);
+      for (final values in [
+        (font: 'default', weight: 'default'),
+        (font: 'comic', weight: 'heavy'),
+      ]) {
+        final [t, time, date] = await styles(
+          font: values.font,
+          weight: values.weight,
+        );
+        expect(t.fontFamily, plainTitle.fontFamily);
+        expect(time.fontFamily, plainTime.fontFamily);
+        expect(time.fontWeight, FontWeight.w300);
+        expect(date.fontFamily, plainDate.fontFamily);
+        expect(date.fontWeight, FontWeight.w500);
+      }
+
+      // A weight is the time's. The date follows a heavier one and keeps
+      // its own under a lighter one.
+      for (final (name, weight, dateWeight) in [
+        ('light', FontWeight.w300, FontWeight.w500),
+        ('regular', FontWeight.w400, FontWeight.w500),
+        ('medium', FontWeight.w500, FontWeight.w500),
+        ('bold', FontWeight.w700, FontWeight.w700),
+        ('black', FontWeight.w900, FontWeight.w900),
+      ]) {
+        final [t, time, date] = await styles(weight: name);
+        expect(time.fontWeight, weight, reason: name);
+        expect(date.fontWeight, dateWeight, reason: name);
+        expect(t.fontWeight, plainTitle.fontWeight, reason: name);
+        expect(time.fontFamily, plainTime.fontFamily, reason: name);
+      }
+
+      // A font is the title's, the time's and the date's.
+      for (final (name, family) in [
+        ('rubik', 'Rubik'),
+        ('oswald', 'Oswald'),
+        ('roboto_slab', 'RobotoSlab'),
+        ('serif', 'serif'),
+        ('lcd', 'DSEG14'),
+        // Android's default family by name, where no family would leave
+        // the skin's.
+        ('system', 'sans-serif'),
+      ]) {
+        final all = await styles(font: name);
+        for (final style in all) {
+          expect(style.fontFamily, family, reason: name);
+        }
+        expect(all[1].fontWeight, FontWeight.w300, reason: name);
+        expect(all[1].fontVariations, isNull, reason: name);
+      }
+
+      // Nunito is heavy until a weight says otherwise, and Inter takes its
+      // cut for large type, both as on the Clock screensaver.
+      expect((await styles(font: 'nunito'))[1].fontWeight, FontWeight.w700);
+      expect(
+        (await styles(font: 'nunito', weight: 'light'))[1].fontWeight,
+        FontWeight.w300,
+      );
+      final [_, inter, interDate] = await styles(font: 'inter', weight: 'bold');
+      expect(inter.fontFamily, 'Inter');
+      expect(inter.fontVariations, const [
+        FontVariation('opsz', 32),
+        FontVariation('wght', 700),
+      ]);
+      expect(interDate.fontVariations, isNull);
+      expect(interDate.fontWeight, FontWeight.w700);
+
+      // A heavy time too wide for its card is made smaller, not cut.
+      await pumpCard(tester, {
+        'type': 'clock',
+        'clock_size': 'large',
+        'time_format': '24',
+        'show_seconds': true,
+        'font': 'roboto_slab',
+        'font_weight': 'black',
+      }, width: 120);
+      final wide = find.byWidgetPredicate(
+        (w) =>
+            w is RichText &&
+            RegExp(r'^\d\d:\d\d:\d\d$').hasMatch(w.text.toPlainText()),
+      );
+      final narrow = tester.getRect(find.byType(DashboardCardView));
+      expect(tester.getRect(wide).left, greaterThanOrEqualTo(narrow.left));
+      expect(tester.getRect(wide).right, lessThanOrEqualTo(narrow.right));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a clock and weather card follows its clock options', (
       tester,
     ) async {
@@ -9506,7 +9627,6 @@ void main() {
       addTearDown(() => manager.timers = null);
       // None yet: the quick timers, and the plus for any length.
       await pumpCard(tester, {'type': 'timers'});
-      expect(find.text('Timers'), findsOneWidget);
       expect(find.text('No timers'), findsNothing);
       for (final label in ['1 min', '5 min', '10 min', '15 min']) {
         expect(find.text(label), findsOneWidget);
@@ -9630,6 +9750,227 @@ void main() {
       expect(find.text('1 min'), findsNothing);
       expect(find.bySemanticsLabel('Set a timer'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a Timers card with a blank title has no header', (
+      tester,
+    ) async {
+      final timers = _FakeTimers();
+      manager.timers = timers;
+      addTearDown(() => manager.timers = null);
+      final clock = find.byWidgetPredicate(
+        (w) => w is MdiIcon && w.name == 'mdi:timer-outline',
+      );
+      final plus = find.bySemanticsLabel('Set a timer');
+      final cross = find.bySemanticsLabel('Cancel');
+      for (final width in [170.0, 196.0, 400.0, 900.0]) {
+        for (final quick in <Object?>[
+          null,
+          false,
+          [1, 2, 3, 5, 10, 60],
+        ]) {
+          for (final input in ['buttons', 'keypad']) {
+            final why = '$width $quick $input';
+            final config = {
+              'type': 'timers',
+              'title': ' ',
+              'quick_timers': ?quick,
+              'timer_input': input,
+            };
+            await pumpCard(tester, config, width: width, height: 700);
+            final chips = quick == false
+                ? 0
+                : quick is List
+                ? quick.length
+                : 4;
+            expect(find.text('Timers'), findsNothing, reason: why);
+            // One on each quick timer and none in a header.
+            expect(clock, findsNWidgets(chips), reason: why);
+            expect(plus, findsOneWidget, reason: why);
+            // The new timer has its own cross.
+            await tester.tap(plus);
+            await tester.pump();
+            expect(find.text('Start'), findsOneWidget, reason: why);
+            expect(plus, findsNothing, reason: why);
+            await tester.tap(cross);
+            await tester.pump();
+            expect(find.text('Start'), findsNothing, reason: why);
+            expect(plus, findsOneWidget, reason: why);
+            expect(tester.takeException(), isNull, reason: why);
+          }
+        }
+      }
+      // With a title the header has the icon, the plus and the cross.
+      await pumpCard(tester, {'type': 'timers', 'title': 'Kitchen'});
+      expect(find.text('Kitchen'), findsOneWidget);
+      expect(clock, findsNWidgets(5));
+      expect(plus, findsOneWidget);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(cross, findsOneWidget);
+      // The height the view guesses before the card has drawn.
+      final m = DashboardMetrics.of(ScreenClass.regular);
+      double guess(String title) => TimersSizes(m).estimate(
+        DashboardCard.fromJson({'type': 'timers', 'title': title}, 'g'),
+      );
+      expect(guess('Kitchen') - guess(''), m.disc + m.gap);
+    });
+
+    testWidgets('a narrow Timers card keeps its words and buttons whole', (
+      tester,
+    ) async {
+      final timers = _FakeTimers();
+      manager.timers = timers;
+      addTearDown(() => manager.timers = null);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      VoiceTimer timer(
+        String id,
+        int seconds, {
+        bool active = true,
+        bool finished = false,
+      }) => VoiceTimer(
+        id: id,
+        name: id,
+        totalSeconds: seconds,
+        startedAt: now,
+        active: active,
+        finished: finished,
+        duration: 7200,
+      );
+      final running = [timer('Pasta', 444), timer('Oven', 4335, active: false)];
+      final finished = [timer('Tea', 0, finished: true)];
+      // How much of its size a text is drawn at.
+      double scaleOf(Finder text) =>
+          tester.getRect(text).height / tester.getSize(text).height;
+      // The least that is still easy to read.
+      final readable = greaterThan(.7);
+
+      // Every timer shows its time and its name and has its buttons, inside
+      // the card.
+      for (final width in [150.0, 170.0, 196.0, 240.0, 280.0, 398.0, 700.0]) {
+        for (final style in ['bar', 'fill', 'ring', 'flip']) {
+          for (final layout in ['horizontal', 'vertical']) {
+            final why = '$width $style $layout';
+            timers.running.value = running;
+            timers.finished.value = finished;
+            await pumpCard(
+              tester,
+              {'type': 'timers', 'style': style, 'layout': layout},
+              width: width,
+              height: 1100,
+            );
+            expect(tester.takeException(), isNull, reason: why);
+            final card = tester.getRect(find.byType(DashboardCardView));
+            final parts = [
+              find.textContaining('Tea'),
+              find.textContaining('Oven'),
+              find.text('Dismiss'),
+              find.bySemanticsLabel('+1 min'),
+              find.bySemanticsLabel('Pause'),
+              find.bySemanticsLabel('Resume'),
+              find.bySemanticsLabel('Cancel timer').first,
+              find.bySemanticsLabel('Cancel timer').last,
+              if (style != 'flip') find.text('1:12:15'),
+            ];
+            for (final part in parts) {
+              expect(part, findsOneWidget, reason: '$why $part');
+              final r = tester.getRect(part);
+              expect(r.left, greaterThanOrEqualTo(card.left), reason: why);
+              expect(r.right, lessThanOrEqualTo(card.right), reason: why);
+              expect(r.width, greaterThan(20), reason: '$why $part');
+            }
+            // The time never runs under the buttons beside it.
+            if (style != 'flip') {
+              final time = tester.getRect(find.text('1:12:15'));
+              final resume = tester.getRect(find.bySemanticsLabel('Resume'));
+              expect(time.overlaps(resume), isFalse, reason: why);
+            }
+          }
+        }
+      }
+
+      // The buttons under a timer work.
+      timers.running.value = [timer('Pasta', 444)];
+      timers.finished.value = const [];
+      await pumpCard(tester, {'type': 'timers'}, width: 196, height: 700);
+      await tester.tap(find.bySemanticsLabel('Pause'));
+      await tester.tap(find.bySemanticsLabel('Cancel timer'));
+      await tester.tap(find.bySemanticsLabel('+1 min'));
+      expect(timers.actions, ['Pasta pause', 'Pasta cancel']);
+      expect(timers.set.single.$1, 'Pasta');
+
+      // Quick timers keep a size to read, in as many lines as it takes.
+      timers.running.value = const [];
+      for (final width in [150.0, 196.0, 240.0, 280.0, 398.0]) {
+        for (final title in ['', 'Kitchen']) {
+          for (final quick in [
+            [1, 5, 10, 15],
+            [5, 90],
+            [1, 2, 3, 5, 10, 60, 90],
+          ]) {
+            final why = '$width $title $quick';
+            await pumpCard(
+              tester,
+              {'type': 'timers', 'title': title, 'quick_timers': quick},
+              width: width,
+              height: 700,
+            );
+            for (final minutes in quick) {
+              final label = find.text(minutes == 60 ? '1 h' : '$minutes min');
+              expect(label, findsOneWidget, reason: why);
+              expect(scaleOf(label), readable, reason: '$why $minutes');
+            }
+            expect(tester.takeException(), isNull, reason: why);
+          }
+        }
+      }
+      // Four of them on a half width card are two lines of two, with labels
+      // short enough for the wide letters of a test.
+      await pumpCard(
+        tester,
+        {
+          'type': 'timers',
+          'quick_timers': [60, 120, 180, 240],
+        },
+        width: 196,
+        height: 400,
+      );
+      double y(String text) => tester.getCenter(find.text(text)).dy;
+      expect(y('1 h'), y('2 h'));
+      expect(y('3 h'), y('4 h'));
+      expect(y('3 h'), greaterThan(y('2 h')));
+      await tester.tap(find.text('3 h'));
+      expect(timers.started, [10800]);
+
+      // So does what sets a timer, whose amounts lose the minutes where
+      // the words do not fit. A screen reader still says them.
+      for (final title in ['', 'Kitchen']) {
+        await pumpCard(
+          tester,
+          {'type': 'timers', 'title': title},
+          width: 196,
+          height: 700,
+        );
+        await tester.tap(find.bySemanticsLabel('Set a timer'));
+        await tester.pumpAndSettle();
+        for (final label in ['5:00', '+5', '+10', '+30', 'Start']) {
+          expect(scaleOf(find.text(label)), readable, reason: '$title $label');
+        }
+        await tester.tap(find.bySemanticsLabel('+10 min'));
+        await tester.pump();
+        expect(find.text('15:00'), findsOneWidget);
+        await pumpCard(
+          tester,
+          {'type': 'timers', 'title': title, 'timer_input': 'keypad'},
+          width: 196,
+          height: 700,
+        );
+        for (final label in ['Start', 'Clear']) {
+          expect(scaleOf(find.text(label)), readable, reason: '$title $label');
+        }
+        expect(tester.takeException(), isNull, reason: title);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('a card measures itself again once its settings change', (
@@ -10704,9 +11045,15 @@ void main() {
         manager.showMoreInfo('climate.office');
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey('climate-preset_mode')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('climate-preset_mode')),
+          findsOneWidget,
+        );
         expect(find.byKey(const ValueKey('climate-fan_mode')), findsOneWidget);
-        expect(find.byKey(const ValueKey('climate-swing_mode')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('climate-swing_mode')),
+          findsOneWidget,
+        );
         expect(
           find.byKey(const ValueKey('climate-swing_horizontal_mode')),
           findsNothing,

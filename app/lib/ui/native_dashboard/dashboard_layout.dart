@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
+import 'alarm_card.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
 import 'profile_switcher_card.dart';
@@ -14,6 +15,7 @@ import 'camera_card.dart';
 import 'clock_card.dart';
 import 'cover_card.dart';
 import 'vacuum_card.dart';
+import 'fan_card.dart';
 import 'energy_flow_card.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
@@ -345,6 +347,7 @@ double cardAutoHeight(
     'picture-entity' || 'picture' => width / pictureAspectRatio(card),
     'cover' => coverHeight(card, m),
     'vacuum' => vacuumHeight(card, m),
+    'fan' => fanCardHeight(card, width, m),
     'glance' => glanceHeight(card, width, m),
     'light' => lightCardHeight(card, m),
     'light-studio' => lightStudioHeight(card, width, m),
@@ -353,6 +356,7 @@ double cardAutoHeight(
     'clock' => clockHeight(card, m),
     'mini-media-player' => miniPlayerHeight(card, m),
     'timers' => timersCardHeight(card, width, m),
+    'time-alarm' => alarmCardHeight(card, width, m),
     'calendar' => calendarCardHeight(card, width, m),
     'todo' => todoCardHeight(card, width, m),
     'profile-switcher' => profileSwitcherCardHeight(card, width, m),

@@ -10,6 +10,7 @@ library;
 
 import 'dashboard_conditions.dart';
 import 'dashboard_energy.dart';
+import 'dashboard_popup.dart' show popupPositions;
 import 'plugin_cards.dart';
 
 /// The schema this app writes and reads. A newer schema is refused rather
@@ -34,6 +35,7 @@ const nativeCardTypes = {
   'picture-entity',
   'cover',
   'vacuum',
+  'fan',
   'navigation',
   'glance',
   'picture',
@@ -41,6 +43,7 @@ const nativeCardTypes = {
   'clock',
   'mini-media-player',
   'timers',
+  'time-alarm',
   'calendar',
   'todo',
   'profile-switcher',
@@ -314,11 +317,14 @@ class NativeDashboard {
     _ => null,
   };
 
-  /// Whether the dashboard's popups open in the middle of the screen, from
-  /// its `popup_position`. Only `center` does that. With `bottom` or no
-  /// value a popup is a sheet against the bottom edge. A popup with a
-  /// `position` of its own opens there ([DashboardCard.popupCentered]).
-  bool get popupsCentered => raw['popup_position'] == 'center';
+  /// Where the dashboard's popups open, from its `popup_position`: one of
+  /// [popupPositions]. With no value, or one the app does not know, a
+  /// popup is a sheet against the bottom edge. A popup with a `position`
+  /// of its own opens there ([DashboardCard.popupPosition]).
+  String get popupPosition => switch (raw['popup_position']) {
+    final String p when popupPositions.contains(p) => p,
+    _ => 'bottom',
+  };
 
   /// The room the dashboard's views keep between their cards ([between]
   /// `cards`) or between their sections (`sections`) in logical pixels,
@@ -759,12 +765,11 @@ class DashboardCard {
     return own.startsWith('#') ? own.substring(1) : own;
   }
 
-  /// Where a popup opens, from its own `position`: true for `center`,
-  /// false for `bottom`, and null with neither, when it opens where its
-  /// dashboard's popups do ([NativeDashboard.popupsCentered]).
-  bool? get popupCentered => switch (config['position']) {
-    'center' => true,
-    'bottom' => false,
+  /// Where a popup opens, from its own `position`: one of
+  /// [popupPositions], and null with none, when it opens where its
+  /// dashboard's popups do ([NativeDashboard.popupPosition]).
+  String? get popupPosition => switch (config['position']) {
+    final String p when popupPositions.contains(p) => p,
     _ => null,
   };
 
@@ -917,6 +922,7 @@ class DashboardCard {
     'picture-entity',
     'cover',
     'vacuum',
+    'fan',
     'navigation',
     'glance',
     'picture',
@@ -928,6 +934,7 @@ class DashboardCard {
     'clock',
     'mini-media-player',
     'timers',
+    'time-alarm',
     'calendar',
     'todo',
     'profile-switcher',
@@ -991,6 +998,9 @@ class DashboardCard {
     // The kiosk's timers across the section, as tall as the timers it
     // lists.
     'timers' => (12, 2),
+    // The kiosk's alarms across the section, as tall as the alarms it
+    // lists, or one row for the next alarm alone.
+    'time-alarm' => (12, config['layout'] == 'compact' ? 1 : 3),
     // The kiosk's calendars across the section, as tall as the events
     // they list, or one row for the next event alone.
     'calendar' => (12, config['layout'] == 'compact' ? 1 : 3),
@@ -1010,10 +1020,17 @@ class DashboardCard {
     // A compact one is a row across the section, its buttons beside its
     // name.
     'vacuum' => (config['layout'] == 'compact' ? 12 : 6, 2),
+    // A fan with its controls beside or under its name across the section,
+    // half of it when its icon or its ring stands over them.
+    'fan' => switch (config['layout']) {
+      'compact' => (12, 1),
+      'vertical' => (6, 3),
+      'ring' => (6, 5),
+      _ => (12, 2),
+    },
     // A bar of buttons across a section.
     'navigation' => (12, 2),
-    'profile-switcher' =>
-      config['layout'] == 'chips' ? (12, 2) : (6, 1),
+    'profile-switcher' => config['layout'] == 'chips' ? (12, 2) : (6, 1),
     // Entities side by side, a picture across the section, and a row of
     // badges as tall as its chips.
     'glance' => (12, 2),
@@ -1097,6 +1114,8 @@ class DashboardCard {
     ?_string(config['toggle_entity']),
     // A Vacuum card's battery sensor.
     if (type == 'vacuum') ?_string(config['battery_entity']),
+    // A Fan card's light.
+    if (type == 'fan') ?_string(config['light_entity']),
     // A Clock and weather card's temperature now, and the sun, which
     // tells day from night for its weather now.
     // A Weather card's glyph tells day from night by the sun too.
@@ -1290,14 +1309,15 @@ String? defaultTapKind(String type, String? entity) {
   if (const {'markdown', 'ha-calendar', 'todo-list'}.contains(type)) return null;
   if (type == 'media-control') return 'more-info';
   if (type == 'template') return 'more-info';
-  // A Cover card's own buttons move it, and a Vacuum card's start it: a
-  // tap opens its more info.
+  // A Cover card's own buttons move it, and a Fan or a Vacuum card's run
+  // it: a tap opens its more info.
   if (const {
     'light',
     'light-studio',
     'music-dial',
     'thermostat',
     'cover',
+    'fan',
     'vacuum',
   }.contains(type)) {
     return 'more-info';

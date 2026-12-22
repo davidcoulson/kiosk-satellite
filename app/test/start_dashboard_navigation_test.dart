@@ -4,17 +4,19 @@ import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/managers/home_assistant/custom_pages.dart';
 import 'package:kiosk_satellite/ui/dashboard_view_picker.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
+import 'package:kiosk_satellite/ui/settings_search.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The start-dashboard picker is gone (Compass picks a view on each tile of
-/// its layout); neither Navigation nor Home Assistant shows a Default
-/// dashboard row.
+/// Classic navigation had a Default dashboard row on Settings > Navigation.
+/// Compass is the only style now and picks a view on each tile of its
+/// layout, so no page has the row, and a search for it lands on the
+/// Compass layout.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<AppContainer> open(
     WidgetTester tester, {
-    String style = 'classic',
+    String style = 'compass',
     bool connected = true,
   }) async {
     SharedPreferences.setMockInitialValues({
@@ -42,19 +44,17 @@ void main() {
     }
   }
 
-  testWidgets('Compass hides the Default dashboard', (tester) async {
-    await open(tester, style: 'compass');
-    await tab(tester, 'Navigation');
-    expect(find.text('Default dashboard'), findsNothing);
-  });
-
-  testWidgets('the row waits for a working Home Assistant connection', (
-    tester,
-  ) async {
-    await open(tester, connected: false);
-    await tab(tester, 'Navigation');
-    expect(find.text('Default dashboard'), findsNothing);
-  });
+  // A kiosk upgraded from Classic still has the old style stored.
+  for (final style in ['compass', 'classic']) {
+    testWidgets('Navigation has no Default dashboard row ($style stored)', (
+      tester,
+    ) async {
+      await open(tester, style: style);
+      await tab(tester, 'Navigation');
+      expect(find.text('Default dashboard'), findsNothing);
+      expect(find.text('Compass layout'), findsWidgets);
+    });
+  }
 
   testWidgets('Home Assistant no longer carries the Default dashboard', (
     tester,
@@ -78,5 +78,14 @@ void main() {
       viewPathUrl('http://ha.local:8123', 'lovelace/0'),
       'http://ha.local:8123/lovelace/0',
     );
+  });
+
+  test('a search for the Default dashboard lands on the Compass layout', () {
+    final entry = handBuiltSearchEntries.firstWhere(
+      (e) => e.title == 'Default dashboard',
+    );
+    expect(entry.category, 'Navigation');
+    expect(entry.textCategory, 'Home Assistant');
+    expect(entry.anchorId, 'nav.compass_layout');
   });
 }

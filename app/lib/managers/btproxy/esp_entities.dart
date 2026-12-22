@@ -19,7 +19,7 @@ import '../kiosk/kiosk_link.dart';
 import 'dashboard_views.dart';
 import '../home_assistant/custom_pages.dart';
 import '../native_dashboards/dashboard_model.dart' show dashboardPathPattern;
-import '../native_dashboards/dashboard_popup.dart';
+import '../native_dashboards/voice_popup.dart';
 import 'interaction_stamp.dart';
 import '../sendspin/music_assistant_api.dart';
 import '../settings/definitions.dart' as defs;

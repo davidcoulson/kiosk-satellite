@@ -9,7 +9,7 @@ import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/btproxy/esp_entities.dart';
 import 'package:kiosk_satellite/managers/kiosk/kiosk_link.dart';
-import 'package:kiosk_satellite/managers/native_dashboards/dashboard_popup.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/voice_popup.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';

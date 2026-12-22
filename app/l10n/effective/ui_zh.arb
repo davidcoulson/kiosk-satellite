@@ -1844,6 +1844,32 @@
       ]
     }
   },
+  "calendarEditReadOnlyTitle": "只读",
+  "@calendarEditReadOnlyTitle": {
+    "context": "Settings > Calendar > a calendar",
+    "description": "Switch that keeps this kiosk from adding, changing or deleting the calendar's events. Also the tooltip of the lock on a read-only calendar's row.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar"
+      ],
+      "remoteAdmin": [
+        "Calendar"
+      ]
+    }
+  },
+  "calendarEditReadOnlyDescription": "无法在此 Kiosk 设备上添加、更改或删除日程。",
+  "@calendarEditReadOnlyDescription": {
+    "context": "Settings > Calendar > a calendar",
+    "description": "Under Read only.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar"
+      ],
+      "remoteAdmin": [
+        "Calendar"
+      ]
+    }
+  },
   "calendarEditPerson": "人员",
   "@calendarEditPerson": {
     "context": "Settings > Calendar > a calendar",
@@ -12390,7 +12416,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "快捷控制位于面板左侧。随时在屏幕上向右拖动即可调节亮度和音量、切换用户配置或打开设置。",
+  "kioskTutorialBody": "快捷控制位于面板左侧。从左边缘向内滑动，或在屏幕任意位置使用双指滑动，即可调节亮度和音量、切换用户配置或打开设置。",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",
@@ -21329,6 +21355,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "显示返回按钮",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "在其他应用上方显示一个按钮，点按即可返回 Kiosk。拖动可移动按钮。",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "自动返回",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -21446,6 +21498,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "返回按钮可以显示在其他应用上方，并返回 Kiosk。",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "没有此权限，返回按钮无法显示在其他应用上方。",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "没有此权限，返回按钮无法显示在其他应用上方。授权页面会显示在平板上。",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "系统可能暂停后台的 Kiosk Satellite，导致自动返回计时停止，无法自动回到 Kiosk 界面。",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21511,8 +21602,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "“自动返回”所依赖的权限。",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "“自动返回”和“显示返回按钮”所需的权限。",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {
@@ -45517,6 +45608,123 @@
       ]
     }
   },
+  "settingNavCompassTriggerTitle": "滑动触发区域",
+  "@settingNavCompassTriggerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerDescription": "从屏幕边缘开始单指滑动、允许在屏幕任意位置单指滑动，或仅限双指滑动。",
+  "@settingNavCompassTriggerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthTitle": "边缘滑动宽度",
+  "@settingNavCompassEdgeWidthTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthDescription": "单指滑动可从距离各屏幕边缘多远的位置开始。如果嵌入式墙面边框遮挡了边缘，请调大此数值。",
+  "@settingNavCompassEdgeWidthDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerTitle": "启用双指滑动",
+  "@settingNavCompassTwoFingerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerDescription": "在屏幕任意位置使用双指滑动即可在各视图之间切换。",
+  "@settingNavCompassTwoFingerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerEdges": "屏幕边缘",
+  "@navigationTriggerEdges": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes at the screen edges.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerAnywhere": "屏幕任意位置",
+  "@navigationTriggerAnywhere": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes anywhere on screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerTwoFinger": "仅双指滑动",
+  "@navigationTriggerTwoFinger": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAnimationTitle": "滑动动画",
   "@settingNavCompassAnimationTitle": {
     "context": "Settings:Navigation",
@@ -46613,6 +46821,58 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFan": "风扇",
+  "@nativeDashboardsFan": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a household fan, such as a ceiling fan or an air purifier.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanHint": "带风速、模式和灯光的风扇",
+  "@nativeDashboardsFanHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under Fan in the Add card picker. Modes are the preset modes of the fan, such as Auto or Sleep, and the light is that of a ceiling fan.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanOscillation": "摆动",
+  "@nativeDashboardsFanOscillation": {
+    "context": "Native Dashboards:Editor",
+    "description": "A control of the Fan card and a feature of the Tile card: whether the fan turns from side to side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanDirection": "方向",
+  "@nativeDashboardsFanDirection": {
+    "context": "Native Dashboards:Editor",
+    "description": "A control of the Fan card and a feature of the Tile card: which way the fan's blades turn, forward or in reverse.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   },
   "nativeDashboardsVacuum": "扫地机",
@@ -50373,6 +50633,117 @@
       ]
     }
   },
+  "nativeDashboardsAlarmCard": "闹钟",
+  "@nativeDashboardsAlarmCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the native dashboard card that shows the alarms of this kiosk, in the Add card picker and over its settings. An alarm here is a wake-up alarm, not a security alarm.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmHint": "此 Kiosk 设备的闹钟，点按加号即可设置",
+  "@nativeDashboardsAlarmHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Time Alarm card shows, under its name in the Add card picker: the wake-up alarms of this kiosk with a plus button that sets a new one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmTiles": "磁贴",
+  "@nativeDashboardsAlarmTiles": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: the Layout option that shows each alarm in a box of its own, side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmCount": "显示闹钟数",
+  "@nativeDashboardsAlarmCount": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: the most alarms the card lists, All or a number. The rest are counted in a line such as +3 more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmShowOff": "显示已关闭的闹钟",
+  "@nativeDashboardsAlarmShowOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: a switch. Off, the card lists only the alarms that are turned on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmInput": "闹钟输入",
+  "@nativeDashboardsAlarmInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: how a new alarm's time is set on the card after tapping its plus, on a wheel to scroll or with a number keypad. Options are Wheel and Keypad.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmWheel": "滚轮",
+  "@nativeDashboardsAlarmWheel": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting, an option of Alarm input: the hour and the minute are picked by scrolling, as on the Alarms screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmSkipped": "已跳过{day} {time} 的闹钟",
+  "@nativeDashboardsAlarmSkipped": {
+    "context": "Native Dashboards",
+    "description": "On the Time Alarm card, beside an Undo button, after its Skip button was tapped: the one ring that will not happen. {day} is Today, Tomorrow or a weekday name, {time} is a clock time. Reads as Tomorrow at 6:30 AM is skipped.",
+    "x-locations": {
+      "device": [
+        "Native dashboard with a Time Alarm card"
+      ]
+    },
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "type": "String",
+        "example": "6:30 AM"
+      }
+    }
+  },
   "nativeDashboardsCalendarHint": "日历中即将到来的日程",
   "@nativeDashboardsCalendarHint": {
     "context": "Native Dashboards:Editor",
@@ -53373,6 +53744,123 @@
   "@nativeDashboardsPopupPositionDashboard": {
     "context": "Native Dashboards:Editor",
     "description": "First choice of the Position list in a Popup card's settings, before Bottom and Center: this popup opens where the Position row of Dashboard settings puts the dashboard's popups. It is not about the kiosk's default dashboard.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupAtTap": "在点按位置打开",
+  "@nativeDashboardsPopupAtTap": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Popup card's settings, under Position. On: the popup opens next to the card that was tapped to open it, as a menu opens next to its button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupShowHeader": "显示页眉",
+  "@nativeDashboardsPopupShowHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Popup card's settings. Off hides the popup's header, the row at its top with its icon, name and close button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupMaxHeight": "最大高度",
+  "@nativeDashboardsPopupMaxHeight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's size settings: the most a popup grows to before its cards scroll. Also a choice of the Height list next to it, where it means the popup is always that tall.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupSizeHint": "像素，或屏幕的百分比，例如 70%。",
+  "@nativeDashboardsPopupSizeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Width, Height and Maximum height fields of a popup's settings. It says what those fields take: a number of pixels, or a percent of the screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupRadius": "圆角半径",
+  "@nativeDashboardsPopupRadius": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how round the corners of the popup are, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupDim": "背景变暗",
+  "@nativeDashboardsPopupDim": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how dark the dashboard behind an open popup goes, as a percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupBlur": "背景模糊",
+  "@nativeDashboardsPopupBlur": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how much the dashboard behind an open popup is blurred, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupBlurHint": "内存较小的设备上不启用模糊。",
+  "@nativeDashboardsPopupBlurHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Backdrop blur field of a popup's settings. The blur does not show on slow devices with about 1 GB of memory.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupCloseOutside": "点按外部时关闭",
+  "@nativeDashboardsPopupCloseOutside": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a popup's settings: whether a tap on the dashboard outside an open popup closes the popup.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

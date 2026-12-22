@@ -1844,6 +1844,32 @@
       ]
     }
   },
+  "calendarEditReadOnlyTitle": "Tylko do odczytu",
+  "@calendarEditReadOnlyTitle": {
+    "context": "Settings > Calendar > a calendar",
+    "description": "Switch that keeps this kiosk from adding, changing or deleting the calendar's events. Also the tooltip of the lock on a read-only calendar's row.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar"
+      ],
+      "remoteAdmin": [
+        "Calendar"
+      ]
+    }
+  },
+  "calendarEditReadOnlyDescription": "Wydarzeń nie można dodawać, zmieniać ani usuwać z tego kiosku.",
+  "@calendarEditReadOnlyDescription": {
+    "context": "Settings > Calendar > a calendar",
+    "description": "Under Read only.",
+    "x-locations": {
+      "device": [
+        "Settings > Calendar"
+      ],
+      "remoteAdmin": [
+        "Calendar"
+      ]
+    }
+  },
   "calendarEditPerson": "Osoba",
   "@calendarEditPerson": {
     "context": "Settings > Calendar > a calendar",
@@ -12390,7 +12416,7 @@
       "remoteAdmin": []
     }
   },
-  "kioskTutorialBody": "Szybkie sterowanie znajduje się po lewej stronie panelu. Przeciągnij w prawo po ekranie w dowolnym momencie, aby zmienić jasność i głośność, przełączyć profil użytkownika lub otworzyć Ustawienia.",
+  "kioskTutorialBody": "Szybkie sterowanie znajduje się po lewej stronie panelu. Przesuń do środka od lewej krawędzi lub użyj dwóch palców w dowolnym miejscu na ekranie, aby zmienić jasność i głośność, przełączyć profil użytkownika lub otworzyć Ustawienia.",
   "@kioskTutorialBody": {
     "context": "Kiosk screen > first-launch Compass tutorial",
     "description": "Primary explanation on the post-onboarding Compass tutorial card.",
@@ -21329,6 +21355,32 @@
       ]
     }
   },
+  "settingLauncherReturnButtonTitle": "Pokaż przycisk powrotu",
+  "@settingLauncherReturnButtonTitle": {
+    "context": "Settings > App Launcher",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
+  "settingLauncherReturnButtonDescription": "Pokazuje nad inną aplikacją przycisk, który przywraca kiosk. Przeciągnij go, aby go przenieść.",
+  "@settingLauncherReturnButtonDescription": {
+    "context": "Settings > App Launcher",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Show return button"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Show return button"
+      ]
+    }
+  },
   "settingLauncherAutoReturnTitle": "Wracaj automatycznie",
   "@settingLauncherAutoReturnTitle": {
     "context": "Settings > App Launcher",
@@ -21446,6 +21498,45 @@
       ]
     }
   },
+  "launcherReturnButtonOverlayHeld": "Przycisk powrotu może pojawiać się nad inną aplikacją i przywracać kiosk.",
+  "@launcherReturnButtonOverlayHeld": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayMissing": "Bez tego przycisk powrotu nie może pojawić się nad inną aplikacją.",
+  "@launcherReturnButtonOverlayMissing": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
+  "launcherReturnButtonOverlayRemote": "Bez tego przycisk powrotu nie może pojawić się nad inną aplikacją. Ekran nadania uprawnienia pojawi się na tablecie.",
+  "@launcherReturnButtonOverlayRemote": {
+    "context": "Settings > App Launcher > Required system permissions",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > App Launcher > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "App Launcher > Required system permissions"
+      ]
+    }
+  },
   "launcherBatteryMissing": "Android może wstrzymać aplikację działającą w tle za inną aplikacją, a wstrzymany zegar nigdy nie przywróci kiosku na pierwszy plan.",
   "@launcherBatteryMissing": {
     "context": "Settings > App Launcher > Required system permissions",
@@ -21511,8 +21602,8 @@
       ]
     }
   },
-  "launcherPermissionsSearch": "Uprawnienia, których wymaga funkcja „Wracaj automatycznie”.",
-  "@launcherPermissionsSearch": {
+  "launcherReturnPermissionsSearch": "To, czego wymagają funkcje „Wracaj automatycznie” i „Pokaż przycisk powrotu”.",
+  "@launcherReturnPermissionsSearch": {
     "context": "Settings > Search > App Launcher > Required system permissions",
     "description": "Description in settings search results.",
     "x-locations": {
@@ -45517,6 +45608,123 @@
       ]
     }
   },
+  "settingNavCompassTriggerTitle": "Wyzwolenie przesunięcia",
+  "@settingNavCompassTriggerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTriggerDescription": "Rozpoczynaj przesunięcia jednym palcem od krawędzi ekranu, zezwól na nie w dowolnym miejscu na ekranie lub wymagaj przesunięcia dwoma palcami.",
+  "@settingNavCompassTriggerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthTitle": "Szerokość strefy krawędzi",
+  "@settingNavCompassEdgeWidthTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassEdgeWidthDescription": "Jak daleko od każdej krawędzi ekranu może rozpocząć się przesunięcie jednym palcem. Zwiększ tę wartość, jeśli wpuszczana ramka ścienna zasłania krawędzie.",
+  "@settingNavCompassEdgeWidthDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerTitle": "Włącz przesuwanie dwoma palcami",
+  "@settingNavCompassTwoFingerTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassTwoFingerDescription": "Przesuwaj dwoma palcami w dowolnym miejscu na ekranie, aby przełączać się między widokami.",
+  "@settingNavCompassTwoFingerDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerEdges": "Krawędzie ekranu",
+  "@navigationTriggerEdges": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes at the screen edges.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerAnywhere": "Dowolne miejsce na ekranie",
+  "@navigationTriggerAnywhere": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: start one-finger swipes anywhere on screen.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "navigationTriggerTwoFinger": "Tylko przesunięcie dwoma palcami",
+  "@navigationTriggerTwoFinger": {
+    "context": "Settings:Navigation",
+    "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
   "settingNavCompassAnimationTitle": "Animacja przesuwania",
   "@settingNavCompassAnimationTitle": {
     "context": "Settings:Navigation",
@@ -46613,6 +46821,58 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFan": "Wentylator",
+  "@nativeDashboardsFan": {
+    "context": "Native Dashboards:Editor",
+    "description": "Card type in the Add card picker: a household fan, such as a ceiling fan or an air purifier.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanHint": "Wentylator z prędkością, trybami i światłem",
+  "@nativeDashboardsFanHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Hint under Fan in the Add card picker. Modes are the preset modes of the fan, such as Auto or Sleep, and the light is that of a ceiling fan.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanOscillation": "Oscylacja",
+  "@nativeDashboardsFanOscillation": {
+    "context": "Native Dashboards:Editor",
+    "description": "A control of the Fan card and a feature of the Tile card: whether the fan turns from side to side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFanDirection": "Kierunek",
+  "@nativeDashboardsFanDirection": {
+    "context": "Native Dashboards:Editor",
+    "description": "A control of the Fan card and a feature of the Tile card: which way the fan's blades turn, forward or in reverse.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   },
   "nativeDashboardsVacuum": "Odkurzacz",
@@ -50373,6 +50633,117 @@
       ]
     }
   },
+  "nativeDashboardsAlarmCard": "Budziki",
+  "@nativeDashboardsAlarmCard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Name of the native dashboard card that shows the alarms of this kiosk, in the Add card picker and over its settings. An alarm here is a wake-up alarm, not a security alarm.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmHint": "Budziki tego kiosku, z plusem do ustawienia nowego",
+  "@nativeDashboardsAlarmHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "What the Time Alarm card shows, under its name in the Add card picker: the wake-up alarms of this kiosk with a plus button that sets a new one.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmTiles": "Kafelki",
+  "@nativeDashboardsAlarmTiles": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: the Layout option that shows each alarm in a box of its own, side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmCount": "Budziki do pokazania",
+  "@nativeDashboardsAlarmCount": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: the most alarms the card lists, All or a number. The rest are counted in a line such as +3 more.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmShowOff": "Pokazuj wyłączone budziki",
+  "@nativeDashboardsAlarmShowOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: a switch. Off, the card lists only the alarms that are turned on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmInput": "Ustawianie budzika",
+  "@nativeDashboardsAlarmInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting: how a new alarm's time is set on the card after tapping its plus, on a wheel to scroll or with a number keypad. Options are Wheel and Keypad.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmWheel": "Pokrętło",
+  "@nativeDashboardsAlarmWheel": {
+    "context": "Native Dashboards:Editor",
+    "description": "Time Alarm card setting, an option of Alarm input: the hour and the minute are picked by scrolling, as on the Alarms screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsAlarmSkipped": "Pominięto: {day}, {time}",
+  "@nativeDashboardsAlarmSkipped": {
+    "context": "Native Dashboards",
+    "description": "On the Time Alarm card, beside an Undo button, after its Skip button was tapped: the one ring that will not happen. {day} is Today, Tomorrow or a weekday name, {time} is a clock time. Reads as Tomorrow at 6:30 AM is skipped.",
+    "x-locations": {
+      "device": [
+        "Native dashboard with a Time Alarm card"
+      ]
+    },
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "type": "String",
+        "example": "6:30 AM"
+      }
+    }
+  },
   "nativeDashboardsCalendarHint": "Nadchodzące wydarzenia z twoich kalendarzy",
   "@nativeDashboardsCalendarHint": {
     "context": "Native Dashboards:Editor",
@@ -53373,6 +53744,123 @@
   "@nativeDashboardsPopupPositionDashboard": {
     "context": "Native Dashboards:Editor",
     "description": "First choice of the Position list in a Popup card's settings, before Bottom and Center: this popup opens where the Position row of Dashboard settings puts the dashboard's popups. It is not about the kiosk's default dashboard.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupAtTap": "Otwieraj w miejscu dotknięcia",
+  "@nativeDashboardsPopupAtTap": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Popup card's settings, under Position. On: the popup opens next to the card that was tapped to open it, as a menu opens next to its button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupShowHeader": "Pokaż nagłówek",
+  "@nativeDashboardsPopupShowHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch in a Popup card's settings. Off hides the popup's header, the row at its top with its icon, name and close button.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupMaxHeight": "Maksymalna wysokość",
+  "@nativeDashboardsPopupMaxHeight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's size settings: the most a popup grows to before its cards scroll. Also a choice of the Height list next to it, where it means the popup is always that tall.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupSizeHint": "Piksele lub procent ekranu, na przykład 70%.",
+  "@nativeDashboardsPopupSizeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Width, Height and Maximum height fields of a popup's settings. It says what those fields take: a number of pixels, or a percent of the screen.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupRadius": "Promień narożników",
+  "@nativeDashboardsPopupRadius": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how round the corners of the popup are, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupDim": "Przyciemnienie tła",
+  "@nativeDashboardsPopupDim": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how dark the dashboard behind an open popup goes, as a percent.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupBlur": "Rozmycie tła",
+  "@nativeDashboardsPopupBlur": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a field in a popup's appearance settings: how much the dashboard behind an open popup is blurred, in pixels.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupBlurHint": "Rozmycie jest wyłączone na urządzeniach z małą ilością pamięci.",
+  "@nativeDashboardsPopupBlurHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Backdrop blur field of a popup's settings. The blur does not show on slow devices with about 1 GB of memory.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPopupCloseOutside": "Zamknij po dotknięciu poza oknem",
+  "@nativeDashboardsPopupCloseOutside": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting in a popup's settings: whether a tap on the dashboard outside an open popup closes the popup.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"

@@ -671,8 +671,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  /// Watch the view's days and one more span each side, so a swipe lands on
-  /// days already loaded.
+  /// Watch the view's days and one more span each side, so stepping to the
+  /// previous or next span lands on days already loaded.
   void _watch() {
     final (from, to) = _range;
     final span = daysBetween(from, to);
@@ -1138,14 +1138,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         : _views.contains(_view)
         ? _viewFor(layout, paint, events)
         : const SizedBox.shrink();
-    final swipeable = GestureDetector(
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v.abs() < 300) return;
-        _go(v < 0 ? 1 : -1);
-      },
-      child: view,
-    );
     final gap = short ? 10.0 : 14.0;
     return Padding(
       padding: padding,
@@ -1178,7 +1170,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: swipeable),
+                      Expanded(child: view),
                       const SizedBox(width: 20),
                       SizedBox(
                         width: _todoWidth,
@@ -1186,7 +1178,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                     ],
                   )
-                : swipeable,
+                : view,
           ),
         ],
       ),
@@ -1784,7 +1776,9 @@ class CalendarChip extends StatelessWidget {
   final Color tint;
   final Color border;
   final Widget avatar;
-  final VoidCallback onTap;
+
+  /// Null for a chip that shows its calendar and cannot be changed.
+  final VoidCallback? onTap;
 
   /// Its person is at the kiosk or in view: a ring in their color.
   final Color? ring;
@@ -2684,6 +2678,10 @@ class _DayLanes extends StatelessWidget {
             onSlot: args.onNew == null
                 ? null
                 : (lane, start) => args.onNew!(start, lanes[lane].entity),
+            slotLanes: [
+              for (final lane in lanes)
+                cal.calendarAllows(lane.entity, calendarCreates),
+            ],
           ),
         ),
       ],
@@ -2706,6 +2704,7 @@ class _Timeline extends StatefulWidget {
     required this.gap,
     required this.build,
     this.onSlot,
+    this.slotLanes,
   });
 
   final DateTime day;
@@ -2723,6 +2722,10 @@ class _Timeline extends StatefulWidget {
   /// A tap on an empty hour drops a slot there, and a tap on the slot calls
   /// this with its lane and hour. Null when this kiosk takes no new events.
   final void Function(int lane, DateTime start)? onSlot;
+
+  /// Whether each lane takes a slot: not a calendar that takes no new
+  /// events. Every lane does when null.
+  final List<bool>? slotLanes;
 
   @override
   State<_Timeline> createState() => _TimelineState();
@@ -2852,7 +2855,7 @@ class _TimelineState extends State<_Timeline> {
   Widget _lane(int lane) => LayoutBuilder(
     builder: (context, box) {
       final hh = widget.hourHeight;
-      final onSlot = widget.onSlot;
+      final onSlot = (widget.slotLanes?[lane] ?? true) ? widget.onSlot : null;
       final slot = _slot;
       return Stack(
         children: [

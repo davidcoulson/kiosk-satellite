@@ -658,18 +658,22 @@ Map<String, Object?> withDashboardSpacing(
   return next;
 }
 
-/// [doc] with its popups in the middle of the screen or against the bottom
-/// edge. Only the middle is written (`popup_position: center`), so a
-/// dashboard that never changed it keeps its document.
-Map<String, Object?> withPopupPosition(
-  Map<String, Object?> doc, {
-  required bool centered,
-}) {
+/// [doc] with [value] as what its popups take for the look key [key], such
+/// as `width`, kept as `popup_` and the key. Nothing, an empty
+/// text or an empty object removes it, so a dashboard that never changed
+/// it keeps its document.
+Map<String, Object?> withPopupDefault(
+  Map<String, Object?> doc,
+  String key,
+  Object? value,
+) {
   final next = copyDashboardDoc(doc);
-  if (centered) {
-    next['popup_position'] = 'center';
+  if (value == null ||
+      (value is String && value.isEmpty) ||
+      (value is Map && value.isEmpty)) {
+    next.remove('popup_$key');
   } else {
-    next.remove('popup_position');
+    next['popup_$key'] = value;
   }
   return next;
 }
@@ -804,6 +808,7 @@ const editableCardTypes = [
   'tile',
   'cover',
   'vacuum',
+  'fan',
   'light',
   'light-studio',
   'music-dial',
@@ -817,6 +822,7 @@ const editableCardTypes = [
   'clock',
   'mini-media-player',
   'timers',
+  'time-alarm',
   'calendar',
   'todo',
   'profile-switcher',
@@ -862,6 +868,7 @@ List<String> cardEntityDomains(String type) => switch (type) {
   'todo-list' => const ['todo'],
   'weather-forecast' => const ['weather'],
   'vacuum' => const ['vacuum'],
+  'fan' => const ['fan'],
   'mini-media-player' => const ['media_player'],
   _ => const [],
 };
@@ -884,6 +891,7 @@ bool cardNeedsEntity(String type) => const {
   'todo-list',
   'weather-forecast',
   'vacuum',
+  'fan',
 }.contains(type);
 
 /// A new card of [type], before its entity is picked.
@@ -935,7 +943,8 @@ Map<String, Object?>? _pluginCard(String type) {
 /// The feature types a tile of [entity] offers in its settings, in the
 /// order the tile draws them. With the entity's [attributes], a feature
 /// the entity cannot do is left out: a color temperature for a light with
-/// none, a position for a cover that only opens and closes.
+/// none, a position for a cover that only opens and closes,
+/// oscillation for a fan that stands still.
 List<String> tileFeaturesFor(
   String? entity, [
   Map<String, Object?>? attributes,
@@ -957,7 +966,14 @@ List<String> tileFeaturesFor(
       // Home Assistant's SET_POSITION.
       if (supported == null || supported & 4 != 0) 'cover-position',
     ],
-    'fan' => const ['fan-speed', 'toggle'],
+    'fan' => [
+      'fan-speed',
+      // Home Assistant's PRESET_MODE, OSCILLATE and DIRECTION.
+      if (supported == null || supported & 8 != 0) 'fan-preset-modes',
+      if (supported == null || supported & 2 != 0) 'fan-oscillate',
+      if (supported == null || supported & 4 != 0) 'fan-direction',
+      'toggle',
+    ],
     'input_select' || 'select' => const ['select-options'],
     'climate' => const ['climate-hvac-modes', 'target-temperature'],
     'lock' => const ['lock-commands'],

@@ -10,10 +10,12 @@ import '../../managers/native_dashboards/dashboard_calendar.dart';
 import '../../managers/native_dashboards/dashboard_todo.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
+import '../../managers/native_dashboards/dashboard_popup.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
 import '../mdi_icon.dart';
+import 'alarm_card.dart';
 import 'calendar_card.dart';
 import 'todo_card.dart';
 import 'profile_switcher_card.dart';
@@ -28,8 +30,10 @@ import 'gauge_card.dart';
 import 'map_card.dart';
 import 'holder_cards.dart';
 import 'popup_card.dart';
+import 'popup_geometry.dart';
 import 'separator_card.dart';
 import 'vacuum_card.dart';
+import 'fan_card.dart';
 import 'graph_cards.dart';
 import 'home_cards.dart';
 import 'more_info.dart';
@@ -343,7 +347,7 @@ bool _sameDashboardForCards(NativeDashboard? a, NativeDashboard? b) {
   if (identical(a, b)) return true;
   if (a == null || b == null) return false;
   if (a.shortNames != b.shortNames ||
-      a.popupsCentered != b.popupsCentered ||
+      popupDefaultsKey(a) != popupDefaultsKey(b) ||
       a.spacing('cards') != b.spacing('cards') ||
       a.spacing('sections') != b.spacing('sections') ||
       a.views.length != b.views.length) {
@@ -448,10 +452,21 @@ class _DashboardCardViewState extends State<DashboardCardView> {
       card,
       color == null ? scope : scope.withTheme(scope.theme.onCard(color)),
     );
-    return _built = RepaintBoundary(
-      // A Wood card is cut from its own place on the sheet.
-      child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
+    // A touch on the card is where a popup set to open next to what
+    // opened it goes.
+    return _built = Listener(
+      onPointerDown: _touched,
+      child: RepaintBoundary(
+        // A Wood card is cut from its own place on the sheet.
+        child: scope.theme.wood ? WoodGrain.of(card.id, child: view) : view,
+      ),
     );
+  }
+
+  void _touched(PointerDownEvent touch) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    notePopupAnchor(box.localToGlobal(Offset.zero) & box.size, touch);
   }
 
   Widget _byType(DashboardCard card, CardScope scope) {
@@ -513,6 +528,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'picture-entity' => CameraCard(card: card, scope: scope),
     'cover' => CoverCard(card: card, scope: scope),
     'vacuum' => VacuumCard(card: card, scope: scope),
+    'fan' => FanCard(card: card, scope: scope),
     'navigation' => NavigationCard(card: card, scope: scope),
     'glance' => GlanceCard(card: card, scope: scope),
     'picture' => PictureCard(card: card, scope: scope),
@@ -522,6 +538,7 @@ class _DashboardCardViewState extends State<DashboardCardView> {
     'clock' => DigitalClockCard(card: card, scope: scope),
     'mini-media-player' => MiniMediaPlayerCard(card: card, scope: scope),
     'timers' => TimersCard(card: card, scope: scope),
+    'time-alarm' => AlarmCard(card: card, scope: scope),
     'calendar' => CalendarCard(card: card, scope: scope),
     'todo' => TodoCard(card: card, scope: scope),
     'profile-switcher' => ProfileSwitcherCard(card: card, scope: scope),
@@ -850,6 +867,11 @@ String stateText(CardScope scope, EntityState? s) {
       s.attributes['brightness'] is num) {
     return '${((s.attributes['brightness'] as num) / 2.55).round()}%';
   }
+  // A fan's speed while it runs, as Home Assistant's tile shows it.
+  if (s.domain == 'fan' && s.state == 'on' && fanHasSpeed(s)) {
+    final speed = fanPercentage(s);
+    if (speed != null && speed > 0) return '${speed.round()}%';
+  }
   if (s.domain == 'cover' &&
       s.attributes['current_position'] is num &&
       s.state == 'open') {
@@ -1022,11 +1044,7 @@ class CardDisc extends StatelessWidget {
 
 /// The height of a Tile card sized to its content at [width], as its icon,
 /// lines and feature rows stand.
-double tileCardHeight(
-  DashboardCard card,
-  double width,
-  DashboardMetrics m,
-) {
+double tileCardHeight(DashboardCard card, double width, DashboardMetrics m) {
   final measured = measuredCardHeights.of(card, width);
   if (measured != null) return measured;
   final vertical = card.config['vertical'] == true;
@@ -1383,13 +1401,13 @@ class _TileCard extends StatelessWidget {
           onPick: (o) => s == null ? null : pickSelectOption(scope, s, o),
           enabled: s != null && !s.unavailable,
         ),
-        'light-brightness' => _BrightnessFeature(
+        'light-brightness' => BrightnessFeature(
           scope: scope,
           entity: card.entity,
           state: s,
           color: color,
         ),
-        'fan-speed' => _FanSpeedFeature(
+        'fan-speed' => FanSpeedFeature(
           scope: scope,
           entity: card.entity,
           state: s,
@@ -1407,8 +1425,9 @@ class _TileCard extends StatelessWidget {
 
 /// Light brightness: drag or tap along the bar, the light getting one call
 /// when the finger lifts.
-class _BrightnessFeature extends StatelessWidget {
-  const _BrightnessFeature({
+class BrightnessFeature extends StatelessWidget {
+  const BrightnessFeature({
+    super.key,
     required this.scope,
     required this.entity,
     required this.state,
@@ -1451,23 +1470,27 @@ class _BrightnessFeature extends StatelessWidget {
 /// one for each speed while the fan has four or fewer, the one it runs at
 /// filled, and a bar to drag for a fan with more. A fan that takes no
 /// speed has off and on. A fan that runs in a preset mode, such as auto,
-/// reports no speed, and none is filled.
-class _FanSpeedFeature extends StatelessWidget {
-  const _FanSpeedFeature({
+/// reports no speed, and none is filled. With [bar] it is a bar whatever
+/// the number of speeds, for a row too narrow for the buttons.
+class FanSpeedFeature extends StatelessWidget {
+  const FanSpeedFeature({
+    super.key,
     required this.scope,
     required this.entity,
     required this.state,
     required this.color,
+    this.bar = false,
   });
   final CardScope scope;
   final String? entity;
   final EntityState? state;
   final Color color;
+  final bool bar;
 
   void _set(int percentage) {
-    final id = entity;
-    if (id == null) return;
-    unawaited(scope.manager.runAction(fanSpeedAction(id, percentage)));
+    final s = state;
+    if (s == null) return;
+    unawaited(scope.manager.runAction(fanSpeedAction(s, percentage)));
   }
 
   @override
@@ -1476,14 +1499,16 @@ class _FanSpeedFeature extends StatelessWidget {
     final count = fanSpeedCount(s);
     final now = fanPercentage(s);
     final down = s == null || s.unavailable || entity == null;
-    if (count > 4) {
+    if (bar || count > 4) {
       return FeatureSlider(
         scope: scope,
         value: (now ?? 0) / 100,
+        // On in a preset mode that reports no speed.
+        unset: now == null,
+        enabled: !down,
         color: color,
         // To the nearest of the fan's own speeds.
-        onSet: (fraction) =>
-            _set(fanSpeeds(count)[fanSpeedIndex(fraction * 100, count)]),
+        onSet: (fraction) => _set(fanSpeedAt(s, fraction)),
       );
     }
     final speeds = fanSpeeds(count);
@@ -1511,7 +1536,8 @@ class _FanSpeedFeature extends StatelessWidget {
                   ? scope.manager.stateWord('fan', 'on')
                   : '$percentage%',
               on: i == current,
-              color: color,
+              // Off is muted, as a thermostat's.
+              color: i == 0 ? scope.theme.muted : color,
               onTap: down ? null : scope.tapped(() => _set(percentage)),
             ),
           ),

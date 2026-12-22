@@ -9,6 +9,7 @@ import '../../core/events.dart';
 import '../../core/lifecycle.dart';
 import '../../l10n/messages.dart';
 import '../../managers/alarms/alarm_manager.dart';
+import '../../managers/browser/carousel_script.dart';
 import '../../managers/browser/dashboard_page.dart';
 import '../../managers/browser/visibility_mask_script.dart';
 import '../../managers/camera/models.dart';
@@ -16,6 +17,8 @@ import '../../managers/device/screen_capture.dart';
 import '../../managers/home_assistant/custom_pages.dart';
 import '../../managers/home_assistant/home_assistant_manager.dart';
 import '../../managers/kiosk/kiosk_link.dart';
+import '../../managers/native_dashboards/dashboard_model.dart'
+    show NativeDashboard;
 import '../../managers/navigation/compass_layout.dart';
 import '../../managers/sendspin/music_assistant_api.dart';
 import '../../managers/settings/definitions.dart' as defs;
@@ -106,9 +109,39 @@ class CompassController {
   CompassLayout _layout = const CompassLayout();
   CompassLayout get layout => _layout;
 
+  /// Whether the layout holds a view to swipe to. With the center alone
+  /// there is none, so every touch is the view's: no swipe, no bounce and
+  /// nothing at the edges of the screen (issue #2077).
+  final swipes = ValueNotifier<bool>(true);
+
+  /// The size of the layer swipes are read on, for [pageEdge]. Set by
+  /// [CompassGestureLayer].
+  final layerSize = ValueNotifier<Size>(Size.zero);
+
+  /// The width of the edge one-finger swipes start from, as a share of the
+  /// screen, for the dashboard carousel in the page: it leaves a swipe
+  /// pulled in from there to Compass. 0 while no swipe starts at an edge.
+  double get pageEdge {
+    final width = layerSize.value.width;
+    if (!swipes.value || !edgeTrigger || width <= 0) return 0;
+    return edgeWidth / width;
+  }
+
   bool get enabled => true;
   bool get zoom => c.settings.get(defs.navCompassAnimation) != 'slide';
   bool get showPosition => c.settings.get(defs.navCompassPosition);
+  String get triggerMode => c.settings.get(defs.navCompassTrigger);
+  bool get oneFingerEnabled => triggerMode != 'two_finger';
+  bool get edgeTrigger => triggerMode == 'edges';
+  bool get twoFingerEnabled =>
+      triggerMode == 'two_finger' || c.settings.get(defs.navCompassTwoFinger);
+  double get edgeWidth => c.settings
+      .get(defs.navCompassEdgeWidth)
+      .toDouble()
+      .clamp(
+        defs.navCompassEdgeWidth.min!.toDouble(),
+        defs.navCompassEdgeWidth.max!.toDouble(),
+      );
 
   CompassView get currentView =>
       _layout.viewAt(current.value) ?? _layout.center;
@@ -133,6 +166,10 @@ class CompassController {
   /// used for user-driven close, back and menu moves when a snapshot can be
   /// drawn. Null when no stage layer is mounted (unit tests).
   Future<void> Function(CompassSlot slot)? animateSlot;
+
+  /// Notified whenever [pageTouched] records or upgrades a touch hint from
+  /// the active WebView or native plugin view.
+  VoidCallback? onPageHintUpdated;
 
   /// Stands in for [ScreenCapture.captureImage] in widget tests.
   @visibleForTesting
@@ -299,6 +336,9 @@ class CompassController {
     if (disallowedMenu || disallowedCurrent) {
       switchToHome = true;
     }
+    // Sent home by their role, a user lands on the home view itself, not
+    // on the page the user before them left there.
+    if (switchToHome) _pageIsOn(null);
     if (!switchToHome) {
       final keptSlot = _layout.slotOf(before);
       if (keptSlot != null) {
@@ -492,6 +532,7 @@ class CompassController {
   /// close and screensaver hold to Compass. The one in the center also
   /// drops its close button, which would only open it again.
   void _syncViewFlags() {
+    swipes.value = _layout.slots.length > 1;
     final kind = enabled ? currentView.kind : '';
     c.musicLibrary.compassView.value = kind == 'music_library';
     c.calendar.compassView.value = kind == 'calendar';
@@ -559,6 +600,7 @@ class CompassController {
     c.compassCenter.value = '';
     c.nativeDashboards.compassKeptPaths.value = const [];
     animateSlot = null;
+    onPageHintUpdated = null;
     captureOverride = null;
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
@@ -596,6 +638,8 @@ class CompassController {
     _clearShots();
     shotsCleared.dispose();
     current.dispose();
+    swipes.dispose();
+    layerSize.dispose();
     planeCovered.dispose();
     overlaysHidden.dispose();
     menuVisible.dispose();
@@ -759,8 +803,40 @@ class CompassController {
   // swipe along its direction slides the native dashboard on screen to
   // its next or previous view. The dashboard reads and draws that swipe
   // itself (NativeDashboardScreen). Compass only stands down for it, and
-  // takes the swipe past the dashboard's first or last view as it always
-  // did.
+  // takes the swipe past the dashboard's first or last view, wherever on
+  // the screen it starts.
+  //
+  // Settings > Home Assistant > User Interface > Enable dashboard carousel
+  // is the same for the page's dashboards. The page reads and draws that
+  // swipe (carousel_script.dart) and says with each touch which ways it
+  // can go ([CompassPageHint.carousel]).
+
+  /// The native dashboard the carousel moves as the Compass view on screen,
+  /// with its view.
+  ({NativeDashboard dashboard, String view})? get _nativeCarousel {
+    final view = currentView;
+    if (!view.isNative) return null;
+    final shown = c.nativeDashboards.carouselShown;
+    return shown != null && shown.dashboard.path == view.path ? shown : null;
+  }
+
+  /// Whether the view on screen has a carousel, so a one-finger swipe away
+  /// from the screen edges may still be Compass's: the one past its first
+  /// or last view.
+  bool get carouselOn => currentView.isDashboard
+      ? c.settings.get(defs.haDashboardCarousel)
+      : _nativeCarousel != null;
+
+  /// Whether a swipe toward [move] goes past the first or last view of the
+  /// carousel on screen. For a dashboard in the page, whether it runs the
+  /// way its views lie: the page's hint has the rest.
+  bool carouselEnds(CompassMove move) {
+    final sideways = move == CompassMove.left || move == CompassMove.right;
+    if (currentView.isDashboard) return carouselOn && sideways;
+    return _nativeCarousel != null &&
+        sideways != c.nativeDashboards.carouselVertical.value &&
+        !carouselTakes(move);
+  }
 
   /// Whether a swipe toward [move] belongs to the dashboard carousel: it
   /// is on, the swipe runs along its direction and the native dashboard
@@ -782,8 +858,15 @@ class CompassController {
   /// The view a Compass swipe toward [move] opens the native dashboard
   /// [view] on, with the dashboard carousel on: its last view when the
   /// swipe comes in from past it, so the swipe back out of a dashboard
-  /// lands on the view it left. Null for the view it starts on.
+  /// lands on the view it left. Null for the view it starts on. A dashboard
+  /// in the page opens on [_lastView], which only the page can name.
   String? carouselEntry(CompassView view, CompassMove move) {
+    if (view.isDashboard) {
+      return move == CompassMove.left &&
+              c.settings.get(defs.haDashboardCarousel)
+          ? _lastView
+          : null;
+    }
     final dashboards = c.nativeDashboards;
     if (!dashboards.carousel.value || !view.isNative) return null;
     final back = dashboards.carouselVertical.value
@@ -794,6 +877,27 @@ class CompassController {
     if (dashboard == null) return null;
     final views = dashboards.carouselViews(dashboard);
     return views.isEmpty ? null : views.last.path;
+  }
+
+  static const _lastView = '*last';
+
+  /// [target], a dashboard view's path, or the path of its dashboard's last
+  /// view in the carousel. [target] itself for a Custom Page, a dashboard
+  /// that builds its own views and a page that does not answer in time.
+  Future<String> _lastViewOf(String target) async {
+    if (isCustomPagePath(target) || !c.browser.canCallAsync) return target;
+    final dashboard = viewRoute(target).split('/').first;
+    if (dashboard.isEmpty) return target;
+    try {
+      final key = await c.browser.callAsync(
+        lastDashboardViewJs(dashboard),
+        timeout: const Duration(milliseconds: 1000),
+      );
+      if (key is String && key.isNotEmpty) return '$dashboard/$key';
+    } catch (_) {
+      // No answer: the view the layout holds.
+    }
+    return target;
   }
 
   // ── Moving ──────────────────────────────────────────────────────────
@@ -950,7 +1054,7 @@ class CompassController {
       case 'menu':
         menuVisible.value = true;
       case 'dashboard':
-        await _showDashboard(view.path);
+        await _showDashboard(view.path, last: part == _lastView);
       case 'music_library':
         await c.commands.execute('openMusicLibrary', const {});
       case 'calendar':
@@ -1074,15 +1178,88 @@ class CompassController {
   /// new view to wait for ([dashboardLanded]).
   bool _pageMoved = false;
 
-  Future<void> _showDashboard(String path) async {
-    _pageMoved = false;
+  /// The dashboard view the page is on, as [_pageSignOf] writes it: the
+  /// one Compass last took it to, whatever page of Home Assistant it went
+  /// on to from there. Null when nobody can say whose page it is.
+  String? _pageSign;
+
+  /// BrowserManager.pageLoads when [_pageSign] was written, for
+  /// [_readPageLoads].
+  int _pageLoads = -1;
+
+  /// What stands for the dashboard view at [path] and the page it leads
+  /// to. A new start URL, or another user's own dashboard, makes the home
+  /// view ("") another page.
+  String _pageSignOf(String path) {
     final target = path.isEmpty ? homePath : path;
+    return '$path\n${target.isEmpty ? c.browser.pageStartUrl : target}';
+  }
+
+  /// The page is on the dashboard view at [path] from now on, or on none
+  /// Compass knows of for null.
+  void _pageIsOn(String? path) {
+    _pageSign = path == null ? null : _pageSignOf(path);
+    _pageLoads = c.browser.pageLoads;
+  }
+
+  /// The app loaded the page without Compass asking: a command, a WebView
+  /// built again, a user sent back to their own dashboard. The start URL
+  /// is the home view's page. Any other address is a page of the
+  /// dashboard view in hand, as it is when a card leads there. Under
+  /// another view, the Timers say, nobody can tell whose page it is.
+  void _readPageLoads() {
+    if (c.browser.pageLoads == _pageLoads) return;
+    final start = c.browser.pageStartUrl;
+    final view = currentView;
+    _pageIsOn(
+      start.isNotEmpty && c.browser.lastPageLoad == start
+          ? ''
+          : view.isDashboard
+          ? view.path
+          : null,
+    );
+  }
+
+  /// Whether the page is still the one the dashboard view at [path] was
+  /// left with, so going back to that view moves nothing. Someone who
+  /// went from their dashboard to another page of Home Assistant, through
+  /// its sidebar or a card, finds that page again after a look at Quick
+  /// Controls or the calendar (issue #2071). Moving the page there took
+  /// them back to the start URL each time, with a full load when the
+  /// start URL names no dashboard and a wait for a view change that never
+  /// came when it names a dashboard without its view.
+  ///
+  /// The page moves as before when it was last on another dashboard view
+  /// of the layout, when it is on a path another place holds and when it
+  /// has nothing loaded.
+  bool _pageStays(String path) {
+    _readPageLoads();
+    if (_pageSign != _pageSignOf(path)) return false;
+    final url = c.browser.currentUrl;
+    if (url.isEmpty || c.browser.loadFailed.value) return false;
+    final route = compassRouteOfUrl(url, c.homeAssistant.customPages);
+    if (route == null) return true;
+    for (final slot in _layout.slots) {
+      final view = _layout.viewAt(slot);
+      if (view == null || !view.isDashboard || view.path == path) continue;
+      if (_routeOf(view) == route) return false;
+    }
+    return true;
+  }
+
+  /// With [last] a page that moves opens the dashboard on its last view.
+  Future<void> _showDashboard(String path, {bool last = false}) async {
+    _pageMoved = false;
+    if (_pageStays(path)) return;
+    var target = path.isEmpty ? homePath : path;
+    if (last && target.isNotEmpty) target = await _lastViewOf(target);
     if (target.isEmpty) {
       if (c.browser.currentUrl != c.browser.pageStartUrl) {
         await c.browser.runJs(_markViewJs);
         await c.commands.execute('loadUrl', {'url': c.browser.pageStartUrl});
         _pageMoved = true;
       }
+      _pageIsOn(path);
       return;
     }
     await c.browser.runJs(_markViewJs);
@@ -1091,6 +1268,8 @@ class CompassController {
       awaitSelfHeal: false,
     );
     _pageMoved = moved == 'navigated';
+    // A page that did not move is asked again the next time.
+    _pageIsOn(moved == 'navigated' || moved == 'already' ? path : null);
   }
 
   /// How long a swipe keeps its snapshot up waiting for the page.
@@ -1166,6 +1345,7 @@ class CompassController {
   /// path the layout does not hold changes nothing, the kiosk is still on
   /// the view it swiped to.
   void _onPageMoved(String url) {
+    _readPageLoads();
     if (!enabled || _switching || stage.value != null) return;
     if (!currentView.isDashboard) return;
     final path = compassRouteOfUrl(url, c.homeAssistant.customPages);
@@ -1178,6 +1358,7 @@ class CompassController {
       if (view == null || !view.isDashboard || slot == current.value) continue;
       if (_routeOf(view) != path) continue;
       current.value = slot;
+      _pageIsOn(view.path);
       _armReturn();
       return;
     }
@@ -1239,6 +1420,9 @@ class CompassController {
       );
       if (moved != 'navigated' && moved != 'already') return moved;
       current.value = slot;
+      // The page is this view's now, on a path the layout may not hold,
+      // and stays there when the kiosk comes back to the view.
+      _pageIsOn(view.path);
       await _closeAllBut(view);
     } finally {
       _switching = false;
@@ -1557,12 +1741,19 @@ class CompassController {
   void pageTouched(Object? args) {
     _hint = CompassPageHint.fromJson(args);
     _hintAt = DateTime.now();
+    onPageHintUpdated?.call();
   }
 
-  void clearPageHint() {
+  void clearPageHint({bool clearNativeTouch = false}) {
     _hint = null;
     _hintAt = null;
-    _nativeTouchAt = null;
+    final nativeAt = _nativeTouchAt;
+    if (clearNativeTouch ||
+        (nativeAt != null &&
+            DateTime.now().difference(nativeAt) >
+                const Duration(milliseconds: 24))) {
+      _nativeTouchAt = null;
+    }
   }
 
   /// The page's report, if one came in after [since]: the touch that went

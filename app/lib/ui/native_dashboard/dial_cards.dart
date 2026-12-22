@@ -1343,6 +1343,7 @@ class ModeButton extends StatelessWidget {
     required this.on,
     required this.color,
     required this.onTap,
+    this.onHold,
     this.text,
   });
 
@@ -1355,6 +1356,7 @@ class ModeButton extends StatelessWidget {
   final bool on;
   final Color color;
   final VoidCallback? onTap;
+  final VoidCallback? onHold;
 
   @override
   Widget build(BuildContext context) {
@@ -1370,6 +1372,7 @@ class ModeButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onHold,
           child: Center(
             child: icon == null
                 ? Padding(

@@ -137,6 +137,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'calendarOpenHint': (s) => s.calendarOpenHint,
   'calendarEditName': (s) => s.calendarEditName,
   'calendarEditColor': (s) => s.calendarEditColor,
+  'calendarEditReadOnlyTitle': (s) => s.calendarEditReadOnlyTitle,
+  'calendarEditReadOnlyDescription': (s) => s.calendarEditReadOnlyDescription,
   'calendarEditPerson': (s) => s.calendarEditPerson,
   'calendarEditPersonHint': (s) => s.calendarEditPersonHint,
   'calendarEditPersonNone': (s) => s.calendarEditPersonNone,
@@ -1533,6 +1535,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'launcherDisplayPerApp': (s) => s.launcherDisplayPerApp,
   'launcherDisplayPerAppHint': (s) => s.launcherDisplayPerAppHint,
   'launcherDisplayDefault': (s) => s.launcherDisplayDefault,
+  'settingLauncherReturnButtonTitle': (s) => s.settingLauncherReturnButtonTitle,
+  'settingLauncherReturnButtonDescription': (s) =>
+      s.settingLauncherReturnButtonDescription,
   'settingLauncherAutoReturnTitle': (s) => s.settingLauncherAutoReturnTitle,
   'settingLauncherAutoReturnDescription': (s) =>
       s.settingLauncherAutoReturnDescription,
@@ -1547,13 +1552,18 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'launcherOverlayHeld': (s) => s.launcherOverlayHeld,
   'launcherOverlayMissing': (s) => s.launcherOverlayMissing,
   'launcherOverlayRemote': (s) => s.launcherOverlayRemote,
+  'launcherReturnButtonOverlayHeld': (s) => s.launcherReturnButtonOverlayHeld,
+  'launcherReturnButtonOverlayMissing': (s) =>
+      s.launcherReturnButtonOverlayMissing,
+  'launcherReturnButtonOverlayRemote': (s) =>
+      s.launcherReturnButtonOverlayRemote,
   'launcherBatteryMissing': (s) => s.launcherBatteryMissing,
   'launcherBatteryRemote': (s) => s.launcherBatteryRemote,
   'launcherNotificationAccessHeld': (s) => s.launcherNotificationAccessHeld,
   'launcherNotificationAccessMissing': (s) =>
       s.launcherNotificationAccessMissing,
   'launcherNotificationAccessRemote': (s) => s.launcherNotificationAccessRemote,
-  'launcherPermissionsSearch': (s) => s.launcherPermissionsSearch,
+  'launcherReturnPermissionsSearch': (s) => s.launcherReturnPermissionsSearch,
   'settingCalendarDefaultViewTitle': (s) => s.settingCalendarDefaultViewTitle,
   'settingCalendarDefaultViewDescription': (s) =>
       s.settingCalendarDefaultViewDescription,
@@ -3667,6 +3677,18 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingNavCompassLayoutTitle': (s) => s.settingNavCompassLayoutTitle,
   'settingNavCompassLayoutViewsDescription': (s) =>
       s.settingNavCompassLayoutViewsDescription,
+  'settingNavCompassTriggerTitle': (s) => s.settingNavCompassTriggerTitle,
+  'settingNavCompassTriggerDescription': (s) =>
+      s.settingNavCompassTriggerDescription,
+  'settingNavCompassEdgeWidthTitle': (s) => s.settingNavCompassEdgeWidthTitle,
+  'settingNavCompassEdgeWidthDescription': (s) =>
+      s.settingNavCompassEdgeWidthDescription,
+  'settingNavCompassTwoFingerTitle': (s) => s.settingNavCompassTwoFingerTitle,
+  'settingNavCompassTwoFingerDescription': (s) =>
+      s.settingNavCompassTwoFingerDescription,
+  'navigationTriggerEdges': (s) => s.navigationTriggerEdges,
+  'navigationTriggerAnywhere': (s) => s.navigationTriggerAnywhere,
+  'navigationTriggerTwoFinger': (s) => s.navigationTriggerTwoFinger,
   'settingNavCompassAnimationTitle': (s) => s.settingNavCompassAnimationTitle,
   'settingNavCompassAnimationDescription': (s) =>
       s.settingNavCompassAnimationDescription,
@@ -3760,6 +3782,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsAddCard': (s) => s.nativeDashboardsAddCard,
   'nativeDashboardsCover': (s) => s.nativeDashboardsCover,
   'nativeDashboardsCoverHint': (s) => s.nativeDashboardsCoverHint,
+  'nativeDashboardsFan': (s) => s.nativeDashboardsFan,
+  'nativeDashboardsFanHint': (s) => s.nativeDashboardsFanHint,
+  'nativeDashboardsFanOscillation': (s) => s.nativeDashboardsFanOscillation,
+  'nativeDashboardsFanDirection': (s) => s.nativeDashboardsFanDirection,
   'nativeDashboardsVacuum': (s) => s.nativeDashboardsVacuum,
   'nativeDashboardsVacuumHint': (s) => s.nativeDashboardsVacuumHint,
   'nativeDashboardsVacuumBattery': (s) => s.nativeDashboardsVacuumBattery,
@@ -4125,6 +4151,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsMiniMediaPlayerHint': (s) =>
       s.nativeDashboardsMiniMediaPlayerHint,
   'nativeDashboardsTimersHint': (s) => s.nativeDashboardsTimersHint,
+  'nativeDashboardsAlarmCard': (s) => s.nativeDashboardsAlarmCard,
+  'nativeDashboardsAlarmHint': (s) => s.nativeDashboardsAlarmHint,
+  'nativeDashboardsAlarmTiles': (s) => s.nativeDashboardsAlarmTiles,
+  'nativeDashboardsAlarmCount': (s) => s.nativeDashboardsAlarmCount,
+  'nativeDashboardsAlarmShowOff': (s) => s.nativeDashboardsAlarmShowOff,
+  'nativeDashboardsAlarmInput': (s) => s.nativeDashboardsAlarmInput,
+  'nativeDashboardsAlarmWheel': (s) => s.nativeDashboardsAlarmWheel,
   'nativeDashboardsCalendarHint': (s) => s.nativeDashboardsCalendarHint,
   'nativeDashboardsCalendarAgenda': (s) => s.nativeDashboardsCalendarAgenda,
   'nativeDashboardsCalendarWeekStrip': (s) =>
@@ -4395,6 +4428,16 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsPopupPosition': (s) => s.nativeDashboardsPopupPosition,
   'nativeDashboardsPopupPositionDashboard': (s) =>
       s.nativeDashboardsPopupPositionDashboard,
+  'nativeDashboardsPopupAtTap': (s) => s.nativeDashboardsPopupAtTap,
+  'nativeDashboardsPopupShowHeader': (s) => s.nativeDashboardsPopupShowHeader,
+  'nativeDashboardsPopupMaxHeight': (s) => s.nativeDashboardsPopupMaxHeight,
+  'nativeDashboardsPopupSizeHint': (s) => s.nativeDashboardsPopupSizeHint,
+  'nativeDashboardsPopupRadius': (s) => s.nativeDashboardsPopupRadius,
+  'nativeDashboardsPopupDim': (s) => s.nativeDashboardsPopupDim,
+  'nativeDashboardsPopupBlur': (s) => s.nativeDashboardsPopupBlur,
+  'nativeDashboardsPopupBlurHint': (s) => s.nativeDashboardsPopupBlurHint,
+  'nativeDashboardsPopupCloseOutside': (s) =>
+      s.nativeDashboardsPopupCloseOutside,
   'nativeDashboardsEditCode': (s) => s.nativeDashboardsEditCode,
   'nativeDashboardsCodeDashboard': (s) => s.nativeDashboardsCodeDashboard,
   'nativeDashboardsCodeView': (s) => s.nativeDashboardsCodeView,

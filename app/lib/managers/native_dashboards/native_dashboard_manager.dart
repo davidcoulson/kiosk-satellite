@@ -17,6 +17,7 @@ import '../kiosk/kiosk_link.dart';
 import '../calendar/calendar_model.dart';
 import '../camera/kiosk_cameras.dart';
 import 'dashboard_builder.dart';
+import 'dashboard_alarms.dart';
 import 'dashboard_calendar.dart';
 import 'dashboard_todo.dart';
 import 'dashboard_users.dart';
@@ -26,7 +27,7 @@ import 'dashboard_energy.dart';
 import 'dashboard_media.dart';
 import 'dashboard_timers.dart';
 import 'dashboard_model.dart';
-import 'dashboard_popup.dart';
+import 'voice_popup.dart';
 import 'dashboard_socket.dart';
 import 'drive_time.dart';
 import 'entity_store.dart';
@@ -871,6 +872,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   /// The kiosk's timers, for the Timers card. Set by the container.
   DashboardTimers? timers;
+
+  /// The kiosk's alarms, for the Time Alarm card. Set by the container.
+  DashboardAlarms? alarms;
 
   /// The kiosk's calendars, for the Calendar card. Set by the container.
   DashboardCalendar? calendar;

@@ -1,165 +1,237 @@
-import 'dart:convert';
+/// How a popup of a native dashboard opens: where on the screen, how
+/// large, what stays free around it, what its sheet and the page behind it
+/// look like and how it closes.
+///
+/// Each part comes from the Popup card's own key, else from its
+/// dashboard's key of the same name with `popup_` in front, else it is the
+/// app's own. A popup a plugin card brings has no Popup card, so it takes
+/// its dashboard's.
+library;
 
-import 'package:yaml/yaml.dart';
+import 'dart:math' as math;
 
 import 'dashboard_model.dart';
 
-/// The sizes of a popup, as a share of the screen it takes.
-const popupSizes = {'small', 'medium', 'large'};
+/// Where a popup can open. `bottom` and `top` are sheets against that
+/// edge. The others stand free of the edges.
+const popupPositions = [
+  'bottom',
+  'center',
+  'top',
+  'left',
+  'right',
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+];
 
-/// Where a popup stands: in a right corner (growing down from the top or up
-/// from the bottom, as tall as its cards) or in the middle.
-const popupPositions = {'top_right', 'bottom_right', 'center'};
+/// The sides of a popup's `margins`.
+const popupMarginSides = ['top', 'left', 'bottom', 'right'];
 
-/// The most cards a popup draws, the most text its card list may be and the
-/// longest it may stay up: it is a small answer, not a dashboard.
-const maxPopupCards = 12;
-const maxPopupBytes = 64 * 1024;
-const maxPopupTitle = 200;
-const maxPopupTimeout = 3600;
+/// The most a side of a popup's `margins` takes, in logical pixels.
+const popupMarginMost = 2000;
 
-/// A small dashboard shown over whatever is on screen: the answer to a
-/// voice question.
-class DashboardPopup {
-  const DashboardPopup({
-    required this.id,
-    required this.cards,
-    this.title,
-    this.size = 'medium',
-    this.position = 'top_right',
-    this.timeout,
-    this.closeOnVoiceEnd = false,
+/// The most a popup's `radius` takes, in logical pixels.
+const popupRadiusMost = 64;
+
+/// The most a popup's `backdrop.blur` takes, in logical pixels.
+const popupBlurMost = 40;
+
+/// The width of a popup with none of its own, in logical pixels.
+const popupWidth = 760.0;
+
+/// The most of the screen's height a popup takes with no `max_height`.
+const popupMaxHeight = .88;
+
+/// The keys of a popup's look a dashboard also takes, with `popup_` in
+/// front, for all its popups.
+const popupDefaultKeys = [
+  'position',
+  'width',
+  'height',
+  'max_height',
+  'margins',
+  'radius',
+  'background_color',
+  'backdrop',
+  'close_button',
+  'close_on_backdrop',
+];
+
+/// A length a popup's key gives: logical pixels, or a percent of the
+/// screen's side.
+class PopupLength {
+  const PopupLength.pixels(this.value) : percent = false;
+  const PopupLength.percent(this.value) : percent = true;
+
+  final double value;
+  final bool percent;
+
+  /// The length on a screen whose side is [side] long.
+  double of(double side) => percent ? side * value / 100 : value;
+
+  static final _text = RegExp(r'^(\d+(?:\.\d+)?)\s*(%|px)?$');
+
+  /// A number of pixels, or a text such as `860`, `860px` or `70%`. Null
+  /// for anything else and for nothing at all.
+  static PopupLength? parse(Object? raw) {
+    if (raw is num) {
+      return raw.isFinite && raw > 0
+          ? PopupLength.pixels(raw.toDouble())
+          : null;
+    }
+    if (raw is! String) return null;
+    final match = _text.firstMatch(raw.trim());
+    if (match == null) return null;
+    final n = double.parse(match[1]!);
+    if (n <= 0) return null;
+    return match[2] == '%'
+        ? PopupLength.percent(math.min(n, 100))
+        : PopupLength.pixels(n);
+  }
+
+  /// As a key holds it: a whole number of pixels as a number, a percent
+  /// as text.
+  Object get stored => percent
+      ? '${_plain(value)}%'
+      : value == value.roundToDouble()
+      ? value.round()
+      : value;
+
+  /// As a settings field shows it.
+  String get shown => percent ? '${_plain(value)}%' : _plain(value);
+
+  static String _plain(double v) =>
+      v == v.roundToDouble() ? '${v.round()}' : '$v';
+
+  @override
+  bool operator ==(Object other) =>
+      other is PopupLength && other.value == value && other.percent == percent;
+
+  @override
+  int get hashCode => Object.hash(value, percent);
+}
+
+/// What a popup's `height` holds: `content` for as tall as its cards,
+/// `full` for its maximum height, else a [PopupLength]. Null for anything
+/// else.
+Object? popupHeight(Object? raw) => switch (raw) {
+  'content' || 'full' => raw,
+  _ => PopupLength.parse(raw),
+};
+
+String? _position(Object? raw) =>
+    raw is String && popupPositions.contains(raw) ? raw : null;
+
+double? _number(Object? raw, num most) => raw is num && raw.isFinite && raw >= 0
+    ? math.min(raw.toDouble(), most.toDouble())
+    : null;
+
+/// A popup's look, worked out for one popup on its dashboard.
+class PopupLook {
+  const PopupLook({
+    this.position = 'bottom',
+    this.atTap = false,
+    this.width,
+    this.height,
+    this.full = false,
+    this.maxHeight,
+    this.margins = const {},
+    this.radius,
+    this.background,
+    this.dim,
+    this.blur = 0,
+    this.header = true,
+    this.closeButton,
+    this.closeOnBackdrop = true,
   });
 
-  /// Counts up, so a popup that replaces another draws anew.
-  final int id;
-  final List<DashboardCard> cards;
-  final String? title;
-  final String size;
+  /// The look of [card] on [dashboard].
+  factory PopupLook.of(DashboardCard card, NativeDashboard? dashboard) {
+    final own = card.config, all = dashboard?.raw ?? const <String, Object?>{};
+    // The card's own value when it reads as one, else the dashboard's.
+    T? pick<T>(String key, T? Function(Object? raw) read) =>
+        read(own[key]) ?? read(all['popup_$key']);
+    Object? part(Object? map, String key) => map is Map ? map[key] : null;
+    final height = pick('height', popupHeight);
+    return PopupLook(
+      position: pick('position', _position) ?? 'bottom',
+      atTap: own['anchor'] == 'tap',
+      width: pick('width', PopupLength.parse),
+      height: height is PopupLength ? height : null,
+      full: height == 'full',
+      maxHeight: pick('max_height', PopupLength.parse),
+      margins: {
+        for (final side in popupMarginSides)
+          side: ?pick(
+            'margins',
+            (m) => _number(part(m, side), popupMarginMost),
+          ),
+      },
+      radius: pick('radius', (r) => _number(r, popupRadiusMost)),
+      background: pick(
+        'background_color',
+        (c) => c is String && c.trim().isNotEmpty ? c.trim() : null,
+      ),
+      dim: pick('backdrop', (b) => _number(part(b, 'dim'), 1)),
+      blur:
+          pick('backdrop', (b) => _number(part(b, 'blur'), popupBlurMost)) ?? 0,
+      header: own['show_header'] != false,
+      closeButton: pick('close_button', (b) => b is bool ? b : null),
+      closeOnBackdrop:
+          pick('close_on_backdrop', (b) => b is bool ? b : null) ?? true,
+    );
+  }
+
+  /// One of [popupPositions].
   final String position;
 
-  /// How long it stays up, null until closed.
-  final Duration? timeout;
+  /// It opens next to the card that was touched to open it, when one was.
+  final bool atTap;
 
-  /// Whether it closes when the voice session that opened it ends.
-  final bool closeOnVoiceEnd;
+  /// Null for the app's own width.
+  final PopupLength? width;
 
-  Set<String> get entityIds => {for (final c in cards) ...c.entityIds};
+  /// Null for as tall as its cards, or its maximum height when [full].
+  final PopupLength? height;
+  final bool full;
+
+  /// Null for the app's own share of the screen.
+  final PopupLength? maxHeight;
+
+  /// The room kept free on each side it names, in logical pixels. A side
+  /// it leaves out keeps the room its position gives it.
+  final Map<String, double> margins;
+
+  /// The corners of its sheet, or null for the skin's.
+  final double? radius;
+
+  /// The color of its sheet as the key names it, or null for the skin's.
+  final String? background;
+
+  /// How dark the page behind it goes, 0 to 1, or null for the skin's.
+  final double? dim;
+
+  /// How much the page behind it blurs, in logical pixels.
+  final double blur;
+
+  /// Whether it shows its header.
+  final bool header;
+
+  /// Whether its header has a close button, or null for one wherever it
+  /// has no handle to drag it away by.
+  final bool? closeButton;
+
+  /// Whether a touch outside it closes it.
+  final bool closeOnBackdrop;
+
+  /// A sheet against the bottom edge, dragged down by its handle to close.
+  bool get dragged => position == 'bottom';
 }
 
-/// The cards of a popup from [text], JSON or YAML: a list of cards, a map
-/// with a `cards` list, or a single card. Throws a [FormatException] with
-/// what is wrong. This is the trust boundary of the ESPHome action, so the
-/// text, the count, the types and the keys are all checked here.
-List<Map<String, Object?>> parsePopupCards(String text) {
-  if (text.length > maxPopupBytes) {
-    throw const FormatException('cards too large');
-  }
-  Object? raw;
-  try {
-    raw = jsonDecode(text);
-  } on FormatException {
-    try {
-      raw = _plain(loadYaml(text), _Budget());
-    } on FormatException {
-      rethrow;
-    } on Object {
-      throw const FormatException('cards are neither JSON nor YAML');
-    }
-  }
-  return normalizePopupCards(raw);
-}
-
-/// Nodes a payload may hold once YAML aliases are expanded, and how deep.
-/// An alias that points at itself many times would otherwise grow a small
-/// text into gigabytes.
-const _maxNodes = 5000;
-const _maxDepth = 12;
-
-class _Budget {
-  int nodes = 0;
-}
-
-/// [v] from the YAML parser as plain maps, lists and scalars, or a
-/// [FormatException] when it holds more than [_maxNodes] nodes, nests
-/// deeper than [_maxDepth] or has a value JSON cannot hold.
-Object? _plain(Object? v, _Budget b, [int depth = 0]) {
-  if (++b.nodes > _maxNodes || depth > _maxDepth) {
-    throw const FormatException('cards too large');
-  }
-  if (v is Map) {
-    final out = <String, Object?>{};
-    for (final e in v.entries) {
-      if (e.key is! String) throw const FormatException('keys must be text');
-      out[e.key as String] = _plain(e.value, b, depth + 1);
-    }
-    return out;
-  }
-  if (v is List) return [for (final e in v) _plain(e, b, depth + 1)];
-  if (v == null || v is String || v is num || v is bool) return v;
-  throw const FormatException('cards are neither JSON nor YAML');
-}
-
-/// [raw] (a list of cards, `{cards: [...]}` or one card) as a checked list
-/// of card maps.
-List<Map<String, Object?>> normalizePopupCards(Object? raw) {
-  if (raw is Map && raw['cards'] is List) raw = raw['cards'];
-  if (raw is Map) raw = [raw];
-  if (raw is! List || raw.isEmpty) {
-    throw const FormatException('no cards');
-  }
-  if (raw.length > maxPopupCards) {
-    throw const FormatException('too many cards');
-  }
-  return [
-    for (final c in raw)
-      if (_isCard(c, 2))
-        (c as Map).cast<String, Object?>()
-      else
-        throw FormatException('not a card: ${_short(c)}'),
-  ];
-}
-
-/// A card the popup can draw: a known type, or a stack of them, a stack
-/// holding at most [stacks] levels of stacks, itself included.
-bool _isCard(Object? c, int stacks) {
-  if (c is! Map || !c.keys.every((k) => k is String)) return false;
-  final type = c['type'];
-  if (type == 'vertical-stack' || type == 'horizontal-stack') {
-    final cards = c['cards'];
-    return stacks > 0 &&
-        cards is List &&
-        cards.isNotEmpty &&
-        cards.every((x) => _isCard(x, stacks - 1));
-  }
-  return type is String && nativeCardTypes.contains(type);
-}
-
-String _short(Object? v) {
-  final s = '$v';
-  return s.length > 40 ? '${s.substring(0, 40)}...' : s;
-}
-
-/// The size, defaulting to medium; null for one that is not a size.
-String? popupSizeOf(Object? v) {
-  final s = '${v ?? ''}'.trim().toLowerCase();
-  if (s.isEmpty) return 'medium';
-  return popupSizes.contains(s) ? s : null;
-}
-
-/// The position, defaulting to top right; null for one that is not a
-/// position.
-String? popupPositionOf(Object? v) {
-  final s = '${v ?? ''}'.trim().toLowerCase().replaceAll('-', '_');
-  if (s.isEmpty) return 'top_right';
-  return popupPositions.contains(s) ? s : null;
-}
-
-/// The timeout in seconds from [v]: null for none (omitted, 0 or
-/// negative), a [FormatException] past [maxPopupTimeout].
-Duration? popupTimeoutOf(Object? v) {
-  final n = v is num ? v.toInt() : int.tryParse('${v ?? ''}'.trim());
-  if (n == null || n <= 0) return null;
-  if (n > maxPopupTimeout) throw const FormatException('timeout too long');
-  return Duration(seconds: n);
-}
+/// The keys of [dashboard] that set its popups' look, for telling whether
+/// two dashboards draw a popup alike.
+String popupDefaultsKey(NativeDashboard dashboard) => [
+  for (final key in popupDefaultKeys) '${dashboard.raw['popup_$key']}',
+].join('\n');

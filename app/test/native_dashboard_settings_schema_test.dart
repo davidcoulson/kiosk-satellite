@@ -5,6 +5,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart'
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_skins.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/settings_schema.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/fan_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vacuum_card.dart';
 
 void main() {
@@ -374,6 +375,58 @@ void main() {
     expect(clockAlignment.apply!('end')['alignment'], 'end');
     // Center writes nothing.
     expect(row(of(left), 'alignment').apply!('center'), clock);
+
+    // A Digital clock's font and font weight are the Clock screensaver's,
+    // with Default first for the skin's font and a light time (#2055).
+    final font = row(of(clock), 'font');
+    expect(font.kind, 'select');
+    expect(font.title, 'Font Family');
+    expect(font.value, 'default');
+    expect(font.options, [
+      ('default', 'Default'),
+      ('rubik', 'Rubik'),
+      ('nunito', 'Nunito'),
+      ('inter', 'Inter'),
+      ('oswald', 'Oswald'),
+      ('roboto_slab', 'Roboto Slab'),
+      ('system', 'System'),
+      ('serif', 'Serif'),
+      ('condensed', 'Condensed'),
+      ('monospace', 'Monospace'),
+      ('casual', 'Casual'),
+      ('cursive', 'Cursive'),
+      ('lcd', 'LCD'),
+    ]);
+    final slab = font.apply!('roboto_slab');
+    expect(slab['font'], 'roboto_slab');
+    expect(row(of(slab), 'font').value, 'roboto_slab');
+    // Default writes nothing, and a font the app lacks reads as Default.
+    expect(row(of(slab), 'font').apply!('default'), clock);
+    expect(row(of({...clock, 'font': 'comic'}), 'font').value, 'default');
+
+    final weight = row(of(clock), 'font_weight');
+    expect(weight.kind, 'select');
+    expect(weight.title, 'Font weight');
+    expect(weight.value, 'default');
+    expect(weight.options, [
+      ('default', 'Default'),
+      ('light', 'Light'),
+      ('regular', 'Regular'),
+      ('medium', 'Medium'),
+      ('bold', 'Bold'),
+      ('black', 'Black'),
+    ]);
+    final bold = weight.apply!('bold');
+    expect(bold['font_weight'], 'bold');
+    expect(row(of(bold), 'font_weight').value, 'bold');
+    expect(row(of(bold), 'font_weight').apply!('default'), clock);
+    expect(
+      row(of({...clock, 'font_weight': 'heavy'}), 'font_weight').value,
+      'default',
+    );
+    // Only the Digital clock has them.
+    expect(has(of({'type': 'clock-weather'}), 'font'), isFalse);
+    expect(has(of({'type': 'clock-weather'}), 'font_weight'), isFalse);
   });
 
   testWidgets('a badge has colors by state of its own', (tester) async {
@@ -638,6 +691,9 @@ void main() {
       'close_button',
       'entity_names',
       'popup',
+      'popup_size',
+      'popup_margins',
+      'popup_appearance',
       'layout',
       'skin',
       'background',
@@ -653,6 +709,9 @@ void main() {
       'close_button',
       'entity_names',
       'popup',
+      'popup_size',
+      'popup_margins',
+      'popup_appearance',
       'layout',
       'skin',
       'background',
@@ -972,6 +1031,101 @@ void main() {
     expect(of(tileAsks, 'confirm_close:$f').apply!(false), feature);
   });
 
+  testWidgets('a Fan card picks its layout, controls and light, and a Tile the '
+      'features of its fan', (tester) async {
+    final context = await contextOf(tester);
+    List<String> ids(Map<String, Object?> card) => [
+      for (final g in cardSettings(context, card, h24: false))
+        for (final r in g.rows) r.id,
+    ];
+    SettingRow of(Map<String, Object?> card, String id) =>
+        row(cardSettings(context, card, h24: false), id);
+
+    final card = <String, Object?>{'type': 'fan', 'entity': 'fan.bedroom'};
+    expect(
+      ids(card),
+      containsAll([
+        'entity',
+        'icon',
+        'color',
+        'layout',
+        'secondary_info',
+        'icon_animation',
+        'controls',
+        'light_entity',
+      ]),
+    );
+    expect(of(card, 'entity').domains, ['fan']);
+    final layout = of(card, 'layout');
+    expect((layout.kind, layout.value), ('select', 'horizontal'));
+    expect(layout.options, [
+      ('horizontal', 'Horizontal'),
+      ('vertical', 'Vertical'),
+      ('compact', 'Compact'),
+      ('ring', 'Ring'),
+    ]);
+    final ring = layout.apply!('ring');
+    expect(ring['layout'], 'ring');
+    expect(of(ring, 'layout').apply!('horizontal'), card);
+    expect(of(card, 'icon_animation').value, isFalse);
+    expect(of(card, 'icon_animation').apply!(true)['icon_animation'], isTrue);
+    final light = of(card, 'light_entity');
+    expect(
+      (light.kind, light.title, light.allowClear),
+      ('entity', 'Light', true),
+    );
+    expect(light.domains, ['light', 'switch']);
+    final lit = light.apply!('light.bedroom');
+    expect(lit['light_entity'], 'light.bedroom');
+    expect(of(lit, 'light_entity').apply!(null), card);
+
+    // Every control until some are left out.
+    final controls = of(card, 'controls');
+    expect((controls.kind, controls.title), ('chips', 'Controls'));
+    expect(controls.value, fanControlNames);
+    expect(controls.options, [
+      ('speed', 'Fan speed'),
+      ('preset_modes', 'Preset modes'),
+      ('oscillate', 'Oscillation'),
+      ('direction', 'Direction'),
+      ('power', 'Power button'),
+    ]);
+    final two = controls.apply!(['power', 'speed']);
+    expect(two['controls'], ['speed', 'power']);
+    expect(of(two, 'controls').apply!(fanControlNames), card);
+    // None of them stays a card with none.
+    final none = controls.apply!(const <String>[]);
+    expect(none['controls'], isEmpty);
+    expect(of(none, 'controls').value, isEmpty);
+    // A compact card has room for two, and the others keep their choice.
+    final compact = {...card, 'layout': 'compact'};
+    expect(
+      [for (final o in of(compact, 'controls').options) o.$1],
+      ['speed', 'power'],
+    );
+    expect(of(compact, 'controls').apply!(['speed'])['controls'], [
+      'speed',
+      'preset_modes',
+      'oscillate',
+      'direction',
+    ]);
+
+    // A Tile's preset modes are a list or buttons.
+    final tile = <String, Object?>{'type': 'tile', 'entity': 'fan.bedroom'};
+    expect(of(tile, 'feature:fan-preset-modes').title, 'Preset modes');
+    expect(of(tile, 'feature:fan-oscillate').title, 'Oscillation');
+    expect(of(tile, 'feature:fan-direction').title, 'Direction');
+    expect(ids(tile), isNot(contains('style:fan-preset-modes')));
+    final modes = of(tile, 'feature:fan-preset-modes').apply!(true);
+    expect(modes['features'], [
+      {'type': 'fan-preset-modes'},
+    ]);
+    expect(of(modes, 'style:fan-preset-modes').apply!('icons')['features'], [
+      {'type': 'fan-preset-modes', 'style': 'icons'},
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a Vacuum card picks its layout, buttons, fan speed and battery, '
       'and a Tile its Vacuum commands', (tester) async {
     final context = await contextOf(tester);
@@ -1095,8 +1249,8 @@ void main() {
     ]);
   });
 
-  testWidgets('Dashboard settings put a dashboard\'s popups at the bottom or '
-      'in the center', (tester) async {
+  testWidgets('Dashboard settings put a dashboard\'s popups at the bottom, in '
+      'the center or against another edge', (tester) async {
     final context = await contextOf(tester);
     Map<String, Object?> doc([Object? position]) => {
       'schema': 1,
@@ -1111,34 +1265,171 @@ void main() {
         dashboardSettings(context, NativeDashboard.fromJson(d));
 
     // A dashboard that never set it opens its popups at the bottom.
-    expect(NativeDashboard.fromJson(doc()).popupsCentered, isFalse);
+    expect(NativeDashboard.fromJson(doc()).popupPosition, 'bottom');
     final group = of(doc()).singleWhere((g) => g.key == 'popup');
     expect(group.title, 'Popup');
-    expect([for (final r in group.rows) r.id], ['popup_position']);
+    expect(
+      [for (final r in group.rows) r.id],
+      ['popup_position', 'popup_close_button', 'popup_close_on_backdrop'],
+    );
     final bottom = row(of(doc()), 'popup_position');
-    expect(bottom.kind, 'choice');
+    expect(bottom.kind, 'select');
     expect(bottom.title, 'Position');
     expect(bottom.value, 'bottom');
-    expect(bottom.options, [('bottom', 'Bottom'), ('center', 'Center')]);
+    expect(bottom.options, [
+      ('bottom', 'Bottom'),
+      ('center', 'Center'),
+      ('top', 'Top'),
+      ('left', 'Left'),
+      ('right', 'Right'),
+      ('top-left', 'Top left'),
+      ('top-right', 'Top right'),
+      ('bottom-left', 'Bottom left'),
+      ('bottom-right', 'Bottom right'),
+    ]);
 
-    // Center is the only value written.
-    final center = bottom.applyDoc!(doc(), 'center');
-    expect(center['popup_position'], 'center');
-    expect(NativeDashboard.fromJson(center).popupsCentered, isTrue);
-    expect(row(of(center), 'popup_position').value, 'center');
-    // Bottom again leaves the document as it was before.
-    expect(
-      row(of(center), 'popup_position').applyDoc!(center, 'bottom'),
-      doc(),
-    );
+    // Every position but the bottom is written.
+    for (final (value, _) in bottom.options.skip(1)) {
+      final set = bottom.applyDoc!(doc(), value);
+      expect(set['popup_position'], value);
+      expect(NativeDashboard.fromJson(set).popupPosition, value);
+      expect(row(of(set), 'popup_position').value, value);
+      // Bottom again leaves the document as it was before.
+      expect(row(of(set), 'popup_position').applyDoc!(set, 'bottom'), doc());
+    }
     // Picking the bottom for popups already there writes nothing.
     expect(bottom.applyDoc!(doc(), 'bottom'), doc());
     // Bottom typed in the dashboard's code reads as the bottom, and so
     // does anything else in a file changed by hand.
-    expect(NativeDashboard.fromJson(doc('bottom')).popupsCentered, isFalse);
+    expect(NativeDashboard.fromJson(doc('bottom')).popupPosition, 'bottom');
     expect(row(of(doc('bottom')), 'popup_position').value, 'bottom');
-    expect(NativeDashboard.fromJson(doc('top')).popupsCentered, isFalse);
-    expect(NativeDashboard.fromJson(doc(true)).popupsCentered, isFalse);
+    expect(NativeDashboard.fromJson(doc('middle')).popupPosition, 'bottom');
+    expect(NativeDashboard.fromJson(doc(true)).popupPosition, 'bottom');
+  });
+
+  testWidgets('Dashboard settings size and style a dashboard\'s popups', (
+    tester,
+  ) async {
+    final context = await contextOf(tester);
+    final plain = <String, Object?>{
+      'schema': 1,
+      'id': 'd',
+      'path': 'd',
+      'views': [
+        {'path': 'home', 'title': 'Home', 'sections': <Object?>[]},
+      ],
+    };
+    List<SettingGroup> of(Map<String, Object?> d) =>
+        dashboardSettings(context, NativeDashboard.fromJson(d));
+    // What a row writes into a dashboard that had none of it.
+    Map<String, Object?> set(String id, Object? value) =>
+        row(of(plain), id).applyDoc!(plain, value);
+
+    // Each group says what it is of: a dashboard has margins and an
+    // appearance of its own too.
+    final groups = of(plain);
+    expect(
+      [
+        for (final g in groups)
+          if (g.key.startsWith('popup')) g.title,
+      ],
+      ['Popup', 'Popup · Size', 'Popup · Margins', 'Popup · Appearance'],
+    );
+
+    // A width and a maximum height in pixels or as a percent. Pixels are
+    // kept as a number, a percent as text, and what is neither is not
+    // kept at all.
+    expect(row(groups, 'popup_width').value, '');
+    expect(row(groups, 'popup_width').placeholder, '760');
+    expect(set('popup_width', '860')['popup_width'], 860);
+    expect(set('popup_width', ' 70 % ')['popup_width'], '70%');
+    expect(set('popup_width', '860px')['popup_width'], 860);
+    expect(set('popup_width', 'wide'), plain);
+    expect(set('popup_width', '0'), plain);
+    final wide = set('popup_width', '70%');
+    expect(row(of(wide), 'popup_width').value, '70%');
+    expect(row(of(wide), 'popup_width').applyDoc!(wide, ''), plain);
+    expect(row(groups, 'popup_max_height').placeholder, '88%');
+    expect(set('popup_max_height', '92%')['popup_max_height'], '92%');
+
+    // A height: as tall as its cards until it says, its maximum, or one
+    // of its own, which starts at half the screen and shows a field.
+    final height = row(groups, 'popup_height');
+    expect(height.value, 'content');
+    expect(height.options, [
+      ('content', 'Fit to content'),
+      ('full', 'Maximum height'),
+      ('own', 'Custom'),
+    ]);
+    expect(
+      groups.expand((g) => g.rows).map((r) => r.id),
+      isNot(contains('popup_height_value')),
+    );
+    expect(set('popup_height', 'full')['popup_height'], 'full');
+    expect(row(of(set('popup_height', 'full')), 'popup_height').value, 'full');
+    final own = set('popup_height', 'own');
+    expect(own['popup_height'], '50%');
+    expect(row(of(own), 'popup_height').value, 'own');
+    final typed = row(of(own), 'popup_height_value');
+    expect(typed.value, '50%');
+    expect(typed.parent, 'popup_height');
+    expect(typed.applyDoc!(own, '420')['popup_height'], 420);
+    // What does not read as a height leaves the one it had.
+    expect(typed.applyDoc!(own, 'tall')['popup_height'], '50%');
+    expect(row(of(own), 'popup_height').applyDoc!(own, 'content'), plain);
+
+    // The room kept from each edge, each side on its own. The object
+    // goes with its last side.
+    expect(row(groups, 'popup_margin_top').placeholder, 'Auto');
+    final top = set('popup_margin_top', '56');
+    expect(top['popup_margins'], {'top': 56});
+    final two = row(of(top), 'popup_margin_bottom').applyDoc!(top, '96');
+    expect(two['popup_margins'], {'top': 56, 'bottom': 96});
+    expect(row(of(two), 'popup_margin_top').value, '56');
+    final one = row(of(two), 'popup_margin_top').applyDoc!(two, '');
+    expect(one['popup_margins'], {'bottom': 96});
+    expect(row(of(one), 'popup_margin_bottom').applyDoc!(one, ''), plain);
+    // 0 is a margin: against the edge.
+    expect(set('popup_margin_left', '0')['popup_margins'], {'left': 0});
+
+    // Its corners, its color and the page behind it. The dim is typed as
+    // a percent and kept as a share of 1.
+    expect(set('popup_radius', '32')['popup_radius'], 32);
+    expect(set('popup_radius', '500')['popup_radius'], 64);
+    expect(
+      set('popup_background_color', '#141415')['popup_background_color'],
+      '#141415',
+    );
+    expect(row(groups, 'popup_background_color').kind, 'color');
+    final dim = set('popup_backdrop_dim', '60%');
+    expect(dim['popup_backdrop'], {'dim': 0.6});
+    expect(row(of(dim), 'popup_backdrop_dim').value, '60%');
+    expect(set('popup_backdrop_dim', '250')['popup_backdrop'], {'dim': 1});
+    final blurred = row(of(dim), 'popup_backdrop_blur').applyDoc!(dim, '8');
+    expect(blurred['popup_backdrop'], {'dim': 0.6, 'blur': 8});
+    expect(row(of(blurred), 'popup_backdrop_dim').applyDoc!(blurred, ''), {
+      ...plain,
+      'popup_backdrop': {'blur': 8},
+    });
+
+    // A close button wherever a popup has no handle until it says, and a
+    // tap outside closes a popup until it says.
+    final close = row(groups, 'popup_close_button');
+    expect(close.value, '');
+    expect(close.options, [('', 'Auto'), ('true', 'On'), ('false', 'Off')]);
+    expect(set('popup_close_button', 'true')['popup_close_button'], true);
+    expect(set('popup_close_button', 'false')['popup_close_button'], false);
+    expect(set('popup_close_button', ''), plain);
+    final outside = row(groups, 'popup_close_on_backdrop');
+    expect(outside.kind, 'switch');
+    expect(outside.value, isTrue);
+    final kept = set('popup_close_on_backdrop', false);
+    expect(kept['popup_close_on_backdrop'], false);
+    expect(row(of(kept), 'popup_close_on_backdrop').value, isFalse);
+    expect(
+      row(of(kept), 'popup_close_on_backdrop').applyDoc!(kept, true),
+      plain,
+    );
   });
 
   testWidgets('Dashboard settings pick the view a dashboard goes back to '
@@ -1169,6 +1460,21 @@ void main() {
       'short_names',
       'short_names_note',
       'popup_position',
+      'popup_close_button',
+      'popup_close_on_backdrop',
+      'popup_width',
+      'popup_height',
+      'popup_max_height',
+      'popup_size_note',
+      'popup_margin_top',
+      'popup_margin_bottom',
+      'popup_margin_left',
+      'popup_margin_right',
+      'popup_radius',
+      'popup_background_color',
+      'popup_backdrop_dim',
+      'popup_backdrop_blur',
+      'popup_backdrop_note',
       'spacing:cards',
       'spacing:sections',
       'skin',
@@ -1493,8 +1799,9 @@ void main() {
       {'entity': 'light.desk', 'show_name': true},
     );
 
-    // Popup: its link, how long it stays open and its cards, with no size
-    // or visibility of its own.
+    // Popup: its link, how long it stays open and its cards. It takes no
+    // room in its section, so its size is its sheet's, with no columns or
+    // rows, and it has no visibility of its own.
     final popup = <String, Object?>{
       'type': 'popup',
       'name': 'Kitchen',
@@ -1503,7 +1810,10 @@ void main() {
       ],
     };
     groups = cardSettings(context, popup, h24: false);
-    expect(groups.map((g) => g.key), isNot(contains('size')));
+    expect(
+      groups.expand((g) => g.rows).map((r) => r.id),
+      isNot(anyOf(contains('columns'), contains('rows'))),
+    );
     expect(groups.map((g) => g.key), isNot(contains('visibility')));
     expect(groups.map((g) => g.key), contains('cards'));
     expect(row(groups, 'hash').value, '#Kitchen');
@@ -1523,19 +1833,29 @@ void main() {
       ('default', 'Dashboard default'),
       ('bottom', 'Bottom'),
       ('center', 'Center'),
+      ('top', 'Top'),
+      ('left', 'Left'),
+      ('right', 'Right'),
+      ('top-left', 'Top left'),
+      ('top-right', 'Top right'),
+      ('bottom-left', 'Bottom left'),
+      ('bottom-right', 'Bottom right'),
     ]);
-    expect(DashboardCard.fromJson(popup, 'p').popupCentered, isNull);
-    for (final (value, centered) in [('center', true), ('bottom', false)]) {
+    expect(DashboardCard.fromJson(popup, 'p').popupPosition, isNull);
+    for (final (value, _) in position.options.skip(1)) {
       final own = position.apply!(value);
       expect(own['position'], value);
-      expect(DashboardCard.fromJson(own, 'p').popupCentered, centered);
+      expect(DashboardCard.fromJson(own, 'p').popupPosition, value);
       final again = row(cardSettings(context, own, h24: false), 'position');
       expect(again.value, value);
       expect(again.apply!('default'), popup);
     }
     // Anything else in a file changed by hand is no position of its own.
     expect(
-      DashboardCard.fromJson({...popup, 'position': 'top'}, 'p').popupCentered,
+      DashboardCard.fromJson({
+        ...popup,
+        'position': 'middle',
+      }, 'p').popupPosition,
       isNull,
     );
     expect(
@@ -1545,6 +1865,114 @@ void main() {
       ).value,
       'default',
     );
+
+    // Its header, its size, the room around it and its look, each in a
+    // group of its own after its cards.
+    expect(groups.map((g) => g.key), [
+      'general',
+      'cards',
+      'header',
+      'size',
+      'margins',
+      'appearance',
+    ]);
+    List<SettingGroup> of(Map<String, Object?> card) =>
+        cardSettings(context, card, h24: false);
+    // Next to the card touched to open it.
+    expect(row(groups, 'anchor').value, isFalse);
+    final atTap = row(groups, 'anchor').apply!(true);
+    expect(atTap['anchor'], 'tap');
+    expect(row(of(atTap), 'anchor').apply!(false), popup);
+    // The header: off hides its subtitle and its sub-buttons, which have
+    // nowhere to show.
+    expect(row(groups, 'show_header').value, isTrue);
+    final bare = row(groups, 'show_header').apply!(false);
+    expect(bare['show_header'], false);
+    expect(of(bare).expand((g) => g.rows).map((r) => r.id), [
+      'entity',
+      'name',
+      'icon',
+      'hash',
+      'auto_close',
+      'position',
+      'anchor',
+      'cards',
+      'show_header',
+      'close_button',
+      'close_on_backdrop',
+      'width',
+      'height',
+      'max_height',
+      'size_note',
+      'margin_top',
+      'margin_bottom',
+      'margin_left',
+      'margin_right',
+      'radius',
+      'background_color',
+      'backdrop_dim',
+      'backdrop_blur',
+      'backdrop_note',
+    ]);
+    expect(row(of(bare), 'show_header').apply!(true), popup);
+    final subtitle = row(groups, 'subtitle');
+    expect(subtitle.kind, 'template');
+    expect(
+      subtitle.apply!("{{ states('sensor.t') }}")['subtitle'],
+      "{{ states('sensor.t') }}",
+    );
+    expect(subtitle.apply!('  '), popup);
+    // Its sub-buttons, as a Pill card's.
+    final buttons = row(groups, 'sub_button');
+    expect(buttons.kind, 'entities');
+    expect(
+      buttons.apply!([
+        {'entity': 'light.desk'},
+      ])['sub_button'],
+      [
+        {'entity': 'light.desk'},
+      ],
+    );
+    // Each of the look's rows names the dashboard for a value of none of
+    // its own.
+    for (final id in ['width', 'max_height', 'margin_top', 'radius']) {
+      expect(row(groups, id).placeholder, 'Dashboard default', reason: id);
+    }
+    expect(row(groups, 'width').apply!('70%')['width'], '70%');
+    expect(row(groups, 'width').apply!('320')['width'], 320);
+    expect(row(groups, 'height').value, 'default');
+    expect(row(groups, 'height').options.first, (
+      'default',
+      'Dashboard default',
+    ));
+    // As tall as its cards is written on a card, since its dashboard may
+    // say otherwise.
+    expect(row(groups, 'height').apply!('content')['height'], 'content');
+    expect(row(groups, 'height').apply!('full')['height'], 'full');
+    expect(row(groups, 'height').apply!('default'), popup);
+    expect(row(groups, 'margin_bottom').apply!('96')['margins'], {
+      'bottom': 96,
+    });
+    expect(row(groups, 'radius').apply!('32')['radius'], 32);
+    expect(
+      row(groups, 'background_color').apply!('#141415')['background_color'],
+      '#141415',
+    );
+    expect(row(groups, 'backdrop_dim').apply!('20')['backdrop'], {'dim': 0.2});
+    expect(row(groups, 'backdrop_blur').apply!('8')['backdrop'], {'blur': 8});
+    // A close button and a tap outside: the dashboard's, on or off.
+    for (final id in ['close_button', 'close_on_backdrop']) {
+      final r = row(groups, id);
+      expect(r.value, '', reason: id);
+      expect(r.options, [
+        ('', 'Dashboard default'),
+        ('true', 'On'),
+        ('false', 'Off'),
+      ], reason: id);
+      expect(r.apply!('false')[id], false, reason: id);
+      expect(r.apply!('true')[id], true, reason: id);
+      expect(row(of(r.apply!('false')), id).apply!(''), popup, reason: id);
+    }
 
     // A navigate action can go to the dashboard's popups by their links.
     final view = DashboardView.fromJson({
