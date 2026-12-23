@@ -150,7 +150,7 @@ With **Include native dashboards** on, which is the default, the kiosks of a pro
 
 ## Updates
 
-Using **Update the fleet** prioritizes installations on followers first, updating the leader last so it stays online to manage the process. If a kiosk has a pinned screen, it will prompt for the update directly on its display. **Keep followers on this version** automatically handles updates if a follower falls behind the leader's current release.
+Using **Update the fleet** prioritizes installations on followers first, updating the leader last so it stays online to manage the process. If a kiosk has a pinned screen, it will prompt for the update directly on its display. **Keep followers on this version** automatically handles updates if a follower falls behind the leader's current release. If the follower has not found that release yet, the leader tells it to check right away, whatever its [check schedule](updates.md#check-schedule) is. A check that does not find the release and an install that fails are tried again after 15 minutes, then after a longer wait each time, up to 12 hours. If an install waits for confirmation on the follower's screen or is cancelled there, the leader does not ask again for that release until it restarts or the setting is turned off and on. The leader's log says why a follower is still behind.
 
 ## Restoring the Leader
 
@@ -200,7 +200,7 @@ Gestures assigned to plugin actions also stay local, even when the profile inclu
 
 The Voice Satellite selects Home Assistant keeps for each kiosk travel with the Voice Satellite category: Assistant 1 and 2, Wake word 1 and 2 and Finished speaking detection. A follower sets its own selects in Home Assistant to the leader's picks, so Home Assistant configures it the same way it would for a pick made by hand. A follower keeps its own pick when Home Assistant does not offer the leader's, for example a model the follower lacks. The `voice.wake_words` setting in the table above is the kiosk's copy of what Home Assistant set, so it never travels on its own.
 
-The Alarms category carries the alarm defaults (the volume, the tone, snooze, Silence after and sunrise lengths). The [alarms](alarms.md) themselves and a ring or snooze in progress stay on each kiosk.
+The Alarms category carries the alarm defaults (the volume, the tone, the stop word action and the snooze, Silence after and sunrise lengths). The [alarms](alarms.md) themselves and a ring or snooze in progress stay on each kiosk.
 
 The Calendar category carries the [calendars](calendar.md) with their names and colors along with the Display, To-do, Editing and Kiosk settings. User calendar links sync under Users & Roles. The calendars hidden with their chips and whether the to-do lists are open beside the calendar stay on each kiosk.
 

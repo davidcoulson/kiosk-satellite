@@ -1132,6 +1132,7 @@ class _KioskScreenState extends State<KioskScreen>
     _compass.swipes.addListener(_syncPageSwipes);
     _compass.layerSize.addListener(_syncPageSwipes);
     c.nativeDashboards.current.addListener(_onOverlayChanged);
+    c.nativeDashboards.cardPopup.addListener(_onOverlayChanged);
     _dlnaCover.addListener(_onOverlayChanged);
     c.plugins.installed.addListener(_onDrawerItemsChanged);
     c.homeLauncher.roleHeld.addListener(_onDrawerItemsChanged);
@@ -1680,6 +1681,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.pluginViews.activeViewId.value != null ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
+        c.nativeDashboards.cardPopup.value != null ||
         c.camera.activeViewId.value != null ||
         c.dlna.coversScreen ||
         c.plugins.windows.value.isNotEmpty;
@@ -1822,6 +1824,7 @@ class _KioskScreenState extends State<KioskScreen>
           c.musicLibrary.visible.value ||
           _compass.menuVisible.value ||
           c.nativeDashboards.current.value != null ||
+          c.nativeDashboards.cardPopup.value != null ||
           c.browser.overlayUrl.value != null ||
           c.camera.activeViewId.value != null ||
           c.dlna.coversScreen,
@@ -1987,6 +1990,7 @@ class _KioskScreenState extends State<KioskScreen>
     FocusManager.instance.removeEarlyKeyEventHandler(_onEarlyKey);
     _compass.menuVisible.removeListener(_onOverlayChanged);
     c.nativeDashboards.current.removeListener(_onOverlayChanged);
+    c.nativeDashboards.cardPopup.removeListener(_onOverlayChanged);
     _dlnaCover.removeListener(_onOverlayChanged);
     _navView.dispose();
     _compass.dispose();
@@ -2046,6 +2050,7 @@ class _KioskScreenState extends State<KioskScreen>
         c.pluginViews.activeViewId.value != null ||
         _compass.menuVisible.value ||
         c.nativeDashboards.current.value != null ||
+        c.nativeDashboards.cardPopup.value != null ||
         c.dlna.coversScreen ||
         c.plugins.windows.value.isNotEmpty) {
       c.browser.exitPageFullscreen('a kiosk page opened');

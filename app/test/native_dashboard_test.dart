@@ -1504,7 +1504,12 @@ void main() {
     final labels = <String>[];
     final painter = GraphPainter(
       lines: [
-        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [],
+          dashed: false,
+        ),
       ],
       width: 5,
       smooth: true,
@@ -1532,7 +1537,12 @@ void main() {
     final short = ui.PictureRecorder();
     GraphPainter(
       lines: [
-        (color: const Color(0xFF03A9F4), points: points, thresholds: const []),
+        (
+          color: const Color(0xFF03A9F4),
+          points: points,
+          thresholds: const [],
+          dashed: false,
+        ),
       ],
       width: 5,
       smooth: true,
@@ -1554,6 +1564,7 @@ void main() {
             (18.0, Color(0xFF4CAF50)),
             (22.0, Color(0xFFE74C3C)),
           ],
+          dashed: false,
         ),
       ],
       width: 5,
@@ -1569,6 +1580,7 @@ void main() {
             (18.0, Color(0xFF4CAF50)),
             (22.0, Color(0xFFE74C3C)),
           ],
+          dashed: false,
         ),
       ],
       width: 5,
@@ -2963,7 +2975,13 @@ void main() {
       await tester.runAsync(() => manager.put(doc));
       expect(manager.open('office'), isTrue);
       seedStates();
-      for (final theme in const ['default', 'glass', 'notebook', 'wood']) {
+      for (final theme in const [
+        'default',
+        'glass',
+        'notebook',
+        'wood',
+        'linen',
+      ]) {
         manager.themeId.value = theme;
         await pumpScreen(tester, const Size(1280, 800));
         expect(find.byType(Switch), findsNothing, reason: theme);
@@ -3079,7 +3097,7 @@ void main() {
       expect(at.center.dx, closeTo(box.center.dx, .01));
 
       // A circle in every skin.
-      for (final skin in const ['glass', 'notebook', 'wood']) {
+      for (final skin in const ['glass', 'notebook', 'wood', 'linen']) {
         manager.themeId.value = skin;
         await show({'show_state': false, 'show_name': false});
         expect(find.text('Zzcove'), findsNothing, reason: skin);
@@ -5223,6 +5241,7 @@ void main() {
       await tester.pump();
       expect((thresholds()[1] as Map)['value'], 3000);
       await tester.ensureVisible(find.text('Add color'));
+      await tester.pump();
       await tester.tap(find.text('Add color'));
       await tester.pumpAndSettle();
       expect(thresholds(), hasLength(3));
@@ -5286,6 +5305,75 @@ void main() {
             as Map)['buttons'],
         isNull,
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets("a Navigation button's badge entities", (tester) async {
+      const button = {
+        'icon': 'mdi:lightbulb',
+        'name': 'Lights',
+        'navigation_path': 'main',
+      };
+      final doc = officeDoc();
+      doc['docks'] = [
+        {
+          'id': 'k1',
+          'edge': 'left',
+          'cards': [
+            {
+              'type': 'navigation',
+              'buttons': [
+                {
+                  ...button,
+                  'badge_entities': ['light.badge_a', 'light.badge_b'],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+      await tester.runAsync(() => manager.put(doc));
+      manager.edit('office');
+      seedStates();
+      await pumpEditor(tester);
+      manager.editor.value!.select((view: 0, section: dockSection(0), card: 0));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Card settings'));
+      await tester.pumpAndSettle();
+      Object? saved() =>
+          ((dockAt(manager.editor.value!.doc, 0)['cards'] as List).single
+              as Map)['buttons'];
+      Future<void> open() async {
+        await tester.tap(find.widgetWithText(ListTile, 'Lights'));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      expect(find.text('Badge entities'), findsOneWidget);
+      expect(find.text('light.badge_a'), findsOneWidget);
+      final remove = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byTooltip('Remove'),
+      );
+      await tester.ensureVisible(remove.first);
+      await tester.tap(remove.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(saved(), [
+        {
+          ...button,
+          'badge_entities': ['light.badge_b'],
+        },
+      ]);
+      // The last one takes the badge with it.
+      await open();
+      await tester.ensureVisible(remove.first);
+      await tester.tap(remove.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(saved(), [button]);
       expect(tester.takeException(), isNull);
     });
 
@@ -8299,7 +8387,7 @@ void main() {
       );
       // In every theme, the ones without Home Assistant's colors too: a
       // lock was one green there, locked or not.
-      for (final id in ['default', 'glass', 'notebook', 'wood']) {
+      for (final id in ['default', 'glass', 'notebook', 'wood', 'linen']) {
         final t = DashboardTheme.of(context, id: id);
         final locked = t.domainColor(lock('locked'));
         final unlocked = t.domainColor(lock('unlocked'));
@@ -12982,7 +13070,13 @@ void main() {
         });
       }
       final key = GlobalKey();
-      for (final skin in const ['default', 'glass', 'notebook', 'wood']) {
+      for (final skin in const [
+        'default',
+        'glass',
+        'notebook',
+        'wood',
+        'linen',
+      ]) {
         for (final brightness in Brightness.values) {
           await tester.pumpWidget(
             MaterialApp(

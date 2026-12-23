@@ -314,6 +314,7 @@ class RealtimeSession {
     docked: true,
     speaker: _speakerName,
     speakerColor: _speakerColor,
+    speakerPerson: _speakerPerson,
   );
 
   // ── start ───────────────────────────────────────────────────────────────
@@ -1358,6 +1359,7 @@ class RealtimeSession {
   Timer? _matchReady;
   String _speakerName = '';
   String? _speakerColor;
+  String _speakerPerson = '';
 
   /// How long Ground Control has to answer before the conversation goes on
   /// with the microphone and the provider's own speech detection.
@@ -1480,6 +1482,8 @@ class RealtimeSession {
           _speakerName = name;
           final color = e['color'];
           _speakerColor = color is String ? color : null;
+          final person = e['person'];
+          _speakerPerson = person is String ? person : '';
           _backend?.speaker(name);
           _endSpeakerWait();
           _show(_docked());
@@ -1631,6 +1635,7 @@ class RealtimeSession {
     _endMatch();
     _speakerName = '';
     _speakerColor = null;
+    _speakerPerson = '';
     _heardUser = false;
     _opening = '';
     _onOpened = null;

@@ -14,6 +14,7 @@ import '../profile_switcher.dart' show usersMsg;
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_energy.dart';
+import '../../managers/native_dashboards/dashboard_gradient.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/floor_plan.dart' show floorLookOf;
 import '../../managers/native_dashboards/light_studio.dart';
@@ -33,6 +34,8 @@ import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'energy_flow_settings.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
+import 'gradient_field.dart' show gradientChoices, gradientInfo;
+import 'graph_cards.dart' show graphAllValues, graphBand;
 import 'holder_cards.dart' show tabLabel;
 import 'tile_features.dart' show alarmModesOf;
 import 'timers_card.dart';
@@ -65,8 +68,10 @@ class SettingGroup {
 /// conditions it shows under: [options] are the colors a rule can give,
 /// with `icon` where it can give an icon, [shown] the entity a condition
 /// that names none is about and [placeholder] what its Entity field says
-/// then), `columns` (column widths in percent) or `note` (a
-/// line of text). [apply] takes the new value and gives the part with it.
+/// then), `columns` (column widths in percent), `gradient` (a ready-made
+/// gradient's name or a CSS gradient, the ready-made ones in their [dark]
+/// look or not) or `note` (a line of text). [apply] takes the new value and
+/// gives the part with it.
 class SettingRow {
   const SettingRow({
     required this.id,
@@ -93,6 +98,7 @@ class SettingRow {
     this.holder,
     this.list,
     this.pinned,
+    this.dark = false,
   });
 
   final String id;
@@ -164,6 +170,10 @@ class SettingRow {
   /// media player card. Its id is empty.
   final PickItem? pinned;
 
+  /// Whether a `gradient` row shows the ready-made gradients in their dark
+  /// look ([gradientsDark]).
+  final bool dark;
+
   /// This row with [apply] in place of its own, such as a badge's setting
   /// that gives the Badges card with the badge changed.
   SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
@@ -191,6 +201,7 @@ class SettingRow {
         holder: holder,
         list: list,
         pinned: pinned,
+        dark: dark,
       );
 
   /// For a setting of the whole dashboard, as every row of Dashboard
@@ -231,6 +242,9 @@ class SettingRow {
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
+    // The browser draws the ready-made gradients and has no reader of CSS.
+    if (kind == 'gradient')
+      'gradient': gradientInfo(options, '$value', dark: dark),
     // The same for each named color of a list of colors by value, such as
     // a Gauge's green, amber and red, so its swatches show them.
     if (kind == 'thresholds')
@@ -484,6 +498,34 @@ List<SettingGroup> cardSettings(
         merge: true,
         apply: (v) => set(key, num.tryParse('${v ?? ''}'.trim())),
       );
+  // Entities whose states a card shows in one line, each with a name of its
+  // own before its state if it has one, and the entity that colors the dot
+  // in front of them.
+  List<SettingRow> readings(String key, {required String parent}) => [
+    SettingRow(
+      id: key,
+      parent: parent,
+      kind: 'entities',
+      title: l.settingScreensaverGlanceEntitiesTitle,
+      value: [
+        for (final row in listOf(card[key]))
+          if (row is Map) row.cast<String, Object?>() else {'entity': '$row'},
+      ],
+      rowIcons: false,
+      options: entityNames(card[key]),
+      apply: (v) => set(key, v is List && v.isNotEmpty ? v : null),
+    ),
+    SettingRow(
+      id: 'dot_entity',
+      parent: parent,
+      kind: 'entity',
+      title: l.nativeDashboardsDotEntity,
+      value: textOf(card['dot_entity']),
+      placeholder: l.fleetNone,
+      allowClear: true,
+      apply: (v) => set('dot_entity', v),
+    ),
+  ];
   final kioskCameras = manager?.cameras?.list ?? const [];
   final kioskCamera = card['camera'] is String;
   // The camera picked, as this kiosk knows it: another kiosk of the fleet
@@ -578,6 +620,26 @@ List<SettingGroup> cardSettings(
         ],
         apply: (v) => set('alignment', v == 'start' ? null : v),
       ),
+      // What stands at its right end: the states of its entities, or how
+      // many of them are on.
+      SettingRow(
+        id: 'info',
+        kind: 'select',
+        title: l.nativeDashboardsHeadingEnd,
+        value: switch (card['info']) {
+          'entities' => 'entities',
+          'count' => 'count',
+          _ => 'none',
+        },
+        options: [
+          ('none', l.fleetNone),
+          ('entities', l.nativeDashboardsStates),
+          ('count', l.nativeDashboardsHowManyOn),
+        ],
+        apply: (v) => set('info', v == 'none' ? null : v),
+      ),
+      if (card['info'] == 'entities' || card['info'] == 'count')
+        ...readings('entities', parent: 'info'),
     ],
     // The list a To-do card shows, for the layouts that draw one: what the
     // card is about, as the entity of any other card is.
@@ -1430,6 +1492,13 @@ List<SettingGroup> cardSettings(
         final clock = card['hide_clock'] != true;
         final weather = card['hide_weather'] != true;
         return [
+          if (clock || weather)
+            toggle(
+              'weather_scene',
+              l.nativeDashboardsWeatherScene,
+              on: card['weather_scene'] == true,
+              store: (v) => v ? true : null,
+            ),
           toggle(
             'hide_clock',
             l.nativeDashboardsShowClock,
@@ -1468,8 +1537,9 @@ List<SettingGroup> cardSettings(
             on: weather,
             store: (v) => v ? null : true,
           ),
-          // Under the clock: without it the weather says itself.
-          if (weather && clock)
+          // Under the clock: without it the weather says itself, as it
+          // does over a weather scene.
+          if (weather && clock && card['weather_scene'] != true)
             toggle(
               'show_current',
               l.nativeDashboardsShowCurrentWeather,
@@ -2507,35 +2577,101 @@ List<SettingGroup> cardSettings(
           id: 'layout',
           kind: 'choice',
           title: l.nativeDashboardsLayout,
-          value:
-              switch (type) {
-                'tile' => card['vertical'] == true,
-                // A Mushroom cover card is horizontal unless it says
-                // vertical.
-                'cover' => card['layout'] == 'vertical',
-                _ => card['layout'] != 'horizontal',
-              }
+          value: parsed.squareTile
+              ? 'square'
+              : switch (type) {
+                  'tile' => card['vertical'] == true,
+                  // A Mushroom cover card is horizontal unless it says
+                  // vertical.
+                  'cover' => card['layout'] == 'vertical',
+                  _ => card['layout'] != 'horizontal',
+                }
               ? 'vertical'
               : 'horizontal',
           options: [
             ('vertical', l.nativeDashboardsVertical),
             ('horizontal', l.nativeDashboardsHorizontal),
+            if (type == 'tile' || type == 'button')
+              ('square', l.nativeDashboardsSquare),
           ],
           apply: (v) {
-            final vertical = v == 'vertical';
+            final vertical = v == 'vertical', square = v == 'square';
+            // One row has no room for an icon over a name.
+            Map<String, Object?> tall(Map<String, Object?> next) =>
+                (vertical || square) &&
+                    (card['grid_options'] as Map?)?['rows'] == 1
+                ? withContentHeight(next, parsed.grid.columns)
+                : next;
             return switch (type) {
-              'tile' => () {
-                final next = set('vertical', vertical ? true : null);
-                if (vertical && (card['grid_options'] as Map?)?['rows'] == 1) {
-                  return withContentHeight(next, parsed.grid.columns);
-                }
-                return next;
-              }(),
+              'tile' => tall(
+                withField(
+                  set('vertical', vertical ? true : null),
+                  'layout',
+                  square ? 'square' : null,
+                ),
+              ),
+              'button' =>
+                square
+                    ? tall(set('layout', 'square'))
+                    : set('layout', vertical ? null : 'horizontal'),
               'cover' => set('layout', vertical ? 'vertical' : null),
               _ => set('layout', vertical ? null : 'horizontal'),
             };
           },
         ),
+      // The top right corner of a square tile.
+      if (type == 'tile' && parsed.squareTile) ...[
+        SettingRow(
+          id: 'corner',
+          kind: 'select',
+          title: l.screensaverOverlayCorner,
+          value: switch (card['corner']) {
+            'icon' || 'entity' || 'button' || 'switch' => card['corner'],
+            _ => 'none',
+          },
+          options: [
+            ('none', l.fleetNone),
+            ('icon', l.intercomCallButtonIcon),
+            ('entity', l.screensaverOverlayEntity),
+            ('button', l.gestureButton),
+            ('switch', l.nativeDashboardsPillSwitch),
+          ],
+          apply: (v) => set('corner', v == 'none' ? null : v),
+        ),
+        if (const {'entity', 'button', 'switch'}.contains(card['corner']))
+          SettingRow(
+            id: 'corner_entity',
+            parent: 'corner',
+            kind: 'entity',
+            title: l.nativeDashboardsCornerEntity,
+            value: textOf(card['corner_entity']),
+            placeholder: l.nativeDashboardsCardEntity,
+            allowClear: true,
+            apply: (v) => set('corner_entity', v),
+          ),
+        if (const {'icon', 'entity', 'button'}.contains(card['corner']))
+          SettingRow(
+            id: 'corner_icon',
+            parent: 'corner',
+            kind: 'icon',
+            title: l.nativeDashboardsCornerIcon,
+            value: textOf(card['corner_icon']),
+            placeholder: card['corner'] == 'icon'
+                ? null
+                : l.nativeDashboardsFromEntity,
+            apply: (v) => set('corner_icon', v),
+          ),
+        if (card['corner'] == 'entity' || card['corner'] == 'button')
+          ...actionRows(
+            context,
+            card,
+            'corner_action',
+            l.nativeDashboardsCornerAction,
+            type: type,
+            views: views,
+            manager: manager,
+          ),
+      ],
       if (type == 'tile') showName,
       // A person's photo in place of the icon, as Home Assistant's tile.
       if (type == 'tile')
@@ -2556,18 +2692,25 @@ List<SettingGroup> cardSettings(
               ? 'none'
               : card['state_content'] == 'last_changed'
               ? 'last_changed'
+              : card['state_content'] == 'entities'
+              ? 'entities'
               : 'state',
           options: [
             ('state', l.nativeDashboardsInfoState),
             ('last_changed', l.nativeDashboardsInfoLastChanged),
+            ('entities', l.settingScreensaverGlanceEntitiesTitle),
             ('none', l.fleetNone),
           ],
           apply: (v) => withField(
             set('hide_state', v == 'none' ? true : null),
             'state_content',
-            v == 'last_changed' ? 'last_changed' : null,
+            v == 'last_changed' || v == 'entities' ? v : null,
           ),
         ),
+      if (type == 'tile' &&
+          card['hide_state'] != true &&
+          card['state_content'] == 'entities')
+        ...readings('state_entities', parent: 'secondary_info'),
       if (const {'cover', 'fan', 'vacuum'}.contains(type))
         // mushroom-cover-card's secondary_info, and mushroom-vacuum-card's.
         SettingRow(
@@ -2619,9 +2762,18 @@ List<SettingGroup> cardSettings(
         ),
       ],
     ],
+    // Off, the card is its content on the page.
+    if (cardHasBackground(type))
+      toggle(
+        'show_background',
+        l.nativeDashboardsShowCardBackground,
+        on: !parsed.bare,
+        store: (v) => v ? null : false,
+      ),
     // Any card's own background over the theme's, but a Heading's, which
-    // has none, and a Badges card's with its background off.
+    // has none, and a card's with its background off.
     if (!const {'heading', 'separator', 'popup'}.contains(type) &&
+        !parsed.bare &&
         (type != 'badges' || badgesShowBackground(card)))
       SettingRow(
         id: 'background_color',
@@ -2973,6 +3125,18 @@ List<SettingGroup> cardSettings(
         on: card['color_when_off'] == true,
         store: (v) => v ? true : null,
       ),
+    // A pencil beside the texts and numbers of an Entities card, once it
+    // has one.
+    if (type == 'entities' &&
+        (card['show_edit_icon'] == true ||
+            entityNames(card['entities']).any((e) => takesTypedValue(e.$1))))
+      SettingRow(
+        id: 'show_edit_icon',
+        kind: 'switch',
+        title: l.nativeDashboardsShowEditIcon,
+        value: card['show_edit_icon'] == true,
+        apply: (v) => set('show_edit_icon', v == true ? true : null),
+      ),
   ];
 
   // A Pill card's sub-buttons: each an entity with its own name and
@@ -3060,14 +3224,46 @@ List<SettingGroup> cardSettings(
   ];
 
   final show = mapOf(card['show']);
+  // What only lines have is left out for bars.
+  final bars = show['graph'] == 'bar';
+  final daily = card['group_by'] == 'date';
   final graph = [
+    // mini-graph-card's `show.graph`.
+    SettingRow(
+      id: 'graph_type',
+      kind: 'choice',
+      title: l.nativeDashboardsGraphKind,
+      value: bars ? 'bar' : 'line',
+      options: [
+        ('line', l.nativeDashboardsGraphLine),
+        ('bar', l.nativeDashboardsGraphBars),
+      ],
+      apply: (v) {
+        final next = {...show}..remove('graph');
+        if (v == 'bar') next['graph'] = 'bar';
+        return withField(
+          // Lines have their points by the hour.
+          v == 'bar' ? card : withField(card, 'group_by', null),
+          'show',
+          next.isEmpty ? null : next,
+        );
+      },
+    ),
+    if (bars && listOf(card['entities']).length > 1)
+      toggle(
+        'stacked',
+        l.nativeDashboardsGraphStacked,
+        on: card['stacked'] == true,
+        store: (v) => v ? true : null,
+      ),
     SettingRow(
       id: 'hours_to_show',
       kind: 'step',
       title: l.nativeDashboardsHoursToShow,
       value: number('hours_to_show', 24),
-      min: 1,
+      min: bars && daily ? 24 : 1,
       max: 168,
+      step: bars && daily ? 24 : 1,
       // mini-graph-card's defaults are left out.
       apply: (v) => set('hours_to_show', v == 24 ? null : v),
     ),
@@ -3135,21 +3331,24 @@ List<SettingGroup> cardSettings(
           return next;
         },
       ),
-    SettingRow(
-      id: 'line_width',
-      kind: 'step',
-      title: l.nativeDashboardsLineWidth,
-      value: number('line_width', 5),
-      min: 1,
-      max: 10,
-      apply: (v) => set('line_width', v == 5 ? null : v),
-    ),
+    if (!bars)
+      SettingRow(
+        id: 'line_width',
+        kind: 'step',
+        title: l.nativeDashboardsLineWidth,
+        value: number('line_width', 5),
+        min: 1,
+        max: 10,
+        apply: (v) => set('line_width', v == 5 ? null : v),
+      ),
     // The first line's color when it has none of its own and no colors
     // by value apply.
     SettingRow(
       id: 'line_color',
       kind: 'color',
-      title: l.nativeDashboardsLineColor,
+      title: bars
+          ? l.nativeDashboardsGraphBarColor
+          : l.nativeDashboardsLineColor,
       value: switch (card['line_color']) {
         final List list when list.isNotEmpty => '${list.first}',
         final String c => c,
@@ -3182,32 +3381,71 @@ List<SettingGroup> cardSettings(
             : null,
       ),
     ),
-    SettingRow(
-      id: 'points_per_hour',
-      kind: 'select',
-      title: l.nativeDashboardsPointsPerHour,
-      value: switch (card['points_per_hour']) {
-        final num n when n == n.roundToDouble() => '${n.round()}',
-        final num n => '$n',
-        _ => '0.5',
-      },
-      options: [
-        for (final n in const ['0.5', '1', '2', '4', '6', '12', '30', '60'])
-          (n, n),
-      ],
-      // mini-graph-card's default, one point each two hours, left out.
-      apply: (v) {
-        final n = num.tryParse('$v');
-        return set(
-          'points_per_hour',
-          n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
-        );
-      },
-    ),
+    if (bars)
+      SettingRow(
+        id: 'bar_time',
+        kind: 'select',
+        title: l.nativeDashboardsGraphBarTime,
+        value: switch (card['group_by']) {
+          'date' => 'date',
+          'hour' => '1',
+          _ => switch (card['points_per_hour']) {
+            final num n when n == n.roundToDouble() => '${n.round()}',
+            final num n => '$n',
+            _ => '0.5',
+          },
+        },
+        options: [
+          for (final minutes in const [5, 10, 15, 30])
+            ('${60 ~/ minutes}', l.nativeDashboardsTimerMinutes('$minutes')),
+          for (final (n, hours) in const [('1', 1), ('0.5', 2), ('0.25', 4)])
+            (n, l.nativeDashboardsTimerHours('$hours')),
+          ('date', l.nativeDashboardsGraphOneDay),
+        ],
+        // A bar for each day takes days to show.
+        apply: (v) {
+          final n = num.tryParse('$v');
+          var next = withField(card, 'group_by', v == 'date' ? 'date' : null);
+          next = withField(
+            next,
+            'points_per_hour',
+            n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
+          );
+          return v == 'date' && number('hours_to_show', 24) < 48
+              ? withField(next, 'hours_to_show', 168)
+              : next;
+        },
+      )
+    else
+      SettingRow(
+        id: 'points_per_hour',
+        kind: 'select',
+        title: l.nativeDashboardsPointsPerHour,
+        value: switch (card['points_per_hour']) {
+          final num n when n == n.roundToDouble() => '${n.round()}',
+          final num n => '$n',
+          _ => '0.5',
+        },
+        options: [
+          for (final n in const ['0.5', '1', '2', '4', '6', '12', '30', '60'])
+            (n, n),
+        ],
+        // mini-graph-card's default, one point each two hours, left out.
+        apply: (v) {
+          final n = num.tryParse('$v');
+          return withField(
+            withField(card, 'group_by', null),
+            'points_per_hour',
+            n == null || n == 0.5 ? null : (n == n.round() ? n.round() : n),
+          );
+        },
+      ),
     SettingRow(
       id: 'aggregate_func',
       kind: 'select',
-      title: l.nativeDashboardsPointValue,
+      title: bars
+          ? l.nativeDashboardsGraphBarValue
+          : l.nativeDashboardsPointValue,
       value: switch (card['aggregate_func']) {
         'max' || 'min' || 'first' || 'last' => '${card['aggregate_func']}',
         _ => 'avg',
@@ -3269,7 +3507,13 @@ List<SettingGroup> cardSettings(
       value: [
         for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
           if (show[key] != false) key,
-        for (final key in const ['extrema', 'average', 'labels', 'time_labels'])
+        for (final key in const [
+          'extrema',
+          'average',
+          'labels',
+          'time_labels',
+          'latest',
+        ])
           if (show[key] == true) key,
       ],
       options: [
@@ -3277,14 +3521,20 @@ List<SettingGroup> cardSettings(
         ('icon', l.intercomCallButtonIcon),
         ('state', l.nativeDashboardsInfoState),
         ('legend', l.nativeDashboardsLegend),
-        ('fill', l.nativeDashboardsFill),
+        if (!bars) ('fill', l.nativeDashboardsFill),
         ('extrema', l.nativeDashboardsGraphExtrema),
         ('average', l.nativeDashboardsGraphAverageShown),
         ('labels', l.nativeDashboardsGraphValueLabels),
         ('time_labels', l.nativeDashboardsGraphTimeLabels),
+        if (!bars) ('latest', l.nativeDashboardsGraphLatest),
       ],
       apply: (v) {
-        final on = {if (v is List) ...v.map((e) => '$e')};
+        final on = {
+          if (v is List) ...v.map((e) => '$e'),
+          // Not offered for bars, and kept as they are for lines.
+          if (bars && show['fill'] != false) 'fill',
+          if (bars && show['latest'] == true) 'latest',
+        };
         final next = {
           ...show,
           for (final key in const ['name', 'icon', 'state', 'legend', 'fill'])
@@ -3294,18 +3544,106 @@ List<SettingGroup> cardSettings(
             'average',
             'labels',
             'time_labels',
+            'latest',
           ])
             key: on.contains(key) ? true : null,
         }..removeWhere((_, x) => x == null);
         return set('show', next.isEmpty ? null : next);
       },
     ),
-    toggle(
-      'smoothing',
-      l.nativeDashboardsSmoothing,
-      on: card['smoothing'] != false,
-      store: (v) => v ? null : false,
+    if (!bars)
+      toggle(
+        'smoothing',
+        l.nativeDashboardsSmoothing,
+        on: card['smoothing'] != false,
+        store: (v) => v ? null : false,
+      ),
+    if (show['labels'] == true)
+      toggle(
+        'labels_side',
+        l.nativeDashboardsGraphLabelsRight,
+        on: card['labels_side'] == 'right',
+        store: (v) => v ? 'right' : null,
+      ),
+    // Several entities that all show their value always have it so.
+    if (show['state'] != false &&
+        show['legend'] != false &&
+        !graphAllValues(card))
+      toggle(
+        'legend_position',
+        l.nativeDashboardsGraphLegendUnder,
+        on: card['legend_position'] == 'state',
+        store: (v) => v ? 'state' : null,
+      ),
+    if (entityNames(card['entities']) case final lines
+        when lines.isNotEmpty && !bars)
+      SettingRow(
+        id: 'dashed',
+        kind: 'chips',
+        title: l.nativeDashboardsGraphDashed,
+        value: [
+          for (final row in listOf(card['entities']))
+            if (row case {'entity': final String id, 'dashed': true}) id,
+        ],
+        options: lines,
+        apply: (v) {
+          final on = {if (v is List) ...v.map((e) => '$e')};
+          return set('entities', [
+            for (final row in listOf(card['entities']))
+              () {
+                final own = row is Map
+                    ? {...row.cast<String, Object?>()}
+                    : <String, Object?>{'entity': row};
+                own.remove('dashed');
+                if (on.contains(own['entity'])) own['dashed'] = true;
+                // A plain id stays one.
+                return row is Map || own.length > 1 ? own : row;
+              }(),
+          ]);
+        },
+      ),
+    // Behind the lines: when an entity was on, and a range of values.
+    SettingRow(
+      id: 'shade_entity',
+      kind: 'entity',
+      title: l.nativeDashboardsGraphShade,
+      value: textOf(card['shade_entity']),
+      placeholder: l.fleetNone,
+      allowClear: true,
+      apply: (v) => set('shade_entity', v),
     ),
+    for (final (key, title) in [
+      ('from', l.nativeDashboardsGraphRangeFrom),
+      ('to', l.nativeDashboardsGraphRangeTo),
+      ('name', l.nativeDashboardsGraphRangeName),
+    ])
+      if (key != 'name' || graphBand(card['band']) != null)
+        SettingRow(
+          id: 'band_$key',
+          kind: 'text',
+          title: title,
+          value: switch (mapOf(card['band'])[key]) {
+            final num n when n == n.roundToDouble() => '${n.round()}',
+            final Object v => '$v',
+            null => '',
+          },
+          placeholder: key == 'name' ? null : l.fleetNone,
+          merge: true,
+          apply: (v) {
+            final typed = '${v ?? ''}'.trim();
+            final next = {
+              ...mapOf(card['band']),
+              key: key == 'name'
+                  ? (typed.isEmpty ? null : typed)
+                  : num.tryParse(typed),
+            }..removeWhere((_, x) => x == null);
+            // A name alone says nothing.
+            return set(
+              'band',
+              next['from'] == null && next['to'] == null ? null : next,
+            );
+          },
+        ),
   ];
 
   final forecast = [
@@ -3379,6 +3717,7 @@ List<SettingGroup> cardSettings(
           'vacuum-commands' => l.nativeDashboardsFeatureVacuumCommands,
           'alarm-modes' => l.nativeDashboardsFeatureAlarmModes,
           'numeric-input' => l.nativeDashboardsFeatureNumericInput,
+          'text-input' => l.nativeDashboardsFeatureTextInput,
           'media-player-volume-slider' => l.nativeDashboardsFeatureVolumeSlider,
           'climate-fan-modes' => l.nativeDashboardsFanModes,
           'climate-swing-modes' => l.nativeDashboardsSwingModes,
@@ -3506,6 +3845,19 @@ List<SettingGroup> cardSettings(
           apply: (v) =>
               withFeature(f, 'style', v == 'slider' ? 'slider' : null),
         ),
+      // Text input: a pencil at the end of the field.
+      if (featureOn.contains(f) && f == 'text-input')
+        SettingRow(
+          id: 'show_edit_icon:$f',
+          parent: 'feature:$f',
+          kind: 'switch',
+          title: l.nativeDashboardsShowEditIcon,
+          value: listOf(card['features']).any(
+            (x) => x is Map && x['type'] == f && x['show_edit_icon'] == true,
+          ),
+          apply: (v) =>
+              withFeature(f, 'show_edit_icon', v == true ? true : null),
+        ),
       // Volume: the part of the range the bar covers, in percent.
       if (featureOn.contains(f) && f == 'media-player-volume-slider')
         ...() {
@@ -3584,7 +3936,10 @@ List<SettingGroup> cardSettings(
     // Where a tile's features sit: under its name or the first beside
     // it, as Home Assistant's features_position. A vertical tile has them
     // under it only.
-    if (type == 'tile' && featureOn.isNotEmpty && card['vertical'] != true)
+    if (type == 'tile' &&
+        featureOn.isNotEmpty &&
+        card['vertical'] != true &&
+        !parsed.squareTile)
       SettingRow(
         id: 'features_position',
         kind: 'choice',
@@ -3694,6 +4049,7 @@ List<SettingGroup> cardSettings(
         ('color', l.nativeDashboardsIconColor),
       if (type != 'entities' &&
           type != 'glance' &&
+          !parsed.bare &&
           (type != 'badges' || badgesShowBackground(card)))
         ('background_color', l.nativeDashboardsCardBackground),
     ],
@@ -4139,7 +4495,8 @@ List<SettingGroup> sectionSettings(
 /// Dashboards in percent, which a scale of the view's own starts from.
 /// [cardGap] and [sectionGap] are the room the view takes from its
 /// dashboard between cards and between sections, which a room of its own
-/// starts from.
+/// starts from. The ready-made gradients of its background show in their
+/// dark look with [gradientDark].
 List<SettingGroup> viewSettings(
   BuildContext context,
   DashboardView view, {
@@ -4148,6 +4505,7 @@ List<SettingGroup> viewSettings(
   int textScale = 100,
   int cardGap = 8,
   int sectionGap = 16,
+  bool gradientDark = false,
 }) {
   final l = l10n(context);
   final raw = view.raw;
@@ -4277,6 +4635,7 @@ List<SettingGroup> viewSettings(
         context,
         raw['background'],
         inherit: l.nativeDashboardsPopupPositionDashboard,
+        gradientDark: gradientDark,
         part: (background) => set('background', background),
       ),
     ),
@@ -4660,16 +5019,18 @@ List<SettingRow> spacingRows(
 }
 
 /// The rows of a dashboard's or a view's own background ([raw], its
-/// `background`): its kind, then the color or the address of the kind
-/// picked. [inherit] names the choice of none of its own, which leaves the
+/// `background`): its kind, then the color, the gradient or the address of
+/// the kind picked. [inherit] names the choice of none of its own, which leaves the
 /// background to what it would be without it: the dashboard's for a view,
 /// the one of Settings > Native Dashboards for a dashboard. A view's rows
 /// give the view with the new background through [part], a dashboard's the
-/// document through [doc].
+/// document through [doc]. The ready-made gradients show in their dark look
+/// with [gradientDark].
 List<SettingRow> backgroundRows(
   BuildContext context,
   Object? raw, {
   required String inherit,
+  required bool gradientDark,
   Map<String, Object?> Function(Map<String, Object?>? background)? part,
   Map<String, Object?> Function(
     Map<String, Object?> doc,
@@ -4700,6 +5061,7 @@ List<SettingRow> backgroundRows(
     options: options,
     placeholder: placeholder,
     merge: rowKind == 'text',
+    dark: gradientDark,
     parent: child ? 'background' : null,
     apply: part == null ? null : (v) => part(next(v)),
     applyDoc: doc == null ? null : (d, v) => doc(d, next(v)),
@@ -4716,6 +5078,7 @@ List<SettingRow> backgroundRows(
         ('', inherit),
         ('skin', l.nativeDashboardsSkin),
         ('color', l.calendarEditColor),
+        ('gradient', l.nativeDashboardsGradient),
         ('image', l.screensaverModeUrl),
       ],
     ),
@@ -4726,6 +5089,23 @@ List<SettingRow> backgroundRows(
         l.nativeDashboardsCardBackground,
         textOf(own['color']),
         (v) => backgroundWith(raw, 'color', v),
+        child: true,
+      ),
+    if (kind == 'gradient')
+      row(
+        'background_gradient',
+        'gradient',
+        l.nativeDashboardsGradient,
+        textOf(own['gradient']) ?? defaultGradient,
+        // Only a gradient the app draws is written.
+        (v) => v is String && isGradient(v)
+            ? backgroundWith(
+                raw,
+                'gradient',
+                gradientPresets.containsKey(v) ? v : cleanGradient(v),
+              )
+            : own.cast<String, Object?>(),
+        options: gradientChoices(l),
         child: true,
       ),
     // A full address, or a path on Home Assistant.
@@ -4760,12 +5140,14 @@ List<(String, String)> dashboardSkinChoices(BuildContext context) => [
 /// The settings of the whole dashboard [d], as the Dashboard settings
 /// panel groups them: the order of its views, and the view it goes back to
 /// when no one uses it with how long it waits. Each row changes the
-/// dashboard's document ([SettingRow.applyDoc]).
+/// dashboard's document ([SettingRow.applyDoc]). [gradientDark] is as in
+/// [viewSettings].
 List<SettingGroup> dashboardSettings(
   BuildContext context,
   NativeDashboard d, {
   int cardGap = 8,
   int sectionGap = 16,
+  bool gradientDark = false,
 }) {
   final l = l10n(context);
   final views = d.views;
@@ -4951,6 +5333,7 @@ List<SettingGroup> dashboardSettings(
         context,
         d.raw['background'],
         inherit: l.nativeDashboardsThemeDefault,
+        gradientDark: gradientDark,
         doc: withDashboardBackground,
       ),
     ),
@@ -5284,6 +5667,7 @@ List<SettingRow> actionRows(
                 'run' => l.nativeDashboardsActionRun,
                 'press' => l.nativeDashboardsActionPress,
                 'more-info' => l.nativeDashboardsMoreInfo,
+                'edit' => l.nativeDashboardsEditValue,
                 'popup' => l.nativeDashboardsPopup,
                 'calendar' => l.gestureOpenCalendar,
                 'todo' => l.gestureOpenTodo,

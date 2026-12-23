@@ -18,6 +18,7 @@ import '../settings/definitions.dart'
     show fontFamilyOptions, isPluginDashboardSkin, nativeDashboardsTheme;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
+import 'dashboard_gradient.dart';
 import 'dashboard_model.dart';
 import 'dashboard_popup.dart';
 import 'dashboard_users.dart' show profileSwitcherLayouts;
@@ -90,7 +91,13 @@ const _shapes = <String, Map<String, Field>>{
 const _weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 /// What a `kiosk_state` condition can ask about.
-const kioskStateNames = ['timer_running', 'alarm_ringing', 'ha_unreachable'];
+const kioskStateNames = [
+  'timer_running',
+  'timer_paused',
+  'timer_ringing',
+  'alarm_ringing',
+  'ha_unreachable',
+];
 
 /// A visibility condition, of any kind.
 const conditionFields = <String, Field>{
@@ -265,14 +272,15 @@ Field _rows([Map<String, Field> more = const {}]) => Field(
   ),
 );
 
-/// A dashboard's or a view's own background: the skin's, a color or an
-/// image.
+/// A dashboard's or a view's own background: the skin's, a color, a
+/// gradient or an image.
 const _ownBackground = Field(
   'm',
   needs: ['type'],
   shape: {
     'type': Field('s', values: ownBackgroundKinds),
     'color': _color,
+    'gradient': Field('s', format: 'gradient'),
     'image': _text,
   },
 );
@@ -454,6 +462,8 @@ const commonCardFields = <String, Field>{
   'icon': _icon,
   'color': _color,
   'background_color': _color,
+  // No card behind what it shows. A Badges card's is about its badges.
+  'show_background': _flag,
   'visibility': _conditions,
   'color_rules': _colorRules,
   'grid_options': _gridOptions,
@@ -558,12 +568,15 @@ const _tileFeatures = Field(
           'vacuum-commands',
           'alarm-modes',
           'numeric-input',
+          'text-input',
           'media-player-volume-slider',
         ],
       ),
       // HVAC and preset modes: buttons or a dropdown. Numeric input:
       // buttons or a slider.
       'style': Field('s', values: ['icons', 'dropdown', 'buttons', 'slider']),
+      // Text input: a pencil at the end of the field.
+      'show_edit_icon': _flag,
       // Media player volume: the part of the range the bar covers, in
       // percent.
       'min_value': Field('n', min: 0, max: 100),
@@ -625,15 +638,20 @@ const _climateFeatures = Field(
 
 /// The keys of each card type, besides [commonCardFields].
 final Map<String, Map<String, Field>> cardFields = {
-  'heading': const {
+  'heading': {
     'heading': _textOrNumber,
     'icon': _icon,
-    'heading_style': Field('s', values: ['title', 'subtitle']),
+    'heading_style': const Field('s', values: ['title', 'subtitle']),
     'alignment': _ends,
+    // What stands at its right end: the readings of its entities, or how
+    // many of them are on.
+    'info': const Field('s', values: ['entities', 'count']),
+    'entities': _rows(),
+    'dot_entity': _entity,
   },
   'button': const {
     'entity': _entity,
-    'layout': Field('s', values: ['vertical', 'horizontal']),
+    'layout': Field('s', values: ['vertical', 'horizontal', 'square']),
     'show_icon': _flag,
     'show_name': _flag,
     'show_state': _flag,
@@ -652,17 +670,27 @@ final Map<String, Map<String, Field>> cardFields = {
     'title': _textOrNumber,
     'entities': _rows(const {'show_name': _flag}),
     'color_when_off': _flag,
+    // A pencil beside the texts and numbers a tap edits.
+    'show_edit_icon': _flag,
     'icon_scale': _ownIconScale,
   },
-  'tile': const {
+  'tile': {
     'entity': _entity,
+    // Square, where Home Assistant's own two layouts are `vertical`.
+    'layout': const Field('s', values: ['square']),
+    'corner': const Field('s', values: ['icon', 'entity', 'button', 'switch']),
+    'corner_entity': _entity,
+    'corner_icon': _icon,
+    'corner_action': _action,
     'vertical': _flag,
     'show_name': _flag,
     'hide_state': _flag,
-    'state_content': Field('sl', items: _text),
+    'state_content': const Field('sl', items: _text),
+    'state_entities': _rows(),
+    'dot_entity': _entity,
     'show_entity_picture': _flag,
     'features': _tileFeatures,
-    'features_position': Field('s', values: ['bottom', 'inline']),
+    'features_position': const Field('s', values: ['bottom', 'inline']),
     'icon_scale': _ownIconScale,
     ..._tapAndHold,
   },
@@ -809,9 +837,19 @@ final Map<String, Map<String, Field>> cardFields = {
     ..._tapAndHold,
   },
   'mini-graph': {
-    'entities': _rows(const {'show_state': _flag}),
+    'entities': _rows(const {'show_state': _flag, 'dashed': _flag}),
+    'shade_entity': _entity,
+    'band': const Field(
+      'm',
+      shape: {'from': _number, 'to': _number, 'name': _text},
+    ),
+    'stacked': _flag,
+    'labels_side': const Field('s', values: ['left', 'right']),
+    'legend_position': const Field('s', values: ['row', 'state']),
     'hours_to_show': const Field('n', min: 0.1, max: maxHistoryHours),
     'points_per_hour': const Field('n', min: 0.001, max: 3600),
+    // A point or bar for each hour or day instead of `points_per_hour`.
+    'group_by': const Field('s', values: ['interval', 'hour', 'date']),
     'aggregate_func': const Field(
       's',
       values: ['avg', 'max', 'min', 'first', 'last'],
@@ -848,6 +886,7 @@ final Map<String, Map<String, Field>> cardFields = {
         'average': _flag,
         'labels': _flag,
         'time_labels': _flag,
+        'latest': _flag,
       },
     ),
   },
@@ -862,6 +901,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'hide_am_pm': _flag,
     'show_seconds': _flag,
     'show_current': _flag,
+    'weather_scene': _flag,
     ..._tapAndHold,
   },
   'clock': const {
@@ -999,6 +1039,7 @@ final Map<String, Map<String, Field>> cardFields = {
           'name': _textOrNumber,
           'navigation_path': Field('s', format: 'path'),
           'icon_color': _color,
+          'badge_entities': Field('sl', items: _entity),
         },
       ),
     ),
@@ -2063,6 +2104,17 @@ class _Checker {
             at,
             where,
             args: {'key': key},
+          );
+        }
+      case 'gradient':
+        if (!isGradient(value)) {
+          _add(
+            'badGradient',
+            '"$key" must be the name of a gradient such as $defaultGradient, '
+                'a linear-gradient or a radial-gradient.',
+            at,
+            where,
+            args: {'key': key, 'example': defaultGradient},
           );
         }
     }

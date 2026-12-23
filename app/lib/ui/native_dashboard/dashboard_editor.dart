@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
+import '../../managers/native_dashboards/dashboard_gradient.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
@@ -26,6 +27,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'dock_widgets.dart';
 import 'fleet_errors.dart';
+import 'gradient_field.dart';
 import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
@@ -112,7 +114,7 @@ String _cardTypeHint(BuildContext context, String type) {
     'swipe' => l.nativeDashboardsSwipeHint,
     'tabs' => l.nativeDashboardsTabsHint,
     'heading' => l.nativeDashboardsHeadingHint,
-    'mini-graph' => l.nativeDashboardsMiniGraphHint,
+    'mini-graph' => l.nativeDashboardsMiniGraphKindsHint,
     'clock-weather' => l.nativeDashboardsClockWeatherHint,
     'picture-entity' => l.nativeDashboardsCameraHint,
     'cover' => l.nativeDashboardsCoverHint,
@@ -3405,7 +3407,7 @@ class _SchemaRowState extends State<_SchemaRow> {
           onChanged: changed,
         );
       case 'step':
-        return _StepRow(
+        return StepRow(
           title: row.title,
           value: row.value as int,
           shown: row.shown,
@@ -3425,6 +3427,12 @@ class _SchemaRowState extends State<_SchemaRow> {
           value: row.value as String?,
           title: row.title,
           onChanged: changed,
+        );
+      case 'gradient':
+        return GradientField(
+          value: '${row.value ?? defaultGradient}',
+          dark: row.dark,
+          onChanged: (v, {merge = false}) => widget.onChanged(v, merge: merge),
         );
       case 'chips':
         final on = {...(row.value as List? ?? const []).map((e) => '$e')};
@@ -3447,7 +3455,11 @@ class _SchemaRowState extends State<_SchemaRow> {
           ),
         );
       case 'buttons':
-        return _NavButtons(row: row, onChanged: changed);
+        return _NavButtons(
+          row: row,
+          manager: widget.manager,
+          onChanged: changed,
+        );
       case 'views':
         return _ViewOrder(row: row, onChanged: changed);
       case 'cards':
@@ -3869,8 +3881,9 @@ class _SwitchRow extends StatelessWidget {
 /// A number with a step down and a step up beside its title. A tap on the
 /// number types it in place: Done or a tap anywhere else sets it, held to
 /// [min] and [max], and anything but a number leaves the value as it was.
-class _StepRow extends StatefulWidget {
-  const _StepRow({
+class StepRow extends StatefulWidget {
+  const StepRow({
+    super.key,
     required this.title,
     required this.value,
     required this.min,
@@ -3878,6 +3891,7 @@ class _StepRow extends StatefulWidget {
     required this.onChanged,
     this.shown,
     this.step = 1,
+    this.wrap = false,
   });
 
   final String title;
@@ -3886,6 +3900,10 @@ class _StepRow extends StatefulWidget {
   final int max;
   final ValueChanged<int> onChanged;
 
+  /// Whether a step past [max] goes on from [min] and the other way, as an
+  /// angle does.
+  final bool wrap;
+
   /// The value as shown, when not the number itself.
   final String? shown;
 
@@ -3893,10 +3911,10 @@ class _StepRow extends StatefulWidget {
   final int step;
 
   @override
-  State<_StepRow> createState() => _StepRowState();
+  State<StepRow> createState() => _StepRowState();
 }
 
-class _StepRowState extends State<_StepRow> {
+class _StepRowState extends State<StepRow> {
   final _field = TextEditingController();
   final _focus = FocusNode();
 
@@ -3935,6 +3953,9 @@ class _StepRowState extends State<_StepRow> {
   Widget build(BuildContext context) {
     final value = widget.value;
     final min = widget.min, max = widget.max, step = widget.step;
+    int moved(int by) => widget.wrap
+        ? min + (value + by - min) % (max - min + 1)
+        : (value + by).clamp(min, max);
     const style = TextStyle(fontWeight: FontWeight.w600);
     return _Row(
       title: widget.title,
@@ -3942,8 +3963,8 @@ class _StepRowState extends State<_StepRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: value > min
-                ? () => widget.onChanged(math.max(min, value - step))
+            onPressed: widget.wrap || value > min
+                ? () => widget.onChanged(moved(-step))
                 : null,
             icon: const Icon(Icons.remove),
           ),
@@ -3988,8 +4009,8 @@ class _StepRowState extends State<_StepRow> {
                   ),
           ),
           IconButton(
-            onPressed: value < max
-                ? () => widget.onChanged(math.min(max, value + step))
+            onPressed: widget.wrap || value < max
+                ? () => widget.onChanged(moved(step))
                 : null,
             icon: const Icon(Icons.add),
           ),
@@ -4297,6 +4318,10 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
             editor.dashboard,
             cardGap: m.cardGap.round(),
             sectionGap: m.columnGap.round(),
+            gradientDark: gradientsDark(
+              context,
+              widget.manager.skinOf(editor.dashboard),
+            ),
           ),
           open: _open,
           onToggle: (key) => setState(() => _open = _open == key ? '' : key),
@@ -4364,6 +4389,10 @@ class _ViewSettingsPanelState extends State<ViewSettingsPanel> {
               sectionGap: m.forView(editor.dashboard, null).columnGap.round(),
               uiScale: (widget.manager.uiScale.value * 100).round(),
               textScale: (widget.manager.textScale.value * 100).round(),
+              gradientDark: gradientsDark(
+                context,
+                widget.manager.skinOf(editor.dashboard),
+              ),
             ),
             open: _open,
             onToggle: (key) => setState(() => _open = _open == key ? '' : key),
@@ -4815,9 +4844,14 @@ class _ViewOrder extends StatelessWidget {
 /// and a remove button, then Add button and, for buttons of its own, Use
 /// the dashboard's views.
 class _NavButtons extends StatelessWidget {
-  const _NavButtons({required this.row, required this.onChanged});
+  const _NavButtons({
+    required this.row,
+    required this.manager,
+    required this.onChanged,
+  });
 
   final SettingRow row;
+  final NativeDashboardManager manager;
   final ValueChanged<Object?> onChanged;
 
   @override
@@ -4842,6 +4876,7 @@ class _NavButtons extends StatelessWidget {
         builder: (_) => _NavButtonDialog(
           button: i == null ? const {} : list[i],
           views: row.options,
+          manager: manager,
         ),
       );
       if (next == null) return;
@@ -5039,8 +5074,13 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
 /// Edits one Navigation button: its name, icon, icon color and where it
 /// goes, a view of the dashboard or a link such as `ks://calendar`.
 class _NavButtonDialog extends StatefulWidget {
-  const _NavButtonDialog({required this.button, required this.views});
+  const _NavButtonDialog({
+    required this.button,
+    required this.views,
+    required this.manager,
+  });
 
+  final NativeDashboardManager manager;
   final Map<String, Object?> button;
   final List<(String, String)> views;
 
@@ -5066,6 +5106,19 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
 
   bool get _isView =>
       widget.views.any((v) => v.$1 == widget.button['navigation_path']);
+
+  /// The entities the button's badge counts.
+  late List<String> _badge = badgeEntities(widget.button['badge_entities']);
+
+  Future<void> _addBadge() async {
+    final picked = await showItemMultiPicker(
+      context,
+      title: l10n(context).nativeDashboardsButtonBadge,
+      spec: entitySpec(context, widget.manager.commands, domains: const []),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _badge = {..._badge, ...picked}.toList());
+  }
 
   @override
   void dispose() {
@@ -5131,6 +5184,39 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
+              _Row(
+                title: l.nativeDashboardsButtonBadge,
+                subtitle: l.nativeDashboardsButtonBadgeHint,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final id in _badge)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.manager.entities[id]?.friendlyName ?? id,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l.commonRemove,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(
+                              () => _badge = [..._badge]..remove(id),
+                            ),
+                          ),
+                        ],
+                      ),
+                    TextButton.icon(
+                      onPressed: () => unawaited(_addBadge()),
+                      icon: const Icon(Icons.add),
+                      label: Text(l.nativeDashboardsAddEntity),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -5159,6 +5245,7 @@ class _NavButtonDialogState extends State<_NavButtonDialog> {
                         ),
                   'navigation_path': path,
                   'icon_color': ?_color,
+                  if (_badge.isNotEmpty) 'badge_entities': _badge,
                 }),
           child: Text(l.commonSave),
         ),
@@ -5345,7 +5432,7 @@ List<Widget> _columnWidthRows(
   final equal = shares.every((s) => (s - 1 / shares.length).abs() < .005);
   return [
     for (var i = 0; i < pct.length; i++)
-      _StepRow(
+      StepRow(
         title: l.nativeDashboardsColumnNumber('${i + 1}'),
         value: pct[i],
         shown: '${pct[i]}%',
@@ -5947,6 +6034,8 @@ class _ConditionBoxState extends State<_ConditionBox> {
         return [
           _chips('state', [
             ('timer_running', l.nativeDashboardsTimerRunning),
+            ('timer_paused', l.nativeDashboardsTimerPaused),
+            ('timer_ringing', l.nativeDashboardsTimerRinging),
             ('alarm_ringing', l.nativeDashboardsAlarmRinging),
             ('ha_unreachable', l.nativeDashboardsHaUnreachable),
           ]),
@@ -6295,6 +6384,8 @@ class _PreviewAsDialog extends StatelessWidget {
                       children: [
                         for (final (key, label) in [
                           ('timer_running', l.nativeDashboardsTimerRunning),
+                          ('timer_paused', l.nativeDashboardsTimerPaused),
+                          ('timer_ringing', l.nativeDashboardsTimerRinging),
                           ('alarm_ringing', l.nativeDashboardsAlarmRinging),
                           ('ha_unreachable', l.nativeDashboardsHaUnreachable),
                         ])

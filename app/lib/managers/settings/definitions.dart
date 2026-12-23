@@ -16,6 +16,8 @@ import '../btproxy/node_name.dart';
 import '../music_library/library_hidden.dart';
 import '../remote/password_hash.dart';
 import '../music_library/music_pick.dart';
+import '../native_dashboards/dashboard_gradient.dart'
+    show defaultGradient, isGradient;
 import '../navigation/compass_layout.dart';
 import '../todo/todo_model.dart' show validateTodoSources;
 import '../users/user_model.dart'
@@ -9088,9 +9090,8 @@ const voiceMatchShowSpeaker = SettingDef<bool>(
   defaultValue: true,
   title: 'Show who is talking',
   description:
-      "The speaker's name before the command on the voice overlay, in their "
-      'color. On a device with a light ring, the listening arc takes the '
-      'color.',
+      'Shows the person talking on the voice overlay, in their color. On a '
+      'device with a light ring, the listening arc takes the color.',
   category: 'Ground Control',
   subpage: 'Voice Match',
   section: 'Recognition',
@@ -9330,6 +9331,7 @@ bool isPluginVoiceSkin(Object? value) =>
 
 const _voiceSkins = [
   'kiosk-satellite',
+  'aurora',
   'default',
   'google-home',
   'home-assistant',
@@ -9347,6 +9349,7 @@ const _voiceSkins = [
 
 const _voiceSkinLabels = {
   'kiosk-satellite': 'Kiosk Satellite',
+  'aurora': 'Aurora',
   'default': 'Default',
   'google-home': 'Google Home',
   'home-assistant': 'Home Assistant',
@@ -9482,6 +9485,38 @@ const voiceReactiveBar = SettingDef<bool>(
   category: 'Voice Satellite',
   subpage: 'Appearance',
   dependsOn: 'voice.enabled',
+);
+
+/// Appearance > Ground Control Voice Match: what the overlay shows of the
+/// person talking while Show who is talking ([voiceMatchShowSpeaker]) is on.
+const voiceShowSpeakerName = SettingDef<bool>(
+  key: 'voice.show_speaker_name',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show speaker name',
+  description: 'The name of the person talking before their command.',
+  category: 'Voice Satellite',
+  subpage: 'Appearance',
+  section: 'Ground Control Voice Match',
+  dependsOn: 'voice.enabled',
+  alsoDependsOn: 'voice_match.show_speaker',
+  groundControl: 'voice',
+);
+
+const voiceShowSpeakerPicture = SettingDef<bool>(
+  key: 'voice.show_speaker_picture',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show speaker profile picture',
+  description:
+      'Their Home Assistant picture or their initial, with a border in their '
+      'color.',
+  category: 'Voice Satellite',
+  subpage: 'Appearance',
+  section: 'Ground Control Voice Match',
+  dependsOn: 'voice.enabled',
+  alsoDependsOn: 'voice_match.show_speaker',
+  groundControl: 'voice',
 );
 
 const voiceShowCommand = SettingDef<bool>(
@@ -14581,6 +14616,27 @@ int? snoozeMinutesFrom(String pick) {
   return minutes != null && minutes >= 1 && minutes <= 60 ? minutes : null;
 }
 
+/// What the stop word does to a ringing alarm (issue #2084). Not gated on
+/// Stop word interruption: in companion mode the stop word comes from the
+/// integration and that switch says nothing about it.
+const alarmsStopWord = SettingDef<String>(
+  key: 'alarms.stop_word',
+  type: SettingType.select,
+  defaultValue: 'stop',
+  title: 'Stop word action',
+  description:
+      'What saying "stop" does to a ringing alarm. Needs Stop word '
+      'interruption on.',
+  category: 'Alarms',
+  section: 'Defaults',
+  options: ['stop', 'snooze', 'ignore'],
+  optionLabels: {
+    'stop': 'Stop the alarm',
+    'snooze': 'Snooze the alarm',
+    'ignore': 'Ignore',
+  },
+);
+
 const alarmsSilenceAfterMinutes = SettingDef<String>(
   key: 'alarms.silence_after_minutes',
   type: SettingType.select,
@@ -17737,7 +17793,8 @@ const ledSettings = <SettingDef<Object>>[
 /// gives the cards the look of the Weather Mood screensaver's glass chips
 /// over a gradient of its own. Notebook draws them by hand in ink on a
 /// ruled page, in a handwriting face. Wood cuts them from a sheet of wood
-/// and lays them on a wooden page. Skins plugins bring join the list
+/// and lays them on a wooden page. Linen is warm paper tones with white
+/// cards, soft shadows and quiet colors. Skins plugins bring join the list
 /// later. The key keeps its first name, theme.
 const nativeDashboardsTheme = SettingDef<String>(
   key: 'dashboards.theme',
@@ -17748,32 +17805,35 @@ const nativeDashboardsTheme = SettingDef<String>(
   category: 'Native Dashboards',
   section: 'Skin',
   subpage: 'User Interface',
-  options: ['default', 'glass', 'notebook', 'wood'],
+  options: ['default', 'glass', 'notebook', 'wood', 'linen'],
   optionLabels: {
     'default': 'Default',
     'glass': 'Glass',
     'notebook': 'Notebook',
     'wood': 'Wood',
+    'linen': 'Linen',
   },
 );
 
 /// What lies behind the cards: the skin's own background, or one the
-/// person picks that overrides it, a solid color, a photo from the gallery
-/// or an image from the web.
+/// person picks that overrides it, a solid color, a gradient, a photo from
+/// the gallery or an image from the web.
 const nativeDashboardsBackground = SettingDef<String>(
   key: 'dashboards.background',
   type: SettingType.select,
   defaultValue: 'theme',
   title: 'Background',
   description:
-      "What lies behind the cards: the skin's own, a color or an image.",
+      "What lies behind the cards: the skin's own, a color, a gradient or an "
+      'image.',
   category: 'Native Dashboards',
   section: 'Skin',
   subpage: 'User Interface',
-  options: ['theme', 'color', 'image', 'image_url'],
+  options: ['theme', 'color', 'gradient', 'image', 'image_url'],
   optionLabels: {
     'theme': 'Skin',
     'color': 'Color',
+    'gradient': 'Gradient',
     'image': 'Image',
     'image_url': 'Image URL',
   },
@@ -17802,6 +17862,28 @@ const nativeDashboardsBackgroundColor = SettingDef<String>(
   dependsOn: 'dashboards.background',
   dependsOnValue: 'color',
 );
+
+/// The name of one of the app's gradients, which has a look for the light
+/// theme and one for the dark theme, or a gradient as CSS writes it. Both
+/// UIs draw a grid of them for it.
+const nativeDashboardsBackgroundGradient = SettingDef<String>(
+  key: 'dashboards.background_gradient',
+  type: SettingType.string,
+  defaultValue: defaultGradient,
+  title: 'Gradient',
+  description: 'The gradient behind the cards.',
+  category: 'Native Dashboards',
+  section: 'Skin',
+  subpage: 'User Interface',
+  dependsOn: 'dashboards.background',
+  dependsOnValue: 'gradient',
+  validator: validateGradient,
+);
+
+/// A gradient's name or a CSS gradient the app draws.
+String? validateGradient(Object? value) => value is String && isGradient(value)
+    ? null
+    : 'Not a linear-gradient or radial-gradient.';
 
 /// A photo picked from the gallery, never typed: the path of the app's
 /// copy of it in app documents (dashboard_bg), since the picker's own copy
@@ -18008,6 +18090,7 @@ const List<SettingDef<Object>> allSettings = [
   nativeDashboardsTheme,
   nativeDashboardsBackground,
   nativeDashboardsBackgroundColor,
+  nativeDashboardsBackgroundGradient,
   nativeDashboardsBackgroundImage,
   nativeDashboardsBackgroundUrl,
   nativeDashboardsBackgroundRefresh,
@@ -18560,6 +18643,8 @@ const List<SettingDef<Object>> allSettings = [
   voiceBackgroundOpacity,
   voiceTextScale,
   voiceReactiveBar,
+  voiceShowSpeakerName,
+  voiceShowSpeakerPicture,
   voiceShowCommand,
   voiceShowAnswer,
   voiceShowTools,
@@ -18900,6 +18985,7 @@ const List<SettingDef<Object>> allSettings = [
   alarmsMusic,
   alarmsKeepMusic,
   alarmsSnoozeMinutes,
+  alarmsStopWord,
   alarmsSilenceAfterMinutes,
   alarmsSunriseOnNew,
   alarmsSunriseMinutes,

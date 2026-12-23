@@ -344,10 +344,11 @@ class NativeDashboard {
 
 /// What a dashboard's or a view's `background` ([raw]) draws behind the
 /// cards: `skin` for the skin's own background, `color` with its `color`,
-/// or `image` with the address in its `image`, a full URL or a path on
-/// Home Assistant such as `/local/wall.jpg`. Null when there is none, or
-/// when it names a color or an image and gives none, and the background
-/// is then the one it would have without it.
+/// `gradient` with a preset's name or CSS in its `gradient`, or `image`
+/// with the address in its `image`, a full URL or a path on Home Assistant
+/// such as `/local/wall.jpg`. Null when there is none, or when it names a
+/// kind and gives nothing for it, and the background is then the one it
+/// would have without it.
 ({String kind, String value})? ownBackground(Object? raw) {
   if (raw is! Map) return null;
   String? text(String key) => switch (raw[key]) {
@@ -360,6 +361,10 @@ class NativeDashboard {
       final String c => (kind: 'color', value: c),
       _ => null,
     },
+    'gradient' => switch (text('gradient')) {
+      final String g => (kind: 'gradient', value: g),
+      _ => null,
+    },
     'image' => switch (text('image')) {
       final String i => (kind: 'image', value: i),
       _ => null,
@@ -369,7 +374,7 @@ class NativeDashboard {
 }
 
 /// The kinds of background a dashboard or a view can have of its own.
-const ownBackgroundKinds = ['skin', 'color', 'image'];
+const ownBackgroundKinds = ['skin', 'color', 'gradient', 'image'];
 
 /// The least and the most a view's own `ui_scale` and `text_scale` and a
 /// card's own `text_scale` can be, in percent: the range of the two
@@ -876,7 +881,21 @@ class DashboardCard {
   bool get featuresInline =>
       config['features_position'] == 'inline' &&
       config['vertical'] != true &&
+      !squareTile &&
       features.isNotEmpty;
+
+  /// Whether a Tile or a Button card stands in a square of the grid: its
+  /// icon at the top left, a corner of its own at the top right and its
+  /// name and state at the bottom.
+  bool get squareTile =>
+      (type == 'tile' || type == 'button') && config['layout'] == 'square';
+
+  /// Whether the card lies on the page with no card behind it, from its
+  /// `show_background`. The types that draw no card, or are all picture,
+  /// have nothing to turn off, and a Badges card's own `show_background`
+  /// is about its badges.
+  bool get bare =>
+      config['show_background'] == false && cardHasBackground(type);
 
   /// The card's size on its section's 12 column grid: `grid_options` when
   /// set, else the size Home Assistant gives the type.
@@ -895,10 +914,11 @@ class DashboardCard {
   }
 
   /// Whether this card can size its height to its content: one of
-  /// [fitsContent], or a vertical Tile or Template card.
+  /// [fitsContent], or a vertical or square Tile or a vertical Template
+  /// card.
   bool get canFitContent =>
       fitsContent(type) ||
-      (type == 'tile' && config['vertical'] == true) ||
+      (type == 'tile' && (config['vertical'] == true || squareTile)) ||
       (type == 'template' && config['layout'] == 'vertical');
 
   /// Whether a card of [type] can be as tall as its content: one of
@@ -1055,7 +1075,7 @@ class DashboardCard {
       6,
       featuresInline
           ? 1
-          : (config['vertical'] == true ? 2 : 1) +
+          : (config['vertical'] == true || squareTile ? 2 : 1) +
                 features.length.clamp(0, maxTileFeatures),
     ),
   };
@@ -1138,6 +1158,21 @@ class DashboardCard {
         else if (row is Map && row['entity'] is String)
           row['entity'] as String,
     for (final row in _entityRows) row['entity'] as String,
+    // A Tile card's corner, and the readings under its name.
+    ?_string(config['corner_entity']),
+    for (final row in listOf(config['state_entities']))
+      if (row is String)
+        row
+      else if (row is Map && row['entity'] is String)
+        row['entity'] as String,
+    // The entity a color dot follows, on a Tile or a Heading card.
+    ?_string(config['dot_entity']),
+    // What a Mini graph shades its graph for.
+    ?_string(config['shade_entity']),
+    // What the badges of a Navigation card's buttons count.
+    if (type == 'navigation')
+      for (final b in listOf(config['buttons']))
+        if (b is Map) ...badgeEntities(b['badge_entities']),
     // A Map card with nothing to show centers on home.
     if (type == 'map') 'zone.home',
     // An Energy flow card's sensors, each in its part's own settings.
@@ -1245,6 +1280,33 @@ bool badgeShowsIcon(
   _ => card['show_icon'] != false,
 };
 
+/// The card types with no card of their own to leave out: words and lines
+/// on the page, a picture from edge to edge, and the cards that only hold
+/// others. A Markdown card has Home Assistant's `text_only`, and a Badges
+/// card draws chips.
+const _noBackgroundTypes = {
+  'heading',
+  'separator',
+  'markdown',
+  'badges',
+  'picture',
+  'map',
+  ...holderCardTypes,
+};
+
+/// Whether a card of [type] draws a card behind what it shows, which its
+/// `show_background` can leave out.
+bool cardHasBackground(String type) => !_noBackgroundTypes.contains(type);
+
+/// The entities a Navigation button's badge counts, from its
+/// `badge_entities`: a list of ids, or one id alone.
+List<String> badgeEntities(Object? raw) => raw == null
+    ? const []
+    : [
+        for (final id in raw is String ? [raw] : listOf(raw))
+          if (id is String && id.isNotEmpty) id,
+      ];
+
 /// Whether a Badges card draws each badge as a chip, on unless
 /// `show_background` is off. Off, a badge is its icon and its text on the
 /// page, as Home Assistant's heading badges are.
@@ -1323,6 +1385,10 @@ String? defaultTapKind(String type, String? entity) {
     return 'more-info';
   }
   switch (entity.split('.').first) {
+    // A text or a number is typed into a dialog.
+    case 'input_text' || 'text' || 'input_number' || 'number'
+        when const {'tile', 'button', 'pill'}.contains(type):
+      return 'edit';
     case 'script' || 'scene':
       return 'run';
     case 'button' || 'input_button':

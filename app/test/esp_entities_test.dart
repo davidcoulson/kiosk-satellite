@@ -280,6 +280,7 @@ void main() {
       'hideCalendar',
       'hideMusicLibrary',
       'hideAlarms',
+      'closeNativePopup',
       'hideAppLauncher',
       'hideOverlayPage',
       'showCameraView',
@@ -808,6 +809,7 @@ void main() {
     expect(
       closed,
       containsAll([
+        'closeNativePopup',
         'hideCameraView',
         'hideCalendar',
         'hideMusicLibrary',
@@ -1986,6 +1988,22 @@ void main() {
     bus.publish(const UrlChanged(url: ''));
     await pumpEventQueue();
     expect(pushed, containsAll([('url', null), ('dashboard_view', null)]));
+  });
+
+  test('Current page stays within what Home Assistant accepts', () async {
+    await surface.build();
+    await attach();
+    pushed.clear();
+    final whole = 'https://ha.local/${'a' * 238}';
+    expect(whole, hasLength(255));
+    bus.publish(UrlChanged(url: whole));
+    // Home Assistant's login page (issue #2095).
+    bus.publish(PageChanged(url: '$whole-and-more'));
+    await pumpEventQueue();
+    expect(pushed.where((e) => e.$1 == 'url'), [
+      ('url', whole),
+      ('url', whole),
+    ]);
   });
 
   test('attach pushes an initial snapshot from the live sources', () async {

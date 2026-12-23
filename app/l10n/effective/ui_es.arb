@@ -19010,6 +19010,50 @@
       }
     }
   },
+  "deviceScreensaverHeld": "El protector de pantalla no puede iniciarse durante una petición de voz, una llamada, una vista de cámaras o la reproducción de contenido multimedia.",
+  "@deviceScreensaverHeld": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverOtherApp": "Hay otra aplicación delante de Kiosk Satellite.",
+  "@deviceScreensaverOtherApp": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverHoldMode": "El modo de pausa está activado. Desactívalo para iniciar el protector de pantalla.",
+  "@deviceScreensaverHoldMode": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
+  "deviceScreensaverLockdown": "El modo de bloqueo está activado y su ajuste «Permitir el protector de pantalla» está desactivado.",
+  "@deviceScreensaverLockdown": {
+    "context": "Remote admin > Overview > Quick controls > Start screensaver failure",
+    "description": "Explain why the screensaver did not start. Use the established names of Hold mode, Lockdown Mode and the Allow screensaver setting.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Quick controls"
+      ]
+    }
+  },
   "overviewAttention": "Requiere atención",
   "@overviewAttention": {
     "context": "Remote admin > Overview > Needs attention",
@@ -20874,6 +20918,32 @@
       ],
       "remoteAdmin": [
         "Alarms > Snooze length"
+      ]
+    }
+  },
+  "settingAlarmsStopWordTitle": "Acción de la palabra de parada",
+  "@settingAlarmsStopWordTitle": {
+    "context": "Settings > Alarms",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
+      ]
+    }
+  },
+  "settingAlarmsStopWordDescription": "Qué ocurre al decir «stop» mientras suena una alarma. Requiere tener activada «Interrupción con palabra de parada».",
+  "@settingAlarmsStopWordDescription": {
+    "context": "Settings > Alarms",
+    "description": "Setting description.",
+    "x-locations": {
+      "device": [
+        "Settings > Alarms > Stop word action"
+      ],
+      "remoteAdmin": [
+        "Alarms > Stop word action"
       ]
     }
   },
@@ -46548,6 +46618,362 @@
       ]
     }
   },
+  "nativeDashboardsGradient": "Degradado",
+  "@nativeDashboardsGradient": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Choice of the Background setting of a native dashboard, beside Skin, Color and Image, and the name of the setting under it that picks the gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientAurora": "Aurora",
+  "@nativeDashboardsGradientAurora": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: teal and blue glows, as the northern lights. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientTide": "Marea",
+  "@nativeDashboardsGradientTide": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: sea blues. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientEmber": "Brasas",
+  "@nativeDashboardsGradientEmber": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: warm browns and oranges, as a dying fire. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientDusk": "Crepúsculo",
+  "@nativeDashboardsGradientDusk": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: violet to coral, as the sky after sunset. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientOrchid": "Orquídea",
+  "@nativeDashboardsGradientOrchid": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: purples and pinks, as the flower. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientMeadow": "Pradera",
+  "@nativeDashboardsGradientMeadow": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: greens, as grassland. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientMidnight": "Medianoche",
+  "@nativeDashboardsGradientMidnight": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: dark blue. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientSlate": "Pizarra",
+  "@nativeDashboardsGradientSlate": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: grays, as the stone. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientForest": "Bosque",
+  "@nativeDashboardsGradientForest": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: deep green. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientClay": "Arcilla",
+  "@nativeDashboardsGradientClay": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: reddish brown, as the earth. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientSand": "Arena",
+  "@nativeDashboardsGradientSand": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Name of a ready-made gradient behind the cards of a native dashboard, under its picture: beige. A name to translate freely, one short word.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientShape": "Forma",
+  "@nativeDashboardsGradientShape": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the choice between a linear and a radial gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientLinear": "Lineal",
+  "@nativeDashboardsGradientLinear": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Choice of Shape: a gradient that runs along a straight line. CSS calls it linear-gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientRadial": "Radial",
+  "@nativeDashboardsGradientRadial": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Choice of Shape: a gradient that runs outward from a center. CSS calls it radial-gradient.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientAngle": "Ángulo",
+  "@nativeDashboardsGradientAngle": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the angle in degrees a linear gradient runs at.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientCenter": "Centro",
+  "@nativeDashboardsGradientCenter": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the place a radial gradient starts from, such as Top right.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientColors": "Colores",
+  "@nativeDashboardsGradientColors": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Heading of the list of colors a gradient goes through.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientCss": "Degradado CSS",
+  "@nativeDashboardsGradientCss": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Label of the text field that holds the gradient as CSS code. Keep CSS.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientLayers": "Este degradado tiene más de una capa, así que solo se puede cambiar aquí.",
+  "@nativeDashboardsGradientLayers": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Note under the CSS gradient field when the shape and color controls are hidden. Here means in that field.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientTextOnly": "Este degradado tiene ajustes que solo se pueden cambiar aquí.",
+  "@nativeDashboardsGradientTextOnly": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Note under the CSS gradient field when the shape and color controls are hidden because the gradient has more to it than they show. Here means in that field.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGradientInvalid": "No es un linear-gradient ni un radial-gradient.",
+  "@nativeDashboardsGradientInvalid": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Error under the CSS gradient field while the text is no gradient. Keep linear-gradient and radial-gradient, which are CSS names.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface",
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface",
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundGradientDescription": "El degradado detrás de las tarjetas.",
+  "@settingNativeDashboardsBackgroundGradientDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Gradient setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
+  "settingNativeDashboardsBackgroundKindsDescription": "Lo que hay detrás de las tarjetas: el fondo del estilo, un color, un degradado o una imagen.",
+  "@settingNativeDashboardsBackgroundKindsDescription": {
+    "context": "Settings:Native Dashboards:User Interface",
+    "description": "Help below the Background setting of native dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > User Interface"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > User Interface"
+      ]
+    }
+  },
   "settingNativeDashboardsBackgroundUrlDescription": "La dirección de una imagen que el dispositivo descarga.",
   "@settingNativeDashboardsBackgroundUrlDescription": {
     "context": "Settings:Native Dashboards:Theme",
@@ -48481,6 +48907,32 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsTimerPaused": "Temporizador en pausa",
+  "@nativeDashboardsTimerPaused": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer on the kiosk is paused.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsTimerRinging": "Temporizador sonando",
+  "@nativeDashboardsTimerRinging": {
+    "context": "Native Dashboards:Editor",
+    "description": "Kiosk state choice: a timer finished and has not been dismissed yet.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsAlarmRinging": "Alarma sonando",
   "@nativeDashboardsAlarmRinging": {
     "context": "Native Dashboards:Editor",
@@ -48911,8 +49363,8 @@
       "remoteAdmin": []
     }
   },
-  "nativeDashboardsMiniGraphHint": "Sensores y su historial en líneas",
-  "@nativeDashboardsMiniGraphHint": {
+  "nativeDashboardsMiniGraphKindsHint": "Sensores y su historial en líneas o barras",
+  "@nativeDashboardsMiniGraphKindsHint": {
     "context": "Native Dashboards:Editor",
     "description": "Line under Mini graph in the Add card picker.",
     "x-locations": {
@@ -52354,19 +52806,6 @@
       ]
     }
   },
-  "settingNativeDashboardsBackgroundSkinDescription": "Lo que hay detrás de las tarjetas: el fondo del estilo, un color o una imagen.",
-  "@settingNativeDashboardsBackgroundSkinDescription": {
-    "context": "Settings:Native Dashboards:User Interface",
-    "description": "Help below the Background setting of native dashboards. The skin is the look of native dashboards (Default, Glass or Notebook).",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards > User Interface"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards > User Interface"
-      ]
-    }
-  },
   "nativeDashboardsMarkdown": "Markdown",
   "@nativeDashboardsMarkdown": {
     "context": "Native Dashboards:Editor",
@@ -54618,6 +55057,25 @@
       }
     }
   },
+  "nativeDashboardsCodeBadGradient": "\"{key}\" debe ser el nombre de un degradado como {example}, un linear-gradient o un radial-gradient.",
+  "@nativeDashboardsCodeBadGradient": {
+    "context": "Native Dashboards:Remote editor",
+    "description": "Problem found in typed dashboard code: the gradient of a background is neither the name of a ready-made one nor CSS the app draws. {key} is the key and {example} a name. Keep linear-gradient and radial-gradient.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "example": {
+        "type": "String"
+      }
+    }
+  },
   "nativeDashboardsCodeUnknownColor": "\"{value}\" no es un color que la app conozca.",
   "@nativeDashboardsCodeUnknownColor": {
     "context": "Native Dashboards:Remote editor",
@@ -54994,6 +55452,547 @@
       "remoteAdmin": [
         "Navigation"
       ]
+    }
+  },
+  "nativeDashboardsThemeLinen": "Lino",
+  "@nativeDashboardsThemeLinen": {
+    "context": "Settings:Native Dashboards:Theme",
+    "description": "The name of the Linen skin of native dashboards: warm white and beige cards and quiet colors. The fabric. A skin name, so in the gender of the word for skin.",
+    "x-locations": {
+      "device": [
+        "Settings > Native Dashboards > Theme"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards > Theme"
+      ]
+    }
+  },
+  "nativeDashboardsAllOff": "Todo apagado",
+  "@nativeDashboardsAllOff": {
+    "context": "Native Dashboards:Cards",
+    "description": "On a Heading card or a square button that counts how many of its entities are on, shown while none of them is.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsCountOn": "{on} de {total} encendidos",
+  "@nativeDashboardsCountOn": {
+    "context": "Native Dashboards:Cards",
+    "description": "On a Heading card that counts how many of its entities are on, such as 3 of 5 on. Keep it short.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "on": {
+        "type": "String",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "nativeDashboardsSquare": "Cuadrado",
+  "@nativeDashboardsSquare": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Layout for a Tile or Button card: a square card with its icon at the top left and its name and state at the bottom left.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCornerEntity": "Entidad de la esquina",
+  "@nativeDashboardsCornerEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "The entity that the icon, the button or the switch in the top right corner of a square Tile card is for.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCornerIcon": "Icono de la esquina",
+  "@nativeDashboardsCornerIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "The icon in the top right corner of a square Tile card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsCornerAction": "Acción de la esquina",
+  "@nativeDashboardsCornerAction": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap on the top right corner of a square Tile card does.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsDotEntity": "Punto de color",
+  "@nativeDashboardsDotEntity": {
+    "context": "Native Dashboards:Editor",
+    "description": "The entity that colors the dot in front of a card's readings, such as a temperature: blue when cold, red when hot.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsHeadingEnd": "En el extremo derecho",
+  "@nativeDashboardsHeadingEnd": {
+    "context": "Native Dashboards:Editor",
+    "description": "Heading card: what shows at the right end of the heading. The choices are None, States and How many are on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsStates": "Estados",
+  "@nativeDashboardsStates": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of what a card shows of its list of entities: the state of each, such as 27 °C and 46 %.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsHowManyOn": "Cuántas están encendidas",
+  "@nativeDashboardsHowManyOn": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of what a Heading card shows of its list of entities: how many of them are on, such as 3 of 5 on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLatest": "Punto en la última lectura",
+  "@nativeDashboardsGraphLatest": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: a dot at the end of each line, on its latest reading.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLabelsRight": "Etiquetas de valores a la derecha",
+  "@nativeDashboardsGraphLabelsRight": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the value labels in a column to the right of the graph. They are over its left edge when this is off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLegendUnder": "Nombres bajo los valores",
+  "@nativeDashboardsGraphLegendUnder": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the name of each line under its value, in place of a legend row of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphDashed": "Líneas discontinuas",
+  "@nativeDashboardsGraphDashed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: which of its entities have a dashed line. The choices are the names of the entities.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphKind": "Tipo de gráfico",
+  "@nativeDashboardsGraphKind": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: whether the history is drawn as lines or as bars. The choices are Line and Bars.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphLine": "Línea",
+  "@nativeDashboardsGraphLine": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Graph type on a Mini graph card: the history as a line.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBars": "Barras",
+  "@nativeDashboardsGraphBars": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Graph type on a Mini graph card: the history as bars, one for each hour or day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphStacked": "Apilar barras",
+  "@nativeDashboardsGraphStacked": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch on a Mini graph card drawn as bars with several entities: their bars stand on top of each other instead of side by side.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBarTime": "Tiempo por barra",
+  "@nativeDashboardsGraphBarTime": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card drawn as bars: how much time each bar covers, such as 15 min, 1 h or 1 day.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphOneDay": "1 día",
+  "@nativeDashboardsGraphOneDay": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Time per bar on a Mini graph card: a bar for each day. Beside choices such as 30 min and 4 h.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBarValue": "Cada barra muestra",
+  "@nativeDashboardsGraphBarValue": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card drawn as bars: which of the readings of its time a bar shows. The choices are the average, the highest, the lowest, the first and the last.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphBarColor": "Color de las barras",
+  "@nativeDashboardsGraphBarColor": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card drawn as bars: the color of the bars.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphShade": "Sombrear mientras está encendido",
+  "@nativeDashboardsGraphShade": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the entity, such as an air conditioner, whose time on is shaded behind the lines.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphRangeFrom": "Rango desde",
+  "@nativeDashboardsGraphRangeFrom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the lowest value of a range shaded across the graph, such as 24 for a room's good temperatures.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphRangeTo": "Rango hasta",
+  "@nativeDashboardsGraphRangeTo": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the highest value of a range shaded across the graph, such as 27.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsGraphRangeName": "Nombre del rango",
+  "@nativeDashboardsGraphRangeName": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: the name written inside the range shaded across the graph, such as Good.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsWeatherScene": "Escena meteorológica",
+  "@nativeDashboardsWeatherScene": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather card: a drawn sky behind the time that follows the weather and the time of day, such as rain at dusk.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsButtonBadge": "Entidades de la insignia",
+  "@nativeDashboardsButtonBadge": {
+    "context": "Native Dashboards:Editor",
+    "description": "The entities of a Navigation button: a small number on the button says how many of them are on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsButtonBadgeHint": "Muestra cuántas están encendidas",
+  "@nativeDashboardsButtonBadgeHint": {
+    "context": "Native Dashboards:Editor",
+    "description": "Under Badge entities in the dialog of a Navigation button. The badge shows how many of the entities are on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFeatureTextInput": "Entrada de texto",
+  "@nativeDashboardsFeatureTextInput": {
+    "context": "Native Dashboards:Editor",
+    "description": "Tile feature: a text helper's text in a field that opens a dialog to edit it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsShowEditIcon": "Mostrar icono de edición",
+  "@nativeDashboardsShowEditIcon": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch that puts a small pencil beside the texts and numbers a tap edits, on an Entities card and on the Text input feature of a Tile card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsEditValue": "Editar valor",
+  "@nativeDashboardsEditValue": {
+    "context": "Native Dashboards:Editor",
+    "description": "What a tap does on a card for a text or number helper when no action is picked: it opens a dialog to type a new value. Shown after the word Default in the list of actions.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsValueEmpty": "Vacío",
+  "@nativeDashboardsValueEmpty": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Stands in place of a text helper's text on a card when it has none.",
+    "x-locations": {
+      "device": [
+        "Native dashboard"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsValueRangeSteps": "De {low} a {high} en pasos de {step}",
+  "@nativeDashboardsValueRangeSteps": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a number is typed: the lowest and the highest number accepted and the step between numbers. The unit stands in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "low": {
+        "type": "String",
+        "example": "16"
+      },
+      "high": {
+        "type": "String",
+        "example": "30"
+      },
+      "step": {
+        "type": "String",
+        "example": "0.5"
+      }
+    }
+  },
+  "nativeDashboardsValueRange": "De {low} a {high}",
+  "@nativeDashboardsValueRange": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a number is typed: the lowest and the highest number accepted, when any number between them is fine. The unit stands in the field.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "low": {
+        "type": "String",
+        "example": "0"
+      },
+      "high": {
+        "type": "String",
+        "example": "100"
+      }
+    }
+  },
+  "nativeDashboardsValueTooShort": "Longitud mínima: {count}",
+  "@nativeDashboardsValueTooShort": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a text is typed, when it is shorter than the entity accepts: how many characters it needs at least.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "nativeDashboardsValueWrongFormat": "El texto no tiene el formato correcto",
+  "@nativeDashboardsValueWrongFormat": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a text is typed, when it does not match the pattern set on the entity in Home Assistant.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsValueLength": "{count} de {max} caracteres",
+  "@nativeDashboardsValueLength": {
+    "context": "Native Dashboards:Dashboards",
+    "description": "Under the field where a text is typed, when it is as long as the entity accepts.",
+    "x-locations": {
+      "device": [
+        "Native dashboard > Edit value dialog"
+      ],
+      "remoteAdmin": []
+    },
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "100"
+      },
+      "max": {
+        "type": "String",
+        "example": "100"
+      }
     }
   },
   "settingAdaptiveBrightnessTitle": "Brillo adaptativo",
@@ -69497,6 +70496,31 @@
     "context": "Settings > Voice Satellite > Appearance",
     "description": "The name of a voice assistant overlay skin that shows no text, only the app logo whose bars move with the voice. Title case like the other skin names."
   },
+  "voiceGroundControlVoiceMatch": "Ground Control Voice Match",
+  "@voiceGroundControlVoiceMatch": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "The heading of the settings that need Voice Match, a feature of the companion app Ground Control. Keep both product names unchanged, as in Ground Control Vision Match."
+  },
+  "settingVoiceShowSpeakerNameTitle": "Mostrar el nombre de quien habla",
+  "@settingVoiceShowSpeakerNameTitle": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. The speaker is the person talking, not a loudspeaker."
+  },
+  "settingVoiceShowSpeakerNameDescription": "El nombre de la persona que habla antes de su comando.",
+  "@settingVoiceShowSpeakerNameDescription": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged."
+  },
+  "settingVoiceShowSpeakerPictureTitle": "Mostrar la foto de perfil de quien habla",
+  "@settingVoiceShowSpeakerPictureTitle": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. The speaker is the person talking, not a loudspeaker."
+  },
+  "settingVoiceShowSpeakerPictureDescription": "Su foto de Home Assistant o su inicial, con un borde de su color.",
+  "@settingVoiceShowSpeakerPictureDescription": {
+    "context": "Settings > Voice Satellite > Appearance > Ground Control Voice Match",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Voice Satellite, Kiosk Satellite and Home Assistant unchanged. It belongs to the setting that shows the picture of the person talking."
+  },
   "voiceAssistant1": "Asistente 1",
   "@voiceAssistant1": {
     "context": "Settings > Voice Satellite > Assistant",
@@ -72429,8 +73453,8 @@
       ]
     }
   },
-  "settingVoiceMatchShowSpeakerDescription": "El nombre de quien habla antes del comando en la superposición de voz, en su color. En un dispositivo con anillo de luz, el arco de escucha toma ese color.",
-  "@settingVoiceMatchShowSpeakerDescription": {
+  "settingVoiceMatchShowSpeakerOverlayDescription": "Muestra a la persona que habla en la superposición de voz, en su color. En un dispositivo con anillo de luz, el arco de escucha toma ese color.",
+  "@settingVoiceMatchShowSpeakerOverlayDescription": {
     "context": "Settings > Voice Satellite > Voice Match",
     "description": "Translate the visible label or help. Keep Voice Match, Voice Satellite, Kiosk Satellite, Home Assistant and ESPHome unchanged.",
     "x-locations": {

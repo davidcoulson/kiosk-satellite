@@ -2355,6 +2355,18 @@ class EspEntitySurface {
     },
     // Drops that page, whoever put it up; nothing up is not an error.
     {'name': 'close_url', 'supportsResponse': true, 'args': []},
+    // A native dashboard's popup over whatever is on screen, named with
+    // its dashboard, such as home#entrance (issue #2089). Answers so a
+    // popup that does not exist reaches the automation as an error.
+    {
+      'name': 'open_popup',
+      'supportsResponse': true,
+      'args': [
+        {'name': 'popup', 'type': 'string'},
+      ],
+    },
+    // Closes the popup on screen, whoever opened it; none is not an error.
+    {'name': 'close_popup', 'supportsResponse': true, 'args': []},
     // A shell command line through Shizuku, as adb shell would run it.
     // Answers with exit_code, stdout and stderr; a command that ran and
     // failed is still a success, and only one that could not run (no
@@ -2756,6 +2768,26 @@ class EspEntitySurface {
         final result = await commands.execute('hideOverlayPage', const {});
         if (!result.ok) throw StateError(result.error ?? 'refused');
         return const {};
+      case 'open_popup':
+        // Meant to be seen, as open_url's page is: the screen comes on and
+        // what draws over a popup closes, a camera view and a link page.
+        for (final name in const [
+          'stopScreensaver',
+          'screenOn',
+          'hideCameraView',
+          'hideOverlayPage',
+        ]) {
+          await commands.execute(name, const {});
+        }
+        final result = await commands.execute('openNativePopup', {
+          'popup': '${args['popup'] ?? ''}',
+        });
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return const {};
+      case 'close_popup':
+        final result = await commands.execute('closeNativePopup', const {});
+        if (!result.ok) throw StateError(result.error ?? 'refused');
+        return const {};
       case 'shizuku_command':
         final result = await commands.execute('runShizukuCommand', {
           'command': '${args['command'] ?? ''}',
@@ -2937,7 +2969,7 @@ class EspEntitySurface {
           if (_nativeShown == null) _send('dashboard_view', null);
           return;
         }
-        _send('url', e.url);
+        _sendPage(e.url);
         // A native dashboard over the page is what the select shows.
         if (_nativeShown != null) return;
         final match = matchDashboardView(e.url, _dashboardViews);
@@ -2966,7 +2998,7 @@ class EspEntitySurface {
         );
       }),
     );
-    _subs.add(bus.on<PageChanged>().listen((e) => _send('url', e.url)));
+    _subs.add(bus.on<PageChanged>().listen((e) => _sendPage(e.url)));
     // The dashboard set may have moved, or the page's connection is back
     // after an outage: the only moments the list is re-read. Never on a
     // timer, since a changed list re-registers the device (issue #362).
@@ -3172,6 +3204,7 @@ class EspEntitySurface {
   /// screensaver is stopped only when it is up, since stopping it lights
   /// the screen.
   Future<void> _closeOverlays() async {
+    await commands.execute('closeNativePopup', const {});
     // Under Compass the views of the layout stay: the kiosk goes to the
     // center instead (CompassController.closeOverlays).
     final compass = await commands.execute('compassCloseOverlays', const {});
@@ -3686,6 +3719,12 @@ class EspEntitySurface {
     await _send('btproxy_known_near', ids);
   }
 
+  /// Home Assistant refuses a state longer than 255 characters, writes an
+  /// error to its log and shows the entity as unknown (issue #2095), so a
+  /// longer address is cut there.
+  Future<void> _sendPage(String url) =>
+      _send('url', url.length > 255 ? url.substring(0, 255) : url);
+
   Future<void> _send(String objectId, Object? value) async {
     if (_isExcluded(objectId)) return;
     try {
@@ -3879,7 +3918,7 @@ class EspEntitySurface {
     }
     if (url.startsWith('http')) {
       _pageUrl = url;
-      await _send('url', url);
+      await _sendPage(url);
     }
     // A native dashboard on screen is what the select shows.
     final native = await commands.execute('nativeDashboardShown', const {});

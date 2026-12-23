@@ -415,6 +415,11 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "default": "voiceVadDefault",
     "voice-only": "voiceSkinVoiceOnly"
   },
+  "alarms.stop_word": {
+    "stop": "gestureAlarmStop",
+    "snooze": "gestureAlarmSnooze",
+    "ignore": "intercomOptionHangupRingingIgnore"
+  },
   "alarms.silence_after_minutes": {
     "5": "alarmsOption5Minutes",
     "10": "alarmsOption10Minutes",
@@ -701,11 +706,13 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "default": "nativeDashboardsThemeDefault",
     "glass": "nativeDashboardsThemeGlass",
     "notebook": "nativeDashboardsThemeNotebook",
-    "wood": "nativeDashboardsThemeWood"
+    "wood": "nativeDashboardsThemeWood",
+    "linen": "nativeDashboardsThemeLinen"
   },
   "dashboards.background": {
     "theme": "nativeDashboardsSkin",
     "color": "calendarEditColor",
+    "gradient": "nativeDashboardsGradient",
     "image": "nativeDashboardsBackgroundImage",
     "image_url": "screensaverModeUrl"
   },

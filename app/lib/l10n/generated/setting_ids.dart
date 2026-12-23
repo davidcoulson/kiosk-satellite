@@ -6,11 +6,15 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "dashboards.background": {
     "title": "voiceBackground",
-    "description": "settingNativeDashboardsBackgroundSkinDescription",
+    "description": "settingNativeDashboardsBackgroundKindsDescription",
   },
   "dashboards.background_color": {
     "title": "settingScreensaverClockBgColorTitle",
     "description": "settingNativeDashboardsBackgroundColorDescription",
+  },
+  "dashboards.background_gradient": {
+    "title": "nativeDashboardsGradient",
+    "description": "settingNativeDashboardsBackgroundGradientDescription",
   },
   "dashboards.background_image": {
     "title": "settingNativeDashboardsBackgroundImageTitle",
@@ -2200,6 +2204,14 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceReactiveBarTitle",
     "description": "settingVoiceReactiveBarDescription",
   },
+  "voice.show_speaker_name": {
+    "title": "settingVoiceShowSpeakerNameTitle",
+    "description": "settingVoiceShowSpeakerNameDescription",
+  },
+  "voice.show_speaker_picture": {
+    "title": "settingVoiceShowSpeakerPictureTitle",
+    "description": "settingVoiceShowSpeakerPictureDescription",
+  },
   "voice.show_command": {
     "title": "settingVoiceShowCommandTitle",
     "description": "settingVoiceShowCommandDescription",
@@ -2323,6 +2335,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "alarms.snooze_minutes": {
     "title": "settingAlarmsSnoozeMinutesTitle",
     "description": "settingAlarmsSnoozeMinutesDescription",
+  },
+  "alarms.stop_word": {
+    "title": "settingAlarmsStopWordTitle",
+    "description": "settingAlarmsStopWordDescription",
   },
   "alarms.silence_after_minutes": {
     "title": "settingAlarmsSilenceAfterMinutesTitle",
@@ -3050,7 +3066,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "voice_match.show_speaker": {
     "title": "settingVoiceMatchShowSpeakerTitle",
-    "description": "settingVoiceMatchShowSpeakerDescription",
+    "description": "settingVoiceMatchShowSpeakerOverlayDescription",
   },
   "voice_match.allow_enroll": {
     "title": "settingVoiceMatchAllowEnrollTitle",

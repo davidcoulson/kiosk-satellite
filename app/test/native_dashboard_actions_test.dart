@@ -116,6 +116,9 @@ void main() {
       label(button('sensor.temperature'), 'tap_action'),
       'Default (More info)',
     );
+    expect(label(button('input_text.a'), 'tap_action'), 'Default (Edit value)');
+    expect(label(button('number.a'), 'tap_action'), 'Default (Edit value)');
+    expect(label(button('number.a'), 'hold_action'), 'Default (More info)');
     expect(label(button('light.desk'), 'hold_action'), 'Default (More info)');
     // A Light card's controls are on it: a tap opens more info.
     expect(
@@ -890,7 +893,13 @@ void main() {
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      for (final skin in const ['default', 'notebook', 'glass', 'wood']) {
+      for (final skin in const [
+        'default',
+        'notebook',
+        'glass',
+        'wood',
+        'linen',
+      ]) {
         for (final brightness in Brightness.values) {
           manager.themeId.value = skin;
           await tester.pumpWidget(

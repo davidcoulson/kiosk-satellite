@@ -58,7 +58,7 @@ Use **Settings > ESPHome > Excluded entities** to pick entities that should stay
 | **Screensaver next slide**, **Screensaver previous slide** | button | Steps a Home Assistant Media, Local Media, Photo Gallery, Image URL or Immich Media slideshow forward or backward by one slide, holding the new slide for its full interval. If Camera Streams are active, it steps between camera views. Pressing this does nothing if any other mode (or no screensaver) is active. |
 | **Notifications dismiss all** | button | The button equivalent of the `notification_dismiss` action below: acknowledging a leak on one display can clear the alerts on all the rest. |
 | **Reload page**, **Go to dashboard**, **Clear cache**, **Restart app**, **Bring to front** | button | Reloads the active page, returns to the home dashboard, clears the web cache, restarts the app or brings Kiosk Satellite to the foreground. |
-| **Close overlays** | button | Closes everything shown over the dashboard and leaves the page where it is: the screensaver (including Now Playing), the camera view, the calendar, the to-do lists, the Music Library, the alarm list, the app launcher and overlay pages such as Music Assistant, custom pages and opened links. A ringing alarm, an intercom call, the voice overlay, notifications and Settings stay up. If the screensaver is up, closing it turns the screen on. |
+| **Close overlays** | button | Closes everything shown over the dashboard and leaves the page where it is: the screensaver (including Now Playing), a native dashboard popup, the camera view, the calendar, the to-do lists, the Music Library, the alarm list, the app launcher and overlay pages such as Music Assistant, custom pages and opened links. A ringing alarm, an intercom call, the voice overlay, notifications and Settings stay up. If the screensaver is up, closing it turns the screen on. |
 | **Restart device** | button | Restarts the whole device, not just the app. Listed only where the restart can land: with Kiosk Satellite provisioned as the [device owner](kiosk.md#going-further-device-ownership), or with a granted [Shizuku](shizuku.md) connection. A Shizuku started over ADB stops at the reboot, so on such a kiosk the button is gone until Shizuku runs again. |
 | **Open app launcher** | button | Requires the App launcher setting to be enabled. |
 | **Show Music Assistant** | button | Requires a Music Assistant server address to be configured. |
@@ -151,7 +151,7 @@ Every item in this list corresponds directly to a kiosk setting. They are fully 
 | **RAM available**, **RAM total** | sensor | Reported in Megabytes (MB). |
 | **Internal storage free**, **Internal storage total** | sensor | Available space and capacity of Android's internal data partition in mebibytes (MiB). Refresh every minute. Free space includes a valid zero when the partition is full. |
 | **Internal storage wear**, **Internal storage health** | sensor, text sensor | Only on the Kiosk Satellite Edition images for the Echo devices and only if the device's eMMC is version 5.0 or newer. An older eMMC has no wear estimate, so the device gets neither entity. The eMMC varies between units of the same model, so one Echo Dot can have the entities while another of the same generation does not. To check a device, run `adb shell "cat /sys/block/mmcblk[0-9]/device/life_time"`. If it prints `0x00 0x00`, the eMMC has no estimate. **Internal storage wear** is how much of the eMMC's estimated lifetime is used, as a percentage in steps of 10. The value is the top of the step, so 30 to 40% used reads 40. **Internal storage health** follows the eMMC's spare blocks: `Normal`, `Warning` once 80% of them are used and `Urgent` at 90%. Both come from the eMMC's own estimate and update when the device restarts. |
-| **Current page** | text sensor | Displays the URL currently on screen, perfectly tracking Single Page Application (SPA) navigations. |
+| **Current page** | text sensor | Displays the URL currently on screen, perfectly tracking Single Page Application (SPA) navigations. Only the first 255 characters of a longer URL are shown, the most Home Assistant accepts. |
 | **Foreground app** | text sensor | Identifies the package name of the app currently running in front. |
 | **Bluetooth devices nearby** | sensor | Requires the Bluetooth proxy to be enabled. See the [Nearby devices](#nearby-devices) section. |
 | **Bluetooth max connections** | sensor | Requires the proxy to be enabled with device connections allowed. |
@@ -572,6 +572,23 @@ On the [remote API](remote-api.md) the same two are the `showLinkPage` and `hide
 - action: esphome.ks_theater_panel_navigate
   data: { url: "#/showtime" }
 ```
+
+## Open a native dashboard popup
+
+`esphome.<node name>_open_popup` opens a [native dashboard popup](native-dashboards.md#popups) from an automation or script, such as the front door's camera and its unlock button when someone rings. `popup` is the path of the dashboard that holds the popup and the popup's **Link**, such as `home#entrance`. The path is the part after `ks://dashboard/` in the dashboard's own link. `esphome.<node name>_close_popup` takes no arguments and closes the popup on screen. Both are listed with **Expose kiosk entities**.
+
+```yaml
+actions:
+  - action: esphome.kitchen_tablet_open_popup
+    data:
+      popup: "home#entrance"
+```
+
+The popup opens over whatever is on screen, including another dashboard, a Home Assistant page or the calendar, and leaves that as it was when it closes. Before it opens, the kiosk stops a running screensaver, turns the screen on and closes a camera view or a web page that would cover it. A video playing over DLNA still covers it.
+
+The popup looks as it does on its own dashboard and stays open until its **Close after** time is up, someone closes it or `close_popup` runs. Calling `open_popup` again for a popup that is already open restarts **Close after**, so it stays up while motion continues. The screensaver's idle time keeps running, so on a quiet kiosk the screensaver covers the popup once that time is up.
+
+The action reports an error when `popup` has no dashboard or no link, the kiosk has no such dashboard or popup, or someone is editing a dashboard on the kiosk. It opens the popup for whichever user is active, whatever dashboards their role allows. On the [remote API](remote-api.md) the commands are `openNativePopup`, with the same `popup`, and `closeNativePopup`.
 
 ## Run a Shizuku command
 

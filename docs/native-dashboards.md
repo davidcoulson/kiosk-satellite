@@ -96,7 +96,7 @@ A setting with a number has a minus and a plus button around it. Tap the number 
 | Information | Sensor, Statistic, Gauge, Entities, Mini graph, Clock and weather, Digital clock, Calendar, Home Assistant calendar, To-do, Energy flow, Camera, Glance, Badges, Map, Template and [Floor plan](answer-popup.md#floor-plan-card) |
 | Layout | Heading, Separator, Navigation, Picture, Markdown, Stack, Grid, Swipe, Tabs and Popup |
 
-Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed. `forecast_slots` shows at most that many days or hours, as in Home Assistant, and `temperature_scale` (such as 1.5) makes the current temperature bigger. `show_current: false` leaves out the big temperature and conditions row and keeps the high, low, UV, air quality and wind line and the forecast. The forecast then grows to fill the card. `sun_arc: true` shows today's sunrise and sunset, with the sun on an arc between them, at the top of the card. In the Agenda and Now and next layouts, a Calendar card's `show_header: false` leaves out its own date and clock. A To-do list card's `dense: true` sets its items closer together. `hide_create: true` leaves out its Add item field, as in Home Assistant. `banner` adds a line of its own above today's events, a template such as a countdown, in larger type. A number at its start is drawn as large as a top strip's temperature. `banner_image` is a template too, so one card can follow several occasions, each with its own pictures, and show nothing between them: the line hides when `banner` renders empty. When `banner` renders several lines, they take turns every 20 seconds, each with the picture on the same line of `banner_image` (or its one picture). `banner_icon` and `banner_icon_color` (templates too) put an icon before it, or `banner_image` (a picture's URL) fills the line's height on the left and fades into the card under the words.
+Cards from plugins join the group their plugin picks. Each card's settings follow Home Assistant's card of the same name where there is one. A Tile card has the same features as Home Assistant's, such as brightness or cover buttons. It also has the same **Vertical** layout and a [**Square**](#square-cards) one. A Weather forecast card can also name an air quality sensor (`aqi_entity`) and a UV sensor (`uv_entity`), which then show in place of humidity, and a wind gust sensor (`gust_entity`), shown after the wind speed. `forecast_slots` shows at most that many days or hours, as in Home Assistant, and `temperature_scale` (such as 1.5) makes the current temperature bigger. `show_current: false` leaves out the big temperature and conditions row and keeps the high, low, UV, air quality and wind line and the forecast. The forecast then grows to fill the card. `sun_arc: true` shows today's sunrise and sunset, with the sun on an arc between them, at the top of the card. In the Agenda and Now and next layouts, a Calendar card's `show_header: false` leaves out its own date and clock. A To-do list card's `dense: true` sets its items closer together. `hide_create: true` leaves out its Add item field, as in Home Assistant. `banner` adds a line of its own above today's events, a template such as a countdown, in larger type. A number at its start is drawn as large as a top strip's temperature. `banner_image` is a template too, so one card can follow several occasions, each with its own pictures, and show nothing between them: the line hides when `banner` renders empty. When `banner` renders several lines, they take turns every 20 seconds, each with the picture on the same line of `banner_image` (or its one picture). `banner_icon` and `banner_icon_color` (templates too) put an icon before it, or `banner_image` (a picture's URL) fills the line's height on the left and fades into the card under the words.
 
 A dashboard's cards can also be shown in a small [answer popup](answer-popup.md) over the screen, for a voice answer.
 
@@ -122,6 +122,7 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 | Vacuum | **Vacuum commands** |
 | Alarm | **Alarm modes** |
 | Number and input number | **Numeric input** |
+| Text and input text | **Text input** |
 | Media player | **Media player volume slider** |
 | Select and input select | **Select options** |
 | Switch, input boolean, humidifier, siren and automation | **Toggle** |
@@ -137,6 +138,7 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 - **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
+- **Text input** shows the text in a field. A tap on it opens a dialog to type another. **Show edit icon** under it adds a pencil at the end of the field.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
 - A run of taps on a step button sends one change to Home Assistant, a moment after the last tap.
 
@@ -158,6 +160,8 @@ A Home Assistant media player that can be turned on or off, such as a TV or a re
 
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
+**Weather scene** in the Clock and weather card's settings puts the time over a drawn sky across the top of the card, with the weather now under it in words. Each weather condition has its own sky at dawn, by day, at dusk and at night. The time of day comes from Home Assistant's `sun.sun` or from the kiosk's clock without it. The skies are dimmer in the dark theme.
+
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
 
 The Digital clock card draws in the skin's font with a light time. **Font Family** in its settings picks one of the [Clock screensaver's fonts](screensavers.md#clock) for the title, the time and the date. **Font weight** sets how heavy the time is, from **Light** to **Black**. **Bold** and **Black** make the date heavier too, which helps a clock over a busy background picture stay readable from across the room. **Default** in either row keeps the card as it is, except that Nunito is bold until a weight is set. A font with a single weight, such as LCD or Casual, only gets heavier at **Bold** and **Black**.
@@ -171,6 +175,36 @@ A Tile card and a Light card have **Show name** under **Appearance** too. With i
 A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
+
+### Text and number helpers
+
+A tap edits the value of an `input_text`, `text`, `input_number` or `number` entity. It works on a Tile, Button or Pill card and on the value in a row of an Entities card. The icon and name of the row open more info, which shows the whole text and edits it the same way. Set the card's **Tap** to **More info** to open that first.
+
+- A text opens in a field with the keyboard. **Confirm** stays off until the text has the length and the pattern set in Home Assistant, and a line under the field says what is missing.
+- A number opens between a step down and a step up, and can be typed too. The line under it shows the entity's lowest and highest number and its step. The step also sets the decimals, so a step of 0.5 takes 19.5 and a step of 1 takes whole numbers only.
+- A text with its mode set to password shows as dots on every card. Its dialog starts empty, so nobody at the kiosk can read the stored one.
+- Nothing changes in Home Assistant until you tap **Confirm**. The dialog closes on its own if nobody touches it for a minute.
+
+**Show edit icon** in an Entities card's settings puts a pencil beside the values a tap edits. It is off by default.
+
+### Square cards
+
+**Layout** in a Tile or Button card's settings has **Square**: the icon at the top left and the name over the state at the bottom left. Give the cards a width of 4 or 6 of 12 columns to put two or three in a row. The card is two rows tall and grows for a Tile card's **Features**.
+
+**Corner** puts something in the top right corner of a square Tile card:
+
+| Corner | What it shows |
+| --- | --- |
+| Icon | An icon, an arrow until you pick one under **Corner icon**. A tap on it is a tap on the card. |
+| Entity | The icon of another entity in the color of its state, such as the speaker of a room. A tap opens its more info. |
+| Button | A button that turns an entity on or off, or locks and unlocks a lock. |
+| Switch | A switch for an entity. |
+
+**Corner entity** picks the entity. Left empty, it is the card's own. **Corner action** gives the entity's icon or the button another action. The corner is left out of a card too narrow for it.
+
+Any Tile card can show other entities under its name, such as the temperature and the humidity of a room. Set **Secondary info** to **Entities** and add them. They show in one line, such as `27.4 °C · 46 %`. Tap one to give it a name, which goes before its state. **Color dot** picks an entity whose color shows as a dot in front of them. For a temperature it goes from blue when cold to red when hot, and for any other entity it is the color of its state.
+
+A Heading card can show the same at its right end. Set **At the right end** to **States** for the states of its entities or to **How many are on** for a count, such as `3 of 5 on`.
 
 ### Icons
 
@@ -187,6 +221,8 @@ Icons from [Custom brand icons](https://github.com/elax46/custom-brand-icons) sh
 Most cards have a **Background color** and many have an **Icon color**. Tap the color circle to pick one. To type a color, tap the values at the top of the color picker and enter it as hex, such as `#FFB347`, or as RGB, such as `255, 179, 71`. An opacity can follow, as in `#FFB34780`, `rgba(255, 179, 71, 0.5)` or `255, 179, 71, 50%`. **Opacity** in the color picker makes the color see-through, so the dashboard's background shows through the card. A see-through color under **Recent** shows over a checkerboard, and a tap on it sets its opacity too. A see-through color is saved as `#rrggbbaa`, the hex color with its opacity last, as CSS writes it. Cards written by hand can also use `rgba(30, 136, 229, 0.5)`.
 
 On **Glass**, the opacity sets how strongly the color tints the glass. At 100% the tint is as strong as before, and lower values let more of the glass show through. On **Notebook** it sets how strongly the marker covers the paper. On **Wood** the color stains the wood, the grain shows through it and the opacity sets how deep the stain is.
+
+Turn **Show card background** off under **Appearance** to draw a card with nothing behind it, as part of the page. A Mini graph under a heading is a good example. Its buttons and sliders take a color that stands out on the page. The setting works in every skin and is on by default. A Heading, a Separator, a Picture, a Map and the cards that hold other cards do not have it, and a Badges card has its own as described under [Badges](#badges). In a dashboard's code it is `show_background: false`. **Background color** is kept on the card and shows again when the background is back on.
 
 In an Entities, Glance or Badges card, each entity can have an **Icon color** of its own. It shows while the entity is on. Turn on **Icon colors when off** to keep each entity's own color while it is off too. An entity that is neither on nor off, such as a sensor, always shows its color. A badge can have a **Background color** of its own as well.
 
@@ -292,7 +328,7 @@ A **Timers** card, under **Controls** in **Add card**, shows the kiosk's timers 
 - On a narrow card, such as one at half width, each timer's buttons are on a line under it and the quick timers take as many lines as they need.
 - While you edit the dashboard and no timer runs, the card shows two sample timers so you can see the style you pick. Their buttons do nothing.
 - Starting timers needs native Voice Satellite on the kiosk, as in the Timers view. Without it the card still lists and controls the timers.
-- The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition with **Timer running** under **Visibility** to show it only while one runs.
+- The card is as tall as what it shows and grows and shrinks as timers come and go. Add a **Kiosk state** condition under **Visibility** and pick **Timer running**, **Timer paused** and **Timer ringing** to show it only while there is a timer. With **Timer running** alone, the card is hidden when the timer is paused or finished, and **Resume** and **Dismiss** with it.
 
 ### Time Alarm card
 
@@ -500,6 +536,42 @@ A dashboard with mini-graph-card's `show: labels: true` shows the value labels.
 
 **Min** and **Max** fix the ends of the value scale. Left at **Auto**, the scale follows the readings, so a battery that sat at 15% all day fills the whole graph. With Min at 0 and Max at 100, 15% fills 15% of the graph. A reading past a fixed end is cut off at the edge. Turn on **Stretch to fit readings** to widen the scale for those readings instead, so Min and Max set the least range the graph shows. In the code editor these are mini-graph-card's `lower_bound` and `upper_bound`, and `~` before a number, such as `lower_bound: ~0`, makes only that end stretch.
 
+More options mark up the graph. All are off by default:
+
+- **Dot on the latest reading** under **Show** puts a dot at the end of each line.
+- **Value labels on the right** puts the value labels in a column beside the graph instead of over its left edge.
+- **Names under values** shows each name under its value in place of the legend row. A card with several entities that all show their value always has them there, so the option does not show for it.
+- **Dashed lines** picks the entities drawn with a dashed line, such as the temperature outside beside the one inside. Nothing is filled under a dashed line.
+- **Shade while on** picks an entity whose time on is shaded behind the lines, such as an air conditioner on a temperature graph.
+- **Range from** and **Range to** shade a range of values across the graph, such as 22 to 25 for a comfortable room. **Range name** is written inside it.
+
+#### Bar charts
+
+Set **Graph type** to **Bars** to draw the history as bars instead of lines. It suits readings such as energy, rain or steps. Several sensors stand side by side in their own colors.
+
+- **Time per bar** is how much time each bar covers, from 5 minutes to 1 day. Bars start on the clock, such as at whole hours, and the ones for a day start at midnight. The last bar covers the time up to now.
+- **Stack bars** puts the bars of several sensors on top of each other instead of side by side, so a stack is as tall as their sum. Use it for parts of a whole in one unit, such as the power of each circuit. The first entity is at the bottom.
+- **Each bar shows** picks the average, highest, lowest, first or last reading of that time. For a sensor that counts up through the day, such as today's energy, pick **Highest** with **1 day** to see each day's total.
+- The scale starts at zero. When the readings are all far from zero, such as a room between 20 and 24 degrees, it starts just under the lowest one so the bars don't all look the same. Set **Min** to 0 to always start at zero.
+- Readings under zero hang below the zero line, such as power sent to the grid.
+- With **Colors by value**, each bar has the color of its own value.
+- Value labels stand beside the bars, not over them.
+
+The number of bars comes from **Hours to show** and **Time per bar**, so 24 hours at 1 h is 24 bars. A bar for each day goes back a week at most in the editor. **Line width**, **Smoothing**, **Fill**, **Dashed lines** and **Dot on the latest reading** are for lines only.
+
+In the code editor this is mini-graph-card's `show: graph: bar`, with `points_per_hour` or `group_by` for the time per bar. `stacked: true` stacks the bars. For example, a bar for each day:
+
+```yaml
+type: mini-graph
+entities: [sensor.energy_today]
+hours_to_show: 168
+group_by: date
+aggregate_func: max
+show:
+  graph: bar
+  time_labels: true
+```
+
 ### Maps
 
 **Map** under **Information** shows people, trackers and zones on a street map, as Home Assistant's map card does. Add the entities under **Entities**: any `person`, `device_tracker` or `zone` with a position. A zone draws as a circle with its icon in the middle. Tap a person or tracker for its more info.
@@ -556,10 +628,10 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 - **Switch** turns its entity on and off, and fills with its color while on. A light fills with its own color.
 - **Slider** sets a level by a drag anywhere across the card: a light's brightness, a cover's position, a media player's volume, a fan's speed, a thermostat's target or an input number's value. The card fills up to the level, and the entity gets one call when the finger lifts. A sensor shows its value as a fill between **Min** and **Max**. For a media player, **Min** and **Max** set the part of the volume the card covers, in percent. With **Max** at 50, a drag to the far end sets 50%. A volume set above 50% elsewhere shows as a full card and stays as it is until the card is dragged. A light's slider stops at 1% unless **Slide to turn off** is on.
-- **State** only shows its entity. A tap opens its more info dialog.
+- **State** only shows its entity. A tap opens its more info dialog, or a dialog to edit a text or a number.
 - **Name** is a title with no entity, with any tap action, such as opening a popup.
 
-**Show** picks the name, the icon, the state and when it last changed. **Sub-buttons** adds small buttons for other entities, each with its own name and icon. A tap toggles a sub-button's entity, or opens its more info dialog when it cannot be toggled, and a hold always opens it. **Show name** and **Show state** under **Sub-buttons** apply to all of them. A card two rows or taller puts its sub-buttons in a row under the name.
+**Show** picks the name, the icon, the state and when it last changed. **Sub-buttons** adds small buttons for other entities, each with its own name and icon. A tap toggles a sub-button's entity, edits it when it is a text or a number or opens its more info dialog, and a hold always opens more info. **Show name** and **Show state** under **Sub-buttons** apply to all of them. A card two rows or taller puts its sub-buttons in a row under the name.
 
 ### Swipe and Tabs
 
@@ -577,6 +649,7 @@ A **Popup** holds cards that show in a sheet over the dashboard. It takes no roo
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
+- A Home Assistant automation opens it with the [`open_popup`](esphome.md#open-a-native-dashboard-popup) action, such as `home#kitchen` for the popup `#kitchen` on the dashboard `home`.
 - **Position** sets where this popup opens. It starts at **Dashboard default**, which follows **Position** in [Dashboard settings](#dashboard-settings).
 
 Until you change its settings, the popup is a sheet that slides up from the bottom. A swipe down on its header, a tap outside it or back closes it, and so does moving to another view.
@@ -691,7 +764,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
 | Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
 | Full screen | Opens a Picture card's picture over the whole screen. Only a Picture card has it. |
@@ -740,7 +813,7 @@ A card or section can show only when every condition is met:
 | Active user | One of the picked [user profiles](users.md) is active on the kiosk. |
 | Active role | The active user holds one of the picked [roles](users.md#roles-and-permissions). |
 | Kiosk | The dashboard shows on one of the kiosks picked. |
-| Kiosk state | An alarm rings, a timer runs or Home Assistant cannot be reached. |
+| Kiosk state | A timer runs, is paused or rings, an alarm rings or Home Assistant cannot be reached. **Timer ringing** lasts until the finished timer is dismissed. With several picked, any one of them is enough. |
 | All of, Any of | A group of conditions, all or any of them met. |
 
 For **Entity state**, the states come from Home Assistant for the entity's kind, with the state the entity is in now. Pick **Other state** to type one the list does not name, such as a template sensor's own state. An entity whose states are free, such as a temperature, takes a typed state.
@@ -808,25 +881,25 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - The spacing is part of the dashboard, so it is shared with the dashboard in a fleet.
 - In a dashboard's file it is `spacing` on the dashboard or on a view, with `cards` and `sections` in pixels. A section takes `spacing` with `cards` alone.
 
-**Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
+**Skin** gives the dashboard a skin of its own, in place of the one under [User Interface](#user-interface). It starts at **Same as Settings**, which follows that setting. Pick **Default**, **Glass**, **Notebook**, **Wood**, **Linen** or a plugin's skin and the dashboard keeps it when the setting changes. Use it to give one dashboard another look, such as a plain skin for the dashboard that is the [screensaver](screensavers.md) while the dashboard of controls stays on Glass.
 
 - All views of the dashboard wear its skin, and so do its docks, its popups and more info. A view cannot have a skin of its own.
 - **Skin** under **Background** shows the background of the dashboard's skin.
 - The skin is part of the dashboard, so it is shared with the dashboard in a fleet. A kiosk without the plugin of a plugin's skin shows the dashboard in the Default skin.
 - Two dashboards in two skins use more memory while both are open, such as the start dashboard under a Native Dashboard screensaver. A skin's images are released when the last dashboard in it closes.
 
-**Background** gives the dashboard a background of its own, in place of the one under [User Interface](#user-interface). It starts at **Default**, which follows that setting. **Skin** shows the skin's own background, **Color** shows a color and **Image URL** shows an image from a full address or from a path on Home Assistant, such as `/local/wall.jpg`.
+**Background** gives the dashboard a background of its own, in place of the one under [User Interface](#user-interface). It starts at **Default**, which follows that setting. **Skin** shows the skin's own background, **Color** shows a color, **Gradient** shows a [gradient](#gradients) and **Image URL** shows an image from a full address or from a path on Home Assistant, such as `/local/wall.jpg`.
 
 - Each view has the same setting under **Background** in **View settings**. It starts at **Dashboard default**. A view with a background of its own shows it in place of the dashboard's.
 - The background is part of the dashboard, so it is shared with the dashboard in a fleet. An image from the kiosk's gallery stays a setting of the kiosk, under User Interface.
 - **Refresh image** applies only to the image under User Interface.
 - If the image cannot be loaded, the skin's own background shows.
 
-In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color` or `image`) and its `color` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
+In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color`, `gradient` or `image`) and its `color`, `gradient` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
 
 ### Docks
 
-A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own. Give it a width such as 6 of 12 columns to center it along a bar or turn on **Fit to content** under **Size** to size it to its buttons down a rail. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name.
+A dock holds cards on an edge of the screen, the same on every view, such as a navigation bar at the bottom or a rail on the left. **Add dock** adds one with a Navigation card for the dashboard's views. In its settings pick the **Edge**, its size and its style: **Floating** cards sit apart, **Flat** cards fill the dock edge to edge. **Alignment** sets where the dock's cards go when they do not fill it: **Left**, **Center** or **Right** along a top or bottom dock and **Top**, **Center** or **Bottom** down a left or right one. A Navigation card fills its dock until it is given a size of its own. Give it a width such as 6 of 12 columns to center it along a bar or turn on **Fit to content** under **Size** to size it to its buttons down a rail. A Navigation card's **Buttons** can each go to a view, open one of the dashboard's popups or follow a link. **Go to** lists the views and popups, and a button with no name takes the view's or popup's name. **Badge entities** puts a small number on the button that says how many of the entities you pick are on, such as the lights of the home. It hides when none is. A single entity with a number for a state, such as a count of tasks, shows that number.
 
 A floating dock has two more groups in its settings. A flat dock has neither, since its cards fill it.
 
@@ -959,8 +1032,8 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 
 | Setting | What it does |
 | --- | --- |
-| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood** or a skin from a plugin. A dashboard can have its own under **Skin** in [Dashboard settings](#dashboard-settings). |
-| Background | The skin's own background, a color, an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
+| Skin | The look of the cards: **Default**, **Glass**, **Notebook**, **Wood**, **Linen** or a skin from a plugin. A dashboard can have its own under **Skin** in [Dashboard settings](#dashboard-settings). |
+| Background | The skin's own background, a color, a [gradient](#gradients), an image on the kiosk or an image URL. A dashboard or a view can have its own under **Background** in [Dashboard settings](#dashboard-settings) and **View settings**. |
 | Refresh image | For an image URL, the minutes between fetches of the image, such as a new photo from a service like Picsum. 0 fetches it only when the address is saved. |
 | UI scale | The size of the cards and everything in them. A view can have its own under **Sizing** in [View settings](#views). |
 | Text scale | The size of the text. A view can have its own under **Sizing** in [View settings](#views) and a card under **Size** in its settings. |
@@ -969,9 +1042,49 @@ In a fleet that shares native dashboards, the new dashboard is saved on the flee
 | Enable haptics | A short vibration on a tap, with its strength. |
 | Play tap sounds | A sound on a tap, with its volume. |
 
-The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
+The **Glass** skin draws its cards and the more info dialog as thick glass. A card frosts what lies behind it, bends it along its rim and catches light from the upper left. Its own background is graphite with ribbons of silk, lighter in the app's light theme and darker in its dark one. Pick a color, a [gradient](#gradients) or an image under **Background** and the glass frosts and bends that instead. It works the same on every device, with **Legacy renderer** on or off.
 
-The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color or an image under **Background** to put the wooden cards over that instead.
+The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color, a [gradient](#gradients) or an image under **Background** to put the wooden cards over that instead.
+
+The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. Cards with controls and content, such as a Light, a Cover or a Thermostat card, are white and raised. Cards that say what something is, such as Tile, Button and Sensor, are flat and beige. Buttons and sliders are neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
+
+### Gradients
+
+Pick **Gradient** under **Background** to put a gradient behind the cards. It works in every skin and gives the glass of the Glass skin something to frost and bend.
+
+Eleven gradients are ready to use: **Aurora**, **Tide**, **Ember**, **Dusk**, **Orchid**, **Meadow**, **Midnight**, **Slate**, **Forest**, **Clay** and **Sand**. Each has a light look and a dark one and follows the app's theme. The Glass skin always uses the dark look, since its text is light in both themes.
+
+Pick **Custom** to make your own. It starts from the ready-made gradient you had when that one has a single layer:
+
+- **Shape** is **Linear** or **Radial**.
+- **Angle** sets the direction of a linear gradient in degrees. At 90° it runs from left to right and at 180° from top to bottom.
+- **Center** sets where a radial gradient starts, in one of nine places.
+- **Colors** has two to six colors, spaced evenly. Drag a color by its handle to move it and tap its circle to change it.
+- **CSS gradient** holds the gradient as CSS. Paste one from a theme or a gradient generator to use it.
+
+A custom gradient is the same in the light and dark themes.
+
+The CSS can be a `linear-gradient` or a `radial-gradient`, or several of them with commas between them, the one on top first. The last one can be a plain color:
+
+```css
+radial-gradient(circle at 20% 20%, #7c3aed66, transparent 55%),
+radial-gradient(circle at 80% 75%, #0ea5e966, transparent 55%),
+linear-gradient(160deg, #0f172a, #1e1b4b)
+```
+
+- Colors can be hex, `rgb()`, `hsl()`, a CSS color name or `transparent`. Sizes and positions can be percentages, `px`, `em` or `rem`.
+- Conic and repeating gradients, `calc()`, `var()` and images in the CSS are not supported.
+- The other controls are hidden for a gradient with several layers or with more to it than they can show, such as a color with its own position. Change it under **CSS gradient**.
+- Where a gradient is see-through, the skin's own background shows under it.
+- The background of a Home Assistant theme is not picked up on its own. Copy its CSS here.
+
+In a dashboard's file it is `background` with `type: gradient` and the name in small letters or the CSS as `gradient`:
+
+```yaml
+background:
+  type: gradient
+  gradient: aurora
+```
 
 ### Dashboard carousel
 

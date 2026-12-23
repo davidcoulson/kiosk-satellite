@@ -79,7 +79,7 @@ import 'managers/native_dashboards/dashboard_alarms.dart';
 import 'managers/native_dashboards/dashboard_calendar.dart';
 import 'managers/native_dashboards/dashboard_todo.dart';
 import 'managers/native_dashboards/dashboard_users.dart';
-import 'managers/users/user_model.dart' show KioskRole, KioskUser;
+import 'managers/users/user_model.dart' show KioskRole, KioskUser, userColorHex;
 import 'managers/native_dashboards/dashboard_timers.dart';
 import 'managers/native_dashboards/native_dashboard_manager.dart';
 import 'managers/music_library/music_library_manager.dart';
@@ -557,6 +557,7 @@ class AppContainer {
       haSocket: homeAssistant.createSocketClient(),
     );
     browser.startUrlOverride = () => effectiveStartUrl;
+    browser.haTokenOverride = () => effectiveHaWebToken;
     homeAssistant.startUrlOverride = () => effectiveStartUrl;
     musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
     musicLibrary.activeMaToken = () => effectiveMaToken;
@@ -581,6 +582,17 @@ class AppContainer {
       return u.isGuest ? '' : u.name;
     };
     voice.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
+    voice.speakerProfile = (id, name) {
+      final things = thingsOf(id, groundControl.people);
+      final user = users.userForSpeaker(
+        Speaking(id: id, name: name, by: null, things: things),
+      );
+      final person = user?.personEntity ?? '';
+      return (
+        color: user == null ? null : userColorHex(user.color),
+        person: person.isEmpty ? things['person'] ?? '' : person,
+      );
+    };
     groundControl.resolveVoiceMatchGate = users.resolveVoiceMatchGate;
     kiosk.users = users;
     launcher.resolveRoleAccess = () {
@@ -887,14 +899,14 @@ class AppContainer {
     );
     void states() {
       final next = {
-        if (voiceTimers.timers.value.any((t) => t.active && !t.finished))
-          'timer_running',
+        ...voiceTimers.dashboardStates,
         if (alarms.status.value.phase == AlarmPhase.ringing) 'alarm_ringing',
       };
       if (!setEquals(next, d.kioskStates.value)) d.kioskStates.value = next;
     }
 
     voiceTimers.timers.addListener(states);
+    voiceTimers.alerts.addListener(states);
     alarms.status.addListener(states);
     states();
     d.people = () => [
@@ -1037,6 +1049,10 @@ class AppContainer {
       'color' => (
         kind: 'color',
         value: settings.get(nativeDashboardsBackgroundColor),
+      ),
+      'gradient' => (
+        kind: 'gradient',
+        value: settings.get(nativeDashboardsBackgroundGradient),
       ),
       'image' when image.isNotEmpty => (kind: 'image', value: image),
       'image_url' when url.isNotEmpty => (kind: 'image', value: url),

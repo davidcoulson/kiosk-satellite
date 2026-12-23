@@ -2757,6 +2757,7 @@ void main() {
           'type': 'speaker',
           'name': 'Ana',
           'color': '#56814F',
+          'person': 'person.ana',
           'score': 0.7,
         });
         time.flushMicrotasks();
@@ -2764,6 +2765,7 @@ void main() {
         expect(h.speakers.last?['name'], 'Ana');
         expect(h.view.speaker, 'Ana');
         expect(h.view.speakerColor, '#56814F');
+        expect(h.view.speakerPerson, 'person.ana');
         h.session.cancel();
         time.flushMicrotasks();
       });

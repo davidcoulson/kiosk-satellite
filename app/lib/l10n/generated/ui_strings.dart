@@ -23,7 +23,7 @@ class UiStrings {
   static final Map<String, Map<String, String>> _decoded = {};
   static final Map<String, Uint8List> _compressed = {};
   static Future<void>? _initializing;
-  static const Set<String> _catalogTags = <String>{'de', 'en', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'ru', 'uk', 'vi', 'zh-CN'};
+  static const Set<String> _catalogTags = <String>{'de', 'en', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'ru', 'sl', 'uk', 'vi', 'zh-CN'};
   static const Map<String, String> _baseFallbacks = <String, String>{'zh': 'zh-CN'};
   static final RegExp _placeholder = RegExp(r'\{([a-z][A-Za-z0-9]*)\}');
 
@@ -135,6 +135,7 @@ class UiStrings {
     Locale('nl'),
     Locale('pl'),
     Locale('ru'),
+    Locale('sl'),
     Locale('uk'),
     Locale('vi'),
     Locale('zh'),
@@ -1599,6 +1600,10 @@ class UiStrings {
   String get deviceRestartAndroidOnly => _msg('deviceRestartAndroidOnly');
   String get deviceRestartShizukuRefused => _msg('deviceRestartShizukuRefused');
   String deviceRestartFailed(String error) => _fmt('deviceRestartFailed', <String, String>{'error': error});
+  String get deviceScreensaverHeld => _msg('deviceScreensaverHeld');
+  String get deviceScreensaverOtherApp => _msg('deviceScreensaverOtherApp');
+  String get deviceScreensaverHoldMode => _msg('deviceScreensaverHoldMode');
+  String get deviceScreensaverLockdown => _msg('deviceScreensaverLockdown');
   String get overviewAttention => _msg('overviewAttention');
   String get overviewUpdate => _msg('overviewUpdate');
   String overviewInvitation(String name) => _fmt('overviewInvitation', <String, String>{'name': name});
@@ -1752,6 +1757,8 @@ class UiStrings {
   String get settingAlarmsKeepMusicDescription => _msg('settingAlarmsKeepMusicDescription');
   String get settingAlarmsSnoozeMinutesTitle => _msg('settingAlarmsSnoozeMinutesTitle');
   String get settingAlarmsSnoozeMinutesDescription => _msg('settingAlarmsSnoozeMinutesDescription');
+  String get settingAlarmsStopWordTitle => _msg('settingAlarmsStopWordTitle');
+  String get settingAlarmsStopWordDescription => _msg('settingAlarmsStopWordDescription');
   String get settingAlarmsSilenceAfterMinutesTitle => _msg('settingAlarmsSilenceAfterMinutesTitle');
   String get settingAlarmsSilenceAfterMinutesDescription => _msg('settingAlarmsSilenceAfterMinutesDescription');
   String get settingAlarmsSunriseOnNewTitle => _msg('settingAlarmsSunriseOnNewTitle');
@@ -3710,6 +3717,30 @@ class UiStrings {
   String get settingNativeDashboardsBackgroundImageTitle => _msg('settingNativeDashboardsBackgroundImageTitle');
   String get settingNativeDashboardsBackgroundImageDescription => _msg('settingNativeDashboardsBackgroundImageDescription');
   String get nativeDashboardsBackgroundImage => _msg('nativeDashboardsBackgroundImage');
+  String get nativeDashboardsGradient => _msg('nativeDashboardsGradient');
+  String get nativeDashboardsGradientAurora => _msg('nativeDashboardsGradientAurora');
+  String get nativeDashboardsGradientTide => _msg('nativeDashboardsGradientTide');
+  String get nativeDashboardsGradientEmber => _msg('nativeDashboardsGradientEmber');
+  String get nativeDashboardsGradientDusk => _msg('nativeDashboardsGradientDusk');
+  String get nativeDashboardsGradientOrchid => _msg('nativeDashboardsGradientOrchid');
+  String get nativeDashboardsGradientMeadow => _msg('nativeDashboardsGradientMeadow');
+  String get nativeDashboardsGradientMidnight => _msg('nativeDashboardsGradientMidnight');
+  String get nativeDashboardsGradientSlate => _msg('nativeDashboardsGradientSlate');
+  String get nativeDashboardsGradientForest => _msg('nativeDashboardsGradientForest');
+  String get nativeDashboardsGradientClay => _msg('nativeDashboardsGradientClay');
+  String get nativeDashboardsGradientSand => _msg('nativeDashboardsGradientSand');
+  String get nativeDashboardsGradientShape => _msg('nativeDashboardsGradientShape');
+  String get nativeDashboardsGradientLinear => _msg('nativeDashboardsGradientLinear');
+  String get nativeDashboardsGradientRadial => _msg('nativeDashboardsGradientRadial');
+  String get nativeDashboardsGradientAngle => _msg('nativeDashboardsGradientAngle');
+  String get nativeDashboardsGradientCenter => _msg('nativeDashboardsGradientCenter');
+  String get nativeDashboardsGradientColors => _msg('nativeDashboardsGradientColors');
+  String get nativeDashboardsGradientCss => _msg('nativeDashboardsGradientCss');
+  String get nativeDashboardsGradientLayers => _msg('nativeDashboardsGradientLayers');
+  String get nativeDashboardsGradientTextOnly => _msg('nativeDashboardsGradientTextOnly');
+  String get nativeDashboardsGradientInvalid => _msg('nativeDashboardsGradientInvalid');
+  String get settingNativeDashboardsBackgroundGradientDescription => _msg('settingNativeDashboardsBackgroundGradientDescription');
+  String get settingNativeDashboardsBackgroundKindsDescription => _msg('settingNativeDashboardsBackgroundKindsDescription');
   String get settingNativeDashboardsBackgroundUrlDescription => _msg('settingNativeDashboardsBackgroundUrlDescription');
   String get settingNativeDashboardsBackgroundRefreshTitle => _msg('settingNativeDashboardsBackgroundRefreshTitle');
   String get settingNativeDashboardsBackgroundRefreshDescription => _msg('settingNativeDashboardsBackgroundRefreshDescription');
@@ -3869,6 +3900,8 @@ class UiStrings {
   String get nativeDashboardsBefore => _msg('nativeDashboardsBefore');
   String get nativeDashboardsDays => _msg('nativeDashboardsDays');
   String get nativeDashboardsTimerRunning => _msg('nativeDashboardsTimerRunning');
+  String get nativeDashboardsTimerPaused => _msg('nativeDashboardsTimerPaused');
+  String get nativeDashboardsTimerRinging => _msg('nativeDashboardsTimerRinging');
   String get nativeDashboardsAlarmRinging => _msg('nativeDashboardsAlarmRinging');
   String get nativeDashboardsHaUnreachable => _msg('nativeDashboardsHaUnreachable');
   String get nativeDashboardsHiddenNow => _msg('nativeDashboardsHiddenNow');
@@ -3907,7 +3940,7 @@ class UiStrings {
   String get nativeDashboardsHeader => _msg('nativeDashboardsHeader');
   String get nativeDashboardsFooter => _msg('nativeDashboardsFooter');
   String get nativeDashboardsMiniGraph => _msg('nativeDashboardsMiniGraph');
-  String get nativeDashboardsMiniGraphHint => _msg('nativeDashboardsMiniGraphHint');
+  String get nativeDashboardsMiniGraphKindsHint => _msg('nativeDashboardsMiniGraphKindsHint');
   String get nativeDashboardsClockWeather => _msg('nativeDashboardsClockWeather');
   String get nativeDashboardsClockWeatherHint => _msg('nativeDashboardsClockWeatherHint');
   String get nativeDashboardsHoursToShow => _msg('nativeDashboardsHoursToShow');
@@ -4188,7 +4221,6 @@ class UiStrings {
   String get settingsMenuNativeDashboardsSummary => _msg('settingsMenuNativeDashboardsSummary');
   String get nativeDashboardsUserInterfaceSkinHint => _msg('nativeDashboardsUserInterfaceSkinHint');
   String get settingNativeDashboardsTapSoundSkinDescription => _msg('settingNativeDashboardsTapSoundSkinDescription');
-  String get settingNativeDashboardsBackgroundSkinDescription => _msg('settingNativeDashboardsBackgroundSkinDescription');
   String get nativeDashboardsMarkdown => _msg('nativeDashboardsMarkdown');
   String get nativeDashboardsMarkdownHint => _msg('nativeDashboardsMarkdownHint');
   String get nativeDashboardsTemplateCard => _msg('nativeDashboardsTemplateCard');
@@ -4354,6 +4386,7 @@ class UiStrings {
   String nativeDashboardsCodeBadService(String value) => _fmt('nativeDashboardsCodeBadService', <String, String>{'value': value});
   String nativeDashboardsCodeBadTime(String key) => _fmt('nativeDashboardsCodeBadTime', <String, String>{'key': key});
   String nativeDashboardsCodeBadBound(String key) => _fmt('nativeDashboardsCodeBadBound', <String, String>{'key': key});
+  String nativeDashboardsCodeBadGradient(String key, String example) => _fmt('nativeDashboardsCodeBadGradient', <String, String>{'key': key, 'example': example});
   String nativeDashboardsCodeUnknownColor(String value) => _fmt('nativeDashboardsCodeUnknownColor', <String, String>{'value': value});
   String nativeDashboardsCodeBadIcon(String value) => _fmt('nativeDashboardsCodeBadIcon', <String, String>{'value': value});
   String nativeDashboardsCodeBadMediaQuery(String key) => _fmt('nativeDashboardsCodeBadMediaQuery', <String, String>{'key': key});
@@ -4381,6 +4414,45 @@ class UiStrings {
   String get nativeDashboardsGridSquare => _msg('nativeDashboardsGridSquare');
   String get compassKindPluginView => _msg('compassKindPluginView');
   String get compassKindPluginViewHint => _msg('compassKindPluginViewHint');
+  String get nativeDashboardsThemeLinen => _msg('nativeDashboardsThemeLinen');
+  String get nativeDashboardsAllOff => _msg('nativeDashboardsAllOff');
+  String nativeDashboardsCountOn(String on, String total) => _fmt('nativeDashboardsCountOn', <String, String>{'on': on, 'total': total});
+  String get nativeDashboardsSquare => _msg('nativeDashboardsSquare');
+  String get nativeDashboardsCornerEntity => _msg('nativeDashboardsCornerEntity');
+  String get nativeDashboardsCornerIcon => _msg('nativeDashboardsCornerIcon');
+  String get nativeDashboardsCornerAction => _msg('nativeDashboardsCornerAction');
+  String get nativeDashboardsDotEntity => _msg('nativeDashboardsDotEntity');
+  String get nativeDashboardsHeadingEnd => _msg('nativeDashboardsHeadingEnd');
+  String get nativeDashboardsStates => _msg('nativeDashboardsStates');
+  String get nativeDashboardsHowManyOn => _msg('nativeDashboardsHowManyOn');
+  String get nativeDashboardsGraphLatest => _msg('nativeDashboardsGraphLatest');
+  String get nativeDashboardsGraphLabelsRight => _msg('nativeDashboardsGraphLabelsRight');
+  String get nativeDashboardsGraphLegendUnder => _msg('nativeDashboardsGraphLegendUnder');
+  String get nativeDashboardsGraphDashed => _msg('nativeDashboardsGraphDashed');
+  String get nativeDashboardsGraphKind => _msg('nativeDashboardsGraphKind');
+  String get nativeDashboardsGraphLine => _msg('nativeDashboardsGraphLine');
+  String get nativeDashboardsGraphBars => _msg('nativeDashboardsGraphBars');
+  String get nativeDashboardsGraphStacked => _msg('nativeDashboardsGraphStacked');
+  String get nativeDashboardsGraphBarTime => _msg('nativeDashboardsGraphBarTime');
+  String get nativeDashboardsGraphOneDay => _msg('nativeDashboardsGraphOneDay');
+  String get nativeDashboardsGraphBarValue => _msg('nativeDashboardsGraphBarValue');
+  String get nativeDashboardsGraphBarColor => _msg('nativeDashboardsGraphBarColor');
+  String get nativeDashboardsGraphShade => _msg('nativeDashboardsGraphShade');
+  String get nativeDashboardsGraphRangeFrom => _msg('nativeDashboardsGraphRangeFrom');
+  String get nativeDashboardsGraphRangeTo => _msg('nativeDashboardsGraphRangeTo');
+  String get nativeDashboardsGraphRangeName => _msg('nativeDashboardsGraphRangeName');
+  String get nativeDashboardsWeatherScene => _msg('nativeDashboardsWeatherScene');
+  String get nativeDashboardsButtonBadge => _msg('nativeDashboardsButtonBadge');
+  String get nativeDashboardsButtonBadgeHint => _msg('nativeDashboardsButtonBadgeHint');
+  String get nativeDashboardsFeatureTextInput => _msg('nativeDashboardsFeatureTextInput');
+  String get nativeDashboardsShowEditIcon => _msg('nativeDashboardsShowEditIcon');
+  String get nativeDashboardsEditValue => _msg('nativeDashboardsEditValue');
+  String get nativeDashboardsValueEmpty => _msg('nativeDashboardsValueEmpty');
+  String nativeDashboardsValueRangeSteps(String low, String high, String step) => _fmt('nativeDashboardsValueRangeSteps', <String, String>{'low': low, 'high': high, 'step': step});
+  String nativeDashboardsValueRange(String low, String high) => _fmt('nativeDashboardsValueRange', <String, String>{'low': low, 'high': high});
+  String nativeDashboardsValueTooShort(String count) => _fmt('nativeDashboardsValueTooShort', <String, String>{'count': count});
+  String get nativeDashboardsValueWrongFormat => _msg('nativeDashboardsValueWrongFormat');
+  String nativeDashboardsValueLength(String count, String max) => _fmt('nativeDashboardsValueLength', <String, String>{'count': count, 'max': max});
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');
@@ -5509,6 +5581,11 @@ class UiStrings {
   String get voiceOverlayDocked => _msg('voiceOverlayDocked');
   String get voiceListeningEllipsis => _msg('voiceListeningEllipsis');
   String get voiceSkinVoiceOnly => _msg('voiceSkinVoiceOnly');
+  String get voiceGroundControlVoiceMatch => _msg('voiceGroundControlVoiceMatch');
+  String get settingVoiceShowSpeakerNameTitle => _msg('settingVoiceShowSpeakerNameTitle');
+  String get settingVoiceShowSpeakerNameDescription => _msg('settingVoiceShowSpeakerNameDescription');
+  String get settingVoiceShowSpeakerPictureTitle => _msg('settingVoiceShowSpeakerPictureTitle');
+  String get settingVoiceShowSpeakerPictureDescription => _msg('settingVoiceShowSpeakerPictureDescription');
   String get voiceAssistant1 => _msg('voiceAssistant1');
   String get voiceAssistant1Help => _msg('voiceAssistant1Help');
   String get voiceAssistant2 => _msg('voiceAssistant2');
@@ -5833,7 +5910,7 @@ class UiStrings {
   String get voiceMatchNobodyEnrolled => _msg('voiceMatchNobodyEnrolled');
   String get voiceMatchTokenRefused => _msg('voiceMatchTokenRefused');
   String get settingVoiceMatchShowSpeakerTitle => _msg('settingVoiceMatchShowSpeakerTitle');
-  String get settingVoiceMatchShowSpeakerDescription => _msg('settingVoiceMatchShowSpeakerDescription');
+  String get settingVoiceMatchShowSpeakerOverlayDescription => _msg('settingVoiceMatchShowSpeakerOverlayDescription');
   String get settingVoiceMatchAllowEnrollTitle => _msg('settingVoiceMatchAllowEnrollTitle');
   String get voiceMatchAppHint => _msg('voiceMatchAppHint');
   String get voiceMatchOpen => _msg('voiceMatchOpen');
