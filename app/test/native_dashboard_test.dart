@@ -10908,6 +10908,48 @@ void main() {
     });
 
     testWidgets(
+      'a camera card is framed in the color of a color rule that is met',
+      (tester) async {
+        manager.cameraSnapshot = (id) => (
+          uri: Uri.parse('http://ha.local/api/camera_proxy/$id'),
+          token: 't',
+        );
+        void person(String state) => manager.entities.applyCompressed({
+          'a': {
+            'camera.door': {'s': 'streaming'},
+            'binary_sensor.person': {'s': state},
+          },
+        });
+        person('off');
+        await pumpCard(tester, {
+          'type': 'picture-entity',
+          'entity': 'camera.door',
+          'color_rules': [
+            {
+              'conditions': [
+                {
+                  'condition': 'state',
+                  'entity': 'binary_sensor.person',
+                  'state': 'on',
+                },
+              ],
+              'color': 'red',
+            },
+          ],
+        });
+        final frame = find.byKey(const ValueKey('camera-highlight'));
+        expect(frame, findsNothing);
+        person('on');
+        await tester.pump();
+        expect(frame, findsOneWidget);
+        person('off');
+        await tester.pump();
+        expect(frame, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'a camera card serving an animated GIF fetches unresized and refreshes once a minute',
       (tester) async {
         final gif = base64Decode(

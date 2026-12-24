@@ -415,6 +415,11 @@ class _CameraCardState extends State<CameraCard> {
     final fullscreen = config['show_fullscreen'] == false ? null : openFull;
     // A tap opens full screen unless the card sets a tap action of its
     // own, with the button hidden too.
+    // A color rule that is met frames the picture in its color, so activity
+    // at a camera shows from across a room.
+    final highlight = widget.card.holdsColor
+        ? t.namedColor(config['color'])
+        : null;
     final own = config['tap_action'];
     final VoidCallback? tap = own is Map
         ? runCardAction(scope, tapAction(widget.card, entity), entity)
@@ -482,6 +487,16 @@ class _CameraCardState extends State<CameraCard> {
                           : stream != null
                           ? _streamProtocol ?? ''
                           : 'HLS',
+                    ),
+                  ),
+                if (highlight != null)
+                  IgnorePointer(
+                    key: const ValueKey('camera-highlight'),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: highlight, width: 6),
+                        borderRadius: BorderRadius.circular(m.radius),
+                      ),
                     ),
                   ),
               ],
