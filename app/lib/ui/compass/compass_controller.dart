@@ -220,12 +220,11 @@ class CompassController {
     // that stands for the start dashboard.
     final native = nativeDashboardPath(c.effectiveStartUrl);
     final hasPersonal = c.users.activeUser.value.dashboard.trim().isNotEmpty;
-    final stored = CompassLayout.decode(
-      c.settings.get(defs.navCompassLayout),
-    ).withPersonalDashboard(
-      nativePath: native,
-      hasPersonalObjectOverride: hasPersonal,
-    );
+    final stored = CompassLayout.decode(c.settings.get(defs.navCompassLayout))
+        .withPersonalDashboard(
+          nativePath: native,
+          hasPersonalObjectOverride: hasPersonal,
+        );
     final layout = c.settings.get(defs.remoteEnabled)
         ? stored
         : stored.withMenu();
@@ -268,7 +267,10 @@ class CompassController {
     if (allowedOther(c.alarms.visible.value, const CompassView('alarms'))) {
       return true;
     }
-    if (allowedOther(c.voiceTimers.visible.value, const CompassView('timers'))) {
+    if (allowedOther(
+      c.voiceTimers.visible.value,
+      const CompassView('timers'),
+    )) {
       return true;
     }
     if (allowedOther(_nowPlayingUp, const CompassView('now_playing'))) {
@@ -310,9 +312,7 @@ class CompassController {
         overlayUrl,
         c.settings.get(defs.sendspinMaUrl),
       );
-      final kind = isMa
-          ? const CompassView('music_library')
-          : CompassView.home;
+      final kind = isMa ? const CompassView('music_library') : CompassView.home;
       if (_allowedLocked(kind)) return true;
     }
     return false;
@@ -1622,7 +1622,16 @@ class CompassController {
     _returnTimer?.cancel();
     final minutes = c.settings.get(defs.navCompassReturnMinutes).toInt();
     if (!enabled || minutes <= 0 || c.settings.get(defs.haHoldMode)) return;
-    _returnTimer = Timer(Duration(minutes: minutes), () async {
+    // The Timers view with no timer left has nothing to show, so it goes
+    // back after half a minute and not the full wait.
+    final emptyTimers =
+        currentView.kind == 'timers' &&
+        c.voiceTimers.timers.value.isEmpty &&
+        c.voiceTimers.alerts.value.isEmpty;
+    final wait = emptyTimers
+        ? const Duration(seconds: 30)
+        : Duration(minutes: minutes);
+    _returnTimer = Timer(wait, () async {
       if (!_returnDue) return;
       // Opening the center now would end the screensaver: the kiosk goes
       // back to the center as the screensaver ends instead.

@@ -115,6 +115,21 @@ void main() {
     expect(c.alarms.visible.value, isTrue);
   }
 
+  // With no timer left on it, the view goes back after half a minute.
+  void expectBackAfterHalfAMinute(
+    FakeAsync async,
+    AppContainer c,
+    CompassController compass,
+  ) {
+    async.elapse(const Duration(seconds: 29));
+    expect(compass.current.value, right);
+    expect(c.voiceTimers.visible.value, isTrue);
+    async.elapse(const Duration(seconds: 2));
+    expect(compass.current.value, CompassSlot.center);
+    expect(c.voiceTimers.visible.value, isFalse);
+    expect(c.alarms.visible.value, isTrue);
+  }
+
   test('a view opened by a timer starting goes back', () {
     withCompass((async, c, compass) {
       timerOpensView(c, [timer('pasta')]);
@@ -130,7 +145,7 @@ void main() {
       c.commands.execute('openTimers', const {});
       async.elapse(const Duration(seconds: 1));
       expect(compass.current.value, right);
-      expectBackAfterAMinute(async, c, compass);
+      expectBackAfterHalfAMinute(async, c, compass);
     });
   });
 
@@ -140,7 +155,7 @@ void main() {
       async.elapse(const Duration(seconds: 50));
       // Cancelled by voice, or by another kiosk sharing it.
       c.voiceTimers.timers.value = const [];
-      expectBackAfterAMinute(async, c, compass);
+      expectBackAfterHalfAMinute(async, c, compass);
     });
   });
 
@@ -149,7 +164,7 @@ void main() {
       compass.show(right);
       async.elapse(const Duration(seconds: 1));
       expect(compass.current.value, right);
-      async.elapse(const Duration(seconds: 50));
+      async.elapse(const Duration(seconds: 20));
       // Started from the remote admin or shared by another kiosk.
       c.voiceTimers.timers.value = [timer('tea')];
       expectBackAfterAMinute(async, c, compass);
@@ -177,9 +192,9 @@ void main() {
       expect(compass.current.value, right);
       expect(c.voiceTimers.visible.value, isTrue);
 
-      // Dismissed by voice or by Dismiss after: back a minute later.
+      // Dismissed by voice or by Dismiss after: back half a minute later.
       c.voiceTimers.alerts.value = const [];
-      expectBackAfterAMinute(async, c, compass);
+      expectBackAfterHalfAMinute(async, c, compass);
     });
   });
 
@@ -195,9 +210,9 @@ void main() {
       expect(compass.current.value, right);
       expect(c.voiceTimers.visible.value, isTrue);
 
-      // Cancelled: back a minute later.
+      // Cancelled: back half a minute later.
       c.voiceTimers.timers.value = const [];
-      expectBackAfterAMinute(async, c, compass);
+      expectBackAfterHalfAMinute(async, c, compass);
     });
   });
 
