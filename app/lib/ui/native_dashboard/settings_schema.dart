@@ -3029,7 +3029,16 @@ List<SettingGroup> cardSettings(
       kind: 'entity',
       title: l.nativeDashboardsLightExtraButton,
       value: textOf(card['toggle_entity']),
-      domains: const ['switch', 'input_boolean', 'light', 'fan', 'automation'],
+      // A select opens the list of its options in place of a toggle.
+      domains: const [
+        'switch',
+        'input_boolean',
+        'light',
+        'fan',
+        'automation',
+        'select',
+        'input_select',
+      ],
       placeholder: l.entityPickerChoose,
       allowClear: true,
       apply: (v) => set('toggle_entity', v),
