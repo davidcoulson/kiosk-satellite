@@ -15,6 +15,7 @@ import 'package:kiosk_satellite/ui/native_dashboard/dashboard_layout.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/holder_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/native_dashboard_overlay.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/native_popup.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
 
@@ -423,6 +424,7 @@ void main() {
                 onClose: manager.close,
               ),
               NativePopupLayer(manager: manager),
+              AnswerPopupLayer(manager: manager),
             ],
           ),
         ),
@@ -456,6 +458,20 @@ void main() {
       await tester.pumpAndSettle();
       // The view under it keeps the page it was on.
       expect(find.text('View 2').hitTestable(), findsOneWidget);
+      // A popup shown by voice or the remote API hosts its dots too. Its
+      // title keeps the heading clear of the close button at the corner.
+      expect(
+        manager.showPopup(
+          title: 'Outside',
+          cards: [_heading('Porch'), swipe('Voice')],
+        ),
+        isNull,
+      );
+      await tester.pumpAndSettle();
+      await turns('Porch', 'Voice');
+      expect(tester.takeException(), isNull);
+      manager.closePopup();
+      await tester.pumpAndSettle();
       manager.close();
       await tester.pumpWidget(const SizedBox());
     });

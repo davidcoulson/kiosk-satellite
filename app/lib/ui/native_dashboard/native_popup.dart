@@ -7,6 +7,7 @@ import '../build_failure.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'holder_cards.dart';
 import 'more_info.dart';
 
 /// The answer popup in [NativeDashboardManager.popup], over whatever is on
@@ -118,14 +119,20 @@ class _PopupDialog extends StatelessWidget {
                 SizedBox(
                   width: box.maxWidth,
                   height: packed.height,
-                  child: Stack(
-                    children: [
-                      for (final p in packed.cards)
-                        Positioned.fromRect(
-                          rect: p.rect,
-                          child: DashboardCardView(card: p.card, scope: scope),
-                        ),
-                    ],
+                  // The dots of a Swipe card may stand in the heading above it.
+                  child: PageDotsHost(
+                    child: Stack(
+                      children: [
+                        for (final p in packed.cards)
+                          Positioned.fromRect(
+                            rect: p.rect,
+                            child: DashboardCardView(
+                              card: p.drawn,
+                              scope: scope,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
