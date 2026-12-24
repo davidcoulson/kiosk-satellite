@@ -136,6 +136,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `grid_options.columns` | whole number, 1 to 12 |
 | `grid_options.rows` | whole number, 1 to 12 or `auto` |
 | `text_scale` | whole number, 50 to 200 |
+| `transition` | number, 0 to 6553 |
 | `tab_name` | text |
 | `tab_icon` | icon |
 
@@ -172,6 +173,7 @@ The keys of each card type, besides those of every card.
 | `show_icon` | `true` or `false` |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
+| `state_content` | `brightness`, `state`, `color_temp_kelvin` |
 | `icon_scale` | whole number, 50 to 400 |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
@@ -407,6 +409,7 @@ Takes any other key too, for its templates to read as `config`.
 | `toggle_color` | color |
 | `show_name` | `true` or `false` |
 | `show_power` | `true` or `false` |
+| `show_slider` | `true` or `false` |
 | `show_color_temp_control` | `true` or `false` |
 | `show_color_control` | `true` or `false` |
 | `scenes` | list of entity IDs or objects. Needs `entity`. |
@@ -514,6 +517,7 @@ Takes any other key too, for its templates to read as `config`.
 | `stacked` | `true` or `false` |
 | `labels_side` | `left`, `right` |
 | `legend_position` | `row`, `state` |
+| `state_position` | `row`, `name` |
 | `hours_to_show` | number, 0.1 to 8784 |
 | `points_per_hour` | number, 0.001 to 3600 |
 | `group_by` | `interval`, `hour`, `date` |
@@ -560,6 +564,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show_seconds` | `true` or `false` |
 | `show_current` | `true` or `false` |
 | `weather_scene` | `true` or `false` |
+| `weather_scene_animation` | `true` or `false` |
 | `tap_action` | an [action](#actions) |
 | `hold_action` | an [action](#actions) |
 
@@ -571,9 +576,13 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `title` | text or number |
 | `clock_size` | `small`, `medium`, `large` |
-| `time_format` | `12`, `24` |
+| `time_format` | `12`, `24`, `custom` |
+| `time_pattern` | text |
+| `hide_am_pm` | `true` or `false` |
 | `show_seconds` | `true` or `false` |
 | `show_date` | `true` or `false` |
+| `date_format` | `full`, `short`, `numeric`, `numeric_year`, `custom` |
+| `date_pattern` | text |
 | `alignment` | `start`, `center`, `end` |
 | `font` | `default`, `rubik`, `nunito`, `inter`, `oswald`, `roboto_slab`, `system`, `serif`, `condensed`, `monospace`, `casual`, `cursive`, `lcd` |
 | `font_weight` | `default`, `light`, `regular`, `medium`, `bold`, `black` |
@@ -722,6 +731,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `autoplay` | number, 1 to 86400 |
 | `show_dots` | `true` or `false` |
+| `dots_position` | `below`, `heading` |
 | `loop` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 

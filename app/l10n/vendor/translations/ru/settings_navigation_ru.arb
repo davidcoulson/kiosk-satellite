@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Точка на последнем показании",
   "nativeDashboardsGraphLabelsRight": "Подписи значений справа",
   "nativeDashboardsGraphLegendUnder": "Названия под значениями",
+  "nativeDashboardsGraphValueBeside": "Значение рядом с названием",
   "nativeDashboardsGraphDashed": "Пунктирные линии",
   "nativeDashboardsGraphKind": "Тип графика",
   "nativeDashboardsGraphLine": "Линия",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Диапазон до",
   "nativeDashboardsGraphRangeName": "Название диапазона",
   "nativeDashboardsWeatherScene": "Погодная сцена",
+  "nativeDashboardsWeatherSceneAnimate": "Анимировать сцену",
   "nativeDashboardsButtonBadge": "Сущности счётчика",
   "nativeDashboardsButtonBadgeHint": "Показывает, сколько из них включено",
   "nativeDashboardsFeatureTextInput": "Ввод текста",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "От {low} до {high}",
   "nativeDashboardsValueTooShort": "Минимальная длина: {count}",
   "nativeDashboardsValueWrongFormat": "Неверный формат текста",
-  "nativeDashboardsValueLength": "Символов: {count} из {max}"
+  "nativeDashboardsValueLength": "Символов: {count} из {max}",
+  "nativeDashboardsPageDotsBelow": "Под карточками",
+  "nativeDashboardsPageDotsHeading": "В заголовке",
+  "nativeDashboardsPageDotsNoHeading": "Над этой карточкой нет свободного заголовка, поэтому точки показываются под ней.",
+  "nativeDashboardsTimeFormat": "Формат времени",
+  "nativeDashboardsDateFormat": "Формат даты",
+  "nativeDashboardsFormatCustom": "Свой",
+  "nativeDashboardsTimePattern": "Свой формат времени",
+  "nativeDashboardsDatePattern": "Свой формат даты",
+  "nativeDashboardsLightState": "Состояние света",
+  "nativeDashboardsLightStateOnOff": "Вкл./выкл.",
+  "nativeDashboardsLightStateColorTemp": "Цветовая температура"
 }

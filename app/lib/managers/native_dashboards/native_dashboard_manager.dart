@@ -1144,6 +1144,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       refuse();
     });
     _followIdleReturn();
+    _followOptionList();
     _follow();
   }
 
@@ -1620,14 +1621,89 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  // ── The list of options on screen ───────────────────────────────────
+  // A select's options, or a thermostat's modes, open in a list over the
+  // dashboard. The list is its own page over the whole kiosk, so nothing
+  // that closes the dashboard closes it. The manager takes it off the
+  // screen when what it was opened over changes or is covered.
+
+  VoidCallback? _closeOptionList;
+  final _optionListSubs = <StreamSubscription<Object?>>[];
+
+  /// Whether a list of options is on screen.
+  @visibleForTesting
+  bool get optionListOpen => _closeOptionList != null;
+
+  /// Keeps [close], which takes the list of options just opened off the
+  /// screen, to call when the dashboard under it goes. A list still open
+  /// closes first: one shows at a time.
+  void optionListOpened(VoidCallback close) {
+    closeOptionList();
+    _closeOptionList = close;
+  }
+
+  /// Forgets [close] once its list is off the screen.
+  void optionListClosed(VoidCallback close) {
+    if (identical(_closeOptionList, close)) _closeOptionList = null;
+  }
+
+  /// Takes the list of options on screen off it, picking none.
+  void closeOptionList() {
+    final close = _closeOptionList;
+    _closeOptionList = null;
+    close?.call();
+  }
+
+  void _followOptionList() {
+    // The dashboard or its view changes, an edit starts or ends, or a
+    // dialog or a popup opens, changes or closes.
+    for (final n in <Listenable>[
+      current,
+      viewPath,
+      home,
+      homeViewPath,
+      compassPath,
+      editor,
+      moreInfo,
+      popup,
+      screensaver,
+      screensaverViewPath,
+    ]) {
+      n.addListener(closeOptionList);
+    }
+    // Something of the kiosk covers the dashboard.
+    _optionListSubs.addAll([
+      bus.on<ScreensaverStateChanged>().listen((e) {
+        if (e.active) closeOptionList();
+      }),
+      bus.on<FullscreenViewChanged>().listen((e) {
+        if (e.shown) closeOptionList();
+      }),
+      bus.on<VoiceInteractionChanged>().listen((e) {
+        if (e.active && e.reason != 'media') closeOptionList();
+      }),
+      bus.on<CameraViewStateChanged>().listen((e) {
+        if (e.active) closeOptionList();
+      }),
+    ]);
+  }
+
   /// Opens the more info dialog of [entityId] over the dashboard.
   /// [opens] is how a cover opens, from the card that opened the dialog
   /// (its `opens`), for the dialog to draw it so.
-  void showMoreInfo(String entityId, {String? opens}) {
+  /// [transition] is that card's `transition`, the seconds a light takes
+  /// to change, which the dialog's controls keep.
+  void showMoreInfo(String entityId, {String? opens, num? transition}) {
     _moreInfoGroups.clear();
     moreInfoOpens = opens;
+    moreInfoTransition = transition;
     moreInfo.value = entityId;
   }
+
+  /// The seconds a light takes to change from the more info dialog, from
+  /// the card that opened it, or null for [lightTransitionDefault]. A
+  /// group's members keep it in their own dialogs.
+  num? moreInfoTransition;
 
   /// How the cover in the more info dialog opens, from the card that opened
   /// it, or null for the dialog's own default.
@@ -1764,14 +1840,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final transport = fleetTransport;
     if (token != null && transport != null) {
       final old = dashboards.value[d.id];
-      final saved = await transport.save(
+      final (doc: saved, :at) = await transport.save(
         token,
         d.toJson(),
         base ?? (old == null ? null : dashboardRev(old)),
       );
-      final kept = await _store(NativeDashboard.fromJson(saved));
-      await _markFleet({..._fleetIds, kept.id});
-      return kept;
+      return _oneAtATime(() => _keepSaved(saved, at));
     }
     final clash = byPath(d.path);
     if (clash != null && clash.id != d.id) {
@@ -1838,8 +1912,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final token = _fleetToken;
     final transport = fleetTransport;
     if (token != null && transport != null && _fleetIds.contains(id)) {
-      await transport.delete(token, id, dashboardRev(d));
-      await _markFleet({..._fleetIds}..remove(id));
+      final at = await transport.delete(token, id, dashboardRev(d));
+      return _oneAtATime(() async {
+        if (at != null) _changedAt[id] = at;
+        await _markFleet({..._fleetIds}..remove(id));
+        final removed = await _remove(id);
+        await _dropMissing();
+        return removed;
+      });
     }
     final removed = await _remove(id);
     await _dropMissing();
@@ -1891,9 +1971,43 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
 
   int _writes = 0;
 
+  // Told apart from the counts of the leader's last run, which start over.
+  final _run =
+      '${DateTime.now().microsecondsSinceEpoch}-'
+      '${math.Random().nextInt(1 << 32)}';
+
+  @override
+  FleetMark get fleetMark => FleetMark(_run, _changes.value);
+
+  /// The follower: when the leader took this kiosk's last change of each
+  /// dashboard, and what the last push held. A push older than a change
+  /// made here would undo it, and an answer older than the last push would
+  /// undo what another kiosk changed.
+  final _changedAt = <String, FleetMark>{};
+  FleetMark? _pushedAt;
+
+  /// The follower: keeps [doc] as the leader stored it at [at], unless a
+  /// newer push came before the answer.
+  Future<NativeDashboard> _keepSaved(
+    Map<String, Object?> doc,
+    FleetMark? at,
+  ) async {
+    final d = NativeDashboard.fromJson(doc);
+    final pushed = _pushedAt;
+    if (at != null && pushed != null && at.isBefore(pushed)) {
+      return dashboards.value[d.id] ?? d;
+    }
+    if (at != null) _changedAt[d.id] = at;
+    final kept = await _store(d);
+    await _markFleet({..._fleetIds, kept.id});
+    return kept;
+  }
+
   /// The members' changes, one at a time: each checks its revision against
   /// what the one before it stored, so of two at once the second is told
-  /// the dashboard changed.
+  /// the dashboard changed. A follower's pushes and the leader's answers to
+  /// its changes take turns the same way, so neither writes over the other
+  /// halfway.
   Future<void> _memberTurn = Future.value();
 
   Future<T> _oneAtATime<T>(Future<T> Function() change) {
@@ -1903,12 +2017,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   @override
-  Future<Map<String, Object?>> memberSave(
+  Future<({Map<String, Object?> doc, FleetMark? at})> memberSave(
     Map<String, Object?> doc,
     String? base,
   ) => _oneAtATime(() => _memberSave(doc, base));
 
-  Future<Map<String, Object?>> _memberSave(
+  Future<({Map<String, Object?> doc, FleetMark? at})> _memberSave(
     Map<String, Object?> doc,
     String? base,
   ) async {
@@ -1941,16 +2055,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (old == null && (clash != null || dashboards.value.containsKey(d.id))) {
       d = _moved(d, const {});
     }
-    return (await _store(d)).toJson();
+    final stored = await _store(d);
+    return (doc: stored.toJson(), at: fleetMark);
   }
 
   @override
-  Future<void> memberDelete(String id, String? base) =>
+  Future<FleetMark?> memberDelete(String id, String? base) =>
       _oneAtATime(() => _memberDelete(id, base));
 
-  Future<void> _memberDelete(String id, String? base) async {
+  Future<FleetMark?> _memberDelete(String id, String? base) async {
     final old = dashboards.value[id];
-    if (old == null) return;
+    if (old == null) return fleetMark;
     if (dashboardRev(old) != base) {
       throw const DashboardFleetException(
         'changed',
@@ -1958,14 +2073,28 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     await _remove(id);
+    final at = fleetMark;
     await _dropMissing();
+    return at;
   }
 
   @override
-  Future<List<Map<String, Object?>>> applyFleet(
+  Future<({List<Map<String, Object?>> own, bool behind})> applyFleet(
+    List<Map<String, Object?>> docs,
+    String token, {
+    FleetMark? at,
+  }) => _oneAtATime(() => _applyFleet(docs, token, at));
+
+  Future<({List<Map<String, Object?>> own, bool behind})> _applyFleet(
     List<Map<String, Object?>> docs,
     String token,
+    FleetMark? at,
   ) async {
+    _pushedAt = at;
+    // What this push knows less about than this kiosk: it changed or
+    // deleted them after the push was put together.
+    _changedAt.removeWhere((_, m) => at == null || !at.isBefore(m));
+    final newer = _changedAt.keys.toSet();
     final incoming = <String, NativeDashboard>{};
     for (final raw in docs) {
       try {
@@ -1975,8 +2104,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         log.warn(name, 'Skipped a dashboard from the fleet: $e');
       }
     }
+    incoming.removeWhere((id, _) => newer.contains(id));
     // What the fleet shared before and the leader no longer holds.
     for (final id in _fleetIds) {
+      if (newer.contains(id)) continue;
       if (!incoming.containsKey(id)) await _remove(id);
     }
     // A dashboard of this kiosk's own whose id or path the fleet uses moves
@@ -2002,22 +2133,31 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         await _store(d);
       }
     }
-    await _markFleet(incoming.keys.toSet(), token: token);
+    final shared = {
+      ...incoming.keys,
+      ...newer.where(dashboards.value.containsKey),
+    };
+    await _markFleet(shared, token: token);
     await _dropMissing();
-    return [
-      for (final d in dashboards.value.values)
-        if (!incoming.containsKey(d.id)) d.toJson(),
-    ];
+    return (
+      own: [
+        for (final d in dashboards.value.values)
+          if (!shared.contains(d.id)) d.toJson(),
+      ],
+      behind: newer.isNotEmpty,
+    );
   }
 
   @override
-  Future<void> joinedFleet(Map<String, Object?> doc, String ownId) async {
-    final d = NativeDashboard.fromJson(doc);
+  Future<void> joinedFleet(
+    Map<String, Object?> doc,
+    String ownId, {
+    FleetMark? at,
+  }) => _oneAtATime(() async {
     // The leader may have given it a new id.
-    if (d.id != ownId) await _remove(ownId);
-    await _store(d);
-    await _markFleet({..._fleetIds, d.id});
-  }
+    if (doc['id'] != ownId) await _remove(ownId);
+    await _keepSaved(doc, at);
+  });
 
   /// [d] under an id and path of its own, free here and in [taken].
   NativeDashboard _moved(NativeDashboard d, Set<String> taken) {
@@ -2033,6 +2173,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   Future<void> releaseFleet() async {
     if (_fleetToken == null && _fleetIds.isEmpty) return;
     _fleetToken = null;
+    _changedAt.clear();
+    _pushedAt = null;
     await _markFleet(const {});
     log.info(name, 'The fleet no longer shares dashboards, they stay here');
   }
@@ -3455,7 +3597,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// not reach Home Assistant, so a control can put back what it showed.
   /// An action with `confirmation` asks first and runs on Confirm. A
   /// question refused answers false too.
-  Future<bool> runAction(Map<String, Object?> action, {String? entity}) async {
+  ///
+  /// [transition] is the `transition` of the card the action comes from,
+  /// in seconds. A light it toggles or calls takes that long to change,
+  /// or [lightTransitionDefault] with none, and the more info it opens
+  /// keeps it for its own controls ([withLightTransition]).
+  Future<bool> runAction(
+    Map<String, Object?> action, {
+    String? entity,
+    num? transition,
+  }) async {
     // An action that asks nothing starts at once, as it always did.
     if (_asks(action) && !await _confirmed(action)) return false;
     switch (action['action']) {
@@ -3473,11 +3624,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           // A vacuum has no toggle in Home Assistant: it starts, and one
           // that cleans goes back to its dock, or stops where it has none.
           'vacuum' => ('vacuum', _vacuumToggle(entities[entity])),
+          // A light's own toggle, which takes the seconds it fades over.
+          'light' => ('light', 'toggle'),
           _ => ('homeassistant', 'toggle'),
         };
         final ok = await socket.callService(
           d,
           s,
+          data: d == 'light'
+              ? withLightTransition(const {}, transition)
+              : const {},
           target: {'entity_id': entity},
         );
         _reached(ok);
@@ -3487,12 +3643,17 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         final dot = name.indexOf('.');
         if (dot <= 0) return true;
         final target = action['target'];
+        final domain = name.substring(0, dot);
+        final service = name.substring(dot + 1);
+        final data = action['data'] is Map
+            ? (action['data'] as Map).cast<String, Object?>()
+            : const <String, Object?>{};
         final ok = await socket.callService(
-          name.substring(0, dot),
-          name.substring(dot + 1),
-          data: action['data'] is Map
-              ? (action['data'] as Map).cast<String, Object?>()
-              : const {},
+          domain,
+          service,
+          data: domain == 'light' && lightTransitionServices.contains(service)
+              ? withLightTransition(data, transition)
+              : data,
           target: target is Map && target.isNotEmpty
               ? target.cast<String, Object?>()
               : null,
@@ -3516,7 +3677,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       case 'more-info':
         final id = textOf(action['entity']) ?? entity;
         if (id != null) {
-          showMoreInfo(id, opens: textOf(action['cover_opens']));
+          showMoreInfo(
+            id,
+            opens: textOf(action['cover_opens']),
+            transition: transition,
+          );
         }
       // A plugin card's own popup: `card` is the card's settings, which
       // the card's template or its default tap put there.
@@ -4301,6 +4466,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     _idleReturnTimer?.cancel();
     _idleReturnVoiceCeiling?.cancel();
     for (final sub in _idleReturnSubs) {
+      await sub.cancel();
+    }
+    closeOptionList();
+    for (final sub in _optionListSubs) {
       await sub.cancel();
     }
     _cacheWrite?.cancel();

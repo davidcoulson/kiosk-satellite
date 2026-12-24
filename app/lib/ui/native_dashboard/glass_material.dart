@@ -403,6 +403,7 @@ class GlassBody extends StatefulWidget {
 class _GlassBodyState extends State<GlassBody> {
   _Glass? _loaded;
   ui.FragmentShader? _shader;
+  final _link = _GlassPaneLink();
 
   @override
   void initState() {
@@ -456,13 +457,33 @@ class _GlassBodyState extends State<GlassBody> {
               frost: widget.frost,
               fallback: widget.fallback,
               ratio: MediaQuery.devicePixelRatioOf(context),
+              link: _link,
             ),
           ),
         ),
-        content,
+        _GlassBodyScope(link: _link, child: content),
       ],
     );
   }
+}
+
+/// Connects a [GlassBody]'s [_RenderGlassPane] with the [_RenderGlassFrame]
+/// inside it so the pane skips shading what an opaque [UnderGlass] covers.
+class _GlassPaneLink {
+  _RenderGlassPane? pane;
+  _RenderGlassFrame? frame;
+}
+
+class _GlassBodyScope extends InheritedWidget {
+  const _GlassBodyScope({required this.link, required super.child});
+
+  final _GlassPaneLink link;
+
+  static _GlassPaneLink? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_GlassBodyScope>()?.link;
+
+  @override
+  bool updateShouldNotify(_GlassBodyScope old) => old.link != link;
 }
 
 /// Paints with its parent, so it notices when the card was moved without
@@ -494,6 +515,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     required this.frost,
     required this.fallback,
     required this.ratio,
+    required this.link,
   });
 
   final GlassPlate plate;
@@ -504,6 +526,7 @@ class _GlassPane extends LeafRenderObjectWidget {
   final double frost, ratio;
   final Color tint;
   final Decoration fallback;
+  final _GlassPaneLink link;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderGlassPane(
@@ -516,6 +539,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     frost,
     fallback,
     ratio,
+    link,
   );
 
   @override
@@ -528,7 +552,8 @@ class _GlassPane extends LeafRenderObjectWidget {
     ..tint = tint
     ..frost = frost
     ..fallback = fallback
-    ..ratio = ratio;
+    ..ratio = ratio
+    ..link = link;
 }
 
 /// The pane itself, in a layer of its own: when the view scrolls, only the
@@ -545,6 +570,7 @@ class _RenderGlassPane extends RenderBox {
     this._frost,
     this._fallback,
     this._ratio,
+    this._link,
   );
 
   GlassPlate _plate;
@@ -555,7 +581,9 @@ class _RenderGlassPane extends RenderBox {
   double _frost, _ratio;
   Color _tint;
   Decoration _fallback;
+  _GlassPaneLink _link;
   BoxPainter? _fallbackPainter;
+  final _shaderPaint = Paint();
 
   /// Where the pane was in the pictures when it last painted.
   Rect? _placed;
@@ -693,6 +721,14 @@ class _RenderGlassPane extends RenderBox {
     markNeedsPaint();
   }
 
+  set link(_GlassPaneLink value) {
+    if (value == _link) return;
+    if (attached && identical(_link.pane, this)) _link.pane = null;
+    _link = value;
+    if (attached) _link.pane = this;
+    markNeedsPaint();
+  }
+
   @override
   bool get isRepaintBoundary => true;
 
@@ -708,12 +744,14 @@ class _RenderGlassPane extends RenderBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    _link.pane = this;
     _plate.addListener(markNeedsPaint);
     _follow();
   }
 
   @override
   void detach() {
+    if (identical(_link.pane, this)) _link.pane = null;
     _plate.removeListener(markNeedsPaint);
     _unfollow();
     super.detach();
@@ -778,6 +816,11 @@ class _RenderGlassPane extends RenderBox {
       return;
     }
     _placed = place;
+    final covered = _link.frame?.coveredTop() ?? 0;
+    if (covered >= size.height - .5) return;
+    final drawArea = covered > 0
+        ? Rect.fromLTRB(rect.left, rect.top + covered, rect.right, rect.bottom)
+        : rect;
     final scale = place.width / size.width;
     // Where the pane is flat whatever its corners, as the shader works
     // its bevel out: half its size less the widest the bevel gets.
@@ -821,7 +864,7 @@ class _RenderGlassPane extends RenderBox {
       // the screen.
       ..setImageSampler(0, sharp!, filterQuality: FilterQuality.low)
       ..setImageSampler(1, soft!, filterQuality: FilterQuality.low);
-    context.canvas.drawRect(rect, Paint()..shader = _shader);
+    context.canvas.drawRect(drawArea, _shaderPaint..shader = _shader);
   }
 }
 
@@ -835,17 +878,32 @@ class GlassFrame extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderGlassFrame(radius);
+      _RenderGlassFrame(radius, _GlassBodyScope.maybeOf(context));
 
   @override
-  void updateRenderObject(BuildContext context, _RenderGlassFrame o) =>
-      o.radius = radius;
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderObject renderObject,
+  ) => (renderObject as _RenderGlassFrame)
+    ..radius = radius
+    ..link = _GlassBodyScope.maybeOf(context);
 }
 
 class _RenderGlassFrame extends RenderProxyBox {
-  _RenderGlassFrame(this._radius);
+  _RenderGlassFrame(this._radius, this._link);
 
   final _under = <_RenderUnderGlass>{};
+  _GlassPaneLink? _link;
+
+  set link(_GlassPaneLink? value) {
+    if (value == _link) return;
+    if (attached && identical(_link?.frame, this)) _link?.frame = null;
+    _link = value;
+    if (attached) {
+      _link?.frame = this;
+      _link?.pane?.markNeedsPaint();
+    }
+  }
 
   BorderRadius _radius;
   BorderRadius get radius => _radius;
@@ -855,6 +913,46 @@ class _RenderGlassFrame extends RenderProxyBox {
     for (final o in _under) {
       o.markNeedsPaint();
     }
+    _underChanged();
+  }
+
+  void _underChanged() => _link?.pane?.markNeedsPaint();
+
+  /// How far from the top of the frame an opaque [UnderGlass] covers its
+  /// full width, so the glass pane behind it can skip shading what never
+  /// shows through.
+  double coveredTop() {
+    if (_glassLoaded == null || !hasSize || size.isEmpty || _under.isEmpty) {
+      return 0;
+    }
+    final minHeight = math.max(_radius.topLeft.y, _radius.topRight.y) + 1;
+    var covered = 0.0;
+    for (final u in _under) {
+      if (!u.attached || !u.hasSize || u.size.isEmpty) continue;
+      if ((u.size.width - size.width).abs() > .5) continue;
+      final at = MatrixUtils.transformPoint(
+        u.getTransformTo(this),
+        Offset.zero,
+      );
+      if (at.dx.abs() > .5 || at.dy.abs() > .5) continue;
+      if ((u.size.height - size.height).abs() <= .5) return size.height;
+      if (u.size.height > minHeight) {
+        covered = math.max(covered, u.size.height - 1);
+      }
+    }
+    return covered;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _link?.frame = this;
+  }
+
+  @override
+  void detach() {
+    if (identical(_link?.frame, this)) _link?.frame = null;
+    super.detach();
   }
 
   @override
@@ -871,32 +969,47 @@ class _RenderGlassFrame extends RenderProxyBox {
 /// rim catch the light on it as on the rest of the card. Away from a
 /// [GlassFrame], or without the shaders, it is only the picture.
 class UnderGlass extends LeafRenderObjectWidget {
-  const UnderGlass({super.key, required this.painter});
+  const UnderGlass({super.key, required this.painter, this.moving});
 
   final CustomPainter painter;
 
+  /// Draws the picture in motion, again each time it says so. [painter] is
+  /// the same picture holding still, which the light on the edges is worked
+  /// out from once.
+  final CustomPainter? moving;
+
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderUnderGlass(painter, MediaQuery.devicePixelRatioOf(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderUnderGlass(
+    painter,
+    moving,
+    MediaQuery.devicePixelRatioOf(context),
+  );
 
   @override
   void updateRenderObject(BuildContext context, _RenderUnderGlass o) => o
     ..painter = painter
+    ..moving = moving
     ..ratio = MediaQuery.devicePixelRatioOf(context);
 }
 
 /// Paints into a layer of its own, so a clock that ticks over it does not
 /// draw it again.
 class _RenderUnderGlass extends RenderBox {
-  _RenderUnderGlass(this._painter, this._ratio);
+  _RenderUnderGlass(this._painter, this._moving, this._ratio);
 
   CustomPainter _painter;
+  CustomPainter? _moving;
   double _ratio;
   _RenderGlassFrame? _frame;
   ui.FragmentShader? _shader;
 
   /// The picture, kept while [painter] draws the same at the same size.
   ui.Image? _picture;
+
+  /// The light on the glass over a picture in motion, to draw over it, and
+  /// where in the frame it was worked out for.
+  ui.Image? _light;
+  Rect? _lightPlaced;
 
   /// Where it was in its frame and how large that was when it last painted.
   Rect? _placed;
@@ -912,6 +1025,18 @@ class _RenderUnderGlass extends RenderBox {
     markNeedsPaint();
   }
 
+  set moving(CustomPainter? value) {
+    final old = _moving;
+    if (value == old) return;
+    if (attached) {
+      old?.removeListener(markNeedsPaint);
+      value?.addListener(markNeedsPaint);
+    }
+    _moving = value;
+    if ((value == null) != (old == null)) _dropPicture();
+    markNeedsPaint();
+  }
+
   set ratio(double value) {
     if (value == _ratio) return;
     _ratio = value;
@@ -921,7 +1046,8 @@ class _RenderUnderGlass extends RenderBox {
 
   void _dropPicture() {
     _picture?.dispose();
-    _picture = null;
+    _light?.dispose();
+    _picture = _light = null;
   }
 
   @override
@@ -937,7 +1063,10 @@ class _RenderUnderGlass extends RenderBox {
   void performResize() {
     final old = hasSize ? size : null;
     super.performResize();
-    if (size != old) _dropPicture();
+    if (size != old) {
+      _dropPicture();
+      _frame?._underChanged();
+    }
   }
 
   @override
@@ -952,10 +1081,15 @@ class _RenderUnderGlass extends RenderBox {
     }
     _frame = above as _RenderGlassFrame?;
     _frame?._under.add(this);
+    _frame?._underChanged();
+    _moving?.addListener(markNeedsPaint);
     if (_frame != null && _glassLoaded == null) {
       unawaited(
         _glass.then((loaded) {
-          if (loaded != null && attached) markNeedsPaint();
+          if (loaded != null && attached) {
+            markNeedsPaint();
+            _frame?._underChanged();
+          }
         }),
       );
     }
@@ -963,8 +1097,11 @@ class _RenderUnderGlass extends RenderBox {
 
   @override
   void detach() {
-    _frame?._under.remove(this);
+    _moving?.removeListener(markNeedsPaint);
+    final frame = _frame;
+    frame?._under.remove(this);
     _frame = null;
+    frame?._underChanged();
     super.detach();
   }
 
@@ -989,7 +1126,10 @@ class _RenderUnderGlass extends RenderBox {
     _checking = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _checking = false;
-      if (attached) markNeedsPaint();
+      if (attached) {
+        markNeedsPaint();
+        _frame?._underChanged();
+      }
     });
     SchedulerBinding.instance.scheduleFrame();
   }
@@ -1003,18 +1143,63 @@ class _RenderUnderGlass extends RenderBox {
       canvas
         ..save()
         ..translate(offset.dx, offset.dy);
-      _painter.paint(canvas, size);
+      (_moving ?? _painter).paint(canvas, size);
       canvas.restore();
       return;
     }
     final placed = _placed = _place(frame);
     final at = placed.topLeft;
-    final picture = _picture ??= _draw();
-    final radius = frame.radius;
+    final moving = _moving;
+    if (moving == null) {
+      canvas
+        ..save()
+        ..translate(offset.dx - at.dx, offset.dy - at.dy)
+        ..drawRect(at & size, Paint()..shader = _glazed(glass, placed, 1))
+        ..restore();
+      return;
+    }
+    // The light on the edges hardly changes as the picture moves, so it is
+    // worked out once and drawn over it. A new offscreen picture and the
+    // shader for each step would cost a slow GPU most of a frame.
+    if (_lightPlaced != placed) {
+      _light?.dispose();
+      _light = null;
+      _lightPlaced = placed;
+    }
+    final light = _light ??= _draw(
+      (canvas) => canvas
+        ..translate(-at.dx, -at.dy)
+        ..drawRect(at & size, Paint()..shader = _glazed(glass, placed, 2)),
+    );
+    canvas
+      ..save()
+      ..translate(offset.dx, offset.dy)
+      ..save()
+      ..clipRRect(frame.radius.toRRect(-at & placed.size));
+    moving.paint(canvas, size);
+    canvas
+      ..restore()
+      ..drawImageRect(
+        light,
+        Offset.zero & Size(light.width.toDouble(), light.height.toDouble()),
+        Offset.zero & size,
+        _lightPaint,
+      )
+      ..restore();
+  }
+
+  static final _lightPaint = Paint()..filterQuality = FilterQuality.low;
+
+  /// The card's own pane with the picture as it is under it, so only the
+  /// light on the glass's edges is added: [art] 1 for both and 2 for that
+  /// light alone.
+  ui.FragmentShader _glazed(_Glass glass, Rect placed, double art) {
+    final at = placed.topLeft, radius = _frame!.radius;
+    final picture = _picture ??= _draw(
+      (canvas) => _painter.paint(canvas, size),
+    );
     final shader = _shader ??= glass.program.fragmentShader();
-    // The card's own pane with this picture as it is under it, so only the
-    // light on the glass's edges is added.
-    shader
+    return shader
       ..setFloat(0, placed.width)
       ..setFloat(1, placed.height)
       ..setFloat(2, -at.dx)
@@ -1037,19 +1222,14 @@ class _RenderUnderGlass extends RenderBox {
       ..setFloat(19, 0)
       ..setFloat(20, 0)
       ..setFloat(21, 0)
-      ..setFloat(22, 1)
+      ..setFloat(22, art)
       ..setImageSampler(0, picture, filterQuality: FilterQuality.low)
       ..setImageSampler(1, picture, filterQuality: FilterQuality.low);
-    canvas
-      ..save()
-      ..translate(offset.dx - at.dx, offset.dy - at.dy)
-      ..drawRect(at & size, Paint()..shader = shader)
-      ..restore();
   }
 
-  ui.Image _draw() {
+  ui.Image _draw(void Function(Canvas) paint) {
     final recorder = ui.PictureRecorder();
-    _painter.paint(Canvas(recorder)..scale(_ratio), size);
+    paint(Canvas(recorder)..scale(_ratio));
     final drawn = recorder.endRecording();
     try {
       return drawn.toImageSync(

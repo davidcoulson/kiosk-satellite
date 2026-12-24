@@ -35408,6 +35408,19 @@
       ]
     }
   },
+  "groundControlHaDownHint": "Ground Control ne parvient pas à se connecter à Home Assistant. Le kiosque continue d'essayer.",
+  "@groundControlHaDownHint": {
+    "context": "Settings > Ground Control",
+    "description": "Shown under the Ground Control row while its status is Waiting for Home Assistant. Keep Ground Control and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Ground Control status row"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Ground Control status row"
+      ]
+    }
+  },
   "groundControlDeclined": "Refusé",
   "@groundControlDeclined": {
     "context": "Settings > Ground Control",
@@ -55642,6 +55655,19 @@
       ]
     }
   },
+  "nativeDashboardsGraphValueBeside": "Valeur à côté du nom",
+  "@nativeDashboardsGraphValueBeside": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card with one value: the value on the same line as the card's name, in place of a row of its own under it. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsGraphDashed": "Lignes en pointillés",
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",
@@ -55824,6 +55850,19 @@
       ]
     }
   },
+  "nativeDashboardsWeatherSceneAnimate": "Animer la scène",
+  "@nativeDashboardsWeatherSceneAnimate": {
+    "context": "Native Dashboards:Editor",
+    "description": "Clock and weather card, under Weather scene: the drawn sky moves, with drifting clouds and falling rain or snow. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsButtonBadge": "Entités du badge",
   "@nativeDashboardsButtonBadge": {
     "context": "Native Dashboards:Editor",
@@ -55993,6 +56032,149 @@
         "type": "String",
         "example": "100"
       }
+    }
+  },
+  "nativeDashboardsPageDotsBelow": "Sous les cartes",
+  "@nativeDashboardsPageDotsBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the row of page dots stands under the cards.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsHeading": "Dans le titre",
+  "@nativeDashboardsPageDotsHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Swipe card setting Page dots: the page dots stand in the Heading card above the Swipe card, at its right end.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsPageDotsNoHeading": "Aucun titre libre au-dessus de cette carte, les points s'affichent donc en dessous.",
+  "@nativeDashboardsPageDotsNoHeading": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Swipe card setting Page dots, when In the heading is picked and no Heading card stands above the card, or another Swipe card already has its dots there.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTimeFormat": "Format de l'heure",
+  "@nativeDashboardsTimeFormat": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: how the time is written. The choices are the same time written in each format, such as 16:05 and 4:05 PM, and Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDateFormat": "Format de la date",
+  "@nativeDashboardsDateFormat": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: how the date is written. The choices are today's date written in each format, such as Wed, Dec 23 and 12/23, and Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsFormatCustom": "Personnalisé",
+  "@nativeDashboardsFormatCustom": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of the Digital clock card settings Time format and Date format: the user types a format of their own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsTimePattern": "Format de l'heure personnalisé",
+  "@nativeDashboardsTimePattern": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: text field for the user's own time format in letters, such as HH:mm. Shown when Time format is Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsDatePattern": "Format de la date personnalisé",
+  "@nativeDashboardsDatePattern": {
+    "context": "Native Dashboards:Editor",
+    "description": "Digital clock card setting: text field for the user's own date format in letters, such as EEE, d MMM. Shown when Date format is Custom.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLightState": "État de la lumière",
+  "@nativeDashboardsLightState": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Tile or Button card for a light: what the card's state shows while the light is on. The choices are Brightness, On/Off and Color temperature.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLightStateOnOff": "Allumé/éteint",
+  "@nativeDashboardsLightStateOnOff": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Light state: whether the light is on or off, in place of its brightness.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsLightStateColorTemp": "Température de couleur",
+  "@nativeDashboardsLightStateColorTemp": {
+    "context": "Native Dashboards:Editor",
+    "description": "Choice of Light state: the light's color temperature, such as 2700 K.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
     }
   },
   "settingAdaptiveBrightnessTitle": "Luminosité adaptative",

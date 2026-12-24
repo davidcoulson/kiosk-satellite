@@ -388,7 +388,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
     ).withTextScale(m.textScaleOf(m.viewOnScreen));
     final t = DashboardTheme.of(context, id: m.skinOnScreen);
     // The dashboard on screen, for the name its entities go by.
-    final scope = CardScope(m, t, metrics, dashboard: m.dashboardOnScreen);
+    // Its lights fade as those of the card that opened it.
+    final scope = CardScope(
+      m,
+      t,
+      metrics,
+      dashboard: m.dashboardOnScreen,
+      transition: m.moreInfoTransition,
+    );
     // A climate dialog on a short wall panel goes wide and shallow, so its
     // modes fit without scrolling.
     final compactClimate =
@@ -604,7 +611,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       case 'light':
         final on = s?.state == 'on';
         void turnOn(Map<String, Object?> data) => unawaited(
-          m.runAction({
+          scope.run({
             'action': 'perform-action',
             'perform_action': 'light.turn_on',
             'target': {'entity_id': id},
@@ -685,7 +692,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           onDone: (v) {
             final pct = (v * 100).round();
             unawaited(
-              m.runAction({
+              scope.run({
                 'action': 'perform-action',
                 'perform_action': pct == 0 ? 'light.turn_off' : 'light.turn_on',
                 'target': {'entity_id': id},
@@ -725,7 +732,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           label: m.attributeName('cover', 'current_position', 'Position'),
           enabled: !off,
           onDone: (v) => unawaited(
-            m.runAction(
+            scope.run(
               positioned
                   ? {
                       'action': 'perform-action',
@@ -762,7 +769,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           snap: (v) => speed(v) / 100,
           onDone: (v) {
             if (s == null) return;
-            unawaited(m.runAction(fanSpeedAction(s, speed(v))));
+            unawaited(scope.run(fanSpeedAction(s, speed(v))));
           },
           shown: (v) =>
               speed(v) > 0 ? '${speed(v)}%' : m.stateWord('fan', 'off'),
@@ -840,11 +847,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ? m.serviceName('lock', 'lock', 'Lock')
             : m.serviceName(_serviceDomain(domain), 'turn_off', 'Turn off'),
         onSet: (on) => unawaited(
-          m.runAction({
+          scope.run({
             'action': 'perform-action',
             'perform_action': domain == 'lock'
                 ? (on ? 'lock.unlock' : 'lock.lock')
-                : 'homeassistant.${on ? 'turn_on' : 'turn_off'}',
+                // A light's own service, which takes the seconds it
+                // fades over.
+                : '${domain == 'light' ? 'light' : 'homeassistant'}'
+                      '.${on ? 'turn_on' : 'turn_off'}',
             'target': {'entity_id': id},
           }),
         ),
@@ -922,9 +932,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               onTap: off
                   ? null
                   : () => unawaited(
-                      m.runAction(
-                        call(on ? 'light.turn_off' : 'light.turn_on'),
-                      ),
+                      scope.run(call(on ? 'light.turn_off' : 'light.turn_on')),
                     ),
             ),
           if (temps || colors)
@@ -961,8 +969,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                     picked: lightFavoriteIsCurrent(f, s),
                     onTap: off
                         ? null
-                        : () =>
-                              unawaited(m.runAction(call('light.turn_on', f))),
+                        : () => unawaited(scope.run(call('light.turn_on', f))),
                   ),
               ],
             ),
@@ -990,7 +997,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               onTap: off
                   ? null
                   : () => unawaited(
-                      m.runAction(call(on ? 'fan.turn_off' : 'fan.turn_on')),
+                      scope.run(call(on ? 'fan.turn_off' : 'fan.turn_on')),
                     ),
             ),
           for (final c in fanSwitches(s, fanControls(s)))
@@ -1002,9 +1009,8 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               fill: c.on ? t.controls.onFill(color) : null,
               onTap: off
                   ? null
-                  : () => unawaited(
-                      m.runAction(call('fan.${c.service}', c.data)),
-                    ),
+                  : () =>
+                        unawaited(scope.run(call('fan.${c.service}', c.data))),
             ),
         ];
         return [
@@ -1031,7 +1037,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               label: m.serviceName('cover', service, fallback),
               onTap: off
                   ? null
-                  : () => unawaited(m.runAction(call('cover.$service'))),
+                  : () => unawaited(scope.run(call('cover.$service'))),
             );
         // The icons the Cover card gives them, by the cover's kind.
         return [
@@ -1078,7 +1084,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                           : c.name == 'clean_area'
                           ? () => unawaited(showVacuumRooms(context, scope, id))
                           : () => unawaited(
-                              m.runAction(call('vacuum.${c.service}')),
+                              scope.run(call('vacuum.${c.service}')),
                             ),
                     ),
                   ),
@@ -1093,7 +1099,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               title: m.attributeName('vacuum', 'fan_speed', 'Fan speed'),
               featureIcon: 'mdi:fan',
               onPick: (o) => unawaited(
-                m.runAction(call('vacuum.set_fan_speed', {'fan_speed': o})),
+                scope.run(call('vacuum.set_fan_speed', {'fan_speed': o})),
               ),
               enabled: !off,
             ),
@@ -1134,7 +1140,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                     onPick: (o) {
                       scope.feedback(TouchFeedback.tap);
                       unawaited(
-                        m.runAction(
+                        scope.run(
                           call('climate.${spec.service}', {spec.field: o}),
                         ),
                       );
@@ -1186,7 +1192,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                         : (_) {
                             scope.feedback(TouchFeedback.tap);
                             unawaited(
-                              m.runAction(
+                              scope.run(
                                 call('climate.set_hvac_mode', {
                                   'hvac_mode': mode,
                                 }),
@@ -1233,7 +1239,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             onPressed: off && domain != 'scene' && domain != 'script'
                 ? null
                 : scope.tapped(
-                    () => unawaited(m.runAction(call('$domain.$service'))),
+                    () => unawaited(scope.run(call('$domain.$service'))),
                   ),
             icon: const Icon(Icons.play_arrow),
             label: Text(m.serviceName(domain, service, fallback)),

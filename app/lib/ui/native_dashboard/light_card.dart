@@ -18,7 +18,8 @@ import 'settings_schema.dart';
 /// slider filled in the light's own color, an extra button (such as an
 /// Adaptive Lighting switch) and a power button beside the name, color
 /// temperature and color buttons that turn the slider into a warm to cool
-/// or a hue slider, and a row of scene chips under it.
+/// or a hue slider, and a row of scene chips under it. Without its slider
+/// it is one row, as a tile.
 
 /// What the slider of a Light card sets.
 enum LightSliderMode { brightness, temperature, color }
@@ -47,7 +48,9 @@ bool _supportsColor(EntityState? s) => lightColorModes(
   s,
 ).any((m) => const {'hs', 'xy', 'rgb', 'rgbw', 'rgbww'}.contains(m));
 
-/// The scene chips of a Light card: its `scenes`, plain ids or rows.
+/// The scene chips of a Light card: its `scenes`, plain ids or rows. A
+/// scene or a script is a chip that runs it, and a select or an input
+/// select one that opens the list of its options.
 List<Map<String, Object?>> lightScenes(DashboardCard card) => [
   if (card.config['scenes'] case final List list)
     for (final row in list)
@@ -57,16 +60,38 @@ List<Map<String, Object?>> lightScenes(DashboardCard card) => [
         row.cast<String, Object?>(),
 ];
 
+/// Whether a row of a Light card's `scenes` is a select or an input select.
+bool lightSceneIsSelect(Map<String, Object?> row) {
+  final id = row['entity'];
+  return id is String &&
+      (id.startsWith('select.') || id.startsWith('input_select.'));
+}
+
+/// The share of the chips' row a select's chip may take, so a long option
+/// leaves the next chip in sight.
+const _selectChipShare = .58;
+
+/// Whether a Light card has its slider, and with it the color temperature
+/// and color buttons, which change what it sets.
+bool lightShowsSlider(DashboardCard card) =>
+    card.config['show_slider'] != false;
+
 /// The height of a Light card: its header, its slider and its scene chips.
+/// The header alone is one row, as tall as the tile beside it.
 double lightCardHeight(DashboardCard card, DashboardMetrics m) {
+  final slider = lightShowsSlider(card);
   final scenes = lightScenes(card).isNotEmpty;
+  if (!slider && !scenes) return m.rowHeight;
   return 2 * m.inset -
       _headerAround(m) +
       _headerHeight(m) +
-      m.gap * 1.5 +
-      m.rowHeight +
-      (scenes ? m.gap * 2.5 + _chipHeight(m) : 0);
+      (slider ? m.gap * 1.5 + m.rowHeight : 0) +
+      (scenes ? _chipsGap(slider, m) + _chipHeight(m) : 0);
 }
+
+/// The room over the scene chips, less right under the header.
+double _chipsGap(bool slider, DashboardMetrics m) =>
+    m.gap * (slider ? 2.5 : 1.5);
 
 double _headerHeight(DashboardMetrics m) => m.rowHeight * .85;
 
@@ -166,7 +191,7 @@ class _LightCardState extends State<LightCard> {
     final off =
         _mode == LightSliderMode.brightness && data['brightness_pct'] == 0;
     unawaited(
-      widget.scope.manager.runAction({
+      widget.scope.run({
         'action': 'perform-action',
         'perform_action': off ? 'light.turn_off' : 'light.turn_on',
         'target': {'entity_id': id},
@@ -198,6 +223,9 @@ class _LightCardState extends State<LightCard> {
             ? own
             : scope.nameOf(s) ?? id;
         final scenes = lightScenes(card);
+        final hasSlider = lightShowsSlider(card);
+        // The header alone stands in the middle of the card.
+        final alone = !hasSlider && scenes.isEmpty;
         final temperature =
             card.config['show_color_temp_control'] != false &&
             _supportsTemperature(s);
@@ -281,13 +309,18 @@ class _LightCardState extends State<LightCard> {
             on: on,
             unavailable: unavailable,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                m.inset,
-                m.inset - _headerAround(m),
-                m.inset,
-                m.inset,
-              ),
+              padding: alone
+                  ? EdgeInsets.symmetric(horizontal: m.inset)
+                  : EdgeInsets.fromLTRB(
+                      m.inset,
+                      m.inset - _headerAround(m),
+                      m.inset,
+                      m.inset,
+                    ),
               child: Column(
+                mainAxisAlignment: alone
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
@@ -364,7 +397,7 @@ class _LightCardState extends State<LightCard> {
                                   ? null
                                   : scope.tapped(
                                       () => unawaited(
-                                        scope.manager.runAction(const {
+                                        scope.run(const {
                                           'action': 'toggle',
                                         }, entity: extra),
                                       ),
@@ -383,7 +416,7 @@ class _LightCardState extends State<LightCard> {
                                 ? null
                                 : scope.tapped(
                                     () => unawaited(
-                                      scope.manager.runAction(const {
+                                      scope.run(const {
                                         'action': 'toggle',
                                       }, entity: id),
                                     ),
@@ -393,87 +426,98 @@ class _LightCardState extends State<LightCard> {
                       ],
                     ),
                   ),
-                  SizedBox(height: m.gap * 1.5),
-                  SizedBox(
-                    height: slider,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _LightSlider(
-                            mode: _mode,
-                            value: value,
-                            lit: on || _drag != null,
-                            shine: shine,
-                            kelvin: _kelvinRange(s),
-                            scope: scope,
-                            enabled:
-                                !unavailable &&
-                                (_mode != LightSliderMode.brightness ||
-                                    lightHasBrightness(s)),
-                            label: name,
-                            onChanged: (v) {
-                              if (_mode == LightSliderMode.brightness) {
-                                _ticks.move(v);
-                              }
-                              setState(() => _drag = v);
-                            },
-                            onDone: () => _done(s),
-                          ),
-                        ),
-                        if (temperature) ...[
-                          SizedBox(width: m.gap * 1.5),
-                          roundButton(
-                            icon: 'mdi:thermometer',
-                            lit: _mode == LightSliderMode.temperature,
-                            accent: t.primary,
-                            label: scope.manager.serviceName(
-                              'light',
-                              'turn_on',
-                              'Color temperature',
-                              field: 'color_temp_kelvin',
-                            ),
-                            circle: false,
-                            size: slider,
-                            onTap: scope.tapped(
-                              () => _setMode(LightSliderMode.temperature),
-                            ),
-                          ),
-                        ],
-                        if (color) ...[
-                          SizedBox(width: m.gap * 1.5),
-                          roundButton(
-                            icon: 'mdi:palette',
-                            lit: _mode == LightSliderMode.color,
-                            accent: t.primary,
-                            label: scope.manager.serviceName(
-                              'light',
-                              'turn_on',
-                              'Color',
-                              field: 'rgb_color',
-                            ),
-                            circle: false,
-                            size: slider,
-                            onTap: scope.tapped(
-                              () => _setMode(LightSliderMode.color),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (scenes.isNotEmpty) ...[
-                    SizedBox(height: m.gap * 2.5),
+                  if (hasSlider) ...[
+                    SizedBox(height: m.gap * 1.5),
                     SizedBox(
-                      height: _chipHeight(m),
-                      child: ListView(
-                        controller: _chips,
-                        scrollDirection: Axis.horizontal,
+                      height: slider,
+                      child: Row(
                         children: [
-                          for (final (i, row) in scenes.indexed) ...[
-                            if (i > 0) SizedBox(width: m.gap),
-                            _SceneChip(row: row, scope: scope),
+                          Expanded(
+                            child: _LightSlider(
+                              mode: _mode,
+                              value: value,
+                              lit: on || _drag != null,
+                              shine: shine,
+                              kelvin: _kelvinRange(s),
+                              scope: scope,
+                              enabled:
+                                  !unavailable &&
+                                  (_mode != LightSliderMode.brightness ||
+                                      lightHasBrightness(s)),
+                              label: name,
+                              onChanged: (v) {
+                                if (_mode == LightSliderMode.brightness) {
+                                  _ticks.move(v);
+                                }
+                                setState(() => _drag = v);
+                              },
+                              onDone: () => _done(s),
+                            ),
+                          ),
+                          if (temperature) ...[
+                            SizedBox(width: m.gap * 1.5),
+                            roundButton(
+                              icon: 'mdi:thermometer',
+                              lit: _mode == LightSliderMode.temperature,
+                              accent: t.primary,
+                              label: scope.manager.serviceName(
+                                'light',
+                                'turn_on',
+                                'Color temperature',
+                                field: 'color_temp_kelvin',
+                              ),
+                              circle: false,
+                              size: slider,
+                              onTap: scope.tapped(
+                                () => _setMode(LightSliderMode.temperature),
+                              ),
+                            ),
+                          ],
+                          if (color) ...[
+                            SizedBox(width: m.gap * 1.5),
+                            roundButton(
+                              icon: 'mdi:palette',
+                              lit: _mode == LightSliderMode.color,
+                              accent: t.primary,
+                              label: scope.manager.serviceName(
+                                'light',
+                                'turn_on',
+                                'Color',
+                                field: 'rgb_color',
+                              ),
+                              circle: false,
+                              size: slider,
+                              onTap: scope.tapped(
+                                () => _setMode(LightSliderMode.color),
+                              ),
+                            ),
                           ],
                         ],
+                      ),
+                    ),
+                  ],
+                  if (scenes.isNotEmpty) ...[
+                    SizedBox(height: _chipsGap(hasSlider, m)),
+                    SizedBox(
+                      height: _chipHeight(m),
+                      child: LayoutBuilder(
+                        builder: (context, box) => ListView(
+                          controller: _chips,
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            for (final (i, row) in scenes.indexed) ...[
+                              if (i > 0) SizedBox(width: m.gap),
+                              if (lightSceneIsSelect(row))
+                                _SelectChip(
+                                  row: row,
+                                  scope: scope,
+                                  maxWidth: box.maxWidth * _selectChipShare,
+                                )
+                              else
+                                _SceneChip(row: row, scope: scope),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -719,7 +763,9 @@ class _SceneChip extends StatelessWidget {
     return ValueListenableBuilder<EntityState?>(
       valueListenable: scope.manager.entities.watch(id),
       builder: (context, s, _) {
-        final color = settingColor(row['color']) ?? t.text;
+        // The skin's own color of that name, as on a tile: Linen's are
+        // quiet.
+        final color = t.namedColor(row['color']) ?? t.text;
         final chip = Material(
           color: Colors.transparent,
           shape: StadiumBorder(
@@ -734,9 +780,7 @@ class _SceneChip extends StatelessWidget {
                 ? null
                 : scope.tapped(
                     () => unawaited(
-                      scope.manager.runAction(const {
-                        'action': 'toggle',
-                      }, entity: id),
+                      scope.run(const {'action': 'toggle'}, entity: id),
                     ),
                   ),
             child: Padding(
@@ -762,6 +806,111 @@ class _SceneChip extends StatelessWidget {
           ),
         );
         return SizedBox(height: h, child: chip);
+      },
+    );
+  }
+}
+
+/// A select's chip among the scene chips: its icon in its color, the
+/// option picked and a drop arrow. A tap opens the list of its options, as
+/// a tile's Select options feature does. With none picked, as a WLED
+/// light's preset is while the light is not on a saved preset, it shows
+/// the select's name and still opens.
+class _SelectChip extends StatelessWidget {
+  const _SelectChip({
+    required this.row,
+    required this.scope,
+    required this.maxWidth,
+  });
+
+  final Map<String, Object?> row;
+  final CardScope scope;
+
+  /// The widest the chip gets. A longer option is cut short.
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme, m = scope.metrics;
+    final id = row['entity'] as String;
+    final h = _chipHeight(m);
+    return ValueListenableBuilder<EntityState?>(
+      valueListenable: scope.manager.entities.watch(id),
+      builder: (context, s, _) {
+        final options = selectOptions(s);
+        final option = s?.pickedOption;
+        final name = textOf(row['name']) ?? scope.nameOf(s) ?? id;
+        final down = s == null || s.unavailable || options.isEmpty;
+        final color = t.namedColor(row['color']) ?? t.text;
+        final chip = Material(
+          color: Colors.transparent,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: t.sketch ? t.cardBorder : t.muted.withValues(alpha: .35),
+              width: t.sketch ? 1.4 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: down
+                ? null
+                : () async {
+                    final picked = await showSkinMenu(
+                      context,
+                      scope,
+                      options: options,
+                      current: option,
+                    );
+                    if (picked != null) pickSelectOption(scope, s, picked);
+                  },
+            child: Padding(
+              // Less room after the arrow, which has its own around it.
+              padding: EdgeInsets.only(left: h * .36, right: h * .14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MdiIcon(
+                    name:
+                        textOf(row['icon']) ??
+                        s?.icon ??
+                        'mdi:format-list-bulleted',
+                    size: h * .5,
+                    color: color,
+                    fallback: Icons.format_list_bulleted,
+                  ),
+                  SizedBox(width: h * .18),
+                  Flexible(
+                    child: Text(
+                      option ?? name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: option == null
+                          ? scope.captionText.copyWith(color: t.muted)
+                          : scope.captionText,
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down, size: h * .6, color: t.muted),
+                ],
+              ),
+            ),
+          ),
+        );
+        return Opacity(
+          opacity: down ? .5 : 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SizedBox(
+              height: h,
+              child: Semantics(
+                button: true,
+                enabled: !down,
+                label: name,
+                value: option,
+                child: chip,
+              ),
+            ),
+          ),
+        );
       },
     );
   }

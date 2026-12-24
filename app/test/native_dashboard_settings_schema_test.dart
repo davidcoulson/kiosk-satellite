@@ -623,6 +623,8 @@ void main() {
       'scenes',
     );
     expect(scenes.rowNames, isFalse);
+    // A select is a chip too, beside the scenes and scripts.
+    expect(scenes.domains, ['scene', 'script', 'select', 'input_select']);
     // What the switch of a row writes.
     const plain = <String, Object?>{'entity': 'light.desk', 'name': 'Desk'};
     expect(showsOwnName(plain), isTrue);
@@ -981,6 +983,21 @@ void main() {
     asks = of(asks, 'confirm_open').apply!(false);
     expect(asks['confirmation'], {'text': 'Open the garage?', 'close': true});
     expect(of(asks, 'confirm_close').apply!(false), buttons);
+
+    // A Light card's Slider is on until it is turned off, and the buttons
+    // that change what it sets go with it.
+    const light = <String, Object?>{'type': 'light', 'entity': 'light.a'};
+    final shown = of(light, 'show_slider');
+    expect((shown.kind, shown.title, shown.value), ('switch', 'Slider', true));
+    for (final id in ['show_color_temp_control', 'show_color_control']) {
+      expect(of(light, id).parent, 'show_slider');
+    }
+    final bare = shown.apply!(false);
+    expect(bare, {...light, 'show_slider': false});
+    expect(ids(bare), contains('show_power'));
+    expect(ids(bare), isNot(contains('show_color_temp_control')));
+    expect(ids(bare), isNot(contains('show_color_control')));
+    expect(of(bare, 'show_slider').apply!(true), light);
 
     // Invert slider shows under the position slider and is kept only on.
     expect(ids(cover), isNot(contains('invert_position')));
@@ -2011,7 +2028,43 @@ void main() {
     }, h24: false);
     expect(row(groups, 'autoplay').apply!(5)['autoplay'], 5);
     expect(row(groups, 'autoplay').apply!(0).containsKey('autoplay'), isFalse);
-    expect(row(groups, 'show_dots').apply!(false)['show_dots'], false);
+    // Page dots under the cards, in the heading above or off. Under the
+    // cards is the default and writes nothing.
+    var dots = row(groups, 'dots_position');
+    expect(dots.options.map((o) => o.$1), ['below', 'heading', 'off']);
+    expect(dots.value, 'below');
+    expect(dots.apply!('off')['show_dots'], false);
+    expect(dots.apply!('heading')['dots_position'], 'heading');
+    for (final (has, noted) in [(true, false), (false, true)]) {
+      groups = cardSettings(
+        context,
+        {'type': 'swipe', 'cards': <Object?>[], 'dots_position': 'heading'},
+        h24: false,
+        hasHeading: has,
+      );
+      dots = row(groups, 'dots_position');
+      expect(dots.value, 'heading');
+      expect(dots.apply!('below').containsKey('dots_position'), isFalse);
+      // With no heading to go in, a note says where the dots are.
+      expect(
+        groups.expand((g) => g.rows).any((r) => r.id == 'dots_position_note'),
+        noted,
+      );
+    }
+    // A card saved with the switch off stays off, and picking a place
+    // turns its dots on again.
+    groups = cardSettings(context, {
+      'type': 'swipe',
+      'cards': <Object?>[],
+      'show_dots': false,
+    }, h24: false);
+    dots = row(groups, 'dots_position');
+    expect(dots.value, 'off');
+    expect(dots.apply!('heading'), {
+      'type': 'swipe',
+      'cards': <Object?>[],
+      'dots_position': 'heading',
+    });
     // Loop pages is off unless it is turned on, and leaves nothing off.
     expect(row(groups, 'loop').value, false);
     expect(row(groups, 'loop').apply!(true)['loop'], true);
@@ -2113,7 +2166,7 @@ void main() {
     expect(autoplay.cleaned(null), 20);
     expect(autoplay.cleaned(double.nan), 20);
     // Only a number row's value is touched.
-    expect(row(groups, 'show_dots').cleaned(false), false);
+    expect(row(groups, 'loop').cleaned(false), false);
     // The browser always gets the bounds, a row with none of its own too.
     SettingRow bare({int? min, int? max}) => SettingRow(
       id: 'n',
@@ -2740,6 +2793,11 @@ void main() {
       ],
     };
     groups = cardSettings(context, text, h24: false);
+    // Its text is in the field, so State is no choice for under the name.
+    final info = row(groups, 'secondary_info');
+    expect(info.value, 'none');
+    expect(info.options.map((o) => o.$1), isNot(contains('state')));
+    expect(info.apply!('last_changed')['state_content'], 'last_changed');
     final pencil = row(groups, 'show_edit_icon:text-input');
     expect(pencil.value, isFalse);
     expect(pencil.apply!(true)['features'], [

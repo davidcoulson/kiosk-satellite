@@ -17,6 +17,7 @@ import '../camera/models.dart' show encodeCameraViewIds;
 import '../device/screen_capture.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import 'photo_metadata.dart';
 import 'screensaver_widgets.dart';
 
 /// A slideshow's hand on its own deck: a positive [direction] shows the
@@ -76,7 +77,7 @@ List<Map<String, Object?>> parseScreensaverSchedule(String json) {
         // absent follows the slider outside the schedule, 0 keeps the
         // panel on for this entry's hours even when that slider is set.
         if (e['screen_off'] is num)
-          'screen_off': (e['screen_off'] as num).clamp(0, 60).toInt(),
+          'screen_off': (e['screen_off'] as num).clamp(0, 120).toInt(),
       });
     }
     entries.sort(
@@ -197,6 +198,14 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// Whether the plugin renderer behind a mode takes taps (issue #1282).
   /// Wired at the composition root, like the settings' plugin lookups.
   bool Function(String mode) pluginTouch = (_) => false;
+
+  /// Whether that renderer closes itself, so no touch dismisses it
+  /// (discussion #2128). Wired the same way.
+  bool Function(String mode) pluginCloses = (_) => false;
+
+  /// Hands a slide step to the plugin whose screensaver is on screen. False
+  /// when the plugin takes none. Wired the same way.
+  bool Function(String pluginId, int direction) pluginStep = (_, _) => false;
 
   /// Whether Now Playing is the view Compass rests on, while the center
   /// is the place on screen (AppContainer.compassCenter). Wired at the
@@ -611,6 +620,11 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   static const _tapDebounce = Duration(milliseconds: 120);
   static const _doubleTapWindow = Duration(milliseconds: 400);
 
+  /// A finger that came down turned into a drag. It is not a tap, so it
+  /// opens no double tap: two quick swipes through photos must not close
+  /// the screensaver (discussion #2128).
+  void touchDragged() => _tapChainStart = null;
+
   /// Wall clock for dismissal timing and schedule boundaries.
   @visibleForTesting
   DateTime Function() clock = DateTime.now;
@@ -692,6 +706,15 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
       (_nowPlayingHoldsTouch &&
           !nowPlayingShared &&
           _settings.get(defs.sendspinFullscreenDoubleTap));
+
+  /// Whether every touch belongs to the plugin screensaver on screen, which
+  /// closes itself. Not while Now Playing has taken the whole slot over.
+  bool get _pluginOwnsTouch {
+    final view = activeView.value;
+    return (!_nowPlayingTakeover || nowPlayingShared) &&
+        defs.isPluginScreensaver(view) &&
+        pluginCloses(view!);
+  }
 
   /// When a touch last landed on a timer pill or a Now Playing control,
   /// the transport, the toggles or a queue row. The view reports it from
@@ -1323,7 +1346,8 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           description:
               'Show the next slide of a running slideshow screensaver '
               '(Home Assistant Media, Local Media, Photo Gallery, Immich '
-              'Media), or the next view of a Camera Streams rotation; a '
+              'Media), the next view of a Camera Streams rotation or the '
+              'next slide of a plugin screensaver that has slides; a '
               'no-op for every other mode. Returns whether there was '
               'anything to step',
           handler: (_) async => CommandResult.ok(await stepSlide(1)),
@@ -1334,10 +1358,25 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
           name: 'previousScreensaverSlide',
           description:
               'Show the previous slide of a running slideshow screensaver, '
-              'or the previous view of a Camera Streams rotation; a no-op '
+              'the previous view of a Camera Streams rotation or the previous '
+              'slide of a plugin screensaver that has slides; a no-op '
               'for every other mode. Returns whether there was anything '
               'to step',
           handler: (_) async => CommandResult.ok(await stepSlide(-1)),
+        ),
+      )
+      ..register(
+        Command(
+          name: 'getScreensaverPhotos',
+          description:
+              'The photos a slideshow screensaver (Home Assistant Media, '
+              'Local Media, Photo Gallery, Image URL, Immich Media) has on '
+              'screen, with their id and details. Two for a pair, left or '
+              'top first. Empty when no photo is showing',
+          quiet: true,
+          handler: (_) async => CommandResult.ok(
+            await Future.wait([for (final p in photosOnScreen) p.describe()]),
+          ),
         ),
       )
       ..register(
@@ -1575,10 +1614,12 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   }
 
   /// Whether [source] is a tap on a plugin screensaver that takes touch,
-  /// the one way a ring showing on it closes without its own buttons.
+  /// the one way a ring showing on it closes without its own buttons. Not
+  /// one that closes itself.
   bool _closesMidRing(String source) =>
       (source == 'touch' || source == 'touch_page' || source == 'tap') &&
       defs.isPluginScreensaver(activeView.value) &&
+      !_pluginOwnsTouch &&
       _doubleTapToDismiss;
 
   void _handleActivity(String source) {
@@ -1694,6 +1735,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
             source == 'tap')) {
       return;
     }
+    if (_active && _pluginOwnsTouch && _isTouch(source)) return;
     if (_active &&
         _doubleTapToDismiss &&
         (source == 'touch' ||
@@ -2268,18 +2310,43 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// screensavers.
   SlideNavigator? _slides;
 
-  void attachSlides(SlideNavigator navigator) => _slides = navigator;
+  /// What the slideshow in [_slides] has on screen. Null for the Camera
+  /// Streams rotation, which shows no photos.
+  List<ScreensaverPhoto> Function()? _slidePhotos;
+
+  void attachSlides(
+    SlideNavigator navigator, {
+    List<ScreensaverPhoto> Function()? photos,
+  }) {
+    _slides = navigator;
+    _slidePhotos = photos;
+  }
 
   void detachSlides(SlideNavigator navigator) {
-    if (identical(_slides, navigator)) _slides = null;
+    if (_slides != navigator) return;
+    _slides = null;
+    _slidePhotos = null;
   }
+
+  /// The photos and videos on screen: two for an Immich pair, none when the
+  /// running mode is not a photo slideshow or nothing has loaded yet.
+  List<ScreensaverPhoto> get photosOnScreen =>
+      _active ? _slidePhotos?.call() ?? const [] : const [];
 
   /// Steps the showing slideshow by [direction] (1 next, -1 previous).
   /// False when no slideshow is up to step: not an error, the buttons are
   /// meant to be pressable at any time.
   Future<bool> stepSlide(int direction) async {
+    if (!_active || direction == 0) return false;
     final navigator = _slides;
-    if (navigator == null || !_active || direction == 0) return false;
+    if (navigator == null) {
+      // A plugin's screensaver steps its own slides (discussion #2128),
+      // unless Now Playing covers it.
+      final view = activeView.value;
+      return (!_nowPlayingTakeover || nowPlayingShared) &&
+          defs.isPluginScreensaver(view) &&
+          pluginStep(view!.split(':')[1], direction);
+    }
     await navigator(direction);
     return true;
   }
@@ -2512,9 +2579,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// off after still counts, since the music plays on under it.
   bool get _nowPlayingSession =>
       _startedForNowPlaying ||
-      (_sendspinNowPlaying &&
-          sessionWantsNowPlaying &&
-          allowsNowPlaying);
+      (_sendspinNowPlaying && sessionWantsNowPlaying && allowsNowPlaying);
 
   /// "Turn screen off after": once the screensaver has been up this long,
   /// cover the app at zero brightness when requested or power the panel
@@ -3149,6 +3214,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     captionFootprint.value = 0;
     mediaSlide.value = null;
     _slides = null;
+    _slidePhotos = null;
     bus.publish(ScreensaverStateChanged(active: false, nowPlaying: nowPlaying));
   }
 

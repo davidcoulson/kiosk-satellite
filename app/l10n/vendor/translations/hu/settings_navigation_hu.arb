@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Pont a legutóbbi értéken",
   "nativeDashboardsGraphLabelsRight": "Értékfeliratok jobb oldalon",
   "nativeDashboardsGraphLegendUnder": "Nevek az értékek alatt",
+  "nativeDashboardsGraphValueBeside": "Érték a név mellett",
   "nativeDashboardsGraphDashed": "Szaggatott vonalak",
   "nativeDashboardsGraphKind": "Grafikon típusa",
   "nativeDashboardsGraphLine": "Vonal",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Tartomány vége",
   "nativeDashboardsGraphRangeName": "Tartomány neve",
   "nativeDashboardsWeatherScene": "Időjárási jelenet",
+  "nativeDashboardsWeatherSceneAnimate": "Jelenet animálása",
   "nativeDashboardsButtonBadge": "Jelvény entitásai",
   "nativeDashboardsButtonBadgeHint": "Megmutatja, hány van bekapcsolva",
   "nativeDashboardsFeatureTextInput": "Szövegbevitel",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "{low} és {high} között",
   "nativeDashboardsValueTooShort": "Minimális hossz: {count}",
   "nativeDashboardsValueWrongFormat": "A szöveg formátuma nem megfelelő",
-  "nativeDashboardsValueLength": "{count} / {max} karakter"
+  "nativeDashboardsValueLength": "{count} / {max} karakter",
+  "nativeDashboardsPageDotsBelow": "A kártyák alatt",
+  "nativeDashboardsPageDotsHeading": "A fejlécben",
+  "nativeDashboardsPageDotsNoHeading": "A kártya fölött nincs szabad fejléc, ezért a pontok alatta jelennek meg.",
+  "nativeDashboardsTimeFormat": "Időformátum",
+  "nativeDashboardsDateFormat": "Dátumformátum",
+  "nativeDashboardsFormatCustom": "Egyéni",
+  "nativeDashboardsTimePattern": "Egyéni időformátum",
+  "nativeDashboardsDatePattern": "Egyéni dátumformátum",
+  "nativeDashboardsLightState": "Lámpa állapota",
+  "nativeDashboardsLightStateOnOff": "Be/ki",
+  "nativeDashboardsLightStateColorTemp": "Színhőmérséklet"
 }

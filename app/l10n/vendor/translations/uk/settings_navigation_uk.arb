@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Крапка на останньому показанні",
   "nativeDashboardsGraphLabelsRight": "Підписи значень праворуч",
   "nativeDashboardsGraphLegendUnder": "Назви під значеннями",
+  "nativeDashboardsGraphValueBeside": "Значення поруч із назвою",
   "nativeDashboardsGraphDashed": "Пунктирні лінії",
   "nativeDashboardsGraphKind": "Тип діаграми",
   "nativeDashboardsGraphLine": "Лінія",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Діапазон до",
   "nativeDashboardsGraphRangeName": "Назва діапазону",
   "nativeDashboardsWeatherScene": "Погодна сцена",
+  "nativeDashboardsWeatherSceneAnimate": "Анімувати сцену",
   "nativeDashboardsButtonBadge": "Сутності лічильника",
   "nativeDashboardsButtonBadgeHint": "Показує, скільки з них увімкнено",
   "nativeDashboardsFeatureTextInput": "Введення тексту",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "Від {low} до {high}",
   "nativeDashboardsValueTooShort": "Мінімальна довжина: {count}",
   "nativeDashboardsValueWrongFormat": "Текст має неправильний формат",
-  "nativeDashboardsValueLength": "Символів: {count} із {max}"
+  "nativeDashboardsValueLength": "Символів: {count} із {max}",
+  "nativeDashboardsPageDotsBelow": "Під картками",
+  "nativeDashboardsPageDotsHeading": "У заголовку",
+  "nativeDashboardsPageDotsNoHeading": "Над цією карткою немає вільного заголовка, тому точки показуються під нею.",
+  "nativeDashboardsTimeFormat": "Формат часу",
+  "nativeDashboardsDateFormat": "Формат дати",
+  "nativeDashboardsFormatCustom": "Власний",
+  "nativeDashboardsTimePattern": "Власний формат часу",
+  "nativeDashboardsDatePattern": "Власний формат дати",
+  "nativeDashboardsLightState": "Стан світла",
+  "nativeDashboardsLightStateOnOff": "Увімкнено/вимкнено",
+  "nativeDashboardsLightStateColorTemp": "Колірна температура"
 }

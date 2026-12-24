@@ -5,6 +5,8 @@ import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerDownEvent;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/rendering.dart';
@@ -98,6 +100,7 @@ import 'kiosk_drawer.dart';
 import 'sendspin_player_overlay.dart';
 import 'assist/assist_overlay.dart';
 import 'toast.dart';
+import 'touch_activity_listener.dart';
 import 'settings_screen.dart';
 import 'face_enroll_overlay.dart';
 import 'voice_match_enroll_overlay.dart';
@@ -1042,6 +1045,7 @@ class _KioskScreenState extends State<KioskScreen>
     // of the key pipeline; see _onKey for why it takes two.
     HardwareKeyboard.instance.addHandler(_onKey);
     FocusManager.instance.addEarlyKeyEventHandler(_onEarlyKey);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onAnyPointer);
     // A service call, script, automation or event fired from a gesture
     // changes nothing on this screen, so the toast is the only sign the
     // gesture landed, or the only word on why it did not.
@@ -1764,6 +1768,16 @@ class _KioskScreenState extends State<KioskScreen>
   KeyEventResult _onEarlyKey(KeyEvent event) =>
       _onKey(event) ? KeyEventResult.handled : KeyEventResult.ignored;
 
+  /// Quick Controls' focus scope: the arrows walk its controls and a
+  /// directional search never leaves its nearest scope, so focus cannot
+  /// wander onto the dashboard behind it.
+  final _menuFocus = FocusScopeNode(debugLabel: 'quick controls');
+
+  /// A touch anywhere puts the focus ring of Quick Controls away.
+  void _onAnyPointer(PointerEvent event) {
+    if (event is PointerDownEvent) c.kiosk.keysDriving.value = false;
+  }
+
   bool _decideKey(KeyEvent event) {
     if (event is KeyUpEvent) return false;
     final key = event.logicalKey;
@@ -1792,6 +1806,8 @@ class _KioskScreenState extends State<KioskScreen>
       }
     }
     if (!nav) return false;
+    final ringShown = c.kiosk.keysDriving.value;
+    c.kiosk.keysDriving.value = true;
     // A focused slider answers to every arrow, vertical included, so up
     // and down could never leave its row: this handler runs ahead of the
     // slider's own shortcuts, and turns the vertical arrows back into
@@ -1822,7 +1838,6 @@ class _KioskScreenState extends State<KioskScreen>
           c.calendar.visible.value ||
           c.todo.visible.value ||
           c.musicLibrary.visible.value ||
-          _compass.menuVisible.value ||
           c.nativeDashboards.current.value != null ||
           c.nativeDashboards.cardPopup.value != null ||
           c.browser.overlayUrl.value != null ||
@@ -1832,13 +1847,15 @@ class _KioskScreenState extends State<KioskScreen>
       // confirm, the PIN prompt, a picker.
       routeCovered:
           _settingsOpen || !(ModalRoute.of(context)?.isCurrent ?? true),
-      drawerOpen: false,
-      drawerFocused: false,
+      menuOpen: _compass.menuVisible.value,
+      menuFocused: ringShown && _menuFocus.focusedChild?.hasFocus == true,
     )) {
       case KeyNavAction.pass:
         return false;
       case KeyNavAction.swallow:
-      case KeyNavAction.focusDrawer:
+        return true;
+      case KeyNavAction.focusMenu:
+        focusQuickControls(_menuFocus);
         return true;
     }
   }
@@ -1988,12 +2005,14 @@ class _KioskScreenState extends State<KioskScreen>
     c.jsApi.detach();
     HardwareKeyboard.instance.removeHandler(_onKey);
     FocusManager.instance.removeEarlyKeyEventHandler(_onEarlyKey);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onAnyPointer);
     _compass.menuVisible.removeListener(_onOverlayChanged);
     c.nativeDashboards.current.removeListener(_onOverlayChanged);
     c.nativeDashboards.cardPopup.removeListener(_onOverlayChanged);
     _dlnaCover.removeListener(_onOverlayChanged);
     _navView.dispose();
     _compass.dispose();
+    _menuFocus.dispose();
     _settingsSub?.cancel();
     _gestureSub?.cancel();
     _activeUserSub?.cancel();
@@ -2217,9 +2236,10 @@ class _KioskScreenState extends State<KioskScreen>
         body: CompassGestureLayer(
           controller: _compass,
           canAnimate: () => _activityAttached,
-          child: Listener(
-            onPointerDown: (_) =>
+          child: TouchActivityListener(
+            onTouch: () =>
                 c.bus.publish(const ActivityDetected(source: 'touch')),
+            onDrag: c.screensaver.touchDragged,
             child: PopScope(
               canPop: false,
               onPopInvokedWithResult: (didPop, _) {
@@ -2253,6 +2273,7 @@ class _KioskScreenState extends State<KioskScreen>
                     hidden: _underCover,
                     child: _CompassMenu(
                       compass: _compass,
+                      focus: _menuFocus,
                       onSettings: _openSettings,
                       onUnlock: _unlockMenu,
                     ),
@@ -4386,11 +4407,13 @@ class _ScreensaverFadeState extends State<ScreensaverFade>
 class _CompassMenu extends StatelessWidget {
   const _CompassMenu({
     required this.compass,
+    required this.focus,
     required this.onSettings,
     required this.onUnlock,
   });
 
   final CompassController compass;
+  final FocusScopeNode focus;
   final VoidCallback onSettings;
   final VoidCallback onUnlock;
 
@@ -4433,6 +4456,7 @@ class _CompassMenu extends StatelessWidget {
             stream: c.bus.on<SettingChanged>().where(_affectsMenu),
             builder: (context, _) => KioskDrawer(
               container: c,
+              focus: focus,
               tiles: true,
               restricted:
                   (c.kiosk.locked || !c.users.canAdminister) &&

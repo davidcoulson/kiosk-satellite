@@ -138,13 +138,19 @@ These two cards are the [light-studio-card](https://github.com/davidcoulson/ligh
 - **Vacuum commands** shows a button for each command the vacuum supports: start or pause, stop, clean spot, clean rooms, locate and return to dock. **Buttons** under it picks which ones. The [Vacuum card](#vacuum-card) describes how each button behaves.
 - **Alarm modes** shows a button for each mode the alarm arms in and one to disarm it. **Modes** picks which ones.
 - **Numeric input** shows the value between a step down and a step up. Set **Style** to **Slider** for a bar across the number's range.
-- **Text input** shows the text in a field. A tap on it opens a dialog to type another. **Show edit icon** under it adds a pencil at the end of the field.
+- **Text input** shows the text in a field. A tap on it opens a dialog to type another. **Show edit icon** under it adds a pencil at the end of the field. The text does not show again under the name.
 - **Media player volume slider** is a bar from 0% to 100%. **Min** and **Max** under it set the part of the volume the bar covers, in percent, such as up to 50% for a loud speaker. A volume set past either end elsewhere shows at that end and stays as it is until the bar is moved.
 - A run of taps on a step button sends one change to Home Assistant, a moment after the last tap.
 
 If an alarm or a lock needs a code, a tap on its button opens a keypad to type it. A code that is not made of digits is typed on the keyboard. **Cancel**, a tap outside the dialog and back leave it and change nothing. A lock with a default code saved in Home Assistant asks for none.
 
 A Cover card's **Position slider** fills as the cover opens. Turn on **Invert slider** under it to fill it as the cover closes, so the fill shows how much of the window is covered, as for a roller shutter. The position sent to Home Assistant and read by a screen reader stays the same. In a dashboard's code the key is `invert_position`.
+
+A Light card has a power button and a brightness slider. Turn off **Slider** under **Controls** to leave only the row with the name and the buttons, which is as tall as a Tile card. The color temperature and color buttons change what the slider sets, so they are hidden with it. A tap on the card still opens the light's more info with all of its controls. In a dashboard's code the key is `show_slider`.
+
+**Scenes** in a Light card's settings adds a row of chips under the slider. A scene or a script is a chip that runs it. A select or an input select is a chip with a drop arrow. It shows the option picked and a tap opens the list of the others, so the presets of a WLED light can go on the card of that light. With no option picked the chip shows the name of the select. Tap an entity under **Scenes** to give its chip another name, an icon and a color. In a dashboard's code the key is `scenes`.
+
+A light changed from a native dashboard fades to its new state over 2 seconds. That covers turning it on or off and setting its brightness, its color or its color temperature, from any card and from more info. A light that cannot fade changes at once. **Transition** under **Controls** in a Light card's settings sets another number of seconds for that card, for its buttons, its slider and the more info it opens. A Tile or a Button card with a light has **Transition** under **Actions**. With **Off** no transition is sent and the light changes as it does on its own. In a dashboard's code the key is `transition`, in seconds, and any card takes it. A card that holds other cards, such as a Vertical stack, passes its transition to the ones that have none. An action that calls a light with a `transition` in its own data keeps it.
 
 A Thermostat card shows the target temperature on a ring, with a step down and a step up beside it. A thermostat that holds a range, as in heat and cool, shows its low and its high target on the ring instead, each with a knob of its own. Drag a knob to move that target, or tap the low or the high target in the middle of the ring to pick the one the step buttons move. The low target stops at the high one. The **Compact** layout and the thermostat's more info show both targets the same way.
 
@@ -162,7 +168,35 @@ The Clock and weather card lists the days of the weather entity's daily forecast
 
 **Weather scene** in the Clock and weather card's settings puts the time over a drawn sky across the top of the card, with the weather now under it in words. Each weather condition has its own sky at dawn, by day, at dusk and at night. The time of day comes from Home Assistant's `sun.sun` or from the kiosk's clock without it. The skies are dimmer in the dark theme.
 
+The sky moves: clouds drift, rain, snow and hail fall, stars twinkle and lightning strikes now and then. Turn off **Animate scene** under **Weather scene** to keep it still. The scene is drawn 10 to 20 times a second depending on the weather, and less often on a kiosk with a slow GPU. It stops while the card is off screen, under a screensaver that covers the dashboard or when Android's animations are off. In a dashboard's code `weather_scene_animation: false` keeps it still.
+
 The Digital clock card centers its title, its time and its date. **Alignment** in its settings puts all three on the **Left** or the **Right** edge of the card, such as a large clock on the left of a view with the weather on its right.
+
+**Time format** in the Digital clock card's settings writes the time in 24 hours, in 12 hours or in 12 hours without AM/PM. The card follows the kiosk's own format until you pick one. With **Show date** on, **Date format** has these choices:
+
+| Date format | English (US) | English (UK) |
+| --- | --- | --- |
+| Full, the default | Wednesday, December 23 | Wednesday 23 December |
+| Short | Wed, Dec 23 | Wed 23 Dec |
+| Numeric | 12/23 | 23/12 |
+| Numeric with the year | 12/23/2026 | 23/12/2026 |
+
+The list shows each one as today's date in the language and region of the kiosk.
+
+Pick **Custom** in either list to type your own format with these letters:
+
+| Letters | Writes |
+| --- | --- |
+| `EEE`, `EEEE` | Wed, Wednesday |
+| `d`, `dd` | The day, such as 5 or 05 |
+| `M`, `MM`, `MMM`, `MMMM` | 12, 12, Dec, December |
+| `yy`, `yyyy` | 26, 2026 |
+| `H`, `HH` | The hour from 0 to 23, such as 9 or 09 |
+| `h`, `hh` | The hour from 1 to 12, such as 4 or 04 |
+| `mm`, `ss` | Minutes and seconds |
+| `a` | AM or PM |
+
+Uppercase and lowercase letters are different: `MM` is the month and `mm` is the minutes. `EEE d MMM` writes Wed 23 Dec and `H:mm` writes 9:05. Put words in single quotes, such as `EEEE 'the' d`. Names of days and months are in the kiosk's language. A custom time shows seconds only if it has `ss`, so **Show seconds** is hidden.
 
 The Digital clock card draws in the skin's font with a light time. **Font Family** in its settings picks one of the [Clock screensaver's fonts](screensavers.md#clock) for the title, the time and the date. **Font weight** sets how heavy the time is, from **Light** to **Black**. **Bold** and **Black** make the date heavier too, which helps a clock over a busy background picture stay readable from across the room. **Default** in either row keeps the card as it is, except that Nunito is bold until a weight is set. A font with a single weight, such as LCD or Casual, only gets heavier at **Bold** and **Black**.
 
@@ -170,11 +204,24 @@ An entity with a picture, such as a person with a photo, shows the picture in pl
 
 A Button card shows its entity's icon and name. **Show name**, **Show icon** and **Show state** under **Appearance** pick what it shows, such as the icon alone on a small button or the name alone on a wide one.
 
+A Tile or Button card shows the brightness of a light that is on, such as 20%. **Light state** under **Appearance** picks what it shows:
+
+| Light state | Shows | `state_content` |
+| --- | --- | --- |
+| Brightness, the default | 20% | `brightness` |
+| On/Off | On | `state` |
+| Color temperature | 2700 K, or the brightness while the light shows a color | `color_temp_kelvin` |
+
+- A light that is off shows Off with all three.
+- **Color temperature** is only listed for lights that support it. A light that does not dim always shows On or Off, so its card has no **Light state**.
+- On a Tile card, set **Secondary info** to **State**. On a Button card, turn on **Show state**.
+- The last column is the value of `state_content` in a dashboard's code. A Tile card pasted from Home Assistant keeps the one it has.
+
 A Tile card and a Light card have **Show name** under **Appearance** too. With it off, a Tile card shows its icon and its state, and a Light card keeps its buttons and its slider. In an Entities card, tap an entity under **Entities** and turn **Show name** off to hide the name of that row alone. A name typed under **Name** is kept while it is hidden. A card pasted from Home Assistant with `name: ""`, which Home Assistant writes when its Name field is emptied, shows no name here either.
 
 A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
 
-An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it.
+An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it. A select with no option picked shows as Unknown and still opens its list, as a WLED preset does while the light is not on a saved preset.
 
 ### Text and number helpers
 
@@ -541,6 +588,7 @@ More options mark up the graph. All are off by default:
 - **Dot on the latest reading** under **Show** puts a dot at the end of each line.
 - **Value labels on the right** puts the value labels in a column beside the graph instead of over its left edge.
 - **Names under values** shows each name under its value in place of the legend row. A card with several entities that all show their value always has them there, so the option does not show for it.
+- **Value beside name** puts the value on the same line as the card's name, at the right, with the icon in front of the name. The card is one row shorter, or its graph is taller if the card has a set height. On a narrow card the icon is hidden and the value is smaller if they do not fit. The option shows only when the card has a single value, since several values each need their own name. A card with several lines has it too if only one of them shows its state.
 - **Dashed lines** picks the entities drawn with a dashed line, such as the temperature outside beside the one inside. Nothing is filled under a dashed line.
 - **Shade while on** picks an entity whose time on is shaded behind the lines, such as an air conditioner on a temperature graph.
 - **Range from** and **Range to** shade a range of values across the graph, such as 22 to 25 for a comfortable room. **Range name** is written inside it.
@@ -635,7 +683,15 @@ A **Pill** card is a rounded button: the icon in a circle at its start, the name
 
 ### Swipe and Tabs
 
-A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one, or tap a dot under them. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Page dots** shows or hides the dots. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
+A **Swipe** card holds several cards in one place and shows one at a time. Swipe sideways to go to the next or the previous one or tap a dot. **Auto advance** goes to the next one on its own every so many seconds, back to the first after the last. **Loop pages** lets a swipe on the last card go on to the first and a swipe back on the first go to the last, so a set of cameras can be gone through in one direction without an end. It is off unless you turn it on.
+
+**Page dots** on a Swipe card sets where its dots go:
+
+- **Below the cards** puts them in a row of their own under the cards. This is the default.
+- **In the heading** puts them at the right end of the closest Heading card above it in the same section or popup, after the states or the count it shows. The Swipe card is then shorter by the row of dots, so it lines up with the sections next to it. With more than 8 pages the heading shows a number such as `3 / 12`, which cannot be tapped.
+- **Off** hides them.
+
+A heading takes the dots of one Swipe card. If there is no heading above the card, if it is hidden or if it already has the dots of another Swipe card, the dots show below the cards. In a dashboard's file the setting is `dots_position: heading` on the Swipe card. `show_dots: false` hides the dots.
 
 A **Tabs** card shows a row of tabs over its cards, one tab at a time. Each tab is one card. To put several cards on one tab, make that tab a stack or a grid. A tab takes its card's name, title or heading unless you set **Name** and **Icon** under **Tab** in that card's settings. **Default tab** is the tab it opens on. **Alignment** puts the row of tabs on the **Left**, in the **Center** or on the **Right** of the card. Tabs that do not fit in the row scroll sideways.
 
@@ -1046,7 +1102,7 @@ The **Glass** skin draws its cards and the more info dialog as thick glass. A ca
 
 The **Wood** skin draws its cards as panels of wood on a wooden page: walnut on a slightly darker page in the app's dark theme and pale maple on oak in its light one. Each card has its own stretch of grain, a soft shadow under it and a lit upper left edge. Buttons, sliders and switches are cut into the wood and fill with color when on. The more info dialog, popups and option lists are panels of the same wood over the page. Pick a color, a [gradient](#gradients) or an image under **Background** to put the wooden cards over that instead.
 
-The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. Cards with controls and content, such as a Light, a Cover or a Thermostat card, are white and raised. Cards that say what something is, such as Tile, Button and Sensor, are flat and beige. Buttons and sliders are neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
+The **Linen** skin has warm white and beige by day and charcoal at night, with bold lettering in the Montserrat font. All cards and the navigation bar are flat and have the same color. Buttons and sliders are raised and neutral, and the color of what they control is in the icons. Give a graph's lines a color by name, such as `blue` or `red`, to have them in the skin's own shades.
 
 ### Gradients
 

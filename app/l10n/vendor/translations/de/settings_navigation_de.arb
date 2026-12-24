@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Punkt am neuesten Messwert",
   "nativeDashboardsGraphLabelsRight": "Wertebeschriftung rechts",
   "nativeDashboardsGraphLegendUnder": "Namen unter den Werten",
+  "nativeDashboardsGraphValueBeside": "Wert neben dem Namen",
   "nativeDashboardsGraphDashed": "Gestrichelte Linien",
   "nativeDashboardsGraphKind": "Diagrammtyp",
   "nativeDashboardsGraphLine": "Linie",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Bereich bis",
   "nativeDashboardsGraphRangeName": "Name des Bereichs",
   "nativeDashboardsWeatherScene": "Wetterszene",
+  "nativeDashboardsWeatherSceneAnimate": "Szene animieren",
   "nativeDashboardsButtonBadge": "Entitäten des Badges",
   "nativeDashboardsButtonBadgeHint": "Zeigt, wie viele an sind",
   "nativeDashboardsFeatureTextInput": "Texteingabe",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "{low} bis {high}",
   "nativeDashboardsValueTooShort": "Mindestlänge: {count}",
   "nativeDashboardsValueWrongFormat": "Der Text hat nicht das richtige Format",
-  "nativeDashboardsValueLength": "{count} von {max} Zeichen"
+  "nativeDashboardsValueLength": "{count} von {max} Zeichen",
+  "nativeDashboardsPageDotsBelow": "Unter den Karten",
+  "nativeDashboardsPageDotsHeading": "In der Überschrift",
+  "nativeDashboardsPageDotsNoHeading": "Über dieser Karte ist keine freie Überschrift, daher stehen die Punkte darunter.",
+  "nativeDashboardsTimeFormat": "Zeitformat",
+  "nativeDashboardsDateFormat": "Datumsformat",
+  "nativeDashboardsFormatCustom": "Eigenes",
+  "nativeDashboardsTimePattern": "Eigenes Zeitformat",
+  "nativeDashboardsDatePattern": "Eigenes Datumsformat",
+  "nativeDashboardsLightState": "Lichtstatus",
+  "nativeDashboardsLightStateOnOff": "An/Aus",
+  "nativeDashboardsLightStateColorTemp": "Farbtemperatur"
 }

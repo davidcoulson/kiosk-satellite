@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Punto sull'ultima lettura",
   "nativeDashboardsGraphLabelsRight": "Etichette dei valori a destra",
   "nativeDashboardsGraphLegendUnder": "Nomi sotto i valori",
+  "nativeDashboardsGraphValueBeside": "Valore accanto al nome",
   "nativeDashboardsGraphDashed": "Linee tratteggiate",
   "nativeDashboardsGraphKind": "Tipo di grafico",
   "nativeDashboardsGraphLine": "Linea",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Intervallo a",
   "nativeDashboardsGraphRangeName": "Nome dell'intervallo",
   "nativeDashboardsWeatherScene": "Scena meteo",
+  "nativeDashboardsWeatherSceneAnimate": "Anima scena",
   "nativeDashboardsButtonBadge": "Entità del badge",
   "nativeDashboardsButtonBadgeHint": "Mostra quante sono accese",
   "nativeDashboardsFeatureTextInput": "Input di testo",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "Da {low} a {high}",
   "nativeDashboardsValueTooShort": "Lunghezza minima: {count}",
   "nativeDashboardsValueWrongFormat": "Il testo non è nel formato corretto",
-  "nativeDashboardsValueLength": "{count} caratteri su {max}"
+  "nativeDashboardsValueLength": "{count} caratteri su {max}",
+  "nativeDashboardsPageDotsBelow": "Sotto le schede",
+  "nativeDashboardsPageDotsHeading": "Nell'intestazione",
+  "nativeDashboardsPageDotsNoHeading": "Non c'è un'intestazione libera sopra questa scheda, quindi i punti sono mostrati sotto.",
+  "nativeDashboardsTimeFormat": "Formato dell'ora",
+  "nativeDashboardsDateFormat": "Formato della data",
+  "nativeDashboardsFormatCustom": "Personalizzato",
+  "nativeDashboardsTimePattern": "Formato dell'ora personalizzato",
+  "nativeDashboardsDatePattern": "Formato della data personalizzato",
+  "nativeDashboardsLightState": "Stato della luce",
+  "nativeDashboardsLightStateOnOff": "Accesa/spenta",
+  "nativeDashboardsLightStateColorTemp": "Temperatura di colore"
 }

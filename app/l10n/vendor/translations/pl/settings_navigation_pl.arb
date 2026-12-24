@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Kropka na ostatnim odczycie",
   "nativeDashboardsGraphLabelsRight": "Etykiety wartości po prawej",
   "nativeDashboardsGraphLegendUnder": "Nazwy pod wartościami",
+  "nativeDashboardsGraphValueBeside": "Wartość obok nazwy",
   "nativeDashboardsGraphDashed": "Linie przerywane",
   "nativeDashboardsGraphKind": "Typ diagramu",
   "nativeDashboardsGraphLine": "Linia",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Zakres do",
   "nativeDashboardsGraphRangeName": "Nazwa zakresu",
   "nativeDashboardsWeatherScene": "Scena pogodowa",
+  "nativeDashboardsWeatherSceneAnimate": "Animuj scenę",
   "nativeDashboardsButtonBadge": "Encje plakietki",
   "nativeDashboardsButtonBadgeHint": "Pokazuje, ile jest włączonych",
   "nativeDashboardsFeatureTextInput": "Wprowadzanie tekstu",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "Od {low} do {high}",
   "nativeDashboardsValueTooShort": "Minimalna długość: {count}",
   "nativeDashboardsValueWrongFormat": "Tekst ma nieprawidłowy format",
-  "nativeDashboardsValueLength": "Znaki: {count} z {max}"
+  "nativeDashboardsValueLength": "Znaki: {count} z {max}",
+  "nativeDashboardsPageDotsBelow": "Pod kartami",
+  "nativeDashboardsPageDotsHeading": "W nagłówku",
+  "nativeDashboardsPageDotsNoHeading": "Nad tą kartą nie ma wolnego nagłówka, więc kropki są pod nią.",
+  "nativeDashboardsTimeFormat": "Format godziny",
+  "nativeDashboardsDateFormat": "Format daty",
+  "nativeDashboardsFormatCustom": "Własny",
+  "nativeDashboardsTimePattern": "Własny format godziny",
+  "nativeDashboardsDatePattern": "Własny format daty",
+  "nativeDashboardsLightState": "Stan światła",
+  "nativeDashboardsLightStateOnOff": "Włączone/wyłączone",
+  "nativeDashboardsLightStateColorTemp": "Temperatura barwowa"
 }

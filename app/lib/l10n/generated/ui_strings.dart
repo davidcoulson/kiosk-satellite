@@ -2852,6 +2852,7 @@ class UiStrings {
   String get groundControlLooking => _msg('groundControlLooking');
   String get groundControlWaitingApproval => _msg('groundControlWaitingApproval');
   String get groundControlApproveHint => _msg('groundControlApproveHint');
+  String get groundControlHaDownHint => _msg('groundControlHaDownHint');
   String get groundControlDeclined => _msg('groundControlDeclined');
   String get groundControlDeclinedHint => _msg('groundControlDeclinedHint');
   String get groundControlNotAccepted => _msg('groundControlNotAccepted');
@@ -4428,6 +4429,7 @@ class UiStrings {
   String get nativeDashboardsGraphLatest => _msg('nativeDashboardsGraphLatest');
   String get nativeDashboardsGraphLabelsRight => _msg('nativeDashboardsGraphLabelsRight');
   String get nativeDashboardsGraphLegendUnder => _msg('nativeDashboardsGraphLegendUnder');
+  String get nativeDashboardsGraphValueBeside => _msg('nativeDashboardsGraphValueBeside');
   String get nativeDashboardsGraphDashed => _msg('nativeDashboardsGraphDashed');
   String get nativeDashboardsGraphKind => _msg('nativeDashboardsGraphKind');
   String get nativeDashboardsGraphLine => _msg('nativeDashboardsGraphLine');
@@ -4442,6 +4444,7 @@ class UiStrings {
   String get nativeDashboardsGraphRangeTo => _msg('nativeDashboardsGraphRangeTo');
   String get nativeDashboardsGraphRangeName => _msg('nativeDashboardsGraphRangeName');
   String get nativeDashboardsWeatherScene => _msg('nativeDashboardsWeatherScene');
+  String get nativeDashboardsWeatherSceneAnimate => _msg('nativeDashboardsWeatherSceneAnimate');
   String get nativeDashboardsButtonBadge => _msg('nativeDashboardsButtonBadge');
   String get nativeDashboardsButtonBadgeHint => _msg('nativeDashboardsButtonBadgeHint');
   String get nativeDashboardsFeatureTextInput => _msg('nativeDashboardsFeatureTextInput');
@@ -4453,6 +4456,17 @@ class UiStrings {
   String nativeDashboardsValueTooShort(String count) => _fmt('nativeDashboardsValueTooShort', <String, String>{'count': count});
   String get nativeDashboardsValueWrongFormat => _msg('nativeDashboardsValueWrongFormat');
   String nativeDashboardsValueLength(String count, String max) => _fmt('nativeDashboardsValueLength', <String, String>{'count': count, 'max': max});
+  String get nativeDashboardsPageDotsBelow => _msg('nativeDashboardsPageDotsBelow');
+  String get nativeDashboardsPageDotsHeading => _msg('nativeDashboardsPageDotsHeading');
+  String get nativeDashboardsPageDotsNoHeading => _msg('nativeDashboardsPageDotsNoHeading');
+  String get nativeDashboardsTimeFormat => _msg('nativeDashboardsTimeFormat');
+  String get nativeDashboardsDateFormat => _msg('nativeDashboardsDateFormat');
+  String get nativeDashboardsFormatCustom => _msg('nativeDashboardsFormatCustom');
+  String get nativeDashboardsTimePattern => _msg('nativeDashboardsTimePattern');
+  String get nativeDashboardsDatePattern => _msg('nativeDashboardsDatePattern');
+  String get nativeDashboardsLightState => _msg('nativeDashboardsLightState');
+  String get nativeDashboardsLightStateOnOff => _msg('nativeDashboardsLightStateOnOff');
+  String get nativeDashboardsLightStateColorTemp => _msg('nativeDashboardsLightStateColorTemp');
   String get settingAdaptiveBrightnessTitle => _msg('settingAdaptiveBrightnessTitle');
   String get settingAdaptiveBrightnessDescription => _msg('settingAdaptiveBrightnessDescription');
   String get settingAdaptiveUseEntityTitle => _msg('settingAdaptiveUseEntityTitle');

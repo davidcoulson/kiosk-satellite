@@ -17,6 +17,7 @@ import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
 import 'glass_material.dart';
+import 'holder_cards.dart';
 import 'pill_card.dart';
 import 'popup_geometry.dart';
 import 'template_cards.dart';
@@ -193,6 +194,8 @@ class _PopupSheetState extends State<_PopupSheet>
       metrics.forTheme(t),
       dashboard: dashboard,
       viewPath: _viewPath,
+      // The popup's own, for its header and the cards it holds.
+      transition: lightTransitionOf(card.config['transition']),
     ).forView(m.viewOnScreen);
     final g = popupGeometry(
       look,
@@ -278,18 +281,20 @@ class _PopupSheetState extends State<_PopupSheet>
         );
         return SizedBox(
           height: packed.height,
-          child: Stack(
-            children: [
-              for (final p in packed.cards)
-                Positioned.fromRect(
-                  rect: p.rect,
-                  child: DashboardCardView(
-                    key: ValueKey(p.card.id),
-                    card: p.card,
-                    scope: scope,
+          child: PageDotsHost(
+            child: Stack(
+              children: [
+                for (final p in packed.cards)
+                  Positioned.fromRect(
+                    rect: p.rect,
+                    child: DashboardCardView(
+                      key: ValueKey(p.card.id),
+                      card: p.drawn,
+                      scope: scope,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Punto en la última lectura",
   "nativeDashboardsGraphLabelsRight": "Etiquetas de valores a la derecha",
   "nativeDashboardsGraphLegendUnder": "Nombres bajo los valores",
+  "nativeDashboardsGraphValueBeside": "Valor junto al nombre",
   "nativeDashboardsGraphDashed": "Líneas discontinuas",
   "nativeDashboardsGraphKind": "Tipo de gráfico",
   "nativeDashboardsGraphLine": "Línea",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Rango hasta",
   "nativeDashboardsGraphRangeName": "Nombre del rango",
   "nativeDashboardsWeatherScene": "Escena meteorológica",
+  "nativeDashboardsWeatherSceneAnimate": "Animar escena",
   "nativeDashboardsButtonBadge": "Entidades de la insignia",
   "nativeDashboardsButtonBadgeHint": "Muestra cuántas están encendidas",
   "nativeDashboardsFeatureTextInput": "Entrada de texto",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "De {low} a {high}",
   "nativeDashboardsValueTooShort": "Longitud mínima: {count}",
   "nativeDashboardsValueWrongFormat": "El texto no tiene el formato correcto",
-  "nativeDashboardsValueLength": "{count} de {max} caracteres"
+  "nativeDashboardsValueLength": "{count} de {max} caracteres",
+  "nativeDashboardsPageDotsBelow": "Debajo de las tarjetas",
+  "nativeDashboardsPageDotsHeading": "En el encabezado",
+  "nativeDashboardsPageDotsNoHeading": "No hay ningún encabezado libre encima de esta tarjeta, por lo que los puntos se muestran debajo.",
+  "nativeDashboardsTimeFormat": "Formato de hora",
+  "nativeDashboardsDateFormat": "Formato de fecha",
+  "nativeDashboardsFormatCustom": "Personalizado",
+  "nativeDashboardsTimePattern": "Formato de hora personalizado",
+  "nativeDashboardsDatePattern": "Formato de fecha personalizado",
+  "nativeDashboardsLightState": "Estado de la luz",
+  "nativeDashboardsLightStateOnOff": "Encendido/apagado",
+  "nativeDashboardsLightStateColorTemp": "Temperatura de color"
 }

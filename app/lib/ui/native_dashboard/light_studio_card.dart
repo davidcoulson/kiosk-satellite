@@ -110,7 +110,7 @@ class _LightStudioCardState extends State<LightStudioCard> {
     String service,
     Object ids, [
     Map<String, Object?>? data,
-  ]) => _scope.manager.runAction({
+  ]) => _scope.run({
     'action': 'perform-action',
     'perform_action': 'light.$service',
     'target': {'entity_id': ids},

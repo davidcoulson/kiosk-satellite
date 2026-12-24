@@ -422,6 +422,39 @@ Object graphBoundValue(double value, {required bool soft}) {
   return soft ? '~$n' : n;
 }
 
+/// The seconds a light takes to reach what a native dashboard sets, on a
+/// card with no `transition` of its own (#2123), and the most a card may
+/// ask for, which is Home Assistant's own limit.
+const lightTransitionDefault = 2;
+const lightTransitionMost = 6553;
+
+/// The most seconds the Transition row of a card's settings takes, as
+/// Home Assistant's own field does.
+const lightTransitionRowMost = 300;
+
+/// The services of a light that take a `transition`.
+const lightTransitionServices = {'turn_on', 'turn_off', 'toggle'};
+
+/// The seconds a card's lights take to change, from its `transition`
+/// ([value]), or null for a card that has none of its own.
+num? lightTransitionOf(Object? value) =>
+    value is num && value.isFinite && value >= 0
+    ? (value > lightTransitionMost ? lightTransitionMost : value)
+    : null;
+
+/// [data] of a call to a light with the seconds the light takes to change:
+/// [transition], the card's own, else [lightTransitionDefault]. Data that
+/// names its own keeps it. A transition of 0 adds none, so the light
+/// changes as it does by itself.
+Map<String, Object?> withLightTransition(
+  Map<String, Object?> data,
+  num? transition,
+) {
+  if (data.containsKey('transition')) return data;
+  final seconds = transition ?? lightTransitionDefault;
+  return seconds > 0 ? {...data, 'transition': seconds} : data;
+}
+
 /// The least and the most seconds a Markdown or Template card's own
 /// `refresh_interval` can be. Home Assistant renders a template that
 /// reads the time once a minute by itself.
@@ -703,7 +736,13 @@ class DashboardSection {
 }
 
 class DashboardCard {
-  DashboardCard._(this.config, this.id, {this.ruled});
+  DashboardCard._(
+    this.config,
+    this.id, {
+    this.ruled,
+    this.dotsOf,
+    this.dotsInHeading = false,
+  });
 
   factory DashboardCard.fromJson(
     Map<String, Object?> json,
@@ -720,6 +759,21 @@ class DashboardCard {
   /// were checked: [withRuled] made this card. Null on a card as it is
   /// stored.
   final RuledColors? ruled;
+
+  /// On a heading, the Swipe card whose page dots stand at its right end.
+  /// Set by [linkPageDots], null on a card as it is stored.
+  final DashboardCard? dotsOf;
+
+  /// On a Swipe card, whether its page dots stand in the heading above it
+  /// and not under its cards. Set by [linkPageDots].
+  final bool dotsInHeading;
+
+  /// Whether a Swipe card asks for its page dots in the heading above it,
+  /// from its `dots_position`.
+  bool get wantsDotsInHeading =>
+      type == 'swipe' &&
+      config['show_dots'] != false &&
+      config['dots_position'] == 'heading';
 
   /// The card's `color_rules`: the colors and the icon it wears while
   /// their conditions are met, in place of its own.
@@ -746,6 +800,8 @@ class DashboardCard {
           }),
     id,
     ruled: colors,
+    dotsOf: dotsOf,
+    dotsInHeading: dotsInHeading,
   );
 
   /// Whether the card's icon color comes from a color rule, so it shows
@@ -875,6 +931,15 @@ class DashboardCard {
         if (f is Map && f['type'] is String) f['type'] as String,
   ];
 
+  /// Whether the tile has its text in a Text input field, so the state
+  /// under its name would only repeat it.
+  bool get showsTextField =>
+      const {'input_text', 'text'}.contains(entity?.split('.').first) &&
+      config['features'] is List &&
+      (config['features'] as List)
+          .take(maxTileFeatures)
+          .any((f) => f is Map && f['type'] == 'text-input');
+
   /// Whether a tile shows its first feature beside its name, as Home
   /// Assistant's `features_position: inline`, rather than in rows under
   /// it. A vertical tile keeps them under it, as in Home Assistant.
@@ -999,7 +1064,15 @@ class DashboardCard {
     // A light's card across the section, sized to its rows, and a
     // thermostat's ring with a row under it for each feature, such as its
     // HVAC modes.
-    'light' => (12, 4),
+    'light' => (
+      12,
+      config['show_slider'] != false
+          ? 4
+          : switch (config['scenes']) {
+              final List list when list.isNotEmpty => 2,
+              _ => 1,
+            },
+    ),
     // light-studio-card's light and music cards, as tall as they draw.
     'light-studio' => (12, 6),
     'music-dial' => (12, 8),
@@ -1313,6 +1386,52 @@ List<String> badgeEntities(Object? raw) => raw == null
 bool badgesShowBackground(Map<String, Object?> card) =>
     card['show_background'] != false;
 
+/// The linked copy of each card [linkPageDots] made and the card it was
+/// linked to, so the same cards give the same copies each time.
+final _dotLinks = Expando<(DashboardCard, DashboardCard)>();
+
+DashboardCard _linkedDots(
+  DashboardCard card,
+  DashboardCard other,
+  DashboardCard Function() make,
+) {
+  final kept = _dotLinks[card];
+  if (kept != null && identical(kept.$1, other)) return kept.$2;
+  final made = make();
+  _dotLinks[card] = (other, made);
+  return made;
+}
+
+/// [cards] of one section or popup, in order, with the page dots of its
+/// Swipe cards linked to its headings. The dots of a Swipe card that asks
+/// for them there ([DashboardCard.wantsDotsInHeading]) go in the closest
+/// heading before it. A heading takes the dots of one Swipe card, the
+/// first. A Swipe card with no heading left keeps its dots under its cards.
+List<DashboardCard> linkPageDots(List<DashboardCard> cards) {
+  if (!cards.any((c) => c.wantsDotsInHeading)) return cards;
+  final out = [...cards];
+  int? heading;
+  for (final (i, card) in cards.indexed) {
+    if (card.type == 'heading') {
+      heading = i;
+    } else if (heading != null && card.wantsDotsInHeading) {
+      final at = heading;
+      out[at] = _linkedDots(
+        cards[at],
+        card,
+        () => DashboardCard._(cards[at].config, cards[at].id, dotsOf: card),
+      );
+      out[i] = _linkedDots(
+        card,
+        cards[at],
+        () => DashboardCard._(card.config, card.id, dotsInHeading: true),
+      );
+      heading = null;
+    }
+  }
+  return out;
+}
+
 /// The card types whose color rules color each entity of their list.
 const rowRuledCardTypes = {'entities', 'glance', 'badges'};
 
@@ -1368,7 +1487,8 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'picture') return 'more-info';
   // A Calendar and a Shopping list are touched row by row, and a Music
   // player by its own buttons.
-  if (const {'markdown', 'ha-calendar', 'todo-list'}.contains(type)) return null;
+  if (const {'markdown', 'ha-calendar', 'todo-list'}.contains(type))
+    return null;
   if (type == 'media-control') return 'more-info';
   if (type == 'template') return 'more-info';
   // A Cover card's own buttons move it, and a Fan or a Vacuum card's run

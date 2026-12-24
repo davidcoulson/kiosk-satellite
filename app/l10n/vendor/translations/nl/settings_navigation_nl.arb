@@ -726,6 +726,7 @@
   "nativeDashboardsGraphLatest": "Stip op de laatste meting",
   "nativeDashboardsGraphLabelsRight": "Waardelabels rechts",
   "nativeDashboardsGraphLegendUnder": "Namen onder de waarden",
+  "nativeDashboardsGraphValueBeside": "Waarde naast de naam",
   "nativeDashboardsGraphDashed": "Stippellijnen",
   "nativeDashboardsGraphKind": "Type grafiek",
   "nativeDashboardsGraphLine": "Lijn",
@@ -740,6 +741,7 @@
   "nativeDashboardsGraphRangeTo": "Bereik tot",
   "nativeDashboardsGraphRangeName": "Naam van het bereik",
   "nativeDashboardsWeatherScene": "Weerscène",
+  "nativeDashboardsWeatherSceneAnimate": "Scène animeren",
   "nativeDashboardsButtonBadge": "Entiteiten van de badge",
   "nativeDashboardsButtonBadgeHint": "Toont hoeveel er aan zijn",
   "nativeDashboardsFeatureTextInput": "Tekstinvoer",
@@ -750,5 +752,16 @@
   "nativeDashboardsValueRange": "{low} tot {high}",
   "nativeDashboardsValueTooShort": "Minimale lengte: {count}",
   "nativeDashboardsValueWrongFormat": "De tekst heeft niet de juiste indeling",
-  "nativeDashboardsValueLength": "{count} van {max} tekens"
+  "nativeDashboardsValueLength": "{count} van {max} tekens",
+  "nativeDashboardsPageDotsBelow": "Onder de kaarten",
+  "nativeDashboardsPageDotsHeading": "In de kop",
+  "nativeDashboardsPageDotsNoHeading": "Er staat geen vrije kop boven deze kaart, dus de punten staan eronder.",
+  "nativeDashboardsTimeFormat": "Tijdnotatie",
+  "nativeDashboardsDateFormat": "Datumnotatie",
+  "nativeDashboardsFormatCustom": "Aangepast",
+  "nativeDashboardsTimePattern": "Aangepaste tijdnotatie",
+  "nativeDashboardsDatePattern": "Aangepaste datumnotatie",
+  "nativeDashboardsLightState": "Status van het licht",
+  "nativeDashboardsLightStateOnOff": "Aan/uit",
+  "nativeDashboardsLightStateColorTemp": "Kleurtemperatuur"
 }

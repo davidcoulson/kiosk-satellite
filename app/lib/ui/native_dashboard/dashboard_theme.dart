@@ -632,9 +632,9 @@ class DashboardTheme {
       );
     }
     if (id == 'linen') {
-      // Warm paper: white cards with a soft shadow on a page a shade
-      // darker, bold lettering in a soft brown grey and quiet colors, and
-      // the same in warm charcoal at night.
+      // Warm paper: flat beige cards ([forCards]) on a lighter page with
+      // off-white controls, bold lettering in a soft brown grey and quiet
+      // colors, and charcoal with a trace of that warmth at night.
       final p = dark ? _linenDark : _linenLight;
       return DashboardTheme._(
         id: 'linen',
@@ -644,7 +644,7 @@ class DashboardTheme {
         background: p.page,
         card: p.card,
         cardBorder: p.border,
-        box: dark ? const Color(0xFF393733) : const Color(0xFFF4F2EF),
+        box: dark ? const Color(0xFF383737) : const Color(0xFFF4F2EF),
         text: p.text,
         muted: p.secondary,
         primary: p.primary,
@@ -838,7 +838,7 @@ class DashboardTheme {
   /// track. The color of what they drive is left to the icons.
   DashboardControls get _linenControls {
     final solid = card.withValues(alpha: 1);
-    final on = Color.lerp(text, solid, .15)!;
+    final on = Color.lerp(text, solid, dark ? .35 : .15)!;
     return DashboardControls(
       roundness: .35,
       maxRadius: 16,
@@ -858,82 +858,54 @@ class DashboardTheme {
     );
   }
 
-  /// The soft shadow under a Linen card, or under an icon chip or a control
-  /// when [small]. None on another skin.
-  List<BoxShadow> linenShadow({bool small = false}) => !linen
+  /// The soft shadow under an icon chip or a control on Linen. None on
+  /// another skin.
+  List<BoxShadow> get linenShadow => !linen
       ? const []
       : daylightShadow
-      ? [
-          const BoxShadow(
+      ? const [
+          BoxShadow(
             color: Color(0x0F3C3228),
             offset: Offset(0, 1),
             blurRadius: 2,
           ),
-          small
-              ? const BoxShadow(
-                  color: Color(0x1A3C3228),
-                  offset: Offset(0, 2),
-                  blurRadius: 6,
-                  spreadRadius: -2,
-                )
-              : const BoxShadow(
-                  color: Color(0x1F3C3228),
-                  offset: Offset(0, 4),
-                  blurRadius: 10,
-                  spreadRadius: -4,
-                ),
+          BoxShadow(
+            color: Color(0x1A3C3228),
+            offset: Offset(0, 2),
+            blurRadius: 6,
+            spreadRadius: -2,
+          ),
         ]
-      : [
-          const BoxShadow(
+      : const [
+          BoxShadow(
             color: Color(0x4D000000),
             offset: Offset(0, 1),
             blurRadius: 2,
           ),
-          small
-              ? const BoxShadow(
-                  color: Color(0x73000000),
-                  offset: Offset(0, 3),
-                  blurRadius: 7,
-                  spreadRadius: -3,
-                )
-              : const BoxShadow(
-                  color: Color(0x80000000),
-                  offset: Offset(0, 6),
-                  blurRadius: 14,
-                  spreadRadius: -6,
-                ),
+          BoxShadow(
+            color: Color(0x73000000),
+            offset: Offset(0, 3),
+            blurRadius: 7,
+            spreadRadius: -3,
+          ),
         ];
 
   /// Whether what lies behind the cards is light, whatever color a card of
   /// its own background has.
   bool get daylightShadow => background.computeLuminance() > .4;
 
-  /// The theme a card of [type] draws on: the skin's own, but on Linen a
-  /// flat fill for the cards that only say what something is, which leaves
-  /// the white cards to the ones with controls and content.
-  DashboardTheme forCardType(String type) {
+  /// The theme the cards of a dashboard draw on: the skin's own, but on
+  /// Linen a flat fill with the controls raised on it, the same for every
+  /// card and the navigation bar. The skin's own card color is left to the
+  /// dialogs.
+  DashboardTheme get forCards {
     // A card on a sheet or in a stack with a color of its own keeps it.
     if (!linen || card != _palette.card) return this;
-    if (type == 'navigation') {
-      return _copy(
-        card: dark ? const Color(0xFF22211E) : const Color(0xFFF0EEEA),
-        box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
-      );
-    }
-    return const {
-          'tile',
-          'button',
-          'sensor',
-          'statistic',
-          'pill',
-          'badges',
-        }.contains(type)
-        ? _copy(
-            card: dark ? const Color(0xFF22211F) : const Color(0xFFEDEAE6),
-            box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
-            lifted: true,
-          )
-        : this;
+    return _copy(
+      card: dark ? const Color(0xFF222121) : const Color(0xFFEDEAE6),
+      box: dark ? const Color(0xFF313030) : const Color(0xFFF8F6F3),
+      lifted: true,
+    );
   }
 
   /// This theme for a card with Show card background off, whose parts lie
@@ -945,7 +917,7 @@ class DashboardTheme {
     if (linen) {
       return _copy(
         card: background,
-        box: dark ? const Color(0xFF3A3936) : const Color(0xFFFFFFFF),
+        box: dark ? const Color(0xFF313030) : const Color(0xFFEDEAE6),
         lifted: true,
       );
     }
@@ -1037,12 +1009,8 @@ class DashboardTheme {
                 )
               : null,
           borderRadius: BorderRadius.circular(radius),
-          // A Linen tile is a flat fill with no edge. Its cards have a
-          // hairline and a soft shadow.
-          border: linen
-              ? (lifted ? null : Border.all(color: cardBorder, width: .5))
-              : Border.all(color: cardBorder),
-          boxShadow: linen && !lifted ? linenShadow() : null,
+          // A Linen card is a flat fill with no edge.
+          border: linen ? null : Border.all(color: cardBorder),
         );
 
   /// This theme on a card of its own [color], a card's `background_color`:
@@ -1523,7 +1491,7 @@ class LiftedControl extends StatelessWidget {
             // Under a fill that is see-through, so the shadow is not.
             color: theme.card.withValues(alpha: 1),
             borderRadius: corners,
-            boxShadow: theme.linenShadow(small: true),
+            boxShadow: theme.linenShadow,
           ),
           child: child,
         )
@@ -2104,41 +2072,41 @@ const _Palette _linenLight = (
 );
 
 const _Palette _linenDark = (
-  page: Color(0xFF181715),
-  card: Color(0xFF2F2D2A),
+  page: Color(0xFF181717),
+  card: Color(0xFF2E2D2D),
   border: Color(0x59000000),
-  disabled: Color(0xFF6E6B66),
-  text: Color(0xFFE5E3DD),
-  secondary: Color(0xFFA8A59F),
-  primary: Color(0xFF93ADCF),
-  icon: Color(0xFFA3AEB6),
-  inactive: Color(0xFFA09E9A),
-  amber: Color(0xFFE6C68A),
-  blue: Color(0xFF93ADCF),
-  red: Color(0xFFDA8282),
-  green: Color(0xFFAFC0AC),
-  orange: Color(0xFFEABA89),
-  cyan: Color(0xFFA1C6C7),
-  lightBlue: Color(0xFFA5C6DA),
-  teal: Color(0xFF8EB4AB),
+  disabled: Color(0xFF6C6B69),
+  text: Color(0xFFE4E3E1),
+  secondary: Color(0xFFA6A5A3),
+  primary: Color(0xFF8BADDA),
+  icon: Color(0xFFA0AFB9),
+  inactive: Color(0xFF9F9E9C),
+  amber: Color(0xFFEEC473),
+  blue: Color(0xFF8BADDA),
+  red: Color(0xFFE97779),
+  green: Color(0xFFACC2A8),
+  orange: Color(0xFFF5B674),
+  cyan: Color(0xFF97C8CA),
+  lightBlue: Color(0xFF9CC7E2),
+  teal: Color(0xFF84B7AB),
 );
 
 /// The named colors Linen has a quiet one of besides its state colors, by
 /// day and at night.
 const _linenNamed = <String, (Color, Color)>{
-  'pink': (Color(0xFF9E6377), Color(0xFFDBA3B3)),
-  'purple': (Color(0xFF8C7185), Color(0xFFC6ABBF)),
-  'deep-purple': (Color(0xFF75688F), Color(0xFFB4A8CC)),
-  'indigo': (Color(0xFF606883), Color(0xFF9EA7C3)),
-  'light-green': (Color(0xFF7D8B5E), Color(0xFFBDC99E)),
-  'lime': (Color(0xFF8F8B4C), Color(0xFFD0CB92)),
-  'yellow': (Color(0xFFB59A45), Color(0xFFE8D592)),
-  'deep-orange': (Color(0xFFAE6E55), Color(0xFFE2A58E)),
-  'brown': (Color(0xFF806A5B), Color(0xFFC2AA99)),
-  'light-grey': (Color(0xFFB5B1AA), Color(0xFFC9C6C0)),
-  'grey': (Color(0xFF8B8985), Color(0xFFA09E9A)),
-  'dark-grey': (Color(0xFF63605C), Color(0xFF85827D)),
-  'blue-grey': (Color(0xFF6C7780), Color(0xFFA3AEB6)),
+  'pink': (Color(0xFF9E6377), Color(0xFFE59DB2)),
+  'purple': (Color(0xFF8C7185), Color(0xFFCBA8C2)),
+  'deep-purple': (Color(0xFF75688F), Color(0xFFB6A6D4)),
+  'indigo': (Color(0xFF606883), Color(0xFF9BA7CB)),
+  'light-green': (Color(0xFF7D8B5E), Color(0xFFBBCB92)),
+  'lime': (Color(0xFF8F8B4C), Color(0xFFD3CC7F)),
+  'yellow': (Color(0xFFB59A45), Color(0xFFEED47A)),
+  'deep-orange': (Color(0xFFAE6E55), Color(0xFFEE9F81)),
+  'brown': (Color(0xFF806A5B), Color(0xFFC7A892)),
+  'light-grey': (Color(0xFFB5B1AA), Color(0xFFC7C6C4)),
+  'grey': (Color(0xFF8B8985), Color(0xFF9F9E9C)),
+  'dark-grey': (Color(0xFF63605C), Color(0xFF838280)),
+  'blue-grey': (Color(0xFF6C7780), Color(0xFFA0AFB9)),
 };
 
 /// The color of [value] on a scale of [stops], lowest first, blending

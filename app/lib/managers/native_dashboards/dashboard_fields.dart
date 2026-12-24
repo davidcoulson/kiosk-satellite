@@ -468,6 +468,8 @@ const commonCardFields = <String, Field>{
   'color_rules': _colorRules,
   'grid_options': _gridOptions,
   'text_scale': _ownScale,
+  // The seconds the card's lights take to change.
+  'transition': Field('n', min: 0, max: lightTransitionMost),
   'tab_name': _text,
   'tab_icon': _icon,
 };
@@ -525,6 +527,14 @@ const _templateRefresh = Field(
 );
 const _ends = Field('s', values: ['start', 'center', 'end']);
 const _clockFormat = Field('sn', values: ['12', '24'], numbersToo: true);
+
+/// A Digital clock card's `time_format`, which can be its own `time_pattern`
+/// too.
+const _digitalClockFormat = Field(
+  'sn',
+  values: ['12', '24', 'custom'],
+  numbersToo: true,
+);
 
 /// The buttons a vacuum shows, of the commands it supports.
 const _vacuumCommands = Field(
@@ -655,6 +665,11 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_icon': _flag,
     'show_name': _flag,
     'show_state': _flag,
+    // What a light's state shows, by the names a Tile's takes (#2118).
+    'state_content': Field(
+      's',
+      values: ['brightness', 'state', 'color_temp_kelvin'],
+    ),
     'icon_scale': _ownIconScale,
     ..._tapAndHold,
   },
@@ -781,6 +796,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'toggle_color': _color,
     'show_name': _flag,
     'show_power': _flag,
+    'show_slider': _flag,
     'show_color_temp_control': _flag,
     'show_color_control': _flag,
     'scenes': _rows(),
@@ -846,6 +862,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'stacked': _flag,
     'labels_side': const Field('s', values: ['left', 'right']),
     'legend_position': const Field('s', values: ['row', 'state']),
+    'state_position': const Field('s', values: ['row', 'name']),
     'hours_to_show': const Field('n', min: 0.1, max: maxHistoryHours),
     'points_per_hour': const Field('n', min: 0.001, max: 3600),
     // A point or bar for each hour or day instead of `points_per_hour`.
@@ -902,14 +919,24 @@ final Map<String, Map<String, Field>> cardFields = {
     'show_seconds': _flag,
     'show_current': _flag,
     'weather_scene': _flag,
+    'weather_scene_animation': _flag,
     ..._tapAndHold,
   },
   'clock': const {
     'title': _textOrNumber,
     'clock_size': Field('s', values: ['small', 'medium', 'large']),
-    'time_format': _clockFormat,
+    'time_format': _digitalClockFormat,
+    // Letters such as `H:mm`, for a `time_format` of `custom` (#2116).
+    'time_pattern': _text,
+    'hide_am_pm': _flag,
     'show_seconds': _flag,
     'show_date': _flag,
+    'date_format': Field(
+      's',
+      values: ['full', 'short', 'numeric', 'numeric_year', 'custom'],
+    ),
+    // Letters such as `EEE, d MMM`, for a `date_format` of `custom`.
+    'date_pattern': _text,
     'alignment': _ends,
     // The Clock screensaver's Font Family and Font weight values (#2055).
     'font': Field('s', values: ['default', ...fontFamilyOptions]),
@@ -1000,6 +1027,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'cards': Field('l'),
     'autoplay': Field('n', min: 1, max: 86400),
     'show_dots': _flag,
+    'dots_position': Field('s', values: ['below', 'heading']),
     'loop': _flag,
     'icon_scale': _ownIconScale,
   },

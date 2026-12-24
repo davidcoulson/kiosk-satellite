@@ -296,6 +296,7 @@ class AppContainer {
         view: voice.view,
         level: voice.level,
         settings: settings,
+        companionState: () => voice.companionState,
       )
       ..screensaverModes = PluginScreensaverModes(
         read: () => screensaver.modeState,
@@ -346,6 +347,8 @@ class AppContainer {
     motion.onvifStill = deviceCamera.onvifStill;
     settings.pluginScreensavers = () => plugins.screensaverOptions;
     screensaver.pluginTouch = plugins.screensaverTouch;
+    screensaver.pluginCloses = plugins.screensaverCloses;
+    screensaver.pluginStep = plugins.stepScreensaver;
     screensaver.compassCenterIsNowPlaying = () =>
         compassCenter.value == 'now_playing';
     screensaver.dashboardPageInUse = () => browser.pageNeeded.value;
@@ -546,7 +549,8 @@ class AppContainer {
       settings,
       socket: homeAssistant.createSocketClient(),
     );
-    groundControl = GroundControlManager(bus, commands, log, settings);
+    groundControl = GroundControlManager(bus, commands, log, settings)
+      ..checkHomeAssistant = homeAssistant.checkConnection;
     recognitionCards = RecognitionCards(bus, commands, log, settings);
     users = UserManager(
       bus,

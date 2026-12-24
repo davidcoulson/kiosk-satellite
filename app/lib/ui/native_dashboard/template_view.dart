@@ -967,7 +967,9 @@ class _Scope implements TemplateScope, TemplateFailures {
       'color': own ?? t.domainColor(st),
       'active': entityIsActive(st),
       'unavailable': st?.unavailable ?? false,
-      'state': st == null ? '' : stateText(card, st),
+      'state': st == null
+          ? ''
+          : stateText(card, st, content: config['state_content']),
       'level': level?.clamp(0.0, 1.0),
     };
   }
@@ -1397,7 +1399,7 @@ class _Block {
     if (override != null && await override(action, entity: entity)) {
       return true;
     }
-    return s.card.manager.runAction(action, entity: entity);
+    return s.card.run(action, entity: entity);
   }
 
   /// [action] with the card's settings when it is `popup`, which opens the
