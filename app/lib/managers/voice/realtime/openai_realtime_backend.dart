@@ -656,8 +656,10 @@ class OpenAiRealtimeBackend implements RealtimeBackend {
         if (text.isNotEmpty) {
           _emit(RealtimeUserText(text));
         } else {
-          // The model still heard the audio and may answer it.
+          // The model still heard the audio and may answer it: the
+          // session decides what to do about that.
           log?.call('heard no words in that speech');
+          _emit(const RealtimeUserText(''));
         }
       case 'conversation.item.input_audio_transcription.failed':
         // The model still heard the user. Only the overlay goes without

@@ -1466,7 +1466,8 @@ void main() {
         await pumpEventQueue();
         expect(events.whereType<RealtimeSpeechStarted>().single.audioMs, 4120);
         expect(events.whereType<RealtimeSpeechStopped>().single.audioMs, 4980);
-        expect(events.whereType<RealtimeUserText>(), isEmpty);
+        // Said with no text, so the session can end on it.
+        expect(events.whereType<RealtimeUserText>().single.text, isEmpty);
         expect(lines, contains('heard no words in that speech'));
         await backend.close();
       },
@@ -3419,31 +3420,28 @@ void main() {
       },
     );
 
-    test(
-      'fastEchoSettle still holds back the microphone when echo leaks',
-      () {
-        fakeAsync((time) {
-          final h = _Harness(
-            time,
-            options: const RealtimeOptions(fastEchoSettle: true),
-          );
-          h.backend.clientTurns = true;
-          h.wakeAndConnect();
-          h.answer('a1', seconds: 5);
-          // Loud residual echo past 350 ms resets quiet count: stays settling.
-          for (var i = 0; i < 6; i++) {
-            time.elapse(const Duration(milliseconds: 80));
-            h.mic.speak(value: 900);
-          }
-          expect(h.traces, isNot(contains(startsWith('echo settled after'))));
-          h.backend.audio.clear();
+    test('fastEchoSettle still holds back the microphone when echo leaks', () {
+      fakeAsync((time) {
+        final h = _Harness(
+          time,
+          options: const RealtimeOptions(fastEchoSettle: true),
+        );
+        h.backend.clientTurns = true;
+        h.wakeAndConnect();
+        h.answer('a1', seconds: 5);
+        // Loud residual echo past 350 ms resets quiet count: stays settling.
+        for (var i = 0; i < 6; i++) {
+          time.elapse(const Duration(milliseconds: 80));
           h.mic.speak(value: 900);
-          expect(h.backend.audio.single.every((b) => b == 0), isTrue);
-          h.session.cancel();
-          time.flushMicrotasks();
-        });
-      },
-    );
+        }
+        expect(h.traces, isNot(contains(startsWith('echo settled after'))));
+        h.backend.audio.clear();
+        h.mic.speak(value: 900);
+        expect(h.backend.audio.single.every((b) => b == 0), isTrue);
+        h.session.cancel();
+        time.flushMicrotasks();
+      });
+    });
 
     test(
       'default settling keeps the full one-second floor for AEC3 and others',
@@ -4194,6 +4192,51 @@ void main() {
           h.session.history.recent(const Duration(hours: 1)).map((t) => t.text),
           ['What time is it?', 'It is 11:28.'],
         );
+      });
+    });
+
+    test('being told to stop or sworn at ends the conversation', () {
+      for (final said in [
+        'Shut up!',
+        'Alexa, stop.',
+        'Oh, fuck off.',
+        'Stop talking',
+        'Never mind.',
+      ]) {
+        expect(RealtimeSession.toldToStop(said), isTrue, reason: said);
+      }
+      for (final said in [
+        'Stop the timer',
+        'Add quiet time to the calendar',
+        'What time is it?',
+      ]) {
+        expect(RealtimeSession.toldToStop(said), isFalse, reason: said);
+      }
+      fakeAsync((time) {
+        final h = _Harness(time);
+        h.wakeAndConnect();
+        h.backend.emit(const RealtimeUserText('Shut up.'));
+        time.elapse(const Duration(milliseconds: 100));
+        expect(h.session.busy, isFalse);
+      });
+    });
+
+    test('speech with no words ends the conversation, but not while a '
+        'request is being worked on', () {
+      fakeAsync((time) {
+        final h = _Harness(time);
+        h.wakeAndConnect();
+        h.backend
+          ..emit(const RealtimeUserText('Dim the kitchen'))
+          ..emit(const RealtimeToolActivity('HassLightSet', done: false))
+          ..emit(const RealtimeUserText(''));
+        time.elapse(const Duration(milliseconds: 100));
+        expect(h.session.busy, isTrue);
+        h.backend
+          ..emit(const RealtimeToolActivity('HassLightSet', done: true))
+          ..emit(const RealtimeUserText(''));
+        time.elapse(const Duration(milliseconds: 100));
+        expect(h.session.busy, isFalse);
       });
     });
 

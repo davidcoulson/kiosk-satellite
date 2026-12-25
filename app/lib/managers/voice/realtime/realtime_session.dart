@@ -880,6 +880,28 @@ class RealtimeSession {
 
   // ── the model ───────────────────────────────────────────────────────────
 
+  static final _stopPhrase = RegExp(
+    r'\b(shut up|shut it|be quiet|stop talking|stop listening|go away|'
+    r'not talking to you|nobody asked|never ?mind|piss off|'
+    r'fuck\w*|shit\w*|bitch\w*|asshole\w*)\b',
+  );
+  static final _stopAlone = RegExp(
+    r'^(alexa )?(please )?(stop|stop it|quiet|enough|hush|shush)( please)?$',
+  );
+
+  /// The user told the assistant to stop or swore at it: the conversation
+  /// ends there, whatever the model makes of it.
+  // shortcut: English phrases only, move to a setting when another
+  // language needs it.
+  static bool toldToStop(String text) {
+    final said = text
+        .toLowerCase()
+        .replaceAll(RegExp(r"[^a-z' ]"), ' ')
+        .replaceAll(RegExp(r' +'), ' ')
+        .trim();
+    return _stopPhrase.hasMatch(said) || _stopAlone.hasMatch(said);
+  }
+
   Future<void> _onEvent(int gen, RealtimeEvent event) async {
     if (gen != _gen) return;
     switch (event) {
@@ -943,6 +965,22 @@ class RealtimeSession {
         _touch();
         _show(_docked(phase: AssistPhase.thinking, reactive: false));
       case RealtimeUserText(:final text, :final complete):
+        if (complete && text.isEmpty) {
+          // Speech with no words is the room, not a request. The model
+          // still heard it and answers "could you repeat that", so the
+          // conversation ends unless an earlier request is still being
+          // answered.
+          if (_playing || _toolsRunning > 0 || _userSpeaking) return;
+          onTrace?.call('no words heard: ending the conversation');
+          await _end(gen, sound: 'done', reason: 'silence');
+          return;
+        }
+        if (complete && toldToStop(text)) {
+          onTrace?.call('heard', text: text);
+          onTrace?.call('told to stop: ending the conversation');
+          await _end(gen, sound: 'done', reason: 'stopped');
+          return;
+        }
         if (complete) {
           onTrace?.call('heard', text: text);
           history.add(user: true, text: text);
