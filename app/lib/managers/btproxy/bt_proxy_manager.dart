@@ -143,6 +143,7 @@ class BtProxyManager extends Manager {
   StreamSubscription<ShizukuStateChanged>? _shizukuSub;
   StreamSubscription<DeviceOwnerChanged>? _ownerSub;
   StreamSubscription<DeviceSensorAppeared>? _sensorSub;
+  StreamSubscription<CamerasChanged>? _camerasSub;
   StreamSubscription<HaEventRequested>? _eventSub;
   Timer? _restartDebounce;
   Future<void> _transition = Future.value();
@@ -460,6 +461,12 @@ class BtProxyManager extends Manager {
         name,
         '${e.sensor} sensor found late, restarting for its entity',
       );
+      _scheduleRestart();
+    });
+    // So does a USB camera (issue #2140).
+    _camerasSub = bus.on<CamerasChanged>().listen((e) {
+      if (!_running || !_entities.missesCamera(e.facings)) return;
+      log.info(name, 'camera found late, restarting for its entities');
       _scheduleRestart();
     });
     _shizukuSub = bus.on<ShizukuStateChanged>().listen((_) async {
@@ -807,6 +814,8 @@ class BtProxyManager extends Manager {
     _ownerSub = null;
     await _sensorSub?.cancel();
     _sensorSub = null;
+    await _camerasSub?.cancel();
+    _camerasSub = null;
     await _eventSub?.cancel();
     _eventSub = null;
     await _stop();

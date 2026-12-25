@@ -58,8 +58,8 @@ object SoftwareEcho {
     private const val VQE_MODEL_200K = "localvqe-v1.4-aec-200K-f32.gguf"
     private const val VQE_MODEL_49K = "localvqe-pi-aec-v1-49k-f32.gguf"
 
-    /** Hop budget (us) for accepting 200K at first load (62.5% of 16 ms hop). */
-    private const val VQE_200K_MAX_BENCH_US = 10_000
+    /** Hop budget (us) for accepting 200K at first load (68.75% of 16 ms hop). */
+    private const val VQE_200K_MAX_BENCH_US = 11_000
     /** Consecutive active chunks exceeding 75% real-time before stepping down 200K -> 49K. */
     private const val VQE_200K_SLOW_CHUNKS = 20
 
@@ -79,8 +79,9 @@ object SoftwareEcho {
 
     @Volatile private var vqeModelName = ""
 
-    /** Last locked echo delay in samples on the current output, seeded across capture reopens. */
+    /** Last locked pre-filter shift and physical echo lag in samples on the current output. */
     @Volatile private var rememberedDelaySamples = -1
+    @Volatile private var rememberedLagSamples = -1
 
     private var appContext: Context? = null
 
@@ -379,7 +380,8 @@ object SoftwareEcho {
                 val seeded = rememberedDelaySamples
                 if (seeded >= 0) {
                     nativeVqeSeedDelay(created, seeded)
-                    report("GTCRN starting with previous ${seeded / 16} ms delay")
+                    val shownSamples = effectiveLagSamples(rememberedLagSamples, seeded)
+                    report("GTCRN starting with previous ${shownSamples / 16} ms delay")
                 }
                 return created
             }
@@ -404,6 +406,7 @@ object SoftwareEcho {
      * 8. Its own module, so it runs while the canceller's rests.
      */
     private var nsHandle = 0L
+    private var humanNsHandle = 0L
 
     /** Whether the suppressor runs. */
     @Volatile var noiseSuppression = false
@@ -422,9 +425,20 @@ object SoftwareEcho {
                 noiseSuppression = false
                 nativeDestroy(nsHandle)
                 nsHandle = 0L
+                if (humanNsHandle != 0L) {
+                    nativeDestroy(humanNsHandle)
+                    humanNsHandle = 0L
+                }
             }
         }
     }
+
+    /**
+     * Wake-word detection, Assist STT and Voice Match listen on the consonant-preserving
+     * ASR tap while no hands-free Intercom call or Realtime duplex conversation is active.
+     */
+    internal fun usesAsrTap(intercomOnly: Boolean, realtime: Boolean): Boolean =
+        !intercomOnly && !realtime
 
     /**
      * A source's recent samples, placed in time: [end] is one past the last
@@ -582,6 +596,7 @@ object SoftwareEcho {
                     enabled = true
                     checking = method == AUTO
                     loggedDelay = -1
+                    loggedLag = -1
                     loggedKept = false
                     outputMoved = false
                     ran(GTCRN, if (checking) "testing" else if (method.startsWith(DETECTED)) "detected" else "picked")
@@ -639,12 +654,26 @@ object SoftwareEcho {
 
     /** One capture chunk of 16 kHz mono PCM16 whose last frame was heard at [heardNs], cleaned in place. */
     fun process(chunk: ByteArray, heardNs: Long) {
-        if (!enabled && !noiseSuppression) return
+        process(chunk, heardNs, null)
+    }
+
+    /**
+     * Clean [chunk] in place (using the ASR tap during normal wake-word and Assist listening,
+     * or the Human-Ear tap during Intercom and Realtime duplex calls). When [humanChunk] is
+     * provided during ASR-tap listening, it receives the simultaneous full-suppression
+     * Human-Ear tap for RTSP audio streaming and this method returns true.
+     */
+    fun process(chunk: ByteArray, heardNs: Long, humanChunk: ByteArray?): Boolean {
+        if (!enabled && !noiseSuppression) return false
         synchronized(lock) {
+            val wantAsr = vqe != 0L && usesAsrTap(residualGate.intercomOnly, residualGate.realtime)
+            val splitTarget = if (wantAsr && humanChunk != null && humanChunk.size >= chunk.size) humanChunk else null
             // Arbitration's levels come before the gate and the suppressor,
             // which only make the floor quieter.
-            if (cancel(chunk, heardNs)) MicLevels.add(levels, chunk.size / FRAME_BYTES)
+            val cancelled = cancel(chunk, heardNs, wantAsr, splitTarget)
+            if (cancelled) MicLevels.add(levels, chunk.size / FRAME_BYTES)
             else MicLevels.measure(chunk)
+            val split = cancelled && splitTarget != null
             val ns = nsHandle
             if (ns != 0L) {
                 var at = 0
@@ -652,7 +681,19 @@ object SoftwareEcho {
                     nativeNsProcess(ns, chunk, at)
                     at += FRAME_BYTES
                 }
+                if (split) {
+                    if (humanNsHandle == 0L) humanNsHandle = nativeNsCreate(RATE)
+                    val hns = humanNsHandle
+                    if (hns != 0L) {
+                        var hat = 0
+                        while (hat + FRAME_BYTES <= chunk.size) {
+                            nativeNsProcess(hns, splitTarget!!, hat)
+                            hat += FRAME_BYTES
+                        }
+                    }
+                }
             }
+            return split
         }
     }
 
@@ -660,7 +701,12 @@ object SoftwareEcho {
      * The canceller's share of [process], under [lock]. True when it ran,
      * with each frame's level before the gate in [levels].
      */
-    private fun cancel(chunk: ByteArray, heardNs: Long): Boolean {
+    private fun cancel(
+        chunk: ByteArray,
+        heardNs: Long,
+        wantAsr: Boolean,
+        splitHumanOut: ByteArray?,
+    ): Boolean {
         if (!enabled) return false
         run {
             val h = if (vqe != 0L) vqe else handle
@@ -716,7 +762,8 @@ object SoftwareEcho {
                 if (aec3Pending && vqe != 0L) switchToAec3()
                 else if (vqe49kPending && vqe != 0L) switchTo49K()
                 if (vqe != 0L) {
-                    idleThroughVqe(chunk, frames)
+                    val vqeWantAsr = wantAsr && vqe != 0L
+                    idleThroughVqe(chunk, frames, vqeWantAsr, if (vqeWantAsr) splitHumanOut else null)
                     return true
                 }
                 return false
@@ -732,6 +779,7 @@ object SoftwareEcho {
                 if (vqe != 0L) {
                     nativeVqeRelock(vqe)
                     loggedDelay = -1
+                    loggedLag = -1
                     loggedKept = false
                     report("GTCRN echo delay measured again: the sound moved to another output")
                 }
@@ -755,8 +803,18 @@ object SoftwareEcho {
                 if (activePlayed.size < frames) activePlayed = IntArray(frames)
                 if (activeLeft.size < frames) activeLeft = IntArray(frames)
                 mixFrames(frames, need)
+                val pcmArg: ByteArray
+                val asrArg: ByteArray?
+                if (wantAsr && splitHumanOut != null) {
+                    System.arraycopy(chunk, 0, splitHumanOut, 0, chunk.size)
+                    pcmArg = splitHumanOut
+                    asrArg = chunk
+                } else {
+                    pcmArg = chunk
+                    asrArg = if (wantAsr) chunk else null
+                }
                 nativeVqeActiveChunk(
-                    h, chunk, refChunk, frames,
+                    h, pcmArg, asrArg, refChunk, frames,
                     activeHeard, activePlayed, activeLeft, levels, delayInfo,
                 )
                 for (f in 0 until frames) {
@@ -840,12 +898,27 @@ object SoftwareEcho {
 
     fun outputMoved() {
         rememberedDelaySamples = -1
+        rememberedLagSamples = -1
         outputMoved = true
         updateFastSettle()
     }
 
-    /** GTCRN's echo delay as last logged: the delay in samples, and whether it is kept. */
+    internal fun effectiveLagSamples(lagSamples: Int, shiftSamples: Int): Int =
+        if (lagSamples >= 0) lagSamples else shiftSamples
+
+    internal fun resolvedDelayMs(
+        nativeDelayMs: Double,
+        rememberedLag: Int,
+        rememberedShift: Int,
+    ): Double {
+        if (!nativeDelayMs.isNaN()) return nativeDelayMs
+        val fallback = effectiveLagSamples(rememberedLag, rememberedShift)
+        return if (fallback >= 0) fallback / 16.0 else Double.NaN
+    }
+
+    /** GTCRN's echo delay as last logged: pre-filter shift, physical lag and lock state. */
     private var loggedDelay = -1
+    private var loggedLag = -1
     private var loggedKept = false
     private val delayInfo = IntArray(4)
 
@@ -857,16 +930,21 @@ object SoftwareEcho {
     private fun reportDelay(alreadyLoaded: Boolean = false) {
         if (!alreadyLoaded) nativeVqeDelayInfo(vqe, delayInfo)
         val delay = delayInfo[0]
+        val lag = delayInfo[1]
         val kept = delayInfo[2] == 1
-        if (delay < 0 || (delay == loggedDelay && kept == loggedKept)) return
-        loggedDelay = delay
-        loggedKept = kept
+        if (delay < 0) return
+        if (lag >= 0) loggedLag = lag
         if (kept) {
             rememberedDelaySamples = delay
+            if (lag >= 0) rememberedLagSamples = lag
             updateFastSettle()
         }
-        report("GTCRN echo delay %d ms (the echo is %d ms behind the reference)%s".format(
-            delay / 16, delayInfo[1] / 16,
+        if (delay == loggedDelay && kept == loggedKept) return
+        loggedDelay = delay
+        loggedKept = kept
+        val shownMs = effectiveLagSamples(lag, delay) / 16
+        report("GTCRN echo delay %d ms (filter shift %d ms)%s".format(
+            shownMs, delay / 16,
             if (kept) ", kept from here on" else ", still measuring (${delayInfo[3]} of 10 windows of sound)",
         ))
     }
@@ -881,18 +959,37 @@ object SoftwareEcho {
     /** Records this frame's reference level and returns the level aligned to the echo delay. */
     private fun rememberPlayed(played: Int): Int {
         playedRing[playedAt] = played
-        val lagFrames = (if (loggedDelay > 0) loggedDelay / FRAME else 0).coerceIn(0, PLAYED_RING - vqeDelay - 1)
+        val lagSamples = effectiveLagSamples(
+            if (loggedLag >= 0) loggedLag else rememberedLagSamples,
+            if (loggedDelay >= 0) loggedDelay else rememberedDelaySamples,
+        )
+        val lagFrames = (if (lagSamples > 0) lagSamples / FRAME else 0).coerceIn(0, PLAYED_RING - vqeDelay - 1)
         val idx = (playedAt - vqeDelay - lagFrames + PLAYED_RING * 2) % PLAYED_RING
         playedAt = (playedAt + 1) % PLAYED_RING
         return playedRing[idx]
     }
 
     /** Nothing plays: pass the whole chunk through LocalVQE's delay in one JNI call. */
-    private fun idleThroughVqe(chunk: ByteArray, frames: Int) {
+    private fun idleThroughVqe(
+        chunk: ByteArray,
+        frames: Int,
+        wantAsr: Boolean,
+        splitHumanOut: ByteArray?,
+    ) {
         if (frames <= 0) return
         if (idleHeard.size < frames) idleHeard = IntArray(frames)
         if (levels.size < frames) levels = DoubleArray(frames)
-        nativeVqeIdleChunk(vqe, chunk, frames, idleHeard, levels)
+        val pcmArg: ByteArray
+        val asrArg: ByteArray?
+        if (wantAsr && splitHumanOut != null) {
+            System.arraycopy(chunk, 0, splitHumanOut, 0, chunk.size)
+            pcmArg = splitHumanOut
+            asrArg = chunk
+        } else {
+            pcmArg = chunk
+            asrArg = if (wantAsr) chunk else null
+        }
+        nativeVqeIdleChunk(vqe, pcmArg, asrArg, frames, idleHeard, levels)
         for (f in 0 until frames) {
             val level = idleHeard[f]
             rememberHeard(level)
@@ -997,7 +1094,7 @@ object SoftwareEcho {
             stream.cursor.reset()
         }
         val delayMs = when {
-            vqe != 0L -> nativeVqeDelayMs(vqe)
+            vqe != 0L -> resolvedDelayMs(nativeVqeDelayMs(vqe), rememberedLagSamples, rememberedDelaySamples)
             handle != 0L -> nativeStats(handle)[1]
             else -> return
         }
@@ -1030,10 +1127,11 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeBenchHopUs(handle: Long): Int
     @JvmStatic private external fun nativeVqeRender(handle: Long, pcm: ByteArray, offset: Int)
     @JvmStatic private external fun nativeVqeCapture(handle: Long, pcm: ByteArray, offset: Int, work: Boolean)
-    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
+    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, asrPcm: ByteArray?, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
     @JvmStatic private external fun nativeVqeActiveChunk(
         handle: Long,
         pcm: ByteArray,
+        asrPcm: ByteArray?,
         refPcm: ShortArray,
         frames: Int,
         inMeanAbs: IntArray,

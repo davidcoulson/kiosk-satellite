@@ -446,11 +446,13 @@ class _KioskScreenState extends State<KioskScreen>
       return;
     }
     // A native dashboard's more info dialog closes before the dashboard.
-    // One opened from a group's goes back to the group first.
+    // One opened from a group's goes back to the group first, and its
+    // history to the controls it was opened from before that.
     if (!c.screensaver.isActive &&
         !c.dlna.coversScreen &&
         c.nativeDashboards.moreInfo.value != null) {
-      if (!c.nativeDashboards.moreInfoBack()) {
+      if (!c.nativeDashboards.moreInfoHistoryBack() &&
+          !c.nativeDashboards.moreInfoBack()) {
         c.nativeDashboards.closeMoreInfo();
       }
       return;
@@ -973,7 +975,7 @@ class _KioskScreenState extends State<KioskScreen>
               help: request.message ?? l10n(context).pluginScanHelp,
               source: l10n(context).pluginScanSource(name),
               formats: codeScanFormats(request.formats),
-              facing: facing == 'back' ? CameraFacing.back : CameraFacing.front,
+              facing: CameraFacing.of(facing),
               timeout: request.timeout,
               cancel: cancel,
               closeOnError: true,

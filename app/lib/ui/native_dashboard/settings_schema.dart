@@ -5868,6 +5868,7 @@ List<SettingRow> actionRows(
     if (fullscreen) 'fullscreen',
     'toggle',
     'more-info',
+    'history',
     'perform-action',
     'navigate',
     'kiosk-action',
@@ -5952,6 +5953,7 @@ List<SettingRow> actionRows(
         ),
         ('toggle', l.gestureToggleEntity),
         ('more-info', l.nativeDashboardsMoreInfo),
+        ('history', l.nativeDashboardsHistory),
         if (fullscreen) ('fullscreen', l.nativeDashboardsFullScreen),
         ('perform-action', l.nativeDashboardsPerformAction),
         ('navigate', l.nativeDashboardsNavigate),
@@ -6257,6 +6259,7 @@ List<SettingGroup> badgeSettings(
       switch (action is Map ? action['action'] : null) {
         'toggle' => l.gestureToggleEntity,
         'more-info' => l.nativeDashboardsMoreInfo,
+        'history' => l.nativeDashboardsHistory,
         'perform-action' || 'call-service' => l.nativeDashboardsPerformAction,
         'navigate' => l.nativeDashboardsNavigate,
         'kiosk-action' => l.nativeDashboardsKioskAction,

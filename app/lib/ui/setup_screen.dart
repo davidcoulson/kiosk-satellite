@@ -394,6 +394,7 @@ class _SetupScreenState extends State<SetupScreen> {
       _enabledRecommendedCount == _activeRecommendedEntries.length;
 
   StreamSubscription<SettingChanged>? _sub;
+  StreamSubscription<CamerasChanged>? _camerasSub;
   bool _hasCamera = false;
 
   @override
@@ -418,6 +419,9 @@ class _SetupScreenState extends State<SetupScreen> {
     c.deviceCamera.cameraPresent().then((present) {
       if (mounted) setState(() => _hasCamera = present);
     });
+    _camerasSub = c.bus.on<CamerasChanged>().listen((e) {
+      if (mounted) setState(() => _hasCamera = e.facings.isNotEmpty);
+    });
     _sub = c.bus.on<SettingChanged>().listen((e) {
       if (e.key == defs.uiLanguage.key && mounted) setState(() {});
       if (e.key == defs.startUrl.key &&
@@ -431,6 +435,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   void dispose() {
     _sub?.cancel();
+    _camerasSub?.cancel();
     _deviceName.dispose();
     _remotePassword.dispose();
     _haUrl.dispose();

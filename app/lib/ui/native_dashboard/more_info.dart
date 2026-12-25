@@ -19,6 +19,7 @@ import 'glass_material.dart';
 import 'wood_material.dart';
 import 'light_more_info.dart';
 import 'map_card.dart';
+import 'more_info_history.dart';
 import 'fan_card.dart';
 import 'vacuum_card.dart';
 import 'vacuum_rooms.dart';
@@ -90,6 +91,7 @@ class NativeDialogFrame extends StatelessWidget {
     this.heightFactor = 1,
     this.alignment = Alignment.center,
     this.padding,
+    this.action,
   });
 
   final NativeDashboardManager manager;
@@ -110,6 +112,9 @@ class NativeDialogFrame extends StatelessWidget {
   /// The margin inside the panel on a tablet or a wall panel; wider at the
   /// sides than at the top and bottom when null, as a dialog's text wants.
   final EdgeInsets? padding;
+
+  /// A button beside the close one.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -169,16 +174,22 @@ class NativeDialogFrame extends StatelessWidget {
             // In line with the area and the name.
             top: phone ? 12 : _footGap - 8,
             right: phone ? 8 : 12,
-            child: IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              color: t.muted,
-              onPressed: onClose,
-              icon: MdiIcon(
-                name: 'mdi:close',
-                size: 24,
-                color: t.muted,
-                fallback: Icons.close,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?action,
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  color: t.muted,
+                  onPressed: onClose,
+                  icon: MdiIcon(
+                    name: 'mdi:close',
+                    size: 24,
+                    color: t.muted,
+                    fallback: Icons.close,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -413,11 +424,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       padding: compactClimate
           ? const EdgeInsets.fromLTRB(28, 12, 28, 12)
           : null,
+      action: ListenableBuilder(
+        listenable: m.moreInfoHistory,
+        builder: (context, _) => _HistoryButton(scope: scope),
+      ),
       child: ListenableBuilder(
         listenable: Listenable.merge([
           m.entities.watch(widget.entityId),
           m.words,
           m.precisions,
+          m.moreInfoHistory,
         ]),
         builder: (context, _) {
           final s = m.entities.watch(widget.entityId).value;
@@ -512,10 +528,39 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
             ],
           ),
         ),
-        // The close button sits over this corner of the dialog.
-        const SizedBox(width: 40),
+        // The history and close buttons sit over this corner of the dialog.
+        const SizedBox(width: 88),
       ],
     );
+    final grab = Center(
+      child: Container(
+        width: 36,
+        height: 4,
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: t.muted.withValues(alpha: .4),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+    if (m.moreInfoHistory.value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (phone) grab,
+          header,
+          MoreInfoHistory(
+            scope: scope,
+            entityId: widget.entityId,
+            state: s,
+            // A short screen's graph gives way to what is around it.
+            graphHeight: short ? (size.height - 310).clamp(120, 170) : 190,
+            rows: short ? 4 : 5,
+          ),
+        ],
+      );
+    }
     // The state and how long it has held, under a line, with as much room
     // above the line as under the words.
     final word = _stateWord(scope, s);
@@ -556,18 +601,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (phone)
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: t.muted.withValues(alpha: .4),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
+        if (phone) grab,
         header,
         if (big != null) ...[
           SizedBox(height: gap),
@@ -2302,6 +2336,35 @@ class _BigToggleState extends State<_BigToggle> {
                     ),
                   ),
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The button beside the dialog's close one that shows the entity's history
+/// in place of its controls, on a disc while it does.
+class _HistoryButton extends StatelessWidget {
+  const _HistoryButton({required this.scope});
+
+  final CardScope scope;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = scope.theme, m = scope.manager;
+    final on = m.moreInfoHistory.value;
+    final (fill, ink) = historyPicked(t);
+    return Semantics(
+      selected: on,
+      child: IconButton(
+        tooltip: l10n(context).nativeDashboardsHistory,
+        style: IconButton.styleFrom(backgroundColor: on ? fill : null),
+        onPressed: scope.tapped(m.toggleMoreInfoHistory),
+        icon: MdiIcon(
+          name: 'mdi:chart-box-outline',
+          size: 24,
+          color: on ? ink : t.muted,
+          fallback: Icons.insert_chart_outlined,
         ),
       ),
     );

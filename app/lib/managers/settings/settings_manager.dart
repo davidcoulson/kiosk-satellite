@@ -102,6 +102,39 @@ class SettingsManager extends Manager {
     bus.publish(SettingOptionsChanged(cameraRtspResolution.key));
   }
 
+  /// The lens facings the device has, or null before they are known. Set by
+  /// DeviceCameraManager at start and whenever a USB camera comes or goes.
+  List<String>? _cameraFacings;
+
+  void updateCameraFacings(List<String> facings) {
+    if (_cameraFacings?.join(',') == facings.join(',')) return;
+    _cameraFacings = List.unmodifiable(facings);
+    bus.publish(SettingOptionsChanged(cameraDevice.key));
+  }
+
+  /// Whether a USB camera is connected that Android does not list, which the
+  /// Camera page says (issue #2140).
+  bool get usbCameraUnsupported => _usbCameraUnsupported;
+  bool _usbCameraUnsupported = false;
+
+  void updateUsbCameraUnsupported(bool unsupported) {
+    if (_usbCameraUnsupported == unsupported) return;
+    _usbCameraUnsupported = unsupported;
+    bus.publish(SettingOptionsChanged(cameraDevice.key));
+  }
+
+  /// The cameras to choose from. The saved one stays listed while it is not
+  /// connected, so the picker still shows it.
+  List<String> _cameraDeviceOptions() {
+    final known = _cameraFacings ?? const [];
+    final facings = known.isEmpty ? const ['front', 'back'] : known;
+    final current = get(cameraDevice);
+    return [
+      for (final option in cameraDevice.options!)
+        if (option == current || facings.contains(option)) option,
+    ];
+  }
+
   /// The displays apps can open on (issue #1942): the kiosk's own first,
   /// under the empty key, then each connected one under its name. Set by
   /// AppLauncherManager at start and whenever one is plugged or unplugged.
@@ -213,6 +246,8 @@ class SettingsManager extends Manager {
       ? _echoMethodOptions()
       : def.key == launcherDisplay.key
       ? _launcherDisplayOptions()
+      : def.key == cameraDevice.key
+      ? _cameraDeviceOptions()
       : _realtimeOptions(def) ??
             [
               for (final option in def.options ?? const <String>[])
@@ -1419,6 +1454,9 @@ class SettingsManager extends Manager {
               (optionsFor(def).contains(value) ||
                   (def.key == cameraRtspResolution.key &&
                       isCameraStreamResolution(value)) ||
+                  // A camera, connected right now or not.
+                  (def.key == cameraDevice.key &&
+                      cameraDevice.options!.contains(value)) ||
                   // A display by name, connected right now or not.
                   def.key == launcherDisplay.key ||
                   (def.key == screensaverMode.key &&
@@ -1441,8 +1479,11 @@ class SettingsManager extends Manager {
   /// is on, or it has none.
   bool visible(SettingDef<Object> def) {
     // Both gates must hold, each through its own chain; a row with one
-    // gate has the second trivially satisfied.
-    return _gateHolds(def.dependsOn, def.dependsSatisfiedBy) &&
+    // gate has the second trivially satisfied. The first one may name an
+    // alternative that stands in for it.
+    return (_gateHolds(def.dependsOn, def.dependsSatisfiedBy) ||
+            (def.orDependsOn != null &&
+                _gateHolds(def.orDependsOn, def.orDependsSatisfiedBy))) &&
         _gateHolds(def.alsoDependsOn, def.alsoDependsSatisfiedBy);
   }
 
@@ -1487,6 +1528,8 @@ class SettingsManager extends Manager {
         if (def.alsoDependsOn != null) 'alsoDependsOn': def.alsoDependsOn,
         if (def.alsoDependsOn != null)
           'alsoDependsOnValue': def.alsoDependsOnValue,
+        if (def.orDependsOn != null) 'orDependsOn': def.orDependsOn,
+        if (def.orDependsOn != null) 'orDependsOnValue': def.orDependsOnValue,
         if (def.offWhen != null) 'offWhen': def.offWhen,
         if (def.offWhen != null) 'offWhenValue': def.offWhenValue,
         if (def.offNote != null) 'offNote': def.offNote,
@@ -1496,6 +1539,13 @@ class SettingsManager extends Manager {
         if (def.groundControl != null) 'groundControl': def.groundControl,
         if (def.placeholder != null) 'placeholder': def.placeholder,
         if (def.options != null) 'options': optionsFor(def),
+        // The options keep a saved camera that is not connected, so they
+        // alone do not tell the remote admin that the cameras changed.
+        if (def.key == cameraDevice.key) ...{
+          'connected': ?_cameraFacings,
+          // Always sent: a live update there merges into what it has.
+          'usbUnsupported': _usbCameraUnsupported,
+        },
         if (def.key == cameraRtspResolution.key)
           'notice': cameraResolutionNotice,
         if (def.key == launcherDisplay.key && launcherDisplayMissing)

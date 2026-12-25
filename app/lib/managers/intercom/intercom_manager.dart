@@ -5,7 +5,8 @@ import 'dart:math' show Random, sqrt;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show ValueNotifier, listEquals, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:permission_handler/permission_handler.dart';
@@ -109,6 +110,37 @@ class IntercomKiosk {
       },
     };
   }
+}
+
+/// A caller picked under Answer automatically for or Always ring for: the id
+/// it calls with and the name it had when it was picked.
+class IntercomCaller {
+  const IntercomCaller(this.id, this.name);
+  final String id;
+  final String name;
+
+  /// The saved pick list: a JSON list of `{id, name}`.
+  static List<IntercomCaller> parse(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      final seen = <String>{};
+      return [
+        for (final entry in decoded)
+          if (entry is Map &&
+              entry['id'] is String &&
+              (entry['id'] as String).isNotEmpty &&
+              seen.add(entry['id'] as String))
+            IntercomCaller(entry['id'] as String, '${entry['name'] ?? ''}'),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String encode(Iterable<IntercomCaller> callers) => jsonEncode([
+    for (final c in callers) {'id': c.id, 'name': c.name},
+  ]);
 }
 
 /// The call this kiosk is on, or was on until the card closes.
@@ -548,8 +580,9 @@ class IntercomManager extends Manager {
   Duration cameraSwitchWait = const Duration(seconds: 8);
   Timer? _cameraSwitchTimer;
 
-  /// Whether this device has a front and a back camera to switch between.
-  bool _bothCameras = false;
+  /// The cameras this device has to switch between, in the order the call
+  /// goes through them.
+  List<String> _cameras = const [];
 
   /// Asks for the camera. Swapped in tests.
   Future<bool> Function() cameraPermission = () =>
@@ -1131,7 +1164,7 @@ class IntercomManager extends Manager {
     'video': videoEnabled,
     'cameraReady': cameraReady,
     'autoAnswerCamera': _settings.get(defs.intercomAutoAnswerCamera),
-    'canSwitchCamera': cameraReady && _bothCameras,
+    'canSwitchCamera': cameraReady && _cameras.length > 1,
     'self': {'id': _selfId, 'name': _selfName},
     'call': _call?.toJson(),
     'kiosks':
@@ -2399,18 +2432,21 @@ class IntercomManager extends Manager {
     // which hid the video buttons until the app was restarted (issue
     // #1933), so the list is read again each time an Activity attaches.
     _subs.add(bus.on<ActivityAttached>().listen((_) => _readCameras()));
+    // A USB camera can come and go (issue #2140).
+    _subs.add(bus.on<CamerasChanged>().listen((_) => _readCameras()));
     unawaited(_readCameras());
   }
 
   Future<void> _readCameras() async {
     final r = await commands.execute('getCameraFacings', const {});
     if (!r.ok || r.data is! List) return;
-    final facings = r.data as List;
-    final has = facings.isNotEmpty;
-    final both = facings.contains('front') && facings.contains('back');
-    if (has == _hasCamera && both == _bothCameras) return;
-    _hasCamera = has;
-    _bothCameras = both;
+    final facings = [
+      for (final f in defs.cameraDevice.options!)
+        if ((r.data as List).contains(f)) f,
+    ];
+    if (_hasCamera != null && listEquals(facings, _cameras)) return;
+    _hasCamera = facings.isNotEmpty;
+    _cameras = facings;
     _changed();
   }
 
@@ -2574,18 +2610,18 @@ class IntercomManager extends Manager {
     }),
   );
 
-  /// Moves the call to the other camera. The Camera setting stays as it is,
+  /// Moves the call to the next camera. The Camera setting stays as it is,
   /// so the next call starts there again.
   Future<CommandResult> _switchCamera() async {
     final c = _call;
     if (c == null) return const CommandResult.fail('no call');
-    if (!c.cameraOn || !_bothCameras) {
+    if (!c.cameraOn || _cameras.length < 2) {
       return const CommandResult.fail('camera unavailable');
     }
     if (c.switchedFrom != null) return const CommandResult.ok();
-    final from = c.lens ?? _settings.get(defs.cameraDevice);
+    final String from = c.lens ?? _settings.get(defs.cameraDevice);
     c.switchedFrom = from;
-    c.lens = from == 'back' ? 'front' : 'back';
+    c.lens = _cameras[(_cameras.indexOf(from) + 1) % _cameras.length];
     _cameraSwitchTimer = Timer(cameraSwitchWait, () {
       if (_call == c) _onCameraFailed();
     });
@@ -2705,7 +2741,7 @@ class IntercomManager extends Manager {
       _armConnectTimeout();
       return CommandResult.ok({'status': 'listening'});
     }
-    final auto = _settings.get(defs.intercomAnswerMode) == 'auto';
+    final auto = _answersItself(peer);
     _setState('ringing');
     log.info(name, '${peer['name']} is calling');
     unawaited(_ring(short: auto));
@@ -2735,6 +2771,27 @@ class IntercomManager extends Manager {
       'video': videoEnabled,
     });
   }
+
+  /// Whether a call from [peer] opens on its own: the answer mode, turned
+  /// around for the callers that mode's own list names (issue #2139). Do not
+  /// disturb never gets here.
+  bool _answersItself(Map<String, Object?> peer) {
+    final id = '${peer['id']}';
+    if (_settings.get(defs.intercomAnswerMode) != 'auto') {
+      return IntercomCaller.parse(
+        _settings.get(defs.intercomAutoAnswerFor),
+      ).any((c) => c.id == id);
+    }
+    return !IntercomCaller.parse(_settings.get(defs.intercomAlwaysRingFor)).any(
+      (c) => c.id == id || (c.id == defs.intercomNotKiosks && !_isKiosk(peer)),
+    );
+  }
+
+  /// Whether [peer] is a kiosk from the Kiosks list. A call from this very
+  /// device is a plugin's, whatever it says it is.
+  bool _isKiosk(Map<String, Object?> peer) =>
+      _kiosks.containsKey('${peer['id']}') &&
+      InternetAddress.tryParse('${peer['address']}')?.isLoopback != true;
 
   /// A call or an announcement coming in wakes a dark screen and brings
   /// the kiosk in front of whatever app covers it, the way a wake word

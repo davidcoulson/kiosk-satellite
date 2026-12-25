@@ -1642,6 +1642,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'cameraBack': (s) => s.cameraBack,
   'cameraExternal': (s) => s.cameraExternal,
   'cameraOnlyCamera': (s) => s.cameraOnlyCamera,
+  'cameraUsbUnsupported': (s) => s.cameraUsbUnsupported,
   'cameraFlashlightHeading': (s) => s.cameraFlashlightHeading,
   'settingCameraFlashlightTitle': (s) => s.settingCameraFlashlightTitle,
   'settingCameraFlashlightDescription': (s) =>
@@ -2943,6 +2944,17 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingIntercomAnswerModeTitle': (s) => s.settingIntercomAnswerModeTitle,
   'settingIntercomAnswerModeDescription': (s) =>
       s.settingIntercomAnswerModeDescription,
+  'settingIntercomAutoAnswerForTitle': (s) =>
+      s.settingIntercomAutoAnswerForTitle,
+  'settingIntercomAutoAnswerForDescription': (s) =>
+      s.settingIntercomAutoAnswerForDescription,
+  'settingIntercomAlwaysRingForTitle': (s) =>
+      s.settingIntercomAlwaysRingForTitle,
+  'settingIntercomAlwaysRingForDescription': (s) =>
+      s.settingIntercomAlwaysRingForDescription,
+  'intercomCallersNone': (s) => s.intercomCallersNone,
+  'intercomCallersNotKiosks': (s) => s.intercomCallersNotKiosks,
+  'intercomCallersNotKiosksHint': (s) => s.intercomCallersNotKiosksHint,
   'settingIntercomRingSecondsTitle': (s) => s.settingIntercomRingSecondsTitle,
   'settingIntercomRingSecondsDescription': (s) =>
       s.settingIntercomRingSecondsDescription,
@@ -4560,6 +4572,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsLightStateOnOff': (s) => s.nativeDashboardsLightStateOnOff,
   'nativeDashboardsLightStateColorTemp': (s) =>
       s.nativeDashboardsLightStateColorTemp,
+  'nativeDashboardsHistory': (s) => s.nativeDashboardsHistory,
+  'nativeDashboardsHistoryMinToMax': (s) => s.nativeDashboardsHistoryMinToMax,
+  'nativeDashboardsHistoryEmpty': (s) => s.nativeDashboardsHistoryEmpty,
+  'nativeDashboardsHistoryOffline': (s) => s.nativeDashboardsHistoryOffline,
+  'nativeDashboardsHistoryEventOnce': (s) => s.nativeDashboardsHistoryEventOnce,
+  'nativeDashboardsHistoryPressed': (s) => s.nativeDashboardsHistoryPressed,
+  'nativeDashboardsHistoryActivated': (s) => s.nativeDashboardsHistoryActivated,
   'settingAdaptiveBrightnessTitle': (s) => s.settingAdaptiveBrightnessTitle,
   'settingAdaptiveBrightnessDescription': (s) =>
       s.settingAdaptiveBrightnessDescription,

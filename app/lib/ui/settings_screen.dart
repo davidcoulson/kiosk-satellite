@@ -636,6 +636,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           for (final (category, title, _, subtitle) in _categories)
             if (_categoryShown(category)) (category, title, subtitle),
         ],
+        takesUploads: widget.container.update.takesUploads,
         pageText: (text) => navigationText(context, text),
         deviceTextFor: (text) => deviceText(context, text),
         haTextFor: (text) => haText(context, text),
@@ -3443,6 +3444,19 @@ class _CategoryContentState extends State<_CategoryContent> {
         id: intercomCallButtons.key,
         child: IntercomCallButtonsRow(container: container),
       ),
+    // The callers the answer mode treats apart: names and a checkbox list,
+    // in the place of the text field. Mirrored on the remote (rows.js).
+    if (widget.category == 'Intercom')
+      for (final def in [intercomAutoAnswerFor, intercomAlwaysRingFor])
+        def.key: SearchLandingTarget(
+          id: def.key,
+          child: IntercomCallersRow(
+            container: container,
+            def: def,
+            // A kiosk picked here reveals Answer with camera on.
+            onChanged: () => setState(() {}),
+          ),
+        ),
     if (widget.category == 'ESPHome')
       esphomeExcludedEntities.key: SearchLandingTarget(
         id: esphomeExcludedEntities.key,
@@ -3865,6 +3879,14 @@ class _CategoryContentState extends State<_CategoryContent> {
       cameraEnabled.key: Column(
         children: [
           _NoCameraRow(container: container),
+          if (container.settings.usbCameraUnsupported)
+            WarnRow(
+              cameraText(
+                context,
+                'A USB camera is connected, but Android on this device does '
+                'not support it.',
+              ),
+            ),
           if (container.deviceCamera.effectiveEnabled) ...[
             _CameraGrantRow(key: UniqueKey()),
             ValueListenableBuilder<bool>(
@@ -4443,14 +4465,15 @@ class _CategoryContentState extends State<_CategoryContent> {
         // An APK uploaded through the remote admin (issue #566): the
         // upload itself happens in a browser, the install can be started
         // from either side.
-        SettingsCard(
-          children: [
-            SearchLandingTarget(
-              id: 'x:update_upload',
-              child: _UploadedApkRow(container: container),
-            ),
-          ],
-        ),
+        if (container.update.takesUploads)
+          SettingsCard(
+            children: [
+              SearchLandingTarget(
+                id: 'x:update_upload',
+                child: _UploadedApkRow(container: container),
+              ),
+            ],
+          ),
         // Last: how to host a repository of your own, for whoever picked
         // Custom Repository above and wonders what goes in the folder.
         SettingsCard(
