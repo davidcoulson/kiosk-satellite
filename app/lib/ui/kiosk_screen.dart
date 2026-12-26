@@ -3068,6 +3068,8 @@ class _KioskScreenState extends State<KioskScreen>
     onReceivedError: (controller, request, error) {
       if (request.isForMainFrame ?? true) {
         c.browser.onLoadError(error.description);
+      } else {
+        c.browser.onFrameLoadError('${request.url}', error.description);
       }
     },
     onReceivedHttpError: (controller, request, errorResponse) {
@@ -3075,8 +3077,11 @@ class _KioskScreenState extends State<KioskScreen>
       // dashboard) is the page saying something, not an outage, and
       // reloading it would loop on the same answer.
       final status = errorResponse.statusCode ?? 0;
-      if ((request.isForMainFrame ?? true) && status >= 500) {
+      if (status < 500) return;
+      if (request.isForMainFrame ?? true) {
         c.browser.onHttpError(status);
+      } else {
+        c.browser.onFrameLoadError('${request.url}', 'HTTP $status');
       }
     },
     onDownloadStarting: (controller, request) async {

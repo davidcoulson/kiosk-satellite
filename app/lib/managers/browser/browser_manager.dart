@@ -16,6 +16,7 @@ import 'url_filter.dart';
 import 'dashboard_camera_script.dart';
 import 'dashboard_page.dart';
 import 'dashboard_state.dart';
+import 'frame_retry_script.dart';
 import 'visibility_mask_script.dart';
 import 'webview_snapshot_width.dart';
 
@@ -2209,6 +2210,8 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   Timer? _errorReload;
   int _errorReloadAttempt = 0;
 
+  static const _retryLadder = [5, 10, 20, 40, 60];
+
   /// Retry a failed load, backing off 5s → 10 → 20 → 40 → 60 and holding
   /// there.
   ///
@@ -2222,8 +2225,8 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   void _scheduleErrorReload() {
     if (!_settings.get(defs.autoReloadOnError)) return;
     if (_errorReload?.isActive ?? false) return;
-    const ladder = [5, 10, 20, 40, 60];
-    final seconds = ladder[_errorReloadAttempt.clamp(0, ladder.length - 1)];
+    final seconds =
+        _retryLadder[_errorReloadAttempt.clamp(0, _retryLadder.length - 1)];
     _errorReloadAttempt++;
     _errorReload = Timer(Duration(seconds: seconds), () {
       unawaited(_controller?.reload());
@@ -2239,9 +2242,59 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     _errorReloadAttempt = 0;
   }
 
+  final _failedFrames = <String>{};
+  Timer? _frameRetry;
+  Timer? _frameRetryReset;
+  int _frameRetryAttempt = 0;
+
+  /// Something inside the page failed to load. If it was a frame (an iframe
+  /// card), load that frame again on the same backoff as a failed page: it
+  /// shows an error until something does, and the page around it is fine.
+  void onFrameLoadError(String url, String description) {
+    if (!_settings.get(defs.autoReloadOnError)) return;
+    // A site that refuses to be framed refuses every time.
+    if (description.contains('ERR_BLOCKED_BY')) return;
+    _failedFrames.add(url);
+    _scheduleFrameRetry();
+  }
+
+  void _scheduleFrameRetry() {
+    _frameRetryReset?.cancel();
+    if (_frameRetry?.isActive ?? false) return;
+    final seconds =
+        _retryLadder[_frameRetryAttempt.clamp(0, _retryLadder.length - 1)];
+    _frameRetryAttempt++;
+    _frameRetry = Timer(Duration(seconds: seconds), _retryFrames);
+  }
+
+  Future<void> _retryFrames() async {
+    final urls = {..._failedFrames};
+    _failedFrames.clear();
+    try {
+      final count = await _eval(retryFramesJs(urls)).timeout(javaScriptTimeout);
+      if (count is num && count > 0) {
+        log.info(name, 'retrying $count failed frame(s)');
+        // Nothing reports a frame that loaded, so no new failure for a while
+        // is what starts the backoff over.
+        _frameRetryReset = Timer(
+          const Duration(minutes: 2),
+          () => _frameRetryAttempt = 0,
+        );
+      } else {
+        _frameRetryAttempt = 0;
+      }
+    } catch (e) {
+      log.warn(name, 'could not retry failed frames: $e');
+      _failedFrames.addAll(urls);
+      _scheduleFrameRetry();
+    }
+  }
+
   @override
   Future<void> dispose() async {
     _errorReload?.cancel();
+    _frameRetry?.cancel();
+    _frameRetryReset?.cancel();
     _cancelLoginRetry();
     _freezeDelay?.cancel();
     _freezeKeepAlive?.cancel();
