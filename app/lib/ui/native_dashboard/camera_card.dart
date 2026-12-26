@@ -340,7 +340,7 @@ class _CameraCardState extends State<CameraCard> {
 
   @override
   Widget build(BuildContext context) {
-    final scope = widget.scope, t = scope.theme, m = scope.metrics;
+    final scope = widget.scope, t = scope.theme;
     final config = widget.card.config;
     final fit = switch (config['fit_mode']) {
       'contain' => BoxFit.contain,
@@ -431,10 +431,10 @@ class _CameraCardState extends State<CameraCard> {
           };
     return CardShell(
       scope: scope,
-      // The picture rounds its own corners below.
+      // The picture is clipped to the card below.
       clip: false,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(m.radius),
+      child: CardClip(
+        scope: scope,
         child: Material(
           // With no card the page shows beside a picture that does not fill
           // it.
@@ -495,7 +495,7 @@ class _CameraCardState extends State<CameraCard> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         border: Border.all(color: highlight, width: 6),
-                        borderRadius: BorderRadius.circular(m.radius),
+                        borderRadius: BorderRadius.circular(scope.metrics.radius),
                       ),
                     ),
                   ),

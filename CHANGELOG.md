@@ -2,6 +2,27 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Name size and alignment on the Mini graph card (#2152).** The size of the card's name could only be changed with the card's text scale, which also changes the value and the time labels. **Name size** under **Graph** now sets it alone, from 50 to 200 %. With **Value beside name** on, **Name alignment** lines up the name with the top of the value instead of the bottom. Existing cards look the same. See [Mini graphs](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/native-dashboards.md#mini-graphs).
+
+### Fixed
+- **Card content cut to rounded corners in the Notebook skin (#2151).** The ink outline of a Notebook card is square, but what filled the card was cut to rounded corners and showed a little past the lines. Content now fills the card up to the ink. This covers plugin cards and the Camera, Map and Pill cards. The progress bar of the Mini media player now lies on the ink instead of under it.
+
+## v2026.12.39 - 2026-12-26
+
+### Changed
+- **Beamforming in the Echo guides.** The guides for the [Echo Dot (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-dot.md#microphones), [Echo Dot (3rd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-dot-3rd-gen.md#microphones) and [Echo (2nd gen)](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/echo-2nd-gen.md#microphones) now cover the 360-degree beamforming of their Kiosk Satellite Edition images, which use all of the device's microphones and follow the voice. The Echo Dot (5th gen) guide already did.
+
+### Fixed
+- **Memory held by app updates on the Echo Dot (5th gen).** Its image keeps app downloads in RAM and the downloaded APK stayed there during the install and after a failed one, which took about 100 MB of the Dot's 465 MB. The APK is now deleted as soon as Android has its own copy, before the install starts. A failed or canceled download is deleted right away and anything left over is deleted when the app starts. Devices that download updates to storage still keep the APK, so a declined install can be retried without downloading it again.
+
+## v2026.12.38 - 2026-12-25
+
+### Changed
+- **More microphone gain on the Echo Dots.** The base gain under **Microphone gain** is 6 dB higher on the Echo Dot (2nd gen), from -3 to 3 dB, 5 dB higher on the Echo Dot (3rd gen), from 19 to 24 dB and 3 dB higher on the Echo Dot (5th gen), from 19 to 22 dB. The slider's 0 dB is still the right level for each.
+
 ## v2026.12.37 - 2026-12-25
 
 ### Added

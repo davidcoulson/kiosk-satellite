@@ -9,7 +9,7 @@ The [Echo Dot (2nd gen)](echo-dot.md), the [Echo Dot (3rd gen)](echo-dot-3rd-gen
 
 ## Why This Image
 
-- **All three microphones work together.** The image finds the direction a voice comes from, all the way around the Dot, and lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. See [Microphones](#microphones).
+- **All three microphones work together.** The image finds the direction a voice comes from, anywhere around the Dot. It then lowers noise from the other directions. Kiosk Satellite runs its own echo canceller over the result. See [Microphones](#microphones).
 - **A corrected speaker.** The image evens out the speaker's sound and lifts the bass. See [Equalizer](#equalizer).
 - **Kiosk Satellite is installed on first boot.** Once the Dot is on Wi-Fi, the latest Kiosk Satellite release is downloaded, installed, given every permission it needs and made the device owner. There are no adb commands to run for it and Kiosk Satellite's updates install without a confirmation.
 - **System updates.** Kiosk Satellite shows new releases of the image and installs them, also from Home Assistant. See [System Updates](#system-updates).
@@ -74,7 +74,7 @@ Install only the models you plan to use. They share the Dot's small storage with
 
 ## Microphones
 
-The microphones come in quiet, so Kiosk Satellite adds a 19 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device.
+The microphones come in quiet, so Kiosk Satellite adds a 22 dB base gain under **Microphone gain** on this Dot. The slider's 0 dB is the right level for the device.
 
 The Dot picks up voices from every side, so it does not matter which way it faces. The image listens in all directions until someone talks, then follows the voice. While music plays it stays on all directions, which keeps echo cancellation steady.
 
@@ -123,7 +123,7 @@ Then set up the Button gestures on the Dot's own remote admin. The other categor
 
 ## Storage and App Updates
 
-The Dot has 512 MB of flash in total, with about 130 MB free next to Kiosk Satellite and the files of Amazon's engine. App updates are downloaded into memory, so the download takes no storage.
+The Dot has 512 MB of flash in total, with about 130 MB free next to Kiosk Satellite and the files of Amazon's engine. App updates are downloaded into memory, so the download takes no storage. The download is deleted from memory before the install starts, so trying again after a failed install downloads the update again.
 
 There is no **Install from file** on the Dot, since its storage is too small to hold an uploaded APK while it installs. **Install on the fleet** skips it for the same reason. Update it from GitHub, from a [custom repository](updates.md#custom-repository) or with **Update the fleet**.
 
