@@ -733,6 +733,7 @@ class AnalyticsManager extends Manager {
         if (wakeWord2.isNotEmpty) 'vs_answers_2': answers[1],
         if (realtime.isNotEmpty) ...{
           'vs_realtime_tools': s.get(defs.voiceRealtimeTools),
+          'vs_realtime_camera': s.get(defs.voiceRealtimeCamera),
           'vs_realtime_talk_over': s.get(defs.voiceRealtimeTalkOver),
           'vs_realtime_instructions': s
               .get(defs.voiceRealtimeInstructions)
@@ -1322,7 +1323,7 @@ class AnalyticsManager extends Manager {
     'library_voice_requests',
   ];
 
-  /// The echo canceller the capture last ran ('gtcrn' or 'aec3', 'none'
+  /// The echo canceller the capture last ran ('ks_aec' or 'aec3', 'none'
   /// before any capture ran it since the app started) and why, read from
   /// the canceller itself rather than the setting.
   Future<Map<String, Object?>> _echoCanceller() async {
@@ -1330,7 +1331,8 @@ class AnalyticsManager extends Manager {
       final r = await commands.execute('getEchoCancellerState', const {});
       final data = r.data;
       if (r.ok && data is Map) {
-        final engine = '${data['engine'] ?? ''}';
+        final raw = '${data['engine'] ?? ''}';
+        final engine = raw == 'gtcrn' ? 'ks_aec' : raw;
         return {
           'echo_canceller': engine.isEmpty ? 'none' : engine,
           if (engine.isNotEmpty) 'echo_canceller_why': '${data['why'] ?? ''}',

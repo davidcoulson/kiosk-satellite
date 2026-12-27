@@ -7447,14 +7447,13 @@ const micSoftwareEchoCancellation = SettingDef<bool>(
   perDevice: true,
 );
 
-/// Which echo canceller runs (SoftwareEcho.kt): LocalVQE's GTCRN or
-/// WebRTC's AEC3. Automatic runs GTCRN and judges it while the kiosk plays:
-/// a microphone that comes through a vendor's own adaptive canceller
-/// leaves an echo GTCRN cannot follow. Its verdict is stored as
-/// `auto:gtcrn` or `auto:aec3` and shown as "(detected)"
-/// (SettingsManager.optionsFor), and picking Automatic again starts the
-/// test over. A system update starts it over too, since it can change the
-/// microphone path (AudioRoutingManager).
+/// Which echo canceller runs (SoftwareEcho.kt): KS-AEC or WebRTC's AEC3.
+/// Automatic runs KS-AEC and judges it while the kiosk plays: a microphone
+/// that comes through a vendor's own adaptive canceller can leave a moving
+/// residual echo. Its verdict is stored as `auto:gtcrn` or `auto:aec3` and
+/// shown as "(detected)" (SettingsManager.optionsFor) and picking Automatic
+/// again starts the test over. A system update starts it over too, since it
+/// can change the microphone path (AudioRoutingManager).
 const micEchoCancellationMethod = SettingDef<String>(
   key: 'audio.echo_cancellation_method',
   type: SettingType.select,
@@ -7462,14 +7461,14 @@ const micEchoCancellationMethod = SettingDef<String>(
   options: ['auto', 'gtcrn', 'aec3'],
   optionLabels: {
     'auto': 'Automatic (default)',
-    'gtcrn': 'GTCRN',
+    'gtcrn': 'KS-AEC',
     'aec3': 'AEC3',
-    'auto:gtcrn': 'GTCRN (detected)',
+    'auto:gtcrn': 'KS-AEC (detected)',
     'auto:aec3': 'AEC3 (detected)',
   },
   title: 'Echo cancellation method',
   description:
-      'Automatic tests GTCRN while the kiosk plays sounds and switches to '
+      'Automatic tests KS-AEC while the kiosk plays sounds and switches to '
       'AEC3 if it leaves too much echo. Pick Automatic to test again.',
   category: 'Screen & Audio',
   section: 'Microphone settings',
@@ -8698,6 +8697,20 @@ const voiceRealtimeMcpToken = SettingDef<String>(
   secret: true,
   dependsOn: 'voice.realtime_tools',
   dependsOnValue: 'custom',
+);
+
+const voiceRealtimeCamera = SettingDef<bool>(
+  key: 'voice.realtime_camera',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Camera snapshots',
+  description:
+      'Lets the model take a snapshot from this kiosk\'s camera or your '
+      'configured cameras when asked.',
+  category: 'Voice Satellite',
+  subpage: 'Realtime',
+  section: 'Camera',
+  dependsOn: 'voice.enabled',
 );
 
 // Ground Control: Kiosk Satellite Ground Control, a Home Assistant app or
@@ -10244,6 +10257,26 @@ const voiceChimeTimerVolume = SettingDef<num>(
   unit: '%',
   title: 'Timer sound volume',
   description: 'A share of the assistant volume.',
+  category: 'Timers',
+  subpage: 'When a timer ends',
+  section: 'When a timer ends',
+  dependsOn: 'timers.enabled',
+);
+
+/// The timer sound and the spoken phrase on Android's alarm stream (issue
+/// #2157), the timers' own [notificationsAlarmStream]: a kiosk left quiet
+/// after the morning radio still has to be heard over the cooking. Neither
+/// the master volume nor the assistant volume reaches them there, so Timer
+/// sound volume is the whole of their loudness. Off by default: a kiosk
+/// turned down keeps its timers turned down.
+const timersAlarmStream = SettingDef<bool>(
+  key: 'timers.alarm_stream',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Ignore master volume',
+  description:
+      'Play the timer sound and the phrase on the alarm stream. Only Timer '
+      'sound volume then sets how loud they are.',
   category: 'Timers',
   subpage: 'When a timer ends',
   section: 'When a timer ends',
@@ -16730,17 +16763,39 @@ String effectiveHostname(String typed, String deviceName) {
   return esphomeNodeFromDeviceName(deviceName);
 }
 
-/// The name this kiosk goes by in Ground Control: the hostname above,
-/// else `kiosk-satellite-` and the end of the fleet id (the Android ID),
-/// the name the Bluetooth proxy takes without one. So a kiosk with no
-/// device name and no mDNS name still connects (Ground Control #15).
-/// Empty only while the fleet id is not written yet.
+/// The id for this kiosk in Ground Control: its fleet id (seeded from the
+/// Android ID so a rename keeps the same entry and two devices of the same
+/// model stay separate), else the hostname when no fleet id is set.
 String groundControlDeviceId(String typed, String deviceName, String fleetId) {
+  final id = esphomeNodeSlug(fleetId);
+  if (id.isNotEmpty) return id;
+  return effectiveHostname(typed, deviceName);
+}
+
+/// The name-based Ground Control ids an earlier version used for this kiosk,
+/// sent in hello so Ground Control moves an existing entry to the fleet id
+/// without asking for approval again.
+List<String> groundControlLegacyDeviceIds(
+  String typed,
+  String deviceName,
+  String fleetId,
+) {
+  final current = groundControlDeviceId(typed, deviceName, fleetId);
+  if (current.isEmpty) return const [];
+  final out = <String>[];
   final named = effectiveHostname(typed, deviceName);
-  if (named.isNotEmpty) return named;
-  final id = esphomeNodeSlug(fleetId).replaceAll('-', '');
-  if (id.isEmpty) return '';
-  return 'kiosk-satellite-${id.length > 6 ? id.substring(id.length - 6) : id}';
+  if (named.isNotEmpty && named != current) out.add(named);
+  final fromName = esphomeNodeFromDeviceName(deviceName);
+  if (fromName.isNotEmpty && fromName != current && !out.contains(fromName)) {
+    out.add(fromName);
+  }
+  final compact = esphomeNodeSlug(fleetId).replaceAll('-', '');
+  if (compact.isNotEmpty) {
+    final short =
+        'kiosk-satellite-${compact.length > 6 ? compact.substring(compact.length - 6) : compact}';
+    if (short != current && !out.contains(short)) out.add(short);
+  }
+  return out;
 }
 
 const uiLanguage = SettingDef<String>(
@@ -18715,6 +18770,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceRealtimeTools,
   voiceRealtimeMcpUrl,
   voiceRealtimeMcpToken,
+  voiceRealtimeCamera,
   groundControlEnabled,
   groundControlAddress,
   voiceMatchEnabled,
@@ -18796,6 +18852,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceTimersReceive,
   voiceChimeTimer,
   voiceChimeTimerVolume,
+  timersAlarmStream,
   voiceMuteTimers,
   timersSilenceAfter,
   timersDismissAfter,

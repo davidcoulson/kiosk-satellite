@@ -19479,10 +19479,15 @@
     "translation": "975c980e96e5e1779f49099260f0f901454486e8a0087e17b72f9278a454c059"
   },
   "screenAudioEchoMethodGtcrnDetected": {
+    "source": "74c8ba1e1d28bfcde5e67217fc7bbb89981ab79d85ab7f6ff524abe5d7e99346",
+    "translation": "2852a9639498590b4cf4d2152cd6dad9a9845895efc21546b9d172030b0a521b",
     "author": "vinhtantran",
     "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
-    "source": "3df089835481a83dd4a54b4c750cccb36e9d33bfa5f8e1e722f940aab7718c05",
-    "translation": "1b066e82763e4aa82a5a9f572bdf6abac199efe0fc8383e31183505781b45423"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "1b066e82763e4aa82a5a9f572bdf6abac199efe0fc8383e31183505781b45423",
+      "reason": "Rename GTCRN echo canceller option to KS-AEC"
+    }
   },
   "screenAudioEqualizer": {
     "author": "vinhtantran",
@@ -26058,10 +26063,15 @@
     "translation": "d5beb0d3bcf1eee9a275319e06a167f1abb1da1dcbb915ab11e56c627987484f"
   },
   "settingMicEchoCancellationMethodDescription": {
+    "source": "8cf2fca9dfbf2c572156f2f3f2615e7dc29dee2f8c49fb3397d7686484298287",
+    "translation": "d5b4a350979f56d74b0514ed1429d149b7c4ad2362036ec543a3ec31ba592a9b",
     "author": "vinhtantran",
     "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
-    "source": "b71bc17a4d31022edcc4b112df93700fba06f5904c041e44cdae1a6c530c6528",
-    "translation": "e3a50e653c03451c869259fe62f9e1af049eb5c326d45cbccfc12ff7689afa22"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "e3a50e653c03451c869259fe62f9e1af049eb5c326d45cbccfc12ff7689afa22",
+      "reason": "Rename GTCRN echo canceller option to KS-AEC"
+    }
   },
   "settingMicEchoCancellationMethodTitle": {
     "author": "vinhtantran",
@@ -38419,6 +38429,30 @@
   "nativeDashboardsGraphNameAlignment": {
     "source": "2c793ccf506b0c15e339946c3e77a1096482c280cb054c1659a7993a241836f1",
     "translation": "8a280a8792697ed3f31209c27e286cd6ee8065765640fa5d74a25cf3ae0ef941",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingTimersAlarmStreamTitle": {
+    "source": "af03233193f50d8f6f5220519cbb77967c6ce823c45bea23b2f5a04a822eac60",
+    "translation": "c3566c190adc6dcb7c8dc7ededf1a996e7a119597c5f94b7c0b04f549d3f44be",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingTimersAlarmStreamDescription": {
+    "source": "9790b4858372b74f9fb1390ca63e44f3e7744a6a63baa4834ea0875cfa6f9d76",
+    "translation": "b888c3d4cc53e9820c1664e48079e90149aacea4469db9ec46bc130ad0506afb",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVoiceRealtimeCameraTitle": {
+    "source": "ab195cb9bee3b0788f488888d3d9a4061dcfca5aa7a3f98556bbe58e4827e910",
+    "translation": "fdec621a6e3bca251596297ff63f17066bc8f8ca93a484cffaaef27ddd7b0a29",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVoiceRealtimeCameraDescription": {
+    "source": "4d35ef9143dde63aaba428e93f4de5ff56096af086b0219db8de995e9997668a",
+    "translation": "8098d7717a8bb2abd9761525240b0ed37bcddfe953d5a8b55c48d76824bf513f",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

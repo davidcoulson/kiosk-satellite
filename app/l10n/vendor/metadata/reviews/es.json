@@ -16195,8 +16195,8 @@
     "author": "Xavier Larrea"
   },
   "screenAudioEchoMethodGtcrnDetected": {
-    "source": "3df089835481a83dd4a54b4c750cccb36e9d33bfa5f8e1e722f940aab7718c05",
-    "translation": "4742f9b99335993f4cd9c241fdf98ee9793d6a1912f0f0626c9d81086dac968a",
+    "source": "74c8ba1e1d28bfcde5e67217fc7bbb89981ab79d85ab7f6ff524abe5d7e99346",
+    "translation": "ee37fa805d0d91ec599c093a7320600e66fabb88239640299dbd084e80a87246",
     "author": "Xavier Larrea"
   },
   "screenAudioEqualizer": {
@@ -21665,8 +21665,8 @@
     "author": "Xavier Larrea"
   },
   "settingMicEchoCancellationMethodDescription": {
-    "source": "b71bc17a4d31022edcc4b112df93700fba06f5904c041e44cdae1a6c530c6528",
-    "translation": "e771ce6cc597f136497e7ebc9bad6e9005e856ff3798ad43ff05be9e1c27cd3d",
+    "source": "8cf2fca9dfbf2c572156f2f3f2615e7dc29dee2f8c49fb3397d7686484298287",
+    "translation": "3c1abaabf0d622ef3feb98e3dd222ef3fa12ef4e6e21d98fb8b260b3bf2abb4e",
     "author": "Xavier Larrea"
   },
   "settingMicEchoCancellationMethodTitle": {
@@ -31907,6 +31907,26 @@
   "nativeDashboardsGraphNameSize": {
     "source": "63cf06e0b05e1a3c2622a7e5c0623d82dc1c63f8d62c9a3d318d05ed75021a48",
     "translation": "882ce0caf38131bf8f641f1d476b2633cd630fb485f622c0ba9ba7cff2bd0d1e",
+    "author": "Xavier Larrea"
+  },
+  "settingTimersAlarmStreamTitle": {
+    "source": "af03233193f50d8f6f5220519cbb77967c6ce823c45bea23b2f5a04a822eac60",
+    "translation": "8684fb158c7a898a058791d1b3fbefa84d493c034383ce7f52eff7ca60aa1625",
+    "author": "Xavier Larrea"
+  },
+  "settingTimersAlarmStreamDescription": {
+    "source": "9790b4858372b74f9fb1390ca63e44f3e7744a6a63baa4834ea0875cfa6f9d76",
+    "translation": "3b64d4b7395b12e10330131551beee209b467098ed0a21ad47fb9ed20656a9d7",
+    "author": "Xavier Larrea"
+  },
+  "settingVoiceRealtimeCameraTitle": {
+    "source": "ab195cb9bee3b0788f488888d3d9a4061dcfca5aa7a3f98556bbe58e4827e910",
+    "translation": "4a459ed8e662fad65751a9643e0accff3d9ca9b71aeeb152975a893f26d97bb0",
+    "author": "Xavier Larrea"
+  },
+  "settingVoiceRealtimeCameraDescription": {
+    "source": "4d35ef9143dde63aaba428e93f4de5ff56096af086b0219db8de995e9997668a",
+    "translation": "88a872ec10c9a0bd4c3e5a3904705eaf225a7af138253f61663119904d8e4dfe",
     "author": "Xavier Larrea"
   }
 }

@@ -733,6 +733,7 @@ void main() {
       expect(u['vs_answers_1'], 'openai');
       expect(u['vs_answers_2'], 'assist');
       expect(u['vs_realtime_tools'], 'home_assistant');
+      expect(u['vs_realtime_camera'], isFalse);
       expect(u['vs_realtime_talk_over'], isTrue);
       expect(u['vs_realtime_instructions'], isTrue);
       expect(u['vs_realtime_openai_model'], 'gpt-realtime-mini');
@@ -1060,7 +1061,7 @@ void main() {
     expect(u['echo_canceller_why'], 'unavailable');
     echoState = {'engine': 'gtcrn', 'why': 'testing', 'running': false};
     u = await usage();
-    expect(u['echo_canceller'], 'gtcrn');
+    expect(u['echo_canceller'], 'ks_aec');
     expect(u['echo_canceller_why'], 'testing');
     // No capture has run the canceller since the app started.
     echoState = {'engine': '', 'why': '', 'running': false};

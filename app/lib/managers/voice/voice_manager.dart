@@ -886,6 +886,14 @@ class VoiceManager extends Manager implements CompanionVoice {
               return commands.execute('playSound', {
                 'url': url,
                 'stream': true,
+                // The phrase of a ringing timer goes where its sound goes
+                // (issue #2157), at the same volume: on the alarm stream
+                // the assistant volume does not reach it.
+                if (p['kind'] == 'timer' &&
+                    _settings.get(defs.timersAlarmStream)) ...{
+                  'alarmStream': true,
+                  'volume': _settings.get(defs.voiceChimeTimerVolume) / 100,
+                },
               });
             }
             final id = await _speaker.play(
@@ -2238,6 +2246,10 @@ class VoiceManager extends Manager implements CompanionVoice {
   static const mcpMissing =
       'Add the MCP Server integration in Home Assistant to control your home.';
 
+  /// Built-in camera snapshot toolbox for realtime sessions, wired by the
+  /// composition root when Camera settings are available.
+  RealtimeToolbox Function()? realtimeCameraToolbox;
+
   /// The tools a realtime conversation gets: Home Assistant's MCP server
   /// (or the one set instead) and the app's own.
   RealtimeToolbox realtimeToolbox() {
@@ -2245,7 +2257,13 @@ class VoiceManager extends Manager implements CompanionVoice {
     // called end_conversation behind 13 Home Assistant tools, and called it
     // every time in front of them (2026-11-25). First also wins a name
     // Home Assistant shares with them.
-    final boxes = <RealtimeToolbox>[const LocalToolbox()];
+    final boxes = <RealtimeToolbox>[
+      const LocalToolbox(),
+      if (!Headless.active &&
+          _settings.get(defs.voiceRealtimeCamera) &&
+          realtimeCameraToolbox != null)
+        realtimeCameraToolbox!(),
+    ];
     switch (_settings.get(defs.voiceRealtimeTools)) {
       case 'home_assistant':
         final base = _settings
@@ -2312,7 +2330,11 @@ class VoiceManager extends Manager implements CompanionVoice {
       try {
         final list = await toolbox.list();
         tools = list
-            .where((t) => t.name != LocalToolbox.endConversation)
+            .where(
+              (t) =>
+                  t.name != LocalToolbox.endConversation &&
+                  t.name != CameraToolbox.cameraSnapshot,
+            )
             .length;
         if (toolbox case final CombinedToolbox box
             when box.problems.isNotEmpty) {
@@ -4695,7 +4717,12 @@ class _VoiceMatch implements VoiceMatchPort {
         // verdict as the one it picked.
         'echo_cancellation': !s.get(defs.micSoftwareEchoCancellation)
             ? 'off'
-            : s.get(defs.micEchoCancellationMethod).replaceFirst('auto:', ''),
+            : switch (s
+                  .get(defs.micEchoCancellationMethod)
+                  .replaceFirst('auto:', '')) {
+                'gtcrn' => 'ks_aec',
+                final m => m,
+              },
         'noise_suppression': s.get(defs.micNoiseSuppression),
         'gain_db': s.get(defs.micGainDb),
         if (_voice._realtime.busy)

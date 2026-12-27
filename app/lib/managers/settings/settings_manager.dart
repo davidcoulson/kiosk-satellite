@@ -226,7 +226,7 @@ class SettingsManager extends Manager {
   }
 
   /// Automatic and the two cancellers, the one Automatic settled on in
-  /// place of its own entry (shown as "GTCRN (detected)"). Picking
+  /// place of its own entry (shown as "KS-AEC (detected)"). Picking
   /// Automatic again drops the verdict.
   List<String> _echoMethodOptions() {
     final current = get(micEchoCancellationMethod);
@@ -701,6 +701,23 @@ class SettingsManager extends Manager {
         log.info(name, 'turned echo cancellation on on upgrade');
       }
       await setInternal(softwareEchoMigration, '1');
+    }
+    // KS-AEC supports 32-bit ARMv7 devices without VFPv4, slower panels and
+    // up to 600 ms speaker delays where LocalVQE GTCRN fell back to AEC3.
+    // Reset AEC3 and AEC3 (detected) to Automatic once so existing installs
+    // evaluate KS-AEC on upgrade while keeping explicit KS-AEC picks intact.
+    const ksAecAutoMigration = 'audio.ks_aec_auto.migrated';
+    if (internal(ksAecAutoMigration).isEmpty) {
+      final storedMethod = _prefs.get(_prefix + micEchoCancellationMethod.key);
+      if (storedMethod == 'aec3' || storedMethod == 'auto:aec3') {
+        await _prefs.remove(_prefix + micEchoCancellationMethod.key);
+        await setInternal('audio.echo_method_build', '');
+        log.info(
+          name,
+          'reset Echo cancellation method ($storedMethod) to Automatic for KS-AEC on upgrade',
+        );
+      }
+      await setInternal(ksAecAutoMigration, '1');
     }
     // Expose kiosk entities used to be off by default. A configured kiosk
     // that never chose keeps it off, so ESPHome running only for the

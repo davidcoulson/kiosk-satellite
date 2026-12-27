@@ -5853,6 +5853,8 @@ class UiStrings {
   String get voiceRealtimeSaveValidate => _msg('voiceRealtimeSaveValidate');
   String get voiceRealtimeNotConfigured => _msg('voiceRealtimeNotConfigured');
   String get voiceRealtimeValidated => _msg('voiceRealtimeValidated');
+  String get settingVoiceRealtimeCameraTitle => _msg('settingVoiceRealtimeCameraTitle');
+  String get settingVoiceRealtimeCameraDescription => _msg('settingVoiceRealtimeCameraDescription');
   String get voiceDisconnected => _msg('voiceDisconnected');
   String get voiceValidate => _msg('voiceValidate');
   String get voiceTester => _msg('voiceTester');
@@ -5923,6 +5925,8 @@ class UiStrings {
   String get settingTimersPauseScreensaverDescription => _msg('settingTimersPauseScreensaverDescription');
   String get settingTimersViewScaleTitle => _msg('settingTimersViewScaleTitle');
   String get settingTimersViewScaleDescription => _msg('settingTimersViewScaleDescription');
+  String get settingTimersAlarmStreamTitle => _msg('settingTimersAlarmStreamTitle');
+  String get settingTimersAlarmStreamDescription => _msg('settingTimersAlarmStreamDescription');
   String get settingTimersSilenceAfterTitle => _msg('settingTimersSilenceAfterTitle');
   String get settingTimersSilenceAfterDescription => _msg('settingTimersSilenceAfterDescription');
   String get settingTimersDismissAfterTitle => _msg('settingTimersDismissAfterTitle');

@@ -19494,10 +19494,10 @@
     "translation": "222ee5b045a4cc741e7bdc3ee861dce752ee66fd708c3bd407a48fb19c162506"
   },
   "screenAudioEchoMethodGtcrnDetected": {
+    "source": "74c8ba1e1d28bfcde5e67217fc7bbb89981ab79d85ab7f6ff524abe5d7e99346",
+    "translation": "d25544c39506e054c91acd960e0adca2183f31be4379da2f19e52547a579e317",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "3df089835481a83dd4a54b4c750cccb36e9d33bfa5f8e1e722f940aab7718c05",
-    "translation": "dcdeddb32a6c9881f0f423db92b45e8ab12763e6c7cd77840b64e625dfc75fe8"
+    "ownerAuthored": true
   },
   "screenAudioEqualizer": {
     "author": "Xavier Larrea",
@@ -26078,10 +26078,10 @@
     "translation": "7e1384d401f97d8e9d7d33a922fe02cdc1ab194f52adc16c804deedceeda231f"
   },
   "settingMicEchoCancellationMethodDescription": {
+    "source": "8cf2fca9dfbf2c572156f2f3f2615e7dc29dee2f8c49fb3397d7686484298287",
+    "translation": "55dc2b169e5b86c31d7f6d9bcedb20b477443da1277fc7cb9297abc0793d3d0d",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "b71bc17a4d31022edcc4b112df93700fba06f5904c041e44cdae1a6c530c6528",
-    "translation": "2da867eeff75be591420597643dd0e755c86a66745ccc139b7d00089a96c2b17"
+    "ownerAuthored": true
   },
   "settingMicEchoCancellationMethodTitle": {
     "author": "Xavier Larrea",
@@ -38454,6 +38454,30 @@
   "nativeDashboardsGraphNameSize": {
     "source": "63cf06e0b05e1a3c2622a7e5c0623d82dc1c63f8d62c9a3d318d05ed75021a48",
     "translation": "1505f0f832ca3af1766f2424029bbac6ea5d051e2007171d7a442f4a1209c5b4",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingTimersAlarmStreamTitle": {
+    "source": "af03233193f50d8f6f5220519cbb77967c6ce823c45bea23b2f5a04a822eac60",
+    "translation": "162f73540eacfd314cf0e192ee4a6e913c50d0731c1b77874b62aa0b41820623",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingTimersAlarmStreamDescription": {
+    "source": "9790b4858372b74f9fb1390ca63e44f3e7744a6a63baa4834ea0875cfa6f9d76",
+    "translation": "3d7bcd05ab0aaad8a7a3e700bc91331eb303520db0128365a41a49bc8a2a5337",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVoiceRealtimeCameraTitle": {
+    "source": "ab195cb9bee3b0788f488888d3d9a4061dcfca5aa7a3f98556bbe58e4827e910",
+    "translation": "2a00333a44770ba65d017f2c661a78979fa01024574c96a56c552a60306fcd89",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingVoiceRealtimeCameraDescription": {
+    "source": "4d35ef9143dde63aaba428e93f4de5ff56096af086b0219db8de995e9997668a",
+    "translation": "10b5b2303b8e6cf2a1f5cbd5d53bfc7252d5077ed00a5e482b1203c9415bbcaf",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }
