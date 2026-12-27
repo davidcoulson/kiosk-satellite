@@ -4,6 +4,14 @@ import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/ui/camera_player/webrtc_error_log.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/camera_peer.dart';
 
+// Counts what is sent, since our Logger folds a repeated debug line into one.
+class _CountingLogger extends Logger {
+  int sent = 0;
+
+  @override
+  void debug(String tag, String message) => sent++;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -28,16 +36,16 @@ void main() {
   });
 
   test('an error that comes with every frame is logged once a minute', () {
-    final log = Logger();
+    final log = _CountingLogger();
     var now = DateTime(2026, 12, 26, 12);
     final errors = WebRtcErrorLog(log, now: () => now);
     for (var i = 0; i < 100; i++) {
       errors.add('decode() - no HW buffers available');
     }
-    expect(log.recent, hasLength(1));
+    expect(log.sent, 1);
     now = now.add(const Duration(minutes: 1));
     errors.add('decode() - no HW buffers available');
-    expect(log.recent, hasLength(2));
+    expect(log.sent, 2);
   });
 
   test('different errors stop at the limit for the minute', () {
