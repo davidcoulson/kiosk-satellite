@@ -12,7 +12,11 @@ import '../core/events.dart';
 import '../core/permissions.dart';
 import '../l10n/messages.dart';
 import '../managers/service/service_manager.dart'
-    show batteryAdbHint, overlayAdbHint;
+    show
+        batteryAdbHint,
+        deviceAdminAdbHint,
+        overlayAdbHint,
+        writeSettingsAdbHint;
 import '../managers/settings/definitions.dart' as defs;
 import '../managers/users/user_model.dart';
 import '../managers/wake_word/system_permissions.dart';
@@ -1793,6 +1797,9 @@ class _PermissionsStepCardState extends State<_PermissionsStepCard>
         subtitle: strings.setupBrightnessHelp,
         granted: perms?.writeSettings,
         grantKey: 'writeSettings',
+        adbHint: perms?.writeSettingsRequestable == false
+            ? setupText(context, writeSettingsAdbHint)
+            : null,
       ),
       _permissionRow(
         icon: Icons.power_settings_new_outlined,
@@ -1800,6 +1807,9 @@ class _PermissionsStepCardState extends State<_PermissionsStepCard>
         subtitle: strings.setupScreenControlHelp,
         granted: perms?.deviceAdmin,
         grantKey: 'deviceAdmin',
+        adbHint: perms?.deviceAdminRequestable == false
+            ? setupText(context, deviceAdminAdbHint)
+            : null,
       ),
     ];
     return _Card([

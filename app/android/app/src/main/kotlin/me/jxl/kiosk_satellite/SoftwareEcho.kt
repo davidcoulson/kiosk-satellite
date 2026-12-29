@@ -60,6 +60,16 @@ object SoftwareEcho {
     /** Consecutive active chunks exceeding 92% real-time before stepping down to AEC3. */
     private const val KS_AEC_SLOW_CHUNKS = 30
 
+    // KS-AEC voice cleanup mode flags matching ks_dsp_flags_e in ks_aec_api.h.
+    private const val KS_DSP_DENOISE_HUMAN = 1 shl 0
+    private const val KS_DSP_HUM_NOTCH = 1 shl 1
+    private const val KS_DSP_DEREVERB_HUMAN = 1 shl 2
+    private const val KS_DSP_AUTO_LEVEL_HUMAN = 1 shl 3
+    private const val KS_DSP_FUSE_WAKE_ECHO = 1 shl 5
+    private const val KS_DSP_ECHO_POSTFILTER = 1 shl 6
+    /** Above this hop benchmark (ms), legacy 32-bit CPUs skip idle denoise and dual-head wake fusion. */
+    private const val KS_DSP_LIGHT_CPU_MS = 7.5
+
     /** Null until first KS-AEC load benchmarks this CPU, false if too slow. */
     @Volatile private var vqeAllowed: Boolean? = null
     @Volatile private var vqeBenchMs = Double.NaN
@@ -68,6 +78,14 @@ object SoftwareEcho {
     private var slowChunkFrames = 0
 
     @Volatile private var vqeModelName = ""
+
+    /** Maximum physical echo shift persisted across restarts (250 ms at 16 kHz). */
+    private const val MAX_PERSISTED_DELAY_SAMPLES = 250 * 16
+    private const val PREFS_NAME = "ks_aec_state"
+    private const val KEY_DELAY_SAMPLES = "delay_samples"
+    private const val KEY_LAG_SAMPLES = "lag_samples"
+    private const val KEY_ROUTE_ID = "route_id"
+    private const val KEY_FINGERPRINT = "build_fingerprint"
 
     /** Last locked pre-filter shift and physical echo lag in samples on the current output. */
     @Volatile private var rememberedDelaySamples = -1
@@ -86,11 +104,50 @@ object SoftwareEcho {
     /** Why KS-AEC is not the canceller, when it is not. */
     private var vqeWhyNot = ""
 
+    private fun savePersistedDelay(delaySamples: Int, lagSamples: Int) {
+        val ctx = appContext ?: return
+        if (delaySamples !in 0..MAX_PERSISTED_DELAY_SAMPLES) return
+        runCatching {
+            ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(KEY_DELAY_SAMPLES, delaySamples)
+                .putInt(KEY_LAG_SAMPLES, lagSamples)
+                .putInt(KEY_ROUTE_ID, EchoReference.currentOutputDevice)
+                .putString(KEY_FINGERPRINT, android.os.Build.FINGERPRINT)
+                .apply()
+        }
+    }
+
+    private fun clearPersistedDelay() {
+        val ctx = appContext ?: return
+        runCatching {
+            ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
+        }
+    }
+
     /** The application context, for copying the model out of the APK. */
     fun attach(context: Context) {
-        appContext = context.applicationContext
+        val app = context.applicationContext
+        appContext = app
         // Remove legacy cached LocalVQE files from earlier releases.
-        File(context.filesDir, "localvqe").deleteRecursively()
+        File(app.filesDir, "localvqe").deleteRecursively()
+        runCatching {
+            val prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedFp = prefs.getString(KEY_FINGERPRINT, null)
+            val savedDelay = prefs.getInt(KEY_DELAY_SAMPLES, -1)
+            val savedLag = prefs.getInt(KEY_LAG_SAMPLES, -1)
+            val savedRoute = prefs.getInt(KEY_ROUTE_ID, 0)
+            if (savedFp == android.os.Build.FINGERPRINT && savedDelay in 0..MAX_PERSISTED_DELAY_SAMPLES) {
+                rememberedDelaySamples = savedDelay
+                rememberedLagSamples = savedLag
+                EchoReference.seedOutputDevice(savedRoute)
+            } else if (savedFp != null) {
+                prefs.edit().clear().apply()
+            }
+        }
     }
 
     /** Null when KS-AEC can run here, else why not. */
@@ -374,6 +431,60 @@ object SoftwareEcho {
     private var handle = 0L
     private var working = false
     private var workingSinceNs = 0L
+    private var voiceInteractionActive = false
+    private var voiceEnrollmentActive = false
+    private var appliedDspFlags = -1
+
+    /** Marks whether a live voice turn, prompt or enrollment holds audio focus. */
+    fun setVoiceInteraction(active: Boolean, enrollment: Boolean = false) {
+        synchronized(lock) {
+            voiceInteractionActive = active
+            voiceEnrollmentActive = active && enrollment
+        }
+    }
+
+    /** Hints that a new spoken answer is about to enter the speaker so KS-AEC refreshes neural recurrent state on its onset. */
+    fun notifyUtteranceStart() {
+        synchronized(lock) {
+            if (enabled && vqe != 0L) nativeVqeNotifyUtterance(vqe)
+        }
+    }
+
+    private fun dspFullBudget(): Boolean =
+        vqeBenchMs.isNaN() || vqeBenchMs <= KS_DSP_LIGHT_CPU_MS
+
+    private fun liveHumanStreamOpen(): Boolean =
+        voiceInteractionActive ||
+            residualGate.intercomOnly ||
+            residualGate.realtime ||
+            MicRecorder.rtspAudioTap != null ||
+            me.jxl.kiosk_satellite.plugins.PluginMicrophoneFrames.sink != null
+
+    private fun wantIdleDsp(): Boolean =
+        vqe != 0L && dspFullBudget() && noiseSuppression && liveHumanStreamOpen()
+
+    private fun desiredDspFlags(): Int {
+        var flags = KS_DSP_ECHO_POSTFILTER
+        if (dspFullBudget()) {
+            flags = flags or KS_DSP_FUSE_WAKE_ECHO
+        }
+        if (noiseSuppression) {
+            flags = flags or KS_DSP_HUM_NOTCH or KS_DSP_DEREVERB_HUMAN
+            if (dspFullBudget()) {
+                flags = flags or KS_DSP_DENOISE_HUMAN
+            }
+        }
+        return flags
+    }
+
+    private fun syncDspFlags() {
+        if (vqe == 0L) return
+        val target = desiredDspFlags()
+        if (target != appliedDspFlags) {
+            nativeVqeSetDspFlags(vqe, target)
+            appliedDspFlags = target
+        }
+    }
 
     /**
      * WebRTC's noise suppressor over every capture chunk, after the
@@ -406,6 +517,7 @@ object SoftwareEcho {
                     humanNsHandle = 0L
                 }
             }
+            syncDspFlags()
         }
     }
 
@@ -434,6 +546,7 @@ object SoftwareEcho {
         var endNs = 0L
         var took = false
         var drained = false
+        var lastTaken = 0
         val cursor = ReferenceCursor()
     }
 
@@ -523,15 +636,37 @@ object SoftwareEcho {
         updateFastSettle()
     }
 
-    /** [lastEngine], [lastWhy], whether a capture runs through it now and fast-settle readiness. */
-    fun state(): Map<String, Any> = mapOf(
-        "engine" to lastEngine,
-        "why" to lastWhy,
-        "running" to enabled,
-        "model" to if (lastEngine == GTCRN && vqeModelName == KS_AEC_MODEL) "ks_aec_v1_q8" else "",
-        "delayLocked" to (lastEngine == GTCRN && rememberedDelaySamples >= 0 && !outputMoved),
-        "fastSettle" to isFastSettle(),
-    )
+    /** [lastEngine], [lastWhy], whether a capture runs through it now, KS-AEC telemetry and fast-settle readiness. */
+    fun state(): Map<String, Any> {
+        val dspActive = lastEngine == GTCRN && vqeModelName == KS_AEC_MODEL
+        val tel = FloatArray(6)
+        var idleActive = false
+        val hasLiveVqe = synchronized(lock) {
+            if (vqe != 0L) {
+                idleActive = wantIdleDsp()
+                nativeVqeTelemetry(vqe, tel)
+                true
+            } else {
+                false
+            }
+        }
+        return mapOf(
+            "engine" to lastEngine,
+            "why" to lastWhy,
+            "running" to enabled,
+            "model" to if (dspActive) "ks_aec_v1_q8" else "",
+            "dsp" to dspActive,
+            "dspIdleActive" to idleActive,
+            "dspFlags" to if (hasLiveVqe) tel[5].toInt() else 0,
+            "vadProb" to if (hasLiveVqe) tel[0].toDouble() else 0.0,
+            "speechClarity" to if (hasLiveVqe) tel[1].toDouble() else 0.0,
+            "autoLevelGainDb" to if (hasLiveVqe) tel[2].toDouble() else 0.0,
+            "humRemovedDb" to if (hasLiveVqe) tel[3].toDouble() else 0.0,
+            "humFreqHz" to if (hasLiveVqe) tel[4].toInt() else 0,
+            "delayLocked" to (lastEngine == GTCRN && rememberedDelaySamples >= 0 && !outputMoved),
+            "fastSettle" to isFastSettle(),
+        )
+    }
 
     /**
      * On or off with the capture's settings, with the Echo cancellation
@@ -569,6 +704,8 @@ object SoftwareEcho {
                     loggedLag = -1
                     loggedKept = false
                     outputMoved = false
+                    appliedDspFlags = -1
+                    syncDspFlags()
                     ran(GTCRN, if (checking) "testing" else if (method.startsWith(DETECTED)) "detected" else "picked")
                     EchoCheck.started()
                     val testing = if (checking) ", ${EchoCheck.progress()}" else ""
@@ -599,6 +736,7 @@ object SoftwareEcho {
                 if (vqe != 0L) nativeVqeDestroy(vqe)
                 vqe = 0L
                 vqeDelay = 0
+                appliedDspFlags = -1
                 nativeDestroy(handle)
                 handle = 0L
                 usesPrototype = false
@@ -634,30 +772,37 @@ object SoftwareEcho {
     fun process(chunk: ByteArray, heardNs: Long, humanChunk: ByteArray?): Boolean {
         if (!enabled && !noiseSuppression) return false
         synchronized(lock) {
-            val wantAsr = vqe != 0L && usesAsrTap(residualGate.intercomOnly, residualGate.realtime)
-            val splitTarget = if (wantAsr && humanChunk != null && humanChunk.size >= chunk.size) humanChunk else null
+            val asrTapMode = usesAsrTap(residualGate.intercomOnly, residualGate.realtime)
+            val wantAsr = vqe != 0L && asrTapMode
+            val splitTarget = if (humanChunk != null && humanChunk.size >= chunk.size) humanChunk else null
             // Arbitration's levels come before the gate and the suppressor,
             // which only make the floor quieter.
-            val cancelled = cancel(chunk, heardNs, wantAsr, splitTarget)
+            val cancelled = cancel(chunk, heardNs, wantAsr, if (wantAsr) splitTarget else null)
             if (cancelled) MicLevels.add(levels, chunk.size / FRAME_BYTES)
             else MicLevels.measure(chunk)
-            val split = cancelled && splitTarget != null
-            val ns = nsHandle
+            var split = cancelled && wantAsr && splitTarget != null
+            // KS-AEC cleans the voice tap with neural denoising, dereverberation and hum removal
+            // while keeping the wake tap untouched. When AEC3, a light-budget CPU or raw capture
+            // runs instead, run WebRTC NS on the voice tap so wake word detection stays untouched.
+            val ns = if (vqe != 0L && dspFullBudget()) 0L else nsHandle
             if (ns != 0L) {
-                var at = 0
-                while (at + FRAME_BYTES <= chunk.size) {
-                    nativeNsProcess(ns, chunk, at)
-                    at += FRAME_BYTES
-                }
-                if (split) {
-                    if (humanNsHandle == 0L) humanNsHandle = nativeNsCreate(RATE)
-                    val hns = humanNsHandle
-                    if (hns != 0L) {
+                if (splitTarget != null && asrTapMode) {
+                    if (!split) {
+                        System.arraycopy(chunk, 0, splitTarget, 0, chunk.size)
+                        split = true
+                    }
+                    if (liveHumanStreamOpen()) {
                         var hat = 0
-                        while (hat + FRAME_BYTES <= chunk.size) {
-                            nativeNsProcess(hns, splitTarget!!, hat)
+                        while (hat + FRAME_BYTES <= splitTarget.size) {
+                            nativeNsProcess(ns, splitTarget, hat)
                             hat += FRAME_BYTES
                         }
+                    }
+                } else {
+                    var at = 0
+                    while (at + FRAME_BYTES <= chunk.size) {
+                        nativeNsProcess(ns, chunk, at)
+                        at += FRAME_BYTES
                     }
                 }
             }
@@ -688,6 +833,7 @@ object SoftwareEcho {
                 for (stream in streams.values) {
                     stream.took = false
                     stream.drained = false
+                    stream.lastTaken = 0
                 }
             }
             for (source in sources) {
@@ -703,14 +849,12 @@ object SoftwareEcho {
                         stream.cursor.reset()
                     }
                     append(stream, taken)
-                    // Only stamp endNs = takenNs while the source is still actively
-                    // presenting: a drained final partial chunk finished earlier, and
-                    // stamping takenNs would yank ReferenceCursor backwards on stop/flush.
                     if (!drained || taken.size >= need || stream.cursor.at == ReferenceCursor.UNPLACED) {
                         stream.endNs = takenNs
                     }
                     stream.took = true
                     stream.drained = drained
+                    stream.lastTaken = taken.size
                     fresh = true
                 }
             }
@@ -729,12 +873,20 @@ object SoftwareEcho {
                 // and let the answer through.
                 if (aec3Pending && vqe != 0L) switchToAec3()
                 if (vqe != 0L) {
+                    syncDspFlags()
                     val vqeWantAsr = wantAsr && vqe != 0L
-                    idleThroughVqe(chunk, frames, vqeWantAsr, if (vqeWantAsr) splitHumanOut else null)
+                    idleThroughVqe(
+                        chunk,
+                        frames,
+                        vqeWantAsr,
+                        if (vqeWantAsr) splitHumanOut else null,
+                        wantIdleDsp(),
+                    )
                     return true
                 }
                 return false
             }
+            syncDspFlags()
             if (!working) {
                 working = true
                 workingSinceNs = System.nanoTime()
@@ -753,12 +905,18 @@ object SoftwareEcho {
             }
             if (levels.size < frames) levels = DoubleArray(frames)
             for (stream in streams.values) {
-                // Only re-place from the clocks when fresh, non-drained samples
-                // arrived (or on first placement); a drained stream glides smoothly
-                // into silence without jumping backwards.
                 if (stream.took && (!stream.drained || stream.cursor.at == ReferenceCursor.UNPLACED)) {
                     val heard = stream.end - (stream.endNs - heardNs) * RATE / 1_000_000_000L
-                    stream.cursor.place(heard - need)
+                    val target = heard - need
+                    // Always allow placement and settling adjustments over the first 500 ms,
+                    // while preventing partial end-of-utterance tail chunks from rewinding a settled cursor.
+                    if (stream.cursor.at == ReferenceCursor.UNPLACED ||
+                        stream.cursor.isSettling ||
+                        stream.lastTaken >= need / 2 ||
+                        target >= stream.cursor.at
+                    ) {
+                        stream.cursor.place(target)
+                    }
                 }
             }
             var switchTo = false
@@ -857,6 +1015,7 @@ object SoftwareEcho {
     fun outputMoved() {
         rememberedDelaySamples = -1
         rememberedLagSamples = -1
+        clearPersistedDelay()
         outputMoved = true
         updateFastSettle()
     }
@@ -895,6 +1054,9 @@ object SoftwareEcho {
         if (kept) {
             rememberedDelaySamples = delay
             if (lag >= 0) rememberedLagSamples = lag
+            if (delayInfo[3] >= 8) {
+                savePersistedDelay(delay, rememberedLagSamples)
+            }
             updateFastSettle()
         }
         if (delay == loggedDelay && kept == loggedKept) return
@@ -927,12 +1089,13 @@ object SoftwareEcho {
         return playedRing[idx]
     }
 
-    /** Nothing plays: pass the whole chunk through KS-AEC's delay in one JNI call. */
+    /** Nothing plays: pass the whole chunk through KS-AEC's delay (and on-demand Tap 1 cleanup when [work] is true) in one JNI call. */
     private fun idleThroughVqe(
         chunk: ByteArray,
         frames: Int,
         wantAsr: Boolean,
         splitHumanOut: ByteArray?,
+        work: Boolean,
     ) {
         if (frames <= 0) return
         if (idleHeard.size < frames) idleHeard = IntArray(frames)
@@ -947,7 +1110,7 @@ object SoftwareEcho {
             pcmArg = chunk
             asrArg = if (wantAsr) chunk else null
         }
-        nativeVqeIdleChunk(vqe, pcmArg, asrArg, frames, idleHeard, levels)
+        nativeVqeIdleChunk(vqe, pcmArg, asrArg, frames, idleHeard, levels, work)
         for (f in 0 until frames) {
             val level = idleHeard[f]
             rememberHeard(level)
@@ -1085,7 +1248,7 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeBenchHopUs(handle: Long): Int
     @JvmStatic private external fun nativeVqeRender(handle: Long, pcm: ByteArray, offset: Int)
     @JvmStatic private external fun nativeVqeCapture(handle: Long, pcm: ByteArray, offset: Int, work: Boolean)
-    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, asrPcm: ByteArray?, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray)
+    @JvmStatic private external fun nativeVqeIdleChunk(handle: Long, pcm: ByteArray, asrPcm: ByteArray?, frames: Int, inMeanAbs: IntArray, outMeanSq: DoubleArray, work: Boolean)
     @JvmStatic private external fun nativeVqeActiveChunk(
         handle: Long,
         pcm: ByteArray,
@@ -1102,5 +1265,8 @@ object SoftwareEcho {
     @JvmStatic private external fun nativeVqeDelayInfo(handle: Long, out: IntArray)
     @JvmStatic private external fun nativeVqeRelock(handle: Long)
     @JvmStatic private external fun nativeVqeSeedDelay(handle: Long, delaySamples: Int)
+    @JvmStatic private external fun nativeVqeSetDspFlags(handle: Long, flags: Int)
+    @JvmStatic private external fun nativeVqeNotifyUtterance(handle: Long)
+    @JvmStatic private external fun nativeVqeTelemetry(handle: Long, out: FloatArray)
     @JvmStatic private external fun nativeVqeDestroy(handle: Long)
 }

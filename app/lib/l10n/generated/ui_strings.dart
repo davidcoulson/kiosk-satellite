@@ -170,6 +170,12 @@ class UiStrings {
   String get aboutSystemRestartHelp => _msg('aboutSystemRestartHelp');
   String get aboutSystemManual => _msg('aboutSystemManual');
   String aboutSystemManualHelp(String version) => _fmt('aboutSystemManualHelp', <String, String>{'version': version});
+  String get aboutSystemRom => _msg('aboutSystemRom');
+  String get aboutSystemBuildDate => _msg('aboutSystemBuildDate');
+  String get aboutSystemGuide => _msg('aboutSystemGuide');
+  String get aboutSystemRestartSingleHelp => _msg('aboutSystemRestartSingleHelp');
+  String get aboutSystemRestartSeamlessHelp => _msg('aboutSystemRestartSeamlessHelp');
+  String get aboutSystemRestartNow => _msg('aboutSystemRestartNow');
   String get alarmsTitle => _msg('alarmsTitle');
   String get alarmsSetAnAlarm => _msg('alarmsSetAnAlarm');
   String get alarmsNone => _msg('alarmsNone');
@@ -602,6 +608,12 @@ class UiStrings {
   String get fleetMore => _msg('fleetMore');
   String get fleetSearchFollowers => _msg('fleetSearchFollowers');
   String get fleetAgentTag => _msg('fleetAgentTag');
+  String get fleetGroundControlFleetSync => _msg('fleetGroundControlFleetSync');
+  String get fleetGcSyncLeading => _msg('fleetGcSyncLeading');
+  String get fleetGcSyncFollowing => _msg('fleetGcSyncFollowing');
+  String get fleetGcSyncReady => _msg('fleetGcSyncReady');
+  String get fleetGcBackupsSummary => _msg('fleetGcBackupsSummary');
+  String get fleetGcTurnedOff => _msg('fleetGcTurnedOff');
   String get fleetAddAKiosk => _msg('fleetAddAKiosk');
   String get fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin => _msg('fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin');
   String get fleetSendInvitation => _msg('fleetSendInvitation');
@@ -740,6 +752,7 @@ class UiStrings {
   String fleetPluginsNames(String names) => _fmt('fleetPluginsNames', <String, String>{'names': names});
   String fleetCouldNotInstallNameReason(String name, String reason) => _fmt('fleetCouldNotInstallNameReason', <String, String>{'name': name, 'reason': reason});
   String fleetReinstallNameOnThisKioskToSyncIt(String name) => _fmt('fleetReinstallNameOnThisKioskToSyncIt', <String, String>{'name': name});
+  String fleetGcBackedUpTime(String time) => _fmt('fleetGcBackedUpTime', <String, String>{'time': time});
   String get fleetSwitchKiosk => _msg('fleetSwitchKiosk');
   String get fleetKiosksOnThisNetworkWithTheRemoteAdminOn => _msg('fleetKiosksOnThisNetworkWithTheRemoteAdminOn');
   String get fleetNoOtherKioskFoundOnThisNetworkAKioskDetail => _msg('fleetNoOtherKioskFoundOnThisNetworkAKioskDetail');
@@ -1169,6 +1182,8 @@ class UiStrings {
   String get settingLibrarySourcePickerTitle => _msg('settingLibrarySourcePickerTitle');
   String get settingLibrarySourcePickerDescription => _msg('settingLibrarySourcePickerDescription');
   String get settingLibrarySpeakerPillDescription => _msg('settingLibrarySpeakerPillDescription');
+  String get settingLibraryHiddenSpeakersTitle => _msg('settingLibraryHiddenSpeakersTitle');
+  String get settingLibraryHiddenSpeakersDescription => _msg('settingLibraryHiddenSpeakersDescription');
   String get settingLibraryHiddenTitle => _msg('settingLibraryHiddenTitle');
   String get settingLibraryHiddenDescription => _msg('settingLibraryHiddenDescription');
   String libraryHiddenCount(String count) => _fmt('libraryHiddenCount', <String, String>{'count': count});
@@ -1351,6 +1366,8 @@ class UiStrings {
   String get pluginThePluginDidNotAnswerInTime => _msg('pluginThePluginDidNotAnswerInTime');
   String get pluginNoChoicesYetRefreshToLookForThem => _msg('pluginNoChoicesYetRefreshToLookForThem');
   String get pluginThisChoiceIsNoLongerListed => _msg('pluginThisChoiceIsNoLongerListed');
+  String get pluginOpenLink => _msg('pluginOpenLink');
+  String get pluginCopyLink => _msg('pluginCopyLink');
   String get pluginDashboardLink => _msg('pluginDashboardLink');
   String get pluginDashboardLinkHint => _msg('pluginDashboardLinkHint');
   String get pluginPlugin => _msg('pluginPlugin');
@@ -1867,6 +1884,11 @@ class UiStrings {
   String get cameraFront => _msg('cameraFront');
   String get cameraBack => _msg('cameraBack');
   String get cameraExternal => _msg('cameraExternal');
+  String get cameraLensWide => _msg('cameraLensWide');
+  String get cameraLensUltrawide => _msg('cameraLensUltrawide');
+  String get cameraLensTelephoto => _msg('cameraLensTelephoto');
+  String cameraFacingLens(String facing, String lens) => _fmt('cameraFacingLens', <String, String>{'facing': facing, 'lens': lens});
+  String cameraFacingNumbered(String facing, String number) => _fmt('cameraFacingNumbered', <String, String>{'facing': facing, 'number': number});
   String get cameraOnlyCamera => _msg('cameraOnlyCamera');
   String get cameraUsbUnsupported => _msg('cameraUsbUnsupported');
   String get cameraFlashlightHeading => _msg('cameraFlashlightHeading');
@@ -2268,6 +2290,7 @@ class UiStrings {
   String get deviceHardwareButtonsHeld => _msg('deviceHardwareButtonsHeld');
   String get deviceHardwareButtonsMissing => _msg('deviceHardwareButtonsMissing');
   String get deviceHeadlessAdbMicrophone => _msg('deviceHeadlessAdbMicrophone');
+  String get deviceHeadlessAdbShizuku => _msg('deviceHeadlessAdbShizuku');
   String get deviceHeadlessAdbNotifications => _msg('deviceHeadlessAdbNotifications');
   String get deviceHeadlessAdbLocation => _msg('deviceHeadlessAdbLocation');
   String get deviceHeadlessAdbBluetooth => _msg('deviceHeadlessAdbBluetooth');
@@ -2367,6 +2390,12 @@ class UiStrings {
   String get deviceNotificationAccessHeld => _msg('deviceNotificationAccessHeld');
   String get deviceNotificationAccessMissing => _msg('deviceNotificationAccessMissing');
   String get deviceNotificationAccessIdle => _msg('deviceNotificationAccessIdle');
+  String get deviceWriteSettingsAdb => _msg('deviceWriteSettingsAdb');
+  String get deviceAllFilesAdb => _msg('deviceAllFilesAdb');
+  String get deviceUsageAccessAdb => _msg('deviceUsageAccessAdb');
+  String get deviceNotificationAccessAdb => _msg('deviceNotificationAccessAdb');
+  String get deviceAdminAdb => _msg('deviceAdminAdb');
+  String get deviceUiGuardAdb => _msg('deviceUiGuardAdb');
   String get settingRemoteEnabledTitle => _msg('settingRemoteEnabledTitle');
   String get settingRemoteEnabledDescription => _msg('settingRemoteEnabledDescription');
   String get settingRemotePortTitle => _msg('settingRemotePortTitle');
@@ -2609,6 +2638,8 @@ class UiStrings {
   String get settingAndroidUpdateWindowStartDescription => _msg('settingAndroidUpdateWindowStartDescription');
   String get settingAndroidUpdateWindowEndTitle => _msg('settingAndroidUpdateWindowEndTitle');
   String get settingAndroidUpdateWindowEndDescription => _msg('settingAndroidUpdateWindowEndDescription');
+  String get deviceRomUpdateUrlTitle => _msg('deviceRomUpdateUrlTitle');
+  String get deviceRomUpdateUrlHelp => _msg('deviceRomUpdateUrlHelp');
   String get settingUiLanguageTitle => _msg('settingUiLanguageTitle');
   String get settingUiLanguageDescription => _msg('settingUiLanguageDescription');
   String get settingUiThemeTitle => _msg('settingUiThemeTitle');
@@ -2848,6 +2879,7 @@ class UiStrings {
   String get settingGesturesFacePeopleDescription => _msg('settingGesturesFacePeopleDescription');
   String get settingGroundControlEnabledTitle => _msg('settingGroundControlEnabledTitle');
   String get settingGroundControlEnabledDescriptionVisionMatch => _msg('settingGroundControlEnabledDescriptionVisionMatch');
+  String get settingGroundControlEnabledDescriptionFleet => _msg('settingGroundControlEnabledDescriptionFleet');
   String get settingGroundControlAddressTitle => _msg('settingGroundControlAddressTitle');
   String get settingGroundControlAddressDescription => _msg('settingGroundControlAddressDescription');
   String get groundControlLooking => _msg('groundControlLooking');
@@ -2892,6 +2924,7 @@ class UiStrings {
   String get groundControlTagTitle => _msg('groundControlTagTitle');
   String get groundControlTagVision => _msg('groundControlTagVision');
   String get groundControlTagVoice => _msg('groundControlTagVoice');
+  String get groundControlTagFleet => _msg('groundControlTagFleet');
   String get settingVisionMatchLinkKioskPinDescription => _msg('settingVisionMatchLinkKioskPinDescription');
   String get settingVisionMatchLinkLockdownDescription => _msg('settingVisionMatchLinkLockdownDescription');
   String get groundControlRecognitionCards => _msg('groundControlRecognitionCards');
@@ -2911,6 +2944,15 @@ class UiStrings {
   String get settingVisionMatchLinkGestureWhoDescription => _msg('settingVisionMatchLinkGestureWhoDescription');
   String get settingVisionMatchLinkGlanceWhoDescription => _msg('settingVisionMatchLinkGlanceWhoDescription');
   String get settingVisionMatchLinkCalendarFocusDescription => _msg('settingVisionMatchLinkCalendarFocusDescription');
+  String get groundControlFleetFeaturesHint => _msg('groundControlFleetFeaturesHint');
+  String get groundControlFleetSyncSection => _msg('groundControlFleetSyncSection');
+  String get groundControlFleetBackupsSection => _msg('groundControlFleetBackupsSection');
+  String get settingGroundControlFleetEnabledTitle => _msg('settingGroundControlFleetEnabledTitle');
+  String get settingGroundControlFleetEnabledDescription => _msg('settingGroundControlFleetEnabledDescription');
+  String get settingGroundControlFleetSyncTitle => _msg('settingGroundControlFleetSyncTitle');
+  String get settingGroundControlFleetSyncDescription => _msg('settingGroundControlFleetSyncDescription');
+  String get settingGroundControlFleetBackupsTitle => _msg('settingGroundControlFleetBackupsTitle');
+  String get settingGroundControlFleetBackupsDescription => _msg('settingGroundControlFleetBackupsDescription');
   String get haCustomPages => _msg('haCustomPages');
   String get haCustomPagesHintDashboard => _msg('haCustomPagesHintDashboard');
   String get settingHaCustomPagesSocketTitle => _msg('settingHaCustomPagesSocketTitle');
@@ -3716,6 +3758,8 @@ class UiStrings {
   String get compassBatterySaver => _msg('compassBatterySaver');
   String get settingsMenuGroundControl => _msg('settingsMenuGroundControl');
   String get settingsMenuGroundControlFeatures => _msg('settingsMenuGroundControlFeatures');
+  String get settingsMenuGroundControlFeaturesFleet => _msg('settingsMenuGroundControlFeaturesFleet');
+  String get settingsMenuGroundControlHeadlessFeatures => _msg('settingsMenuGroundControlHeadlessFeatures');
   String get settingsMenuNativeDashboards => _msg('settingsMenuNativeDashboards');
   String get settingNativeDashboardsHapticsDescription => _msg('settingNativeDashboardsHapticsDescription');
   String get settingNativeDashboardsThemeDescription => _msg('settingNativeDashboardsThemeDescription');
@@ -3962,6 +4006,7 @@ class UiStrings {
   String get nativeDashboardsInfoLastChanged => _msg('nativeDashboardsInfoLastChanged');
   String get nativeDashboardsShowEntityPicture => _msg('nativeDashboardsShowEntityPicture');
   String get nativeDashboardsShowState => _msg('nativeDashboardsShowState');
+  String get nativeDashboardsShowLastUpdated => _msg('nativeDashboardsShowLastUpdated');
   String get nativeDashboardsShowBadgeBackground => _msg('nativeDashboardsShowBadgeBackground');
   String get nativeDashboardsShowName => _msg('nativeDashboardsShowName');
   String get nativeDashboardsGraphHeight => _msg('nativeDashboardsGraphHeight');
@@ -3988,6 +4033,11 @@ class UiStrings {
   String get nativeDashboardsSize => _msg('nativeDashboardsSize');
   String get nativeDashboardsWidth => _msg('nativeDashboardsWidth');
   String get nativeDashboardsRows => _msg('nativeDashboardsRows');
+  String get nativeDashboardsPlayerStandard => _msg('nativeDashboardsPlayerStandard');
+  String get nativeDashboardsPlayerCover => _msg('nativeDashboardsPlayerCover');
+  String get nativeDashboardsPlayerPoster => _msg('nativeDashboardsPlayerPoster');
+  String get nativeDashboardsShowControls => _msg('nativeDashboardsShowControls');
+  String get nativeDashboardsScroll => _msg('nativeDashboardsScroll');
   String get nativeDashboardsTap => _msg('nativeDashboardsTap');
   String get nativeDashboardsMoreInfo => _msg('nativeDashboardsMoreInfo');
   String get nativeDashboardsCustomAction => _msg('nativeDashboardsCustomAction');
@@ -4174,6 +4224,7 @@ class UiStrings {
   String nativeDashboardsTimerMinutes(String count) => _fmt('nativeDashboardsTimerMinutes', <String, String>{'count': count});
   String nativeDashboardsTimerHours(String count) => _fmt('nativeDashboardsTimerHours', <String, String>{'count': count});
   String get nativeDashboardsLibraryButton => _msg('nativeDashboardsLibraryButton');
+  String get nativeDashboardsSourceButton => _msg('nativeDashboardsSourceButton');
   String get nativeDashboardsKioskPlayer => _msg('nativeDashboardsKioskPlayer');
   String get nativeDashboardsKioskPlayerHint => _msg('nativeDashboardsKioskPlayerHint');
   String get nativeDashboardsFitContent => _msg('nativeDashboardsFitContent');
@@ -4440,6 +4491,7 @@ class UiStrings {
   String get nativeDashboardsGraphValueBeside => _msg('nativeDashboardsGraphValueBeside');
   String get nativeDashboardsGraphNameSize => _msg('nativeDashboardsGraphNameSize');
   String get nativeDashboardsGraphNameAlignment => _msg('nativeDashboardsGraphNameAlignment');
+  String get nativeDashboardsGraphCompactHeader => _msg('nativeDashboardsGraphCompactHeader');
   String get nativeDashboardsGraphDashed => _msg('nativeDashboardsGraphDashed');
   String get nativeDashboardsGraphKind => _msg('nativeDashboardsGraphKind');
   String get nativeDashboardsGraphLine => _msg('nativeDashboardsGraphLine');
@@ -5165,6 +5217,8 @@ class UiStrings {
   String get screensaverMediaSlideshow => _msg('screensaverMediaSlideshow');
   String get settingScreensaverImmichAlbumTitle => _msg('settingScreensaverImmichAlbumTitle');
   String get settingScreensaverImmichAlbumDescription => _msg('settingScreensaverImmichAlbumDescription');
+  String get settingScreensaverImmichSharedAlbumsTitle => _msg('settingScreensaverImmichSharedAlbumsTitle');
+  String get settingScreensaverImmichSharedAlbumsDescription => _msg('settingScreensaverImmichSharedAlbumsDescription');
   String get settingScreensaverImmichPhotosOnlyTitle => _msg('settingScreensaverImmichPhotosOnlyTitle');
   String get settingScreensaverImmichPhotosOnlyDescription => _msg('settingScreensaverImmichPhotosOnlyDescription');
   String get settingScreensaverImmichCacheTitle => _msg('settingScreensaverImmichCacheTitle');
@@ -5173,6 +5227,12 @@ class UiStrings {
   String get settingScreensaverImmichCacheMaxDescription => _msg('settingScreensaverImmichCacheMaxDescription');
   String get screensaverMediaAll => _msg('screensaverMediaAll');
   String get screensaverMediaAllDevice => _msg('screensaverMediaAllDevice');
+  String get screensaverMediaNoSharedAlbums => _msg('screensaverMediaNoSharedAlbums');
+  String get screensaverMediaNoSharedAlbumsDevice => _msg('screensaverMediaNoSharedAlbumsDevice');
+  String get screensaverMediaAllSharedAlbums => _msg('screensaverMediaAllSharedAlbums');
+  String get screensaverMediaAllSharedAlbumsDevice => _msg('screensaverMediaAllSharedAlbumsDevice');
+  String get screensaverMediaAllSharedAlbumsHelp => _msg('screensaverMediaAllSharedAlbumsHelp');
+  String get screensaverMediaNoSharedAlbumsYet => _msg('screensaverMediaNoSharedAlbumsYet');
   String get screensaverMediaNoAlbums => _msg('screensaverMediaNoAlbums');
   String get screensaverMediaAlbumsFailed => _msg('screensaverMediaAlbumsFailed');
   String screensaverMediaListError(String error) => _fmt('screensaverMediaListError', <String, String>{'error': error});

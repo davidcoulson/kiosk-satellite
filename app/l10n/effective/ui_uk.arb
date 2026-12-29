@@ -343,6 +343,85 @@
       }
     }
   },
+  "aboutSystemRom": "ROM",
+  "@aboutSystemRom": {
+    "context": "Settings > About > System",
+    "description": "Row label naming the custom Android ROM installed on the device. Keep ROM as is where customary.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemBuildDate": "Дата збірки",
+  "@aboutSystemBuildDate": {
+    "context": "Settings > About > System",
+    "description": "Row label for the build date of the installed custom ROM.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemGuide": "Документація",
+  "@aboutSystemGuide": {
+    "context": "Settings > About > System",
+    "description": "Row label linking to the custom ROM setup and documentation page.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemRestartSingleHelp": "Пристрій перезапускається, щоб встановити оновлення, і кілька хвилин не в мережі.",
+  "@aboutSystemRestartSingleHelp": {
+    "context": "Settings > About > System",
+    "description": "Guidance below release notes before a single-reboot ROM system update installs.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System > install a version"
+      ]
+    }
+  },
+  "aboutSystemRestartSeamlessHelp": "Оновлення встановлюється у фоновому режимі під час роботи кіоску, а потім запитує перезапуск.",
+  "@aboutSystemRestartSeamlessHelp": {
+    "context": "Settings > About > System",
+    "description": "Guidance below release notes before a seamless A/B ROM system update installs.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System > install a version"
+      ]
+    }
+  },
+  "aboutSystemRestartNow": "Перезапустити для завершення",
+  "@aboutSystemRestartNow": {
+    "context": "Settings > About > System",
+    "description": "Button label shown once a seamless A/B ROM update finished installing in the background and needs a reboot to switch slots.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System",
+        "Overview > Needs attention"
+      ]
+    }
+  },
   "alarmsTitle": "Будильники",
   "@alarmsTitle": {
     "context": "Alarms",
@@ -5908,6 +5987,84 @@
       ]
     }
   },
+  "fleetGroundControlFleetSync": "Синхронізація групи Ground Control",
+  "@fleetGroundControlFleetSync": {
+    "context": "Settings > Fleet Management",
+    "description": "Section heading on Settings > Fleet Management shown when Ground Control Fleet Management is enabled. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncLeading": "Синхронізація цієї групи через Ground Control.",
+  "@fleetGcSyncLeading": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when this kiosk leads a fleet through Ground Control. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncFollowing": "Синхронізується через Ground Control, навіть коли головний кіоск не в мережі.",
+  "@fleetGcSyncFollowing": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when this kiosk follows a leader through Ground Control. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncReady": "Готово до синхронізації через Ground Control.",
+  "@fleetGcSyncReady": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when Ground Control Settings Sync is enabled and connected on an unassigned kiosk. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcBackupsSummary": "Налаштування, облікові дані та нативні панелі керування.",
+  "@fleetGcBackupsSummary": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Automatic Backups describing what Ground Control backs up. Use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcTurnedOff": "Вимкнено в налаштуваннях Ground Control.",
+  "@fleetGcTurnedOff": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle shown when either Settings Sync or Automatic Backups is turned off under Settings > Ground Control > Fleet Management. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
   "fleetAddAKiosk": "Додати кіоск",
   "@fleetAddAKiosk": {
     "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
@@ -7893,6 +8050,25 @@
       }
     },
     "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
+  },
+  "fleetGcBackedUpTime": "Резервна копія {time}",
+  "@fleetGcBackedUpTime": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Status showing when Ground Control last backed up this kiosk, such as Backed up just now or Backed up 2 h ago.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged."
   },
   "fleetSwitchKiosk": "Перемкнути кіоск",
   "@fleetSwitchKiosk": {
@@ -13474,6 +13650,32 @@
       ]
     }
   },
+  "settingLibraryHiddenSpeakersTitle": "Показувати приховані динаміки",
+  "@settingLibraryHiddenSpeakersTitle": {
+    "context": "Music Library",
+    "description": "Setting title: a switch that lists speakers hidden in Music Assistant in the library's Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenSpeakersDescription": "Показує динаміки, приховані в Music Assistant.",
+  "@settingLibraryHiddenSpeakersDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show hidden speakers. Hidden means the option Hide this player in the user interface in Music Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenTitle": "Показувати списки й теки",
   "@settingLibraryHiddenTitle": {
     "context": "Music Library",
@@ -15653,6 +15855,32 @@
   "@pluginThisChoiceIsNoLongerListed": {
     "context": "Settings > Plugin Manager > a plugin > Settings",
     "description": "Visible label, help or status in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin > Settings"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin > Settings"
+      ]
+    }
+  },
+  "pluginOpenLink": "Відкрити посилання",
+  "@pluginOpenLink": {
+    "context": "Settings > Plugin Manager > a plugin > Settings",
+    "description": "Default button label that opens a URL returned by a plugin setup action in a browser.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin > Settings"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin > Settings"
+      ]
+    }
+  },
+  "pluginCopyLink": "Копіювати посилання",
+  "@pluginCopyLink": {
+    "context": "Settings > Plugin Manager > a plugin > Settings",
+    "description": "Button label that copies a URL returned by a plugin setup action to the clipboard.",
     "x-locations": {
       "device": [
         "Settings > Plugin Manager > a plugin > Settings"
@@ -22348,6 +22576,91 @@
       ]
     }
   },
+  "cameraLensWide": "ширококутна",
+  "@cameraLensWide": {
+    "context": "Settings > Camera",
+    "description": "Standard wide-angle lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraLensUltrawide": "надширококутна",
+  "@cameraLensUltrawide": {
+    "context": "Settings > Camera",
+    "description": "Ultrawide lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraLensTelephoto": "телеоб'єктив",
+  "@cameraLensTelephoto": {
+    "context": "Settings > Camera",
+    "description": "Telephoto zoom lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraFacingLens": "{facing} ({lens})",
+  "@cameraFacingLens": {
+    "context": "Settings > Camera",
+    "description": "Camera picker label combining a camera side (Front, Back or External) with its lens type (Wide, Ultrawide or Telephoto).",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    },
+    "placeholders": {
+      "facing": {
+        "type": "String",
+        "description": "Localized camera side such as Front, Back or External."
+      },
+      "lens": {
+        "type": "String",
+        "description": "Localized lens qualifier such as Wide, Ultrawide or Telephoto."
+      }
+    }
+  },
+  "cameraFacingNumbered": "{facing} {number}",
+  "@cameraFacingNumbered": {
+    "context": "Settings > Camera",
+    "description": "Numbered camera or lens label when multiple cameras share the same side and lens type.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    },
+    "placeholders": {
+      "facing": {
+        "type": "String",
+        "description": "Localized camera side or lens name."
+      },
+      "number": {
+        "type": "String",
+        "description": "1-based camera number."
+      }
+    }
+  },
   "cameraOnlyCamera": "Єдина камера на цьому пристрої.",
   "@cameraOnlyCamera": {
     "context": "Settings > Camera",
@@ -27753,6 +28066,17 @@
       ]
     }
   },
+  "deviceHeadlessAdbShizuku": "Цей пристрій не має екрана. Надайте доступ через adb цією командою, а потім запустіть Shizuku знову.",
+  "@deviceHeadlessAdbShizuku": {
+    "context": "Settings:Device:Shizuku",
+    "description": "Grant instructions on a device without a screen. The adb command is in a copy box under the text.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Device > Shizuku",
+        "Plugin Manager > a plugin > Shizuku access"
+      ]
+    }
+  },
   "deviceHeadlessAdbNotifications": "Цей пристрій не має екрана. Надайте через adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "@deviceHeadlessAdbNotifications": {
     "context": "Settings:Device",
@@ -28925,6 +29249,90 @@
         "Device > Permissions Manager"
       ]
     }
+  },
+  "deviceWriteSettingsAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "@deviceWriteSettingsAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAllFilesAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "@deviceAllFilesAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUsageAccessAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "@deviceUsageAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceNotificationAccessAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "@deviceNotificationAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAdminAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "@deviceAdminAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUiGuardAdb": "Цей пристрій не має відповідного екрана налаштувань. Надайте його через adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "@deviceUiGuardAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
   },
   "settingRemoteEnabledTitle": "Віддалене керування",
   "@settingRemoteEnabledTitle": {
@@ -32132,6 +32540,32 @@
   "@settingAndroidUpdateWindowEndDescription": {
     "context": "Settings:Device:Updates",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceRomUpdateUrlTitle": "URL каналу оновлень ROM",
+  "@deviceRomUpdateUrlTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Row label for configuring a custom offline release feed URL on a supporting custom ROM.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceRomUpdateUrlHelp": "Власна URL-адреса стрічки випусків для оновлень ROM в автономній мережі. Залиште порожнім для стандартного джерела ROM.",
+  "@deviceRomUpdateUrlHelp": {
+    "context": "Settings:Device:Updates",
+    "description": "Explanation shown below the ROM update feed URL row when no custom URL is set.",
     "x-locations": {
       "device": [
         "Settings > Device > Updates"
@@ -35356,6 +35790,19 @@
       ]
     }
   },
+  "settingGroundControlEnabledDescriptionFleet": "Підключитися до Kiosk Satellite Ground Control, який запускає Voice Match, Vision Match і керування групою на потужному комп'ютері.",
+  "@settingGroundControlEnabledDescriptionFleet": {
+    "context": "Settings > Ground Control",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Vision Match, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Enable Ground Control"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Enable Ground Control"
+      ]
+    }
+  },
   "settingGroundControlAddressTitle": "Адреса",
   "@settingGroundControlAddressTitle": {
     "context": "Settings > Ground Control",
@@ -35917,6 +36364,19 @@
       ]
     }
   },
+  "groundControlTagFleet": "Цьому налаштуванню потрібен Kiosk Satellite Ground Control. Ground Control є окремим застосунком, що працює на комп'ютері у вас удома. Налаштування використовує Керування групою і показується лише тоді, коли Керування групою увімкнено в Налаштування > Ground Control > Керування групою.",
+  "@groundControlTagFleet": {
+    "context": "Settings, GC tag",
+    "description": "Dialog text for a row that uses Ground Control Fleet Management. Keep Ground Control, Fleet Management, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > GC tag > dialog"
+      ],
+      "remoteAdmin": [
+        "GC tag > dialog"
+      ]
+    }
+  },
   "settingVisionMatchLinkKioskPinDescription": "Режим кіоска > Ground Control Vision Match",
   "@settingVisionMatchLinkKioskPinDescription": {
     "context": "Settings > Ground Control > Vision Match > Used in other settings",
@@ -36146,6 +36606,123 @@
       ],
       "remoteAdmin": [
         "Ground Control > Vision Match > Used in other settings"
+      ]
+    }
+  },
+  "groundControlFleetFeaturesHint": "Синхронізація налаштувань і автоматичне резервне копіювання",
+  "@groundControlFleetFeaturesHint": {
+    "context": "Settings > Ground Control",
+    "description": "Subtitle under the Fleet Management subpage row on Settings > Ground Control, summarizing its two features.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management"
+      ]
+    }
+  },
+  "groundControlFleetSyncSection": "Синхронізація налаштувань",
+  "@groundControlFleetSyncSection": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Section heading for the Settings Sync feature under Ground Control > Fleet Management.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Settings Sync"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Settings Sync"
+      ]
+    }
+  },
+  "groundControlFleetBackupsSection": "Автоматичне резервне копіювання",
+  "@groundControlFleetBackupsSection": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Section heading for the Automatic Backups feature under Ground Control > Fleet Management.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Automatic Backups"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Automatic Backups"
+      ]
+    }
+  },
+  "settingGroundControlFleetEnabledTitle": "Увімкнути керування групою",
+  "@settingGroundControlFleetEnabledTitle": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Master switch label on Settings > Ground Control > Fleet Management.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Enable Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Enable Fleet Management"
+      ]
+    }
+  },
+  "settingGroundControlFleetEnabledDescription": "Синхронізація налаштувань і автоматичне резервне копіювання. Потрібен Ground Control.",
+  "@settingGroundControlFleetEnabledDescription": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Help text under Enable Fleet Management. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Enable Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Enable Fleet Management"
+      ]
+    }
+  },
+  "settingGroundControlFleetSyncTitle": "Увімкнути синхронізацію налаштувань",
+  "@settingGroundControlFleetSyncTitle": {
+    "context": "Settings > Ground Control > Fleet Management > Settings Sync",
+    "description": "Switch label for syncing fleet settings through Ground Control.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ]
+    }
+  },
+  "settingGroundControlFleetSyncDescription": "Синхронізувати налаштування групи, профілі, плагіни та нативні панелі керування через Ground Control, щоб підпорядковані кіоски залишалися синхронізованими навіть тоді, коли головний кіоск не в мережі.",
+  "@settingGroundControlFleetSyncDescription": {
+    "context": "Settings > Ground Control > Fleet Management > Settings Sync",
+    "description": "Help text under Enable Settings Sync. Keep Ground Control unchanged and use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ]
+    }
+  },
+  "settingGroundControlFleetBackupsTitle": "Увімкнути автоматичне резервне копіювання",
+  "@settingGroundControlFleetBackupsTitle": {
+    "context": "Settings > Ground Control > Fleet Management > Automatic Backups",
+    "description": "Switch label allowing Ground Control to back up this kiosk automatically.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
+      ]
+    }
+  },
+  "settingGroundControlFleetBackupsDescription": "Дозволити Ground Control створювати резервні копії налаштувань, облікових даних і нативних панелей керування цього кіоска за розкладом резервного копіювання.",
+  "@settingGroundControlFleetBackupsDescription": {
+    "context": "Settings > Ground Control > Fleet Management > Automatic Backups",
+    "description": "Help text under Enable Automatic Backups. Keep Ground Control unchanged and use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
       ]
     }
   },
@@ -46605,6 +47182,29 @@
       ]
     }
   },
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, група",
+  "@settingsMenuGroundControlFeaturesFleet": {
+    "context": "Settings:Menu",
+    "description": "Concise one-line summary under the Ground Control entry: Voice Match, Vision Match and fleet management. Keep it short so it fits on one line in the sidebar. Voice Match and Vision Match are product names: keep both unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > menu"
+      ],
+      "remoteAdmin": [
+        "Sidebar menu"
+      ]
+    }
+  },
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, група",
+  "@settingsMenuGroundControlHeadlessFeatures": {
+    "context": "Settings:Menu",
+    "description": "Summary under the Ground Control entry on headless devices without a screen or camera. Keep Voice Match unchanged.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Sidebar menu (headless)"
+      ]
+    }
+  },
   "settingsMenuNativeDashboards": "Нативні панелі керування",
   "@settingsMenuNativeDashboards": {
     "context": "Settings:Native Dashboards",
@@ -49625,6 +50225,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowLastUpdated": "Показувати час останнього оновлення",
+  "@nativeDashboardsShowLastUpdated": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Picture card, under Show name and Show state: show the date and time the entity was last updated.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowBadgeBackground": "Показувати тло",
   "@nativeDashboardsShowBadgeBackground": {
     "context": "Native Dashboards:Editor",
@@ -49909,6 +50520,71 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPlayerStandard": "Стандартне",
+  "@nativeDashboardsPlayerStandard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Mini media player card's Layout setting: the artwork beside the track with the player's controls under them. The default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPlayerCover": "Обкладинка",
+  "@nativeDashboardsPlayerCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Mini media player card's Layout setting: the album cover fills the card with the title and the artist over it, without controls. An album cover, not a window blind.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPlayerPoster": "Плакат",
+  "@nativeDashboardsPlayerPoster": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Mini media player card's Layout setting: the album cover centered large with the title and the artist under it, like a poster, without controls.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowControls": "Показати керування",
+  "@nativeDashboardsShowControls": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini media player card setting, a switch: whether the card shows its row of buttons, such as play, next and the volume.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsScroll": "Прокручування",
+  "@nativeDashboardsScroll": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack, Grid, Swipe and Tabs card setting, a switch under Rows, shown when the card has a set height: cards that do not fit in that height scroll up and down inside the card instead of being cut off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
     }
   },
   "nativeDashboardsTap": "Дотик",
@@ -52164,6 +52840,19 @@
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSourceButton": "Кнопка джерела",
+  "@nativeDashboardsSourceButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Mini media player card: shows a button that lists the sources of the Home Assistant media player, such as the inputs of a TV or a receiver.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -55798,6 +56487,19 @@
       ]
     }
   },
+  "nativeDashboardsGraphCompactHeader": "Компактний заголовок",
+  "@nativeDashboardsGraphCompactHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: less room around the card's name and value, which leaves more for the graph under them. The header is that name and value, not the header of a dashboard. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsGraphDashed": "Пунктирні лінії",
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",
@@ -57927,7 +58629,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Прибирає шипіння з мікрофона. Воно змінює те, що чує слово активації, тож вмикайте його для мікрофона, який шипить.",
+  "settingMicNoiseSuppressionDescription": "Прибирає постійне шипіння мікрофона, реверберацію кімнати та мережевий гул із голосових команд, дзвінків і потоків, не змінюючи те, що чує слово активації.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -65108,6 +65810,32 @@
       ]
     }
   },
+  "settingScreensaverImmichSharedAlbumsTitle": "Спільні альбоми",
+  "@settingScreensaverImmichSharedAlbumsTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "settingScreensaverImmichSharedAlbumsDescription": "Також включати альбоми, якими поділилися з цим обліковим записом або з нього.",
+  "@settingScreensaverImmichSharedAlbumsDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
   "settingScreensaverImmichPhotosOnlyTitle": "Лише фото",
   "@settingScreensaverImmichPhotosOnlyTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Media",
@@ -65201,6 +65929,84 @@
   },
   "screensaverMediaAllDevice": "Усі медіа.",
   "@screensaverMediaAllDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbums": "Без спільних альбомів",
+  "@screensaverMediaNoSharedAlbums": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbumsDevice": "Без спільних альбомів.",
+  "@screensaverMediaNoSharedAlbumsDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbums": "Усі спільні альбоми",
+  "@screensaverMediaAllSharedAlbums": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbumsDevice": "Усі спільні альбоми.",
+  "@screensaverMediaAllSharedAlbumsDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbumsHelp": "Включати кожен спільний альбом, зокрема додані пізніше.",
+  "@screensaverMediaAllSharedAlbumsHelp": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbumsYet": "Спільних альбомів ще немає.",
+  "@screensaverMediaNoSharedAlbumsYet": {
     "context": "Settings:Screensaver:Immich Media screensaver:Media",
     "description": "Label or guidance in this section.",
     "x-locations": {

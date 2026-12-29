@@ -870,6 +870,12 @@ class DashboardCard {
   /// between them.
   bool get framed => isStack && config['frame'] == true;
 
+  /// Whether the card's cards scroll inside it where they are taller than
+  /// it, from its `scroll`. Only with a height of its own: a card as tall
+  /// as its cards has nothing to scroll, and a popup scrolls on its own.
+  bool get scrolls =>
+      holds && !isPopup && config['scroll'] == true && !autoHeight;
+
   /// Whether a Grid card's cells are as tall as they are wide, from its
   /// `square`. Only `true` makes them so. Home Assistant's own grid card
   /// is square unless it says otherwise, and a grid here is not, since
@@ -1464,10 +1470,11 @@ bool fitsInside(String holder, String type) => switch (holder) {
 
 /// What a tap on a card runs when it sets no `tap_action`: `toggle`, `run`
 /// (a script or scene), `press` (a button), `more-info`, `calendar` (the
-/// Calendar view), `todo` (the To-do view), `fullscreen` (a Camera card's camera over the whole
-/// screen), or null for nothing. Light and Thermostat cards open more info, as their controls
-/// are on the card. The cards run it and the editor names it, so the two
-/// never part.
+/// Calendar view), `todo` (the To-do view), `now-playing` (the Now Playing
+/// view), `fullscreen` (a Camera card's camera over the whole screen), or
+/// null for nothing. Light and Thermostat cards open more info, as their
+/// controls are on the card. The cards run it and the editor names it, so
+/// the two never part.
 String? defaultTapKind(String type, String? entity) {
   // A badge opens its entity's more info, as in Home Assistant.
   if (type == 'badges') return 'more-info';
@@ -1475,6 +1482,11 @@ String? defaultTapKind(String type, String? entity) {
   if (type == 'calendar') return 'calendar';
   // A To-do card opens the To-do view.
   if (type == 'todo') return 'todo';
+  // A Mini media player opens Now Playing for the kiosk's own player. With
+  // a Home Assistant media player it opens its more info, as below.
+  if (type == 'mini-media-player' && (entity == null || entity.isEmpty)) {
+    return 'now-playing';
+  }
   // A Camera card opens its camera full screen, a kiosk camera too.
   if (type == 'picture-entity') return 'fullscreen';
   // An Energy flow card opens more info for the sensor of what is tapped.

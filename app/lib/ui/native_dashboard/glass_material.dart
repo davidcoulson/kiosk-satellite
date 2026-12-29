@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+
+import 'scrolling_cards.dart';
 
 /// The glass shader, the one that blurs the picture it frosts with, and
 /// whether offscreen pictures reach them upside down, which Impeller does
@@ -17,6 +20,18 @@ typedef _Glass = ({
 
 /// The shaders once they are loaded: the plates need them without waiting.
 _Glass? _glassLoaded;
+bool _glassLoading = true;
+int _glassAsyncPending = 0;
+
+/// Whether a picture becomes an image at once with `toImageSync`. Not on the
+/// legacy renderer (Skia), where two `toImageSync` images bound as shader
+/// samplers and compared on the UI thread crash in `GrResourceCache` while
+/// the raster thread uses it (flutter/flutter#195888). Async `toImage`
+/// rasterizes safely on the raster thread instead.
+final bool _imagesAtOnce = ui.ImageFilter.isShaderFilterSupported;
+
+/// Whether shaders or async legacy-renderer glass captures are still in flight.
+bool get glassMaterialBusy => _glassLoading || _glassAsyncPending > 0;
 
 /// Null where the shaders cannot load.
 final Future<_Glass?> _glass = () async {
@@ -34,22 +49,26 @@ final Future<_Glass?> _glass = () async {
     );
   } catch (_) {
     return null;
+  } finally {
+    _glassLoading = false;
   }
 }();
 
 /// Draws a picture that is red above and blue below through the shader and
 /// looks at which color comes out on top.
 Future<bool> _samplesFlipped(ui.FragmentProgram program) async {
-  ui.Image picture(void Function(Canvas) draw) {
+  Future<ui.Image> picture(void Function(Canvas) draw) async {
     final recorder = ui.PictureRecorder();
     draw(Canvas(recorder));
     final p = recorder.endRecording();
-    final image = p.toImageSync(4, 4);
-    p.dispose();
-    return image;
+    try {
+      return _imagesAtOnce ? p.toImageSync(4, 4) : await p.toImage(4, 4);
+    } finally {
+      p.dispose();
+    }
   }
 
-  final source = picture((canvas) {
+  final source = await picture((canvas) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, 4, 2),
       Paint()..color = const Color(0xFFFF0000),
@@ -91,9 +110,12 @@ class GlassPlate extends ChangeNotifier {
   RenderBox? _source;
   bool _scheduled = false;
   bool _disposed = false;
+  int _ticket = 0;
 
-  /// How blurred the blurred picture is, as a deviation in logical pixels.
-  static const blur = 48.0;
+  /// How blurred the frosted picture is, as a deviation in logical pixels:
+  /// smooth enough for effortless text legibility while preserving soft
+  /// liquid color pools from what lies behind the card.
+  static const blur = 28.0;
 
   /// The blurred picture is this many times smaller each way: nothing of
   /// a blur that wide is lost, and it takes next to no memory.
@@ -140,9 +162,13 @@ class GlassPlate extends ChangeNotifier {
       );
       return;
     }
+    if (!_imagesAtOnce) {
+      unawaited(_takeAsync(source, glass));
+      return;
+    }
     final ui.Image sharp;
     try {
-      // One pixel per logical pixel: the bevel is the only place the sharp
+      // One pixel per logical pixel: the meniscus is the only place the sharp
       // picture shows, and it is bent there. A source that has not been
       // drawn yet has no picture to take, and paints again when it has.
       sharp = source.toImageSync();
@@ -182,6 +208,75 @@ class GlassPlate extends ChangeNotifier {
     final soft = draw(
       (canvas) => canvas.drawRect(area, Paint()..shader = frost),
     );
+    _store(sharp, small, soft);
+  }
+
+  Future<void> _takeAsync(RenderRepaintBoundary source, _Glass glass) async {
+    final ticket = ++_ticket;
+    _glassAsyncPending++;
+    ui.Image? sharp, small, soft;
+    try {
+      try {
+        sharp = await source.toImage(pixelRatio: 1.0);
+      } catch (_) {
+        return;
+      }
+      if (_disposed || ticket != _ticket) {
+        sharp.dispose();
+        return;
+      }
+      final w = math.max(1, (sharp.width / _shrink).round());
+      final h = math.max(1, (sharp.height / _shrink).round());
+      final area = Offset.zero & Size(w.toDouble(), h.toDouble());
+      Future<ui.Image?> draw(void Function(Canvas) paint) async {
+        final recorder = ui.PictureRecorder();
+        paint(Canvas(recorder));
+        final picture = recorder.endRecording();
+        try {
+          return await picture.toImage(w, h);
+        } catch (_) {
+          return null;
+        } finally {
+          picture.dispose();
+        }
+      }
+
+      small = await draw(
+        (canvas) => canvas.drawImageRect(
+          sharp!,
+          Offset.zero & Size(sharp.width.toDouble(), sharp.height.toDouble()),
+          area,
+          Paint()..filterQuality = FilterQuality.medium,
+        ),
+      );
+      if (small == null || _disposed || ticket != _ticket) {
+        sharp.dispose();
+        small?.dispose();
+        return;
+      }
+      final frost = _frost ??= glass.frost.fragmentShader();
+      frost
+        ..setFloat(0, w.toDouble())
+        ..setFloat(1, h.toDouble())
+        ..setFloat(2, blur / _shrink)
+        ..setFloat(3, glass.flipped ? 1 : 0)
+        ..setImageSampler(0, small, filterQuality: FilterQuality.low);
+      soft = await draw(
+        (canvas) => canvas.drawRect(area, Paint()..shader = frost),
+      );
+      if (soft == null || _disposed || ticket != _ticket) {
+        sharp.dispose();
+        small.dispose();
+        soft?.dispose();
+        return;
+      }
+      _store(sharp, small, soft);
+    } finally {
+      _glassAsyncPending--;
+    }
+  }
+
+  void _store(ui.Image sharp, ui.Image small, ui.Image soft) {
     _sharp?.dispose();
     _small?.dispose();
     _soft?.dispose();
@@ -198,6 +293,7 @@ class GlassPlate extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _ticket++;
     _sharp?.dispose();
     _small?.dispose();
     _soft?.dispose();
@@ -441,6 +537,7 @@ class _GlassBodyState extends State<GlassBody> {
     if (plate == null || shader == null) {
       return DecoratedBox(decoration: widget.fallback, child: content);
     }
+    final scrollers = scrollersAround(context);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -450,8 +547,10 @@ class _GlassBodyState extends State<GlassBody> {
               plate: plate,
               shader: shader,
               flipped: _loaded!.flipped,
-              // The view the card scrolls in: the glass follows it.
-              scroll: Scrollable.maybeOf(context)?.position,
+              // What the card scrolls in, its view or a card that scrolls
+              // its own, and what that scrolls in: the glass follows them.
+              scroll: scrollers.firstOrNull?.position,
+              outer: [for (final s in scrollers.skip(1)) s.position],
               radius: widget.radius,
               tint: widget.tint,
               frost: widget.frost,
@@ -510,6 +609,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     required this.shader,
     required this.flipped,
     required this.scroll,
+    required this.outer,
     required this.radius,
     required this.tint,
     required this.frost,
@@ -522,6 +622,7 @@ class _GlassPane extends LeafRenderObjectWidget {
   final ui.FragmentShader shader;
   final bool flipped;
   final ScrollPosition? scroll;
+  final List<ScrollPosition> outer;
   final BorderRadius radius;
   final double frost, ratio;
   final Color tint;
@@ -534,6 +635,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     shader,
     flipped,
     scroll,
+    outer,
     radius,
     tint,
     frost,
@@ -548,6 +650,7 @@ class _GlassPane extends LeafRenderObjectWidget {
     ..shader = shader
     ..flipped = flipped
     ..scroll = scroll
+    ..outer = outer
     ..radius = radius
     ..tint = tint
     ..frost = frost
@@ -565,6 +668,7 @@ class _RenderGlassPane extends RenderBox {
     this._shader,
     this._flipped,
     this._scroll,
+    this._outer,
     this._radius,
     this._tint,
     this._frost,
@@ -577,6 +681,7 @@ class _RenderGlassPane extends RenderBox {
   ui.FragmentShader _shader;
   bool _flipped;
   ScrollPosition? _scroll;
+  List<ScrollPosition> _outer;
   BorderRadius _radius;
   double _frost, _ratio;
   Color _tint;
@@ -605,12 +710,26 @@ class _RenderGlassPane extends RenderBox {
     markNeedsPaint();
   }
 
+  set outer(List<ScrollPosition> value) {
+    if (listEquals(value, _outer)) return;
+    if (attached) _unfollow();
+    _outer = value;
+    if (attached) _follow();
+    markNeedsPaint();
+  }
+
   void _follow() {
+    for (final o in _outer) {
+      o.addListener(_outerScrolled);
+    }
     _scroll?.addListener(_scrolled);
     _scroll?.isScrollingNotifier.addListener(_scrollEnded);
   }
 
   void _unfollow() {
+    for (final o in _outer) {
+      o.removeListener(_outerScrolled);
+    }
     _scroll?.removeListener(_scrolled);
     _scroll?.isScrollingNotifier.removeListener(_scrollEnded);
   }
@@ -675,6 +794,18 @@ class _RenderGlassPane extends RenderBox {
     final onlyScrolled = _clean || _onlyScrolled;
     markNeedsPaint();
     _onlyScrolled = onlyScrolled;
+  }
+
+  /// What the card's own scroller is in scrolled, such as the view of a
+  /// card that scrolls its cards: the pane's place is found again, unless
+  /// it was out of the pictures and still is.
+  void _outerScrolled() {
+    final source = _plate.source, was = _placed;
+    if (source != null && was != null) {
+      final seen = Offset.zero & source.size, now = _place();
+      if (now != null && !seen.overlaps(was) && !seen.overlaps(now)) return;
+    }
+    markNeedsPaint();
   }
 
   set shader(ui.FragmentShader value) {
@@ -825,7 +956,7 @@ class _RenderGlassPane extends RenderBox {
     // Where the pane is flat whatever its corners, as the shader works
     // its bevel out: half its size less the widest the bevel gets.
     final limit = size.shortestSide / 2;
-    final bevel = math.min(14.0, limit * .5);
+    final bevel = math.min(22.0, limit * .65);
     final widest = math.min(
       math.max(
         math.max(
@@ -986,7 +1117,10 @@ class UnderGlass extends LeafRenderObjectWidget {
   );
 
   @override
-  void updateRenderObject(BuildContext context, _RenderUnderGlass o) => o
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderObject renderObject,
+  ) => (renderObject as _RenderUnderGlass)
     ..painter = painter
     ..moving = moving
     ..ratio = MediaQuery.devicePixelRatioOf(context);
@@ -1014,6 +1148,11 @@ class _RenderUnderGlass extends RenderBox {
   /// Where it was in its frame and how large that was when it last painted.
   Rect? _placed;
   bool _checking = false;
+  bool _disposed = false;
+  bool _drawingPicture = false;
+  bool _drawingLight = false;
+  int _pictureTicket = 0;
+  int _lightTicket = 0;
 
   set painter(CustomPainter value) {
     final old = _painter;
@@ -1045,6 +1184,10 @@ class _RenderUnderGlass extends RenderBox {
   }
 
   void _dropPicture() {
+    _pictureTicket++;
+    _lightTicket++;
+    _drawingPicture = false;
+    _drawingLight = false;
     _picture?.dispose();
     _light?.dispose();
     _picture = _light = null;
@@ -1107,6 +1250,7 @@ class _RenderUnderGlass extends RenderBox {
 
   @override
   void dispose() {
+    _disposed = true;
     _dropPicture();
     _shader?.dispose();
     super.dispose();
@@ -1150,6 +1294,16 @@ class _RenderUnderGlass extends RenderBox {
     final placed = _placed = _place(frame);
     final at = placed.topLeft;
     final moving = _moving;
+    if (!_imagesAtOnce && _picture == null) {
+      _requestPictureAsync();
+      canvas
+        ..save()
+        ..translate(offset.dx, offset.dy)
+        ..clipRRect(frame.radius.toRRect(-at & placed.size));
+      (moving ?? _painter).paint(canvas, size);
+      canvas.restore();
+      return;
+    }
     if (moving == null) {
       canvas
         ..save()
@@ -1162,9 +1316,21 @@ class _RenderUnderGlass extends RenderBox {
     // worked out once and drawn over it. A new offscreen picture and the
     // shader for each step would cost a slow GPU most of a frame.
     if (_lightPlaced != placed) {
+      _lightTicket++;
+      _drawingLight = false;
       _light?.dispose();
       _light = null;
       _lightPlaced = placed;
+    }
+    if (!_imagesAtOnce && _light == null) {
+      _requestLightAsync(glass, placed);
+      canvas
+        ..save()
+        ..translate(offset.dx, offset.dy)
+        ..clipRRect(frame.radius.toRRect(-at & placed.size));
+      moving.paint(canvas, size);
+      canvas.restore();
+      return;
     }
     final light = _light ??= _draw(
       (canvas) => canvas
@@ -1186,6 +1352,70 @@ class _RenderUnderGlass extends RenderBox {
         _lightPaint,
       )
       ..restore();
+  }
+
+  void _requestPictureAsync() {
+    if (_drawingPicture || size.isEmpty) return;
+    _drawingPicture = true;
+    final ticket = ++_pictureTicket;
+    final picture = _record((canvas) => _painter.paint(canvas, size));
+    final w = math.max(1, (size.width * _ratio).round());
+    final h = math.max(1, (size.height * _ratio).round());
+    _glassAsyncPending++;
+    unawaited(() async {
+      try {
+        final image = await picture.toImage(w, h);
+        if (_disposed || ticket != _pictureTicket) {
+          image.dispose();
+          return;
+        }
+        _drawingPicture = false;
+        _picture?.dispose();
+        _picture = image;
+        if (attached) {
+          markNeedsPaint();
+          _frame?._underChanged();
+        }
+      } catch (_) {
+        if (ticket == _pictureTicket) _drawingPicture = false;
+      } finally {
+        picture.dispose();
+        _glassAsyncPending--;
+      }
+    }());
+  }
+
+  void _requestLightAsync(_Glass glass, Rect placed) {
+    if (_drawingLight || size.isEmpty || _picture == null) return;
+    _drawingLight = true;
+    final ticket = ++_lightTicket;
+    final at = placed.topLeft;
+    final picture = _record(
+      (canvas) => canvas
+        ..translate(-at.dx, -at.dy)
+        ..drawRect(at & size, Paint()..shader = _glazed(glass, placed, 2)),
+    );
+    final w = math.max(1, (size.width * _ratio).round());
+    final h = math.max(1, (size.height * _ratio).round());
+    _glassAsyncPending++;
+    unawaited(() async {
+      try {
+        final image = await picture.toImage(w, h);
+        if (_disposed || ticket != _lightTicket) {
+          image.dispose();
+          return;
+        }
+        _drawingLight = false;
+        _light?.dispose();
+        _light = image;
+        if (attached) markNeedsPaint();
+      } catch (_) {
+        if (ticket == _lightTicket) _drawingLight = false;
+      } finally {
+        picture.dispose();
+        _glassAsyncPending--;
+      }
+    }());
   }
 
   static final _lightPaint = Paint()..filterQuality = FilterQuality.low;
@@ -1227,10 +1457,14 @@ class _RenderUnderGlass extends RenderBox {
       ..setImageSampler(1, picture, filterQuality: FilterQuality.low);
   }
 
-  ui.Image _draw(void Function(Canvas) paint) {
+  ui.Picture _record(void Function(Canvas) paint) {
     final recorder = ui.PictureRecorder();
     paint(Canvas(recorder)..scale(_ratio));
-    final drawn = recorder.endRecording();
+    return recorder.endRecording();
+  }
+
+  ui.Image _draw(void Function(Canvas) paint) {
+    final drawn = _record(paint);
     try {
       return drawn.toImageSync(
         math.max(1, (size.width * _ratio).round()),

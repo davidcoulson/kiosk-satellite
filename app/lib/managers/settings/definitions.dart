@@ -328,6 +328,7 @@ const Map<String, String> subpageHints = {
   'Voice Match': 'Recognition, Trimming and Isolation',
   'Vision Match':
       'Face recognition, detection, hand gestures and presence detection',
+  'Fleet Management': 'Settings Sync and Automatic Backups',
   // Its entry row sits under the tester, not with the three pages above.
   'Wake word diagnostics':
       'Recent activations and near misses with audio clips',
@@ -534,6 +535,22 @@ Object normalizeImmichAlbumsSetting(Object value) {
   return jsonEncode([
     {'id': trimmed, 'name': ''},
   ]);
+}
+
+const immichSharedAlbumsAll = 'all';
+
+/// The Immich shared-album pick for All media (issue #2183): `all` for
+/// every shared album on the account or the `[{id, name}]` list of the
+/// chosen shared albums.
+Object normalizeImmichSharedAlbumsSetting(Object value) {
+  if (value is! String) return value;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return '[]';
+  if (trimmed == immichSharedAlbumsAll ||
+      trimmed == '"$immichSharedAlbumsAll"') {
+    return immichSharedAlbumsAll;
+  }
+  return trimmed;
 }
 
 // ── Browser ────────────────────────────────────────────────────────────
@@ -5097,6 +5114,24 @@ const screensaverImmichAlbum = SettingDef<String>(
   dependsOn: 'screensaver.immich_validated',
 );
 
+// Shared albums to include alongside All media (issue #2183): '[]' for none,
+// 'all' for every shared album on the account or [{id, name}] for the ones
+// picked from immichAlbums. Hidden when specific albums are picked in
+// immich_album, since shared albums are already in that list.
+const screensaverImmichSharedAlbums = SettingDef<String>(
+  key: 'screensaver.immich_shared_albums',
+  type: SettingType.string,
+  defaultValue: '[]',
+  title: 'Shared albums',
+  description: 'Also include albums shared with or by this account.',
+  normalizer: normalizeImmichSharedAlbumsSetting,
+  category: 'Screensaver',
+  section: 'Media',
+  subpage: 'Immich Media screensaver',
+  dependsOn: 'screensaver.immich_album',
+  dependsOnValue: '[]',
+);
+
 // Motion/Live photos often land in Immich as short video assets, which make
 // for a choppy slideshow next to stills (issue #32).
 const screensaverImmichPhotosOnly = SettingDef<bool>(
@@ -6804,6 +6839,21 @@ const cameraDevice = SettingDef<String>(
   perDevice: true,
 );
 
+final RegExp _cameraDevicePattern = RegExp(
+  r'^(front|back|external)(:[A-Za-z0-9._-]+)?$',
+);
+
+bool isCameraDeviceOption(String value) => _cameraDevicePattern.hasMatch(value);
+
+String cameraBaseFacing(String value) {
+  final colon = value.indexOf(':');
+  final base = colon >= 0 ? value.substring(0, colon) : value;
+  return switch (base) {
+    'back' || 'external' || 'front' => base,
+    _ => 'front',
+  };
+}
+
 /// Whether the barcode scanner lights the code with a white screen around
 /// a smaller preview, for a front camera with little light on the code
 /// (issue #1148). Hidden: set from the button in the scanner, which
@@ -7482,20 +7532,19 @@ const micEchoCancellationMethod = SettingDef<String>(
 bool isEchoMethodVerdict(Object? previous, Object? value) =>
     previous == 'auto' && value is String && value.startsWith('auto:');
 
-/// WebRTC's noise suppressor over the capture (SoftwareEcho.kt), on any
-/// source: the raw microphone's hiss carried straight into intercom calls
-/// on an Echo Show 8. Off by default, since it changes what the wake word
-/// hears. The key is the old platform suppressor's, so a kiosk that had it
-/// on keeps it on. The Echo images hide it and keep it off
-/// (echo_image_settings.dart).
+/// Voice-tap noise cleanup (SoftwareEcho.kt): KS-AEC neural denoising,
+/// dereverberation and 50/60 Hz hum removal when KS-AEC is active, falling
+/// back to WebRTC's noise suppressor on the voice tap otherwise. On by
+/// default because the wake-word tap bypasses denoising and stays untouched.
 const micNoiseSuppression = SettingDef<bool>(
   key: 'audio.mic_noise_suppression',
   type: SettingType.boolean,
-  defaultValue: false,
+  defaultValue: true,
   title: 'Noise suppression',
   description:
-      'Takes the hiss out of the microphone. It changes what the wake '
-      'word hears, so turn it on for a microphone that hisses.',
+      'Removes steady microphone hiss, room echo tails and mains hum from '
+      'voice commands, calls and streams without changing what the wake '
+      'word hears.',
   category: 'Screen & Audio',
   section: 'Microphone settings',
   subpage: 'Microphone settings',
@@ -8725,8 +8774,8 @@ const groundControlEnabled = SettingDef<bool>(
   defaultValue: false,
   title: 'Enable Ground Control',
   description:
-      'Connect to Kiosk Satellite Ground Control, which runs Voice Match and '
-      'Vision Match on a capable machine.',
+      'Connect to Kiosk Satellite Ground Control, which runs Voice Match, '
+      'Vision Match and Fleet Management on a capable machine.',
   category: 'Ground Control',
 );
 
@@ -8743,8 +8792,61 @@ const groundControlAddress = SettingDef<String>(
   dependsOn: 'ground_control.enabled',
 );
 
-// Ground Control's feature pages, Voice Match and Vision Match, follow
-// Connection on its page.
+// Ground Control's feature pages, Voice Match, Vision Match and Fleet
+// Management, follow Connection on its page.
+
+const groundControlFleetEnabled = SettingDef<bool>(
+  key: 'ground_control.fleet_enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable Fleet Management',
+  description: 'Settings Sync and Automatic Backups. Needs Ground Control.',
+  category: 'Ground Control',
+  subpage: 'Fleet Management',
+  dependsOn: 'ground_control.enabled',
+);
+
+const groundControlFleetSync = SettingDef<bool>(
+  key: 'ground_control.fleet_sync',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Settings Sync',
+  description:
+      'Sync fleet settings, profiles, plugins and Native Dashboards through '
+      'Ground Control so followers stay in sync even when the leader kiosk '
+      'is offline.',
+  category: 'Ground Control',
+  subpage: 'Fleet Management',
+  section: 'Settings Sync',
+  dependsOn: 'ground_control.fleet_enabled',
+);
+
+const groundControlFleetBackups = SettingDef<bool>(
+  key: 'ground_control.fleet_backups',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Enable Automatic Backups',
+  description:
+      "Allow Ground Control to back up this kiosk's settings, credentials "
+      'and Native Dashboards on its backup schedule.',
+  category: 'Ground Control',
+  subpage: 'Fleet Management',
+  section: 'Automatic Backups',
+  dependsOn: 'ground_control.fleet_enabled',
+);
+
+/// When Ground Control last stored a configuration backup from this kiosk,
+/// milliseconds since the epoch, for the Ground Control Fleet Sync card.
+const groundControlLastBackupAt = SettingDef<num>(
+  key: 'ground_control.last_backup_at',
+  type: SettingType.number,
+  defaultValue: 0,
+  title: 'Last Ground Control backup',
+  description: 'Internal: when Ground Control last stored a backup.',
+  category: 'Ground Control',
+  hidden: true,
+  perDevice: true,
+);
 
 // Vision Match, with Ground Control: the camera's face and hand looks run on
 // Ground Control instead of this device, each feature by its own switch. The
@@ -12625,6 +12727,20 @@ const librarySpeakerPill = SettingDef<bool>(
   defaultValue: true,
   title: 'Show speaker selection pill',
   description: 'Show the speaker picker at the top of the library.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+);
+
+/// The players hidden in Music Assistant, under Other speakers and Move in
+/// the Speakers sheet (issue #2184). Group leaves them out either way. The
+/// followed player shows on the sheet's own card, hidden or not.
+const libraryHiddenSpeakers = SettingDef<bool>(
+  key: 'library.hidden_speakers',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show hidden speakers',
+  description: 'List the speakers that are hidden in Music Assistant.',
   category: 'Sendspin',
   subpage: 'Music Library',
   section: 'User Interface',
@@ -16846,16 +16962,17 @@ const disableImpeller = SettingDef<bool>(
   perDevice: true,
 );
 
-// The second half of the same escape hatch (issue #302). Hybrid composition
-// draws the dashboard into the Android view hierarchy and hands Flutter its
-// own frames back through an ImageReader; on Android 9 and older that reader
-// asks for RGBA_8888 with no say in what the GPU produces, and a driver that
-// answers in BGRA (the Mali T628 in the 2014 Galaxy Note 10.1) takes the
-// process down the instant the dashboard appears. On means the WebView is
-// drawn into a texture instead, which costs a copy per frame, so this stays
-// off everywhere the native path works. Read natively as well
-// (WebViewCompositingGuard.kt), which turns it on by itself where the GPU
-// fails the probe.
+// The second half of the same escape hatch (issues #302 and #2212). Hybrid
+// composition draws WebViews into the Android view hierarchy and hands Flutter
+// its own frames back through an ImageReader. On Android 9 and older that
+// reader asks for RGBA_8888 with no usage flags and locks each plane on the
+// CPU, so a driver that answers in BGRA (the Mali T628 in the 2014 Galaxy Note
+// 10.1) or refuses to lock the GPU buffer for CPU read (the Spreadtrum SC8830
+// in the Galaxy Tab 3 Lite) takes the process down the instant a WebView
+// appears. On means WebViews are drawn into a texture instead, which costs a
+// copy per frame, so this stays off everywhere the native path works. Read
+// natively as well (WebViewCompositingGuard.kt), which turns it on by itself
+// where the GPU fails the probe.
 const legacyWebView = SettingDef<bool>(
   key: 'render.legacy_webview',
   type: SettingType.boolean,
@@ -18570,6 +18687,7 @@ const List<SettingDef<Object>> allSettings = [
   screensaverImmichApiKey,
   screensaverImmichValidated,
   screensaverImmichAlbum,
+  screensaverImmichSharedAlbums,
   screensaverImmichPhotosOnly,
   screensaverImmichAlbumName,
   screensaverImmichCache,
@@ -18802,6 +18920,10 @@ const List<SettingDef<Object>> allSettings = [
   visionMatchLinkLockdownRelock,
   visionMatchLinkCalendarFocus,
   visionMatchLinkTodoFocus,
+  groundControlFleetEnabled,
+  groundControlFleetSync,
+  groundControlFleetBackups,
+  groundControlLastBackupAt,
   voiceWakeWordSensitivity,
   voiceWakeWordFineTune,
   voiceNoiseGate,
@@ -18957,6 +19079,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
+  libraryHiddenSpeakers,
   libraryHidden,
   librarySort,
   libraryAlbumArtists,

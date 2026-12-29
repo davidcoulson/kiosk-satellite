@@ -29,6 +29,7 @@ const TICK_MS = 5000;
 
 function onOverview() {
   return !document.hidden
+    && !document.getElementById('app')?.classList.contains('hidden')
     && document.getElementById('tab-dashboard').classList.contains('active');
 }
 const settingVal = (k) => (state.settings || []).find((s) => s.key === k)?.value;
@@ -652,7 +653,17 @@ function paintHealth({ filter = true } = {}) {
       action: (btn) => { overviewLabel(btn, 'Install'); attachUpdateInstall(btn, () => health.upd); },
     });
   }
-  if (health.sys?.availableVersion) {
+  if (health.sys?.state === 'reboot_required') {
+    items.push({
+      key: 'system-update-reboot',
+      name: t('overviewSystemUpdate'),
+      desc: t('aboutSystemRestartNow'),
+      action: (btn) => {
+        btn.textContent = t('aboutSystemRestartNow');
+        attachSystemUpdateInstall(btn, () => health.sys, () => { refreshUpdateBadge(); refreshHealth(); });
+      },
+    });
+  } else if (health.sys?.availableVersion) {
     items.push({
       key: 'system-update',
       name: t('overviewSystemUpdate'),
@@ -739,6 +750,7 @@ function paintHealth({ filter = true } = {}) {
     }
     const text = (t) => (typeof t === 'function' ? t(all) : t);
     for (const spec of permissionSpecs(settingOn, settingVal)) {
+      if (spec.feature && all[spec.feature] === false) continue;
       if (!spec.needed || all[spec.key] !== false) continue;
       // No screen at all: the adb line is the answer, in place of a
       // button that would open a dialog nobody can see.

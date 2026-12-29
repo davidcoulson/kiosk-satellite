@@ -32,9 +32,9 @@ public interface PluginHost {
         default void onClosed(String reason) {}
     }
 
-    /** SDK 1, host.read, host.control or screensaver.mode. Asynchronous documented KS commands. */
+    /** SDK 1, host.read, host.control, screensaver.mode or voice.speak. Asynchronous documented KS commands. */
     default void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) { throw new UnsupportedOperationException("SDK 1 required"); }
-    /** SDK 1, host.read. Events arrive through onEvent("ks." + event, payload). */
+    /** SDK 1, host.read or voice.speak. Events arrive through onEvent("ks." + event, payload). */
     default void subscribe(String event) { throw new UnsupportedOperationException("SDK 1 required"); }
     /** SDK 1. Stop observing an event. All subscriptions end with the session. */
     default void unsubscribe(String event) { throw new UnsupportedOperationException("SDK 1 required"); }
@@ -209,6 +209,14 @@ public interface PluginHost {
     default void setContentInsets(int left, int top, int right, int bottom) { throw new UnsupportedOperationException("Content insets are unavailable"); }
     /** True on a device without a screen, where overlays, windows and screensavers are never shown. A plugin that declares "headless": true checks this and skips them. */
     default boolean isHeadless() { return false; }
+    /**
+     * SDK 1. An application Context scoped to this plugin session, on devices with or without a screen, for system
+     * services, broadcast receivers and bound services. File, cache, database and SharedPreferences paths belong to
+     * this plugin. Bound services and registered receivers are released automatically if they remain when the session
+     * ends. Use overlays, views or screensavers for UI, runAction or executeCommand to open apps, device.owner methods
+     * for Android settings and openCamera or openMicrophone for the camera and microphone.
+     */
+    default android.content.Context applicationContext() { throw new UnsupportedOperationException("Application context is unavailable"); }
     /** Show or update this plugin's one floating window. Text is plain text. */
     void showWindow(String title, String message, String buttonLabel);
     void hideWindow();
@@ -243,6 +251,14 @@ public interface PluginHost {
      * so stop its work. A run with nothing reported for 60 seconds fails.
      */
     default boolean setupResult(String run, String state, String message) { throw new UnsupportedOperationException("Setup controls are unavailable"); }
+    /**
+     * SDK 1, setup controls. Report on a run with an optional http or https link, such as a local setup, pairing or
+     * download page. Settings pages offer a link button (labeled linkLabel, up to 40 characters, or "Open link" when
+     * null or blank) and a Copy link button. Pass null or "" for url to clear any link from an earlier step of the
+     * run. URLs must be http or https without credentials, up to 2000 characters. Older Kiosk Satellite releases
+     * throw.
+     */
+    default boolean setupResult(String run, String state, String message, String url, String linkLabel) { throw new UnsupportedOperationException("Setup result links are unavailable"); }
     /**
      * SDK 1. Ask the person who started a run to confirm a step, such as trusting a certificate fingerprint. The
      * answer arrives as onEvent("settings.confirm", {run, accepted}). One question per run at a time. Returns

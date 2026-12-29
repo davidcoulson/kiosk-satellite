@@ -1,17 +1,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart'
-    show TouchFeedback;
+    show NativeDashboardManager, TouchFeedback;
 import '../compass/compass_touch_claims.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
 import 'dashboard_layout.dart';
 import 'dashboard_theme.dart';
+import 'scrolling_cards.dart';
 
 /// Whether a Swipe card keeps a row for its page dots under its cards.
 bool _dotsBelow(DashboardCard card) =>
@@ -83,12 +85,101 @@ String? tabIcon(Map<String, Object?> card) {
   return null;
 }
 
+/// Listens to [manager.conditionChanges] for [conditions] and rebuilds only
+/// when at least one condition's boolean outcome actually flips, skipping
+/// noisy entity attribute updates and minute ticks that leave visibility
+/// unchanged.
+class VisibilityGate extends StatefulWidget {
+  const VisibilityGate({
+    super.key,
+    required this.manager,
+    required this.conditions,
+    required this.width,
+    required this.enabled,
+    required this.builder,
+    this.watchKey,
+  });
+
+  final NativeDashboardManager manager;
+  final List<Object?> conditions;
+  final double width;
+  final bool enabled;
+  final Object? watchKey;
+  final Widget Function(BuildContext context, VisibilityInputs? inputs) builder;
+
+  @override
+  State<VisibilityGate> createState() => _VisibilityGateState();
+}
+
+class _VisibilityGateState extends State<VisibilityGate> {
+  Listenable? _listenable;
+  List<bool>? _mask;
+
+  @override
+  void initState() {
+    super.initState();
+    _bind();
+  }
+
+  @override
+  void didUpdateWidget(VisibilityGate old) {
+    super.didUpdateWidget(old);
+    if (old.enabled != widget.enabled ||
+        !identical(old.manager, widget.manager) ||
+        old.watchKey != widget.watchKey ||
+        (widget.watchKey == null &&
+            !identical(old.conditions, widget.conditions))) {
+      _unbind();
+      _bind();
+    } else if (old.width != widget.width && widget.enabled) {
+      _mask = _evaluate(widget.manager.visibilityInputs(widget.width));
+    }
+  }
+
+  @override
+  void dispose() {
+    _unbind();
+    super.dispose();
+  }
+
+  List<bool> _evaluate(VisibilityInputs inputs) => [
+    for (final c in widget.conditions) visibilityMet(c, inputs),
+  ];
+
+  void _bind() {
+    if (!widget.enabled || widget.conditions.isEmpty) {
+      _mask = const [];
+      return;
+    }
+    _mask = _evaluate(widget.manager.visibilityInputs(widget.width));
+    _listenable = widget.manager.conditionChanges(widget.conditions)
+      ..addListener(_onChanged);
+  }
+
+  void _unbind() {
+    _listenable?.removeListener(_onChanged);
+    _listenable = null;
+  }
+
+  void _onChanged() {
+    if (!mounted || !widget.enabled) return;
+    final next = _evaluate(widget.manager.visibilityInputs(widget.width));
+    if (listEquals(_mask, next)) return;
+    setState(() => _mask = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.builder(context, null);
+    final inputs = widget.manager.visibilityInputs(widget.width);
+    _mask ??= _evaluate(inputs);
+    return widget.builder(context, inputs);
+  }
+}
+
 /// Builds a card that holds others with the test of which of its cards
 /// show: none in the editor, which shows them all, else their visibility
-/// conditions, tested again whenever what they read changes. A view keeps
-/// its built cards while they stay in the same places, so a holder that
-/// keeps its size when one of its cards hides or comes back has to follow
-/// its cards itself.
+/// conditions, tested again whenever their boolean outcome changes.
 class ShownCardsBuilder extends StatelessWidget {
   const ShownCardsBuilder({
     super.key,
@@ -110,13 +201,14 @@ class ShownCardsBuilder extends StatelessWidget {
     final manager = scope.manager;
     final editing = scope.preview || manager.editor.value != null;
     final width = MediaQuery.sizeOf(context).width;
-    return ListenableBuilder(
-      listenable: editing
-          ? const AlwaysStoppedAnimation(0)
-          : manager.conditionChanges(card.innerVisibilityLists),
-      builder: (context, _) {
-        if (editing) return builder(context, null);
-        final inputs = manager.visibilityInputs(width);
+    return VisibilityGate(
+      manager: manager,
+      conditions: card.innerVisibilityLists.toList(growable: false),
+      watchKey: card,
+      width: width,
+      enabled: !editing,
+      builder: (context, inputs) {
+        if (inputs == null) return builder(context, null);
         return builder(context, (v) => visibilityMet(v, inputs));
       },
     );
@@ -284,7 +376,8 @@ class _Dots extends StatelessWidget {
 /// page that also turns to it, under them or in the heading above. `autoplay` turns the pages on
 /// its own every that many seconds, back to the first after the last.
 /// With `loop` a swipe past the last page goes on to the first, and one
-/// back from the first to the last.
+/// back from the first to the last. With a height of its own and `scroll`,
+/// a page taller than it scrolls up and down.
 class SwipeCard extends StatefulWidget {
   const SwipeCard({super.key, required this.card, required this.scope});
 
@@ -310,6 +403,7 @@ class _SwipeCardState extends State<SwipeCard> {
   int _page = 0;
   int _count = 0;
   Timer? _autoplay;
+  bool _stageShown = true;
 
   /// Where the heading above reads the page from.
   SwipePages? _shared;
@@ -329,6 +423,12 @@ class _SwipeCardState extends State<SwipeCard> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final nextShown =
+        !widget.scope.preview && TickerMode.valuesOf(context).enabled;
+    if (nextShown != _stageShown) {
+      _stageShown = nextShown;
+      _arm();
+    }
     _share();
   }
 
@@ -375,9 +475,10 @@ class _SwipeCardState extends State<SwipeCard> {
   /// Starts the turn of the pages over, as after a swipe by hand.
   void _arm() {
     _autoplay?.cancel();
+    _autoplay = null;
+    if (!_stageShown || widget.scope.preview) return;
     final every = widget.card.config['autoplay'];
     if (every is! num || !every.isFinite || every <= 0) return;
-    if (widget.scope.preview) return;
     // At least a second a page, at most a day.
     final seconds = every.round().clamp(1, 86400);
     _autoplay = Timer.periodic(Duration(seconds: seconds), (_) {
@@ -394,6 +495,16 @@ class _SwipeCardState extends State<SwipeCard> {
         );
       }
     });
+  }
+
+  /// A page scrolled up or down by hand is being read: the wait for the
+  /// next one starts over.
+  bool _pageScrolled(ScrollNotification n) {
+    if (n.metrics.axis == Axis.vertical &&
+        (n is ScrollStartNotification || n is ScrollEndNotification)) {
+      _arm();
+    }
+    return false;
   }
 
   @override
@@ -439,36 +550,49 @@ class _SwipeCardState extends State<SwipeCard> {
             Expanded(
               // A swipe on it turns the page, never a Compass swipe.
               child: CompassClaimTouches(
-                child: PageView.builder(
-                  key: ObjectKey(_pages),
-                  controller: _pages,
-                  // A looping card has no last page. One page alone has
-                  // nothing to turn to.
-                  itemCount: loops ? null : pages.length,
-                  physics: loops && pages.length < 2
-                      ? const NeverScrollableScrollPhysics()
-                      : null,
-                  onPageChanged: (i) {
-                    setState(() {
-                      _at = i;
-                      _page = loops ? (i - _first) % _count : i;
-                    });
-                    _shared?.page.value = _page;
-                    _arm();
-                  },
-                  itemBuilder: (context, i) {
-                    final page = pages[loops ? (i - _first) % pages.length : i];
-                    return Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        height: math.min(
-                          stackedHeight(page, width, m),
-                          box.maxHeight,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _pageScrolled,
+                  child: PageView.builder(
+                    key: ObjectKey(_pages),
+                    controller: _pages,
+                    // A looping card has no last page. One page alone has
+                    // nothing to turn to.
+                    itemCount: loops ? null : pages.length,
+                    physics: loops && pages.length < 2
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
+                    onPageChanged: (i) {
+                      setState(() {
+                        _at = i;
+                        _page = loops ? (i - _first) % _count : i;
+                      });
+                      _shared?.page.value = _page;
+                      _arm();
+                    },
+                    itemBuilder: (context, i) {
+                      final page =
+                          pages[loops ? (i - _first) % pages.length : i];
+                      if (widget.card.scrolls) {
+                        return ScrollingCards(
+                          place: 'page-${page.id}',
+                          builder: () => (
+                            height: stackedHeight(page, width, m),
+                            child: DashboardCardView(card: page, scope: scope),
+                          ),
+                        );
+                      }
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          height: math.min(
+                            stackedHeight(page, width, m),
+                            box.maxHeight,
+                          ),
+                          child: DashboardCardView(card: page, scope: scope),
                         ),
-                        child: DashboardCardView(card: page, scope: scope),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -498,7 +622,8 @@ class _SwipeCardState extends State<SwipeCard> {
 /// one card, such as a stack of several, named by its `tab_name` and
 /// `tab_icon`. It opens on `default_tab`, the first unless set. The tabs
 /// stand at the start of their row, or in its middle or at its end as
-/// `alignment` says, and scroll sideways when they do not fit.
+/// `alignment` says, and scroll sideways when they do not fit. With a
+/// height of its own and `scroll`, a taller tab's card scrolls under them.
 class TabsCard extends StatefulWidget {
   const TabsCard({super.key, required this.card, required this.scope});
 
@@ -531,9 +656,11 @@ class _TabsCardState extends State<TabsCard> {
     if (tabs.isEmpty) return const SizedBox.shrink();
     final at = _tab.clamp(0, tabs.length - 1);
     final bar = tabBarHeight(m);
+    final scrolls = widget.card.scrolls;
     return LayoutBuilder(
       builder: (context, box) {
         final card = tabs[at];
+        final room = math.max(0.0, box.maxHeight - bar - m.gap);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -579,10 +706,9 @@ class _TabsCardState extends State<TabsCard> {
               child: Align(
                 alignment: Alignment.topCenter,
                 child: SizedBox(
-                  height: math.min(
-                    stackedHeight(card, box.maxWidth, m),
-                    math.max(0.0, box.maxHeight - bar - m.gap),
-                  ),
+                  height: scrolls
+                      ? room
+                      : math.min(stackedHeight(card, box.maxWidth, m), room),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     // As tall as the tab's card is set to be: a card that
@@ -594,7 +720,19 @@ class _TabsCardState extends State<TabsCard> {
                     ),
                     child: KeyedSubtree(
                       key: ValueKey(card.id),
-                      child: DashboardCardView(card: card, scope: scope),
+                      child: scrolls
+                          ? ScrollingCards(
+                              place: 'tab-${card.id}',
+                              sides: m.sectionGap,
+                              builder: () => (
+                                height: stackedHeight(card, box.maxWidth, m),
+                                child: DashboardCardView(
+                                  card: card,
+                                  scope: scope,
+                                ),
+                              ),
+                            )
+                          : DashboardCardView(card: card, scope: scope),
                     ),
                   ),
                 ),

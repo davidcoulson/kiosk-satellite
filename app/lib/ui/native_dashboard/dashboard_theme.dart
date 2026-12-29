@@ -666,16 +666,16 @@ class DashboardTheme {
         glass: true,
         // The app's light or dark picks the gradient behind the glass.
         daylight: !dark,
-        background: const Color(0xFF1D222B),
-        // The chips' tint, a little stronger when the app is dark.
-        card: Color.fromRGBO(28, 28, 30, dark ? .42 : .32),
-        cardBorder: white.withValues(alpha: .26),
-        box: white.withValues(alpha: .14),
+        background: const Color(0xFF1A202B),
+        // Clear cool crystal glass veil, slightly deeper when the app is dark.
+        card: Color.fromRGBO(22, 28, 40, dark ? .18 : .13),
+        cardBorder: white.withValues(alpha: .30),
+        box: white.withValues(alpha: .13),
         text: white,
         muted: white.withValues(alpha: .80),
         primary: white,
         fill: white.withValues(alpha: .92),
-        dialog: const Color.fromRGBO(24, 26, 32, .62),
+        dialog: const Color.fromRGBO(18, 22, 32, .52),
         tapSound: 'tock',
       );
     }
@@ -1002,10 +1002,10 @@ class DashboardTheme {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color.alphaBlend(const Color(0x29FFFFFF), card),
+                    Color.alphaBlend(const Color(0x22EEF5FF), card),
                     card,
                   ],
-                  stops: const [0, .55],
+                  stops: const [0, .44],
                 )
               : null,
           borderRadius: BorderRadius.circular(radius),
@@ -1923,20 +1923,20 @@ class _GlassPainter extends CustomPainter {
     }
 
     if (daylight) {
-      glow(const Alignment(.85, -.8), .55, const Color(0x40C3CCD8));
-      glow(const Alignment(-.9, .9), .6, const Color(0x33A9B4C2));
+      glow(const Alignment(.85, -.8), .58, const Color(0x4AD4DFEC));
+      glow(const Alignment(-.9, .9), .62, const Color(0x3DB4C2D4));
     } else {
-      glow(const Alignment(.85, -.8), .55, const Color(0x3864748B));
-      glow(const Alignment(-.9, .9), .6, const Color(0x33475569));
+      glow(const Alignment(.85, -.8), .58, const Color(0x446E85A8));
+      glow(const Alignment(-.9, .9), .62, const Color(0x3A4F6380));
     }
     if (daylight) {
-      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x66B4BECC, .24);
-      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x5CA2ADBD, .2);
-      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x5290A0B2, .17);
+      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x73BCC8DA, .30);
+      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x66A8B6C8, .25);
+      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x5C96A8BC, .20);
     } else {
-      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x4D7C8AA0, .16);
-      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x475F6E85, .14);
-      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x424B586C, .11);
+      _ribbon(canvas, size, const [.05, .30, .22, .52], .34, 0x578395B0, .22);
+      _ribbon(canvas, size, const [.38, .62, .50, .78], .30, 0x4F667892, .18);
+      _ribbon(canvas, size, const [.74, .92, .80, .98], .26, 0x47516178, .14);
     }
   }
 
@@ -2534,8 +2534,11 @@ class SketchFillPainter extends CustomPainter {
   final Color color;
   final bool paperIsLight;
 
-  @override
-  void paint(Canvas canvas, Size size) {
+  static final _cache = <Size, ({Path shape, Path streaks})>{};
+
+  static ({Path shape, Path streaks}) _geometry(Size size) {
+    final hit = _cache.remove(size);
+    if (hit != null) return _cache[size] = hit;
     final random = math.Random((size.width * 23 + size.height * 41).round());
     double jitter(double by) => (random.nextDouble() * 2 - 1) * by;
     const inset = 4.0;
@@ -2548,12 +2551,28 @@ class SketchFillPainter extends CustomPainter {
     final shape = Path()..moveTo(corners[0].dx, corners[0].dy);
     for (var i = 0; i < 4; i++) {
       final a = corners[i], b = corners[(i + 1) % 4];
-      final along = (b - a) / (b - a).distance;
+      final dist = (b - a).distance;
+      final along = dist > 0 ? (b - a) / dist : const Offset(1, 0);
       final normal = Offset(-along.dy, along.dx);
-      final bow = (a + b) / 2 + normal * jitter((b - a).distance * .008 + 1.5);
+      final bow = (a + b) / 2 + normal * jitter(dist * .008 + 1.5);
       shape.quadraticBezierTo(bow.dx, bow.dy, b.dx, b.dy);
     }
     shape.close();
+    final streaks = Path();
+    final reach = size.width + size.height;
+    for (var x = -size.height; x < reach; x += 11 + jitter(3)) {
+      streaks
+        ..moveTo(x, size.height + 4)
+        ..lineTo(x + size.height * .9 + jitter(6), -4);
+    }
+    if (_cache.length >= 128) _cache.remove(_cache.keys.first);
+    return _cache[size] = (shape: shape, streaks: streaks);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final (:shape, :streaks) = _geometry(size);
     // On a light page the marker darkens it, as ink on paper does.
     final blend = paperIsLight ? BlendMode.multiply : BlendMode.srcOver;
     canvas.drawPath(
@@ -2565,19 +2584,15 @@ class SketchFillPainter extends CustomPainter {
     // The streaks: overlapping diagonal strokes, a little darker.
     canvas.save();
     canvas.clipPath(shape);
-    final streak = Paint()
-      ..color = color.withValues(alpha: .16 * color.a)
-      ..blendMode = blend
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round;
-    final reach = size.width + size.height;
-    for (var x = -size.height; x < reach; x += 11 + jitter(3)) {
-      canvas.drawLine(
-        Offset(x, size.height + 4),
-        Offset(x + size.height * .9 + jitter(6), -4),
-        streak,
-      );
-    }
+    canvas.drawPath(
+      streaks,
+      Paint()
+        ..color = color.withValues(alpha: .16 * color.a)
+        ..blendMode = blend
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round,
+    );
     canvas.restore();
   }
 
@@ -2602,6 +2617,60 @@ class SketchBoxPainter extends CustomPainter {
   final Color color;
   final double width;
 
+  static final _cache =
+      <Size, ({Path inside, Path firstPass, Path secondPass})>{};
+
+  static ({Path inside, Path firstPass, Path secondPass}) _geometry(Size size) {
+    final hit = _cache.remove(size);
+    if (hit != null) return _cache[size] = hit;
+    final strokes = _strokes(size);
+    final insidePath = size.width <= inset * 2 || size.height <= inset * 2
+        ? Path()
+        : () {
+            final [top, right, bottom, left, ...] = strokes;
+            return Path()
+              ..moveTo(left.end.dx, top.start.dy)
+              ..quadraticBezierTo(
+                top.bow.dx,
+                top.bow.dy,
+                right.start.dx,
+                top.end.dy,
+              )
+              ..quadraticBezierTo(
+                right.bow.dx,
+                right.bow.dy,
+                right.end.dx,
+                bottom.start.dy,
+              )
+              ..quadraticBezierTo(
+                bottom.bow.dx,
+                bottom.bow.dy,
+                left.start.dx,
+                bottom.end.dy,
+              )
+              ..quadraticBezierTo(
+                left.bow.dx,
+                left.bow.dy,
+                left.end.dx,
+                top.start.dy,
+              )
+              ..close();
+          }();
+    final firstPass = Path();
+    final secondPass = Path();
+    for (final (i, s) in strokes.indexed) {
+      (i < 4 ? firstPass : secondPass)
+        ..moveTo(s.start.dx, s.start.dy)
+        ..quadraticBezierTo(s.bow.dx, s.bow.dy, s.end.dx, s.end.dy);
+    }
+    if (_cache.length >= 128) _cache.remove(_cache.keys.first);
+    return _cache[size] = (
+      inside: insidePath,
+      firstPass: firstPass,
+      secondPass: secondPass,
+    );
+  }
+
   /// The strokes around a box of [size]: its top, right, bottom and left,
   /// then the same sides again for the thinner second pass.
   static List<_InkStroke> _strokes(Size size) {
@@ -2617,12 +2686,13 @@ class SketchBoxPainter extends CustomPainter {
     for (var pass = 0; pass < 2; pass++) {
       for (var i = 0; i < 4; i++) {
         final a = corners[i], b = corners[(i + 1) % 4];
-        final along = (b - a) / (b - a).distance;
+        final dist = (b - a).distance;
+        final along = dist > 0 ? (b - a) / dist : const Offset(1, 0);
         final normal = Offset(-along.dy, along.dx);
         // Past the corner at both ends, by a little each time.
         final start = a - along * (1.5 + jitter(1.5)) + normal * jitter(.8);
         final end = b + along * (1.5 + jitter(1.5)) + normal * jitter(.8);
-        final bow = (a + b) / 2 + normal * jitter((b - a).distance * .006 + 1);
+        final bow = (a + b) / 2 + normal * jitter(dist * .006 + 1);
         strokes.add((start: start, bow: bow, end: end));
       }
     }
@@ -2631,43 +2701,18 @@ class SketchBoxPainter extends CustomPainter {
 
   /// The area inside the ink of a box of [size], up to the middle of the
   /// first pass, the thicker one.
-  static Path inside(Size size) {
-    // Too small to have an inside.
-    if (size.width <= inset * 2 || size.height <= inset * 2) return Path();
-    final [top, right, bottom, left, ...] = _strokes(size);
-    return Path()
-      ..moveTo(left.end.dx, top.start.dy)
-      ..quadraticBezierTo(top.bow.dx, top.bow.dy, right.start.dx, top.end.dy)
-      ..quadraticBezierTo(
-        right.bow.dx,
-        right.bow.dy,
-        right.end.dx,
-        bottom.start.dy,
-      )
-      ..quadraticBezierTo(
-        bottom.bow.dx,
-        bottom.bow.dy,
-        left.start.dx,
-        bottom.end.dy,
-      )
-      ..quadraticBezierTo(left.bow.dx, left.bow.dy, left.end.dx, top.start.dy)
-      ..close();
-  }
+  static Path inside(Size size) => _geometry(size).inside;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final (:inside, :firstPass, :secondPass) = _geometry(size);
     final pen = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    for (final (i, s) in _strokes(size).indexed) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(s.start.dx, s.start.dy)
-          ..quadraticBezierTo(s.bow.dx, s.bow.dy, s.end.dx, s.end.dy),
-        pen..strokeWidth = i < 4 ? width : width * .55,
-      );
-    }
+    canvas.drawPath(firstPass, pen..strokeWidth = width);
+    canvas.drawPath(secondPass, pen..strokeWidth = width * .55);
   }
 
   @override

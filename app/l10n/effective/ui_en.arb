@@ -343,6 +343,85 @@
       }
     }
   },
+  "aboutSystemRom": "ROM",
+  "@aboutSystemRom": {
+    "context": "Settings > About > System",
+    "description": "Row label naming the custom Android ROM installed on the device. Keep ROM as is where customary.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemBuildDate": "Build date",
+  "@aboutSystemBuildDate": {
+    "context": "Settings > About > System",
+    "description": "Row label for the build date of the installed custom ROM.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemGuide": "Documentation",
+  "@aboutSystemGuide": {
+    "context": "Settings > About > System",
+    "description": "Row label linking to the custom ROM setup and documentation page.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System"
+      ]
+    }
+  },
+  "aboutSystemRestartSingleHelp": "The device restarts to install the update and is offline for a few minutes.",
+  "@aboutSystemRestartSingleHelp": {
+    "context": "Settings > About > System",
+    "description": "Guidance below release notes before a single-reboot ROM system update installs.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System > install a version"
+      ]
+    }
+  },
+  "aboutSystemRestartSeamlessHelp": "The update installs in the background while the kiosk keeps running, then asks to restart.",
+  "@aboutSystemRestartSeamlessHelp": {
+    "context": "Settings > About > System",
+    "description": "Guidance below release notes before a seamless A/B ROM system update installs.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System > install a version"
+      ]
+    }
+  },
+  "aboutSystemRestartNow": "Restart to finish",
+  "@aboutSystemRestartNow": {
+    "context": "Settings > About > System",
+    "description": "Button label shown once a seamless A/B ROM update finished installing in the background and needs a reboot to switch slots.",
+    "x-locations": {
+      "device": [
+        "Settings > About > System"
+      ],
+      "remoteAdmin": [
+        "About > System",
+        "Overview > Needs attention"
+      ]
+    }
+  },
   "alarmsTitle": "Alarms",
   "@alarmsTitle": {
     "context": "Alarms",
@@ -5908,6 +5987,84 @@
       ]
     }
   },
+  "fleetGroundControlFleetSync": "Ground Control Fleet Sync",
+  "@fleetGroundControlFleetSync": {
+    "context": "Settings > Fleet Management",
+    "description": "Section heading on Settings > Fleet Management shown when Ground Control Fleet Management is enabled. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncLeading": "Syncing this fleet through Ground Control.",
+  "@fleetGcSyncLeading": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when this kiosk leads a fleet through Ground Control. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncFollowing": "Synced through Ground Control, even when the leader is offline.",
+  "@fleetGcSyncFollowing": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when this kiosk follows a leader through Ground Control. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcSyncReady": "Ready to sync through Ground Control.",
+  "@fleetGcSyncReady": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Settings Sync when Ground Control Settings Sync is enabled and connected on an unassigned kiosk. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcBackupsSummary": "Settings, credentials and Native Dashboards.",
+  "@fleetGcBackupsSummary": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle under Automatic Backups describing what Ground Control backs up. Use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
+  "fleetGcTurnedOff": "Turned off in Ground Control settings.",
+  "@fleetGcTurnedOff": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Subtitle shown when either Settings Sync or Automatic Backups is turned off under Settings > Ground Control > Fleet Management. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    }
+  },
   "fleetAddAKiosk": "Add a kiosk",
   "@fleetAddAKiosk": {
     "context": "Settings > Fleet Management > Add a kiosk and device invitation prompt",
@@ -7893,6 +8050,25 @@
       }
     },
     "x-notes": "Keep placeholders unchanged. Names and technical values are supplied by the app."
+  },
+  "fleetGcBackedUpTime": "Backed up {time}",
+  "@fleetGcBackedUpTime": {
+    "context": "Settings > Fleet Management > Ground Control Fleet Sync",
+    "description": "Status showing when Ground Control last backed up this kiosk, such as Backed up just now or Backed up 2 h ago.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > Ground Control Fleet Sync"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > Ground Control Fleet Sync"
+      ]
+    },
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged."
   },
   "fleetSwitchKiosk": "Switch kiosk",
   "@fleetSwitchKiosk": {
@@ -13474,6 +13650,32 @@
       ]
     }
   },
+  "settingLibraryHiddenSpeakersTitle": "Show hidden speakers",
+  "@settingLibraryHiddenSpeakersTitle": {
+    "context": "Music Library",
+    "description": "Setting title: a switch that lists speakers hidden in Music Assistant in the library's Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingLibraryHiddenSpeakersDescription": "List the speakers that are hidden in Music Assistant.",
+  "@settingLibraryHiddenSpeakersDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show hidden speakers. Hidden means the option Hide this player in the user interface in Music Assistant.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenTitle": "Show lists and folders",
   "@settingLibraryHiddenTitle": {
     "context": "Music Library",
@@ -15653,6 +15855,32 @@
   "@pluginThisChoiceIsNoLongerListed": {
     "context": "Settings > Plugin Manager > a plugin > Settings",
     "description": "Visible label, help or status in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin > Settings"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin > Settings"
+      ]
+    }
+  },
+  "pluginOpenLink": "Open link",
+  "@pluginOpenLink": {
+    "context": "Settings > Plugin Manager > a plugin > Settings",
+    "description": "Default button label that opens a URL returned by a plugin setup action in a browser.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin > Settings"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin > Settings"
+      ]
+    }
+  },
+  "pluginCopyLink": "Copy link",
+  "@pluginCopyLink": {
+    "context": "Settings > Plugin Manager > a plugin > Settings",
+    "description": "Button label that copies a URL returned by a plugin setup action to the clipboard.",
     "x-locations": {
       "device": [
         "Settings > Plugin Manager > a plugin > Settings"
@@ -22348,6 +22576,91 @@
       ]
     }
   },
+  "cameraLensWide": "Wide",
+  "@cameraLensWide": {
+    "context": "Settings > Camera",
+    "description": "Standard wide-angle lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraLensUltrawide": "Ultrawide",
+  "@cameraLensUltrawide": {
+    "context": "Settings > Camera",
+    "description": "Ultrawide lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraLensTelephoto": "Telephoto",
+  "@cameraLensTelephoto": {
+    "context": "Settings > Camera",
+    "description": "Telephoto zoom lens qualifier when a device has multiple cameras on the same side.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    }
+  },
+  "cameraFacingLens": "{facing} ({lens})",
+  "@cameraFacingLens": {
+    "context": "Settings > Camera",
+    "description": "Camera picker label combining a camera side (Front, Back or External) with its lens type (Wide, Ultrawide or Telephoto).",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    },
+    "placeholders": {
+      "facing": {
+        "type": "String",
+        "description": "Localized camera side such as Front, Back or External."
+      },
+      "lens": {
+        "type": "String",
+        "description": "Localized lens qualifier such as Wide, Ultrawide or Telephoto."
+      }
+    }
+  },
+  "cameraFacingNumbered": "{facing} {number}",
+  "@cameraFacingNumbered": {
+    "context": "Settings > Camera",
+    "description": "Numbered camera or lens label when multiple cameras share the same side and lens type.",
+    "x-locations": {
+      "device": [
+        "Settings > Camera"
+      ],
+      "remoteAdmin": [
+        "Camera"
+      ]
+    },
+    "placeholders": {
+      "facing": {
+        "type": "String",
+        "description": "Localized camera side or lens name."
+      },
+      "number": {
+        "type": "String",
+        "description": "1-based camera number."
+      }
+    }
+  },
   "cameraOnlyCamera": "The only camera this device has.",
   "@cameraOnlyCamera": {
     "context": "Settings > Camera",
@@ -27753,6 +28066,17 @@
       ]
     }
   },
+  "deviceHeadlessAdbShizuku": "This device has no screen. Grant access over adb with this command, then start Shizuku again.",
+  "@deviceHeadlessAdbShizuku": {
+    "context": "Settings:Device:Shizuku",
+    "description": "Grant instructions on a device without a screen. The adb command is in a copy box under the text.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Device > Shizuku",
+        "Plugin Manager > a plugin > Shizuku access"
+      ]
+    }
+  },
   "deviceHeadlessAdbNotifications": "This device has no screen. Grant it over adb: adb shell pm grant me.jxl.kiosk_satellite android.permission.POST_NOTIFICATIONS",
   "@deviceHeadlessAdbNotifications": {
     "context": "Settings:Device",
@@ -28925,6 +29249,90 @@
         "Device > Permissions Manager"
       ]
     }
+  },
+  "deviceWriteSettingsAdb": "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite WRITE_SETTINGS allow",
+  "@deviceWriteSettingsAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAllFilesAdb": "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite MANAGE_EXTERNAL_STORAGE allow",
+  "@deviceAllFilesAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUsageAccessAdb": "This device has no settings screen for it. Grant it over adb: adb shell appops set me.jxl.kiosk_satellite GET_USAGE_STATS allow",
+  "@deviceUsageAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceNotificationAccessAdb": "This device has no settings screen for it. Grant it over adb: adb shell cmd notification allow_listener me.jxl.kiosk_satellite/.MediaSessionListener",
+  "@deviceNotificationAccessAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceAdminAdb": "This device has no settings screen for it. Grant it over adb: adb shell dpm set-active-admin me.jxl.kiosk_satellite/.KioskAdminReceiver",
+  "@deviceAdminAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
+  },
+  "deviceUiGuardAdb": "This device has no settings screen for it. Grant it over adb: adb shell settings put secure enabled_accessibility_services me.jxl.kiosk_satellite/me.jxl.kiosk_satellite.KioskAccessibilityService",
+  "@deviceUiGuardAdb": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Label or explanation on this Device settings page.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    },
+    "x-notes": "Keep the ADB command exactly as written."
   },
   "settingRemoteEnabledTitle": "Remote management",
   "@settingRemoteEnabledTitle": {
@@ -32132,6 +32540,32 @@
   "@settingAndroidUpdateWindowEndDescription": {
     "context": "Settings:Device:Updates",
     "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceRomUpdateUrlTitle": "ROM update feed URL",
+  "@deviceRomUpdateUrlTitle": {
+    "context": "Settings:Device:Updates",
+    "description": "Row label for configuring a custom offline release feed URL on a supporting custom ROM.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Updates"
+      ],
+      "remoteAdmin": [
+        "Device > Updates"
+      ]
+    }
+  },
+  "deviceRomUpdateUrlHelp": "Custom release feed URL for ROM updates on an offline network. Leave blank for the ROM's default feed.",
+  "@deviceRomUpdateUrlHelp": {
+    "context": "Settings:Device:Updates",
+    "description": "Explanation shown below the ROM update feed URL row when no custom URL is set.",
     "x-locations": {
       "device": [
         "Settings > Device > Updates"
@@ -35356,6 +35790,19 @@
       ]
     }
   },
+  "settingGroundControlEnabledDescriptionFleet": "Connect to Kiosk Satellite Ground Control, which runs Voice Match, Vision Match and Fleet Management on a capable machine.",
+  "@settingGroundControlEnabledDescriptionFleet": {
+    "context": "Settings > Ground Control",
+    "description": "Translate the visible label or help. Keep Ground Control, Voice Match, Vision Match, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Enable Ground Control"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Enable Ground Control"
+      ]
+    }
+  },
   "settingGroundControlAddressTitle": "Address",
   "@settingGroundControlAddressTitle": {
     "context": "Settings > Ground Control",
@@ -35917,6 +36364,19 @@
       ]
     }
   },
+  "groundControlTagFleet": "This setting needs Kiosk Satellite Ground Control. Ground Control is a separate app that runs on a computer in your home. The setting uses Fleet Management and only shows while Fleet Management is on in Settings > Ground Control > Fleet Management.",
+  "@groundControlTagFleet": {
+    "context": "Settings, GC tag",
+    "description": "Dialog text for a row that uses Ground Control Fleet Management. Keep Ground Control, Fleet Management, Kiosk Satellite and Home Assistant unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > GC tag > dialog"
+      ],
+      "remoteAdmin": [
+        "GC tag > dialog"
+      ]
+    }
+  },
   "settingVisionMatchLinkKioskPinDescription": "Kiosk Mode > Ground Control Vision Match",
   "@settingVisionMatchLinkKioskPinDescription": {
     "context": "Settings > Ground Control > Vision Match > Used in other settings",
@@ -36146,6 +36606,123 @@
       ],
       "remoteAdmin": [
         "Ground Control > Vision Match > Used in other settings"
+      ]
+    }
+  },
+  "groundControlFleetFeaturesHint": "Settings Sync and Automatic Backups",
+  "@groundControlFleetFeaturesHint": {
+    "context": "Settings > Ground Control",
+    "description": "Subtitle under the Fleet Management subpage row on Settings > Ground Control, summarizing its two features.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management"
+      ]
+    }
+  },
+  "groundControlFleetSyncSection": "Settings Sync",
+  "@groundControlFleetSyncSection": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Section heading for the Settings Sync feature under Ground Control > Fleet Management.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Settings Sync"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Settings Sync"
+      ]
+    }
+  },
+  "groundControlFleetBackupsSection": "Automatic Backups",
+  "@groundControlFleetBackupsSection": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Section heading for the Automatic Backups feature under Ground Control > Fleet Management.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Automatic Backups"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Automatic Backups"
+      ]
+    }
+  },
+  "settingGroundControlFleetEnabledTitle": "Enable Fleet Management",
+  "@settingGroundControlFleetEnabledTitle": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Master switch label on Settings > Ground Control > Fleet Management.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Enable Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Enable Fleet Management"
+      ]
+    }
+  },
+  "settingGroundControlFleetEnabledDescription": "Settings Sync and Automatic Backups. Needs Ground Control.",
+  "@settingGroundControlFleetEnabledDescription": {
+    "context": "Settings > Ground Control > Fleet Management",
+    "description": "Help text under Enable Fleet Management. Keep Ground Control unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Enable Fleet Management"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Enable Fleet Management"
+      ]
+    }
+  },
+  "settingGroundControlFleetSyncTitle": "Enable Settings Sync",
+  "@settingGroundControlFleetSyncTitle": {
+    "context": "Settings > Ground Control > Fleet Management > Settings Sync",
+    "description": "Switch label for syncing fleet settings through Ground Control.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ]
+    }
+  },
+  "settingGroundControlFleetSyncDescription": "Sync fleet settings, profiles, plugins and Native Dashboards through Ground Control so followers stay in sync even when the leader kiosk is offline.",
+  "@settingGroundControlFleetSyncDescription": {
+    "context": "Settings > Ground Control > Fleet Management > Settings Sync",
+    "description": "Help text under Enable Settings Sync. Keep Ground Control unchanged and use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Settings Sync > Enable Settings Sync"
+      ]
+    }
+  },
+  "settingGroundControlFleetBackupsTitle": "Enable Automatic Backups",
+  "@settingGroundControlFleetBackupsTitle": {
+    "context": "Settings > Ground Control > Fleet Management > Automatic Backups",
+    "description": "Switch label allowing Ground Control to back up this kiosk automatically.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
+      ]
+    }
+  },
+  "settingGroundControlFleetBackupsDescription": "Allow Ground Control to back up this kiosk's settings, credentials and Native Dashboards on its backup schedule.",
+  "@settingGroundControlFleetBackupsDescription": {
+    "context": "Settings > Ground Control > Fleet Management > Automatic Backups",
+    "description": "Help text under Enable Automatic Backups. Keep Ground Control unchanged and use the localized term for Native Dashboards.",
+    "x-locations": {
+      "device": [
+        "Settings > Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
+      ],
+      "remoteAdmin": [
+        "Ground Control > Fleet Management > Automatic Backups > Enable Automatic Backups"
       ]
     }
   },
@@ -46605,6 +47182,29 @@
       ]
     }
   },
+  "settingsMenuGroundControlFeaturesFleet": "Voice Match, Vision Match, fleet",
+  "@settingsMenuGroundControlFeaturesFleet": {
+    "context": "Settings:Menu",
+    "description": "Concise one-line summary under the Ground Control entry: Voice Match, Vision Match and fleet management. Keep it short so it fits on one line in the sidebar. Voice Match and Vision Match are product names: keep both unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > menu"
+      ],
+      "remoteAdmin": [
+        "Sidebar menu"
+      ]
+    }
+  },
+  "settingsMenuGroundControlHeadlessFeatures": "Voice Match, fleet",
+  "@settingsMenuGroundControlHeadlessFeatures": {
+    "context": "Settings:Menu",
+    "description": "Summary under the Ground Control entry on headless devices without a screen or camera. Keep Voice Match unchanged.",
+    "x-locations": {
+      "remoteAdmin": [
+        "Sidebar menu (headless)"
+      ]
+    }
+  },
   "settingsMenuNativeDashboards": "Native Dashboards",
   "@settingsMenuNativeDashboards": {
     "context": "Settings:Native Dashboards",
@@ -49625,6 +50225,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsShowLastUpdated": "Show last updated",
+  "@nativeDashboardsShowLastUpdated": {
+    "context": "Native Dashboards:Editor",
+    "description": "Switch of a Picture card, under Show name and Show state: show the date and time the entity was last updated.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsShowBadgeBackground": "Show background",
   "@nativeDashboardsShowBadgeBackground": {
     "context": "Native Dashboards:Editor",
@@ -49909,6 +50520,71 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsPlayerStandard": "Standard",
+  "@nativeDashboardsPlayerStandard": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Mini media player card's Layout setting: the artwork beside the track with the player's controls under them. The default.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPlayerCover": "Cover",
+  "@nativeDashboardsPlayerCover": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Mini media player card's Layout setting: the album cover fills the card with the title and the artist over it, without controls. An album cover, not a window blind.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsPlayerPoster": "Poster",
+  "@nativeDashboardsPlayerPoster": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Mini media player card's Layout setting: the album cover centered large with the title and the artist under it, like a poster, without controls.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowControls": "Show controls",
+  "@nativeDashboardsShowControls": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini media player card setting, a switch: whether the card shows its row of buttons, such as play, next and the volume.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsScroll": "Scroll",
+  "@nativeDashboardsScroll": {
+    "context": "Native Dashboards:Editor",
+    "description": "Stack, Grid, Swipe and Tabs card setting, a switch under Rows, shown when the card has a set height: cards that do not fit in that height scroll up and down inside the card instead of being cut off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
     }
   },
   "nativeDashboardsTap": "Tap",
@@ -52164,6 +52840,19 @@
   "@nativeDashboardsLibraryButton": {
     "context": "Native Dashboards:Editor",
     "description": "Setting of the Mini media player card: shows a button that opens the Music Library.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards"
+      ]
+    }
+  },
+  "nativeDashboardsSourceButton": "Source button",
+  "@nativeDashboardsSourceButton": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of the Mini media player card: shows a button that lists the sources of the Home Assistant media player, such as the inputs of a TV or a receiver.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -55798,6 +56487,19 @@
       ]
     }
   },
+  "nativeDashboardsGraphCompactHeader": "Compact header",
+  "@nativeDashboardsGraphCompactHeader": {
+    "context": "Native Dashboards:Editor",
+    "description": "Mini graph card: less room around the card's name and value, which leaves more for the graph under them. The header is that name and value, not the header of a dashboard. A switch.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsGraphDashed": "Dashed lines",
   "@nativeDashboardsGraphDashed": {
     "context": "Native Dashboards:Editor",
@@ -57927,7 +58629,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Takes the hiss out of the microphone. It changes what the wake word hears, so turn it on for a microphone that hisses.",
+  "settingMicNoiseSuppressionDescription": "Removes steady microphone hiss, room echo tails and mains hum from voice commands, calls and streams without changing what the wake word hears.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -65108,6 +65810,32 @@
       ]
     }
   },
+  "settingScreensaverImmichSharedAlbumsTitle": "Shared albums",
+  "@settingScreensaverImmichSharedAlbumsTitle": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "settingScreensaverImmichSharedAlbumsDescription": "Also include albums shared with or by this account.",
+  "@settingScreensaverImmichSharedAlbumsDescription": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
   "settingScreensaverImmichPhotosOnlyTitle": "Photos only",
   "@settingScreensaverImmichPhotosOnlyTitle": {
     "context": "Settings:Screensaver:Immich Media screensaver:Media",
@@ -65201,6 +65929,84 @@
   },
   "screensaverMediaAllDevice": "All media.",
   "@screensaverMediaAllDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbums": "No shared albums",
+  "@screensaverMediaNoSharedAlbums": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbumsDevice": "No shared albums.",
+  "@screensaverMediaNoSharedAlbumsDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbums": "All shared albums",
+  "@screensaverMediaAllSharedAlbums": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbumsDevice": "All shared albums.",
+  "@screensaverMediaAllSharedAlbumsDevice": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaAllSharedAlbumsHelp": "Include every shared album, including ones shared later.",
+  "@screensaverMediaAllSharedAlbumsHelp": {
+    "context": "Settings:Screensaver:Immich Media screensaver:Media",
+    "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Immich Media screensaver > Media"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Immich Media screensaver > Media"
+      ]
+    }
+  },
+  "screensaverMediaNoSharedAlbumsYet": "No shared albums yet.",
+  "@screensaverMediaNoSharedAlbumsYet": {
     "context": "Settings:Screensaver:Immich Media screensaver:Media",
     "description": "Label or guidance in this section.",
     "x-locations": {

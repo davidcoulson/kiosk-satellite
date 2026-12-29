@@ -334,6 +334,7 @@ The keys of each card type, besides those of every card.
 | `entity` | entity ID |
 | `show_name` | `true` or `false` |
 | `show_state` | `true` or `false` |
+| `show_last_updated` | `true` or `false` |
 | `fit_mode` | `cover`, `contain`, `fill` |
 | `aspect_ratio` | text or number |
 | `alignment` | `left`, `center`, `right` |
@@ -532,6 +533,7 @@ Takes any other key too, for its templates to read as `config`.
 | `align_state` | `left`, `center`, `right` |
 | `name_size` | number, 50 to 200 |
 | `align_name` | `top`, `bottom` |
+| `compact_header` | `true` or `false` |
 | `smoothing` | `true` or `false` |
 | `height` | number, 24 to 400 |
 | `lower_bound` | number or `~` and a number for a soft bound |
@@ -735,6 +737,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show_dots` | `true` or `false` |
 | `dots_position` | `below`, `heading` |
 | `loop` | `true` or `false` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Tabs
@@ -746,6 +749,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `default_tab` | whole number, at least 0 |
 | `alignment` | `start`, `center`, `end` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Grid
@@ -757,6 +761,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `columns` | whole number, 1 to 6 |
 | `square` | `true` or `false` |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Vertical stack
@@ -768,6 +773,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
 | `gap` | number, at least 0 |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Horizontal stack
@@ -779,6 +785,7 @@ Takes any other key too, for its templates to read as `config`.
 | `cards` | list of cards |
 | `frame` | `true` or `false` |
 | `gap` | number, at least 0 |
+| `scroll` | `true` or `false` |
 | `icon_scale` | whole number, 50 to 400 |
 
 ### Floor plan
@@ -887,10 +894,15 @@ Takes any other key too: its keys are not listed here yet.
 | Key | Value |
 | --- | --- |
 | `entity` | entity ID |
+| `layout` | `cover`, `poster` |
 | `artwork` | `cover` |
+| `show_controls` | `true` or `false` |
 | `show_volume` | `true` or `false` |
 | `show_library` | `true` or `false` |
+| `show_source` | `true` or `false` |
 | `show_power` | `true` or `false` |
+| `tap_action` | an [action](#actions) |
+| `hold_action` | an [action](#actions) |
 
 ### Timers
 

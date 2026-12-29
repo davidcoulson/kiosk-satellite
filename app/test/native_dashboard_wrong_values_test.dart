@@ -203,6 +203,7 @@ final _samples = <String, Map<String, Object?>>{
     'entity': 'sensor.a',
     'show_name': true,
     'show_state': true,
+    'show_last_updated': true,
     'fit_mode': 'contain',
     'aspect_ratio': '16:9',
     'alignment': 'left',
@@ -368,6 +369,7 @@ final _samples = <String, Map<String, Object?>>{
     'state_position': 'name',
     'name_size': 120,
     'align_name': 'top',
+    'compact_header': true,
     'show': {
       'name': true,
       'icon': true,
@@ -527,6 +529,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'swipe': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -538,6 +541,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'tabs': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a', 'tab_name': 'One'},
       {'type': 'clock', 'tab_icon': 'mdi:clock'},
@@ -547,6 +551,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'grid': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -557,6 +562,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'vertical-stack': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -566,6 +572,7 @@ final _samples = <String, Map<String, Object?>>{
   },
   'horizontal-stack': {
     'icon_scale': 150,
+    'scroll': true,
     'cards': [
       {'type': 'tile', 'entity': 'light.a'},
       {'type': 'clock'},
@@ -588,10 +595,15 @@ final _samples = <String, Map<String, Object?>>{
   },
   'mini-media-player': {
     'entity': 'media_player.den',
+    'layout': 'cover',
     'artwork': 'cover',
+    'show_controls': true,
     'show_volume': true,
     'show_library': true,
+    'show_source': true,
     'show_power': true,
+    'tap_action': {'action': 'none'},
+    'hold_action': {'action': 'more-info'},
   },
   'timers': {
     'title': 'Timers',

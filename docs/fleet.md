@@ -123,6 +123,8 @@ A profile's **Plugins** row picks which of the leader's plugins its kiosks get. 
 
 Secret plugin settings, such as a token, travel only when the profile includes **Plugin secrets** under Credentials. Otherwise each follower keeps its own.
 
+To keep an individual setting local on each kiosk, such as a layout scale or room entity, add it under **Excluded settings** on the profile. Followers keep their own value for excluded plugin settings across syncs and plugin updates or use the plugin's default until changed locally.
+
 | Detail | How it Works |
 | --- | --- |
 | Enable Plugins | Stays per kiosk. A follower with it off installs and configures the plugins but runs them only once it is switched on. |
@@ -158,6 +160,24 @@ Using **Update the fleet** prioritizes installations on followers first, updatin
 A configuration export from the leader carries the fleet: **Lead this fleet**, the profiles, the followers and the id the followers know the leader by. To move the leader to a new device or bring it back after a factory reset, import the export and pick **Replace "device name"**. The restored leader takes over the old one's id and its followers keep syncing without new invitations. Turn off or reset the old leader first, since two kiosks with the same id confuse the followers. **Set up as new device** leaves the fleet out, so a kiosk cloned from the leader's export does not take over its followers.
 
 Exports from older versions do not carry the leader's id. If the followers stop syncing after restoring one on a new or reset device, invite them again.
+
+## Fleet Management with Ground Control
+
+If you run [Ground Control](ground-control.md), navigate to **Settings > Ground Control > Fleet Management** to turn on **Enable Fleet Management**. Two independent features are available on that page:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Enable Fleet Management | off | Enables Ground Control Fleet Management on this kiosk. Needs Ground Control. |
+| **Settings Sync** | | |
+| Enable Settings Sync | on | Routes fleet syncing, profiles, plugins, custom wake word models and Native Dashboards through Ground Control so followers keep syncing and editing Native Dashboards even when the leader kiosk is offline. |
+| **Automatic Backups** | | |
+| Enable Automatic Backups | on | Allows Ground Control to back up this kiosk's full configuration (including credentials and Native Dashboards) on the schedule configured in Ground Control under **Settings > Backups**. Works for leaders, followers and standalone kiosks. |
+
+With **Enable Settings Sync** on across a fleet, one kiosk still has **Lead this fleet** turned on under **Settings > Fleet Management** and pushes changes to its followers. You can run multiple independent fleets through the same Ground Control server, for example one fleet for wall tablets and another fleet with different settings for headless speakers. Ground Control keeps the latest vault copy for each fleet on your server so followers continue syncing and saving Native Dashboard changes while their leader kiosk is powered off or unreachable. If a leader kiosk is replaced or no longer available, open **Settings > Fleet** in the Ground Control app and choose **Change leader** in the fleet's menu to pick another connected kiosk. Ground Control transfers that fleet's saved state to the new leader without re-inviting followers and automatically steps the previous leader down if it reconnects later.
+
+With **Enable Fleet Management** on, **Settings > Fleet Management** also shows a **Ground Control Fleet Sync** section right below **Lead this fleet** displaying live **Settings Sync** and **Automatic Backups** status (including the most recent backup time) and linking directly to **Settings > Ground Control > Fleet Management**.
+
+Kiosks that do not use Ground Control continue using standard peer-to-peer Fleet Management without any changes.
 
 ## Never Synced
 

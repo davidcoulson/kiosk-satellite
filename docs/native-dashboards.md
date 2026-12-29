@@ -162,9 +162,23 @@ A lock shows its state's color whether it is locked or not: green while locked, 
 
 The Mini media player card shows and controls the player the kiosk follows, the same one as the floating player and Now Playing. That is the kiosk's own player or an [external player](sendspin.md#following-another-player), such as a Music Assistant player, a Home Assistant media player or a Sonos speaker. It follows one player at a time. A stopped Sonos speaker that still holds a track or a station shows it on the card with the play button and the volume, also right after the app starts, and the floating player and Now Playing do not come up until the music plays.
 
-**Player** in the card's settings picks what the card shows. **This kiosk's player**, the default, is the player Now Playing shows on this kiosk. Pick a Home Assistant media player from the same list to show that player instead, such as a TV or a speaker in another room. The card then shows its track and its controls, and a tap on the artwork or the title opens its more info. A player that plays with no title, such as an Android TV app reported over ADB, shows the name of the app instead. An idle player that still reports its track, such as a Music Assistant player a while after a pause, stays on the card with its track, so the play button starts its queue again. A player that is idle with no track, such as a Sonos a while after a radio station stops, shows **Nothing playing** and keeps its play button and its volume, so the play button starts what it played last. The **Music Library** button is not available, because the library plays on the player the kiosk follows. Pick **This kiosk's player** at the top of the list to go back.
+**Player** in the card's settings picks what the card shows. **This kiosk's player**, the default, is the player Now Playing shows on this kiosk. Pick a Home Assistant media player from the same list to show that player instead, such as a TV or a speaker in another room. The card then shows its track and its controls, and a tap on the artwork or the title opens its more info. A player that plays with no title, such as an LG TV or an Android TV app reported over ADB, shows the name of the app instead. With no app name it shows its source, or its own name when it has no source either. An idle player that still reports its track, such as a Music Assistant player a while after a pause, stays on the card with its track, so the play button starts its queue again. A player that is idle with no track, such as a Sonos a while after a radio station stops, shows **Nothing playing** and keeps its play button and its volume, so the play button starts what it played last. The **Music Library** button is not available, because the library plays on the player the kiosk follows. Pick **This kiosk's player** at the top of the list to go back.
 
 A Home Assistant media player that can be turned on or off, such as a TV or a receiver, gets a power button in the top right corner of the card. A tap turns the player on while it is off or in standby and off the rest of the time. The button is filled in while the player is on. **Power button** under **Appearance** in the card's settings hides it. A player that Home Assistant cannot turn on or off has no power button.
+
+A Home Assistant media player that can only turn its volume up and down, such as an LG TV that plays through a soundbar over HDMI ARC, gets a volume down and a volume up button at the right end of the controls in place of the slider. Hold a button to keep changing the volume. The speaker between them mutes a player that can be muted. The buttons show while the player is on, even when it reports no title or volume level. They are hidden on a card too narrow to keep them clear of the next track button. **Show volume** under **Appearance** hides them, as it does the slider.
+
+**Source button** under **Appearance** adds a button that switches the source of a Home Assistant media player, such as a TV or a receiver between HDMI 1 and HDMI 2. A tap lists the sources Home Assistant reports with a check beside the active one, and a tap on a source switches to it. The button is at the end of the controls, or in the top right corner when the card has no controls. On a narrow card the volume is hidden to make room for it. It is off by default. A player with no sources, or one that Home Assistant cannot switch, has no source button.
+
+**Layout** under **Appearance** sets how the Mini media player card looks:
+
+- **Standard** shows the artwork beside the track with the controls under them. Turn **Show controls** off to hide the buttons and the volume, which leaves only the artwork and the track and makes the card shorter. **Show artwork as background**, the source button and the power button still work.
+- **Cover** fills the card with the artwork and puts the title and the artist over it. On a wide card the artwork is on the right and fades into a background color picked from it. On a narrow or tall card it covers the whole card with the words at the bottom. The card is three rows tall until you set another height, and it works from one row up.
+- **Poster** centers the artwork large over a blurred copy of it, with the title and the artist below. It is about five rows tall. A card too short for the artwork looks like **Cover** instead.
+
+**Cover** and **Poster** have no controls. A thin line along the bottom shows the progress and a pause icon shows while the player is paused. A tap anywhere on the card opens Now Playing, or more info for a Home Assistant media player. For a Home Assistant media player that can be turned on or off, **Power button** adds one in the top right corner. It is off by default in these two layouts. **Source button** works in them too.
+
+A tap on the artwork or the title opens Now Playing, or more info for a Home Assistant media player. **Tap** and **Hold** under **Actions** in the card's settings run something else instead, such as opening another view or running an automation. To open the [Music Library](music-library.md), set **Tap** to **Navigate**, pick **Link** and enter `ks://music-library`. An action you set runs anywhere on the card except its buttons and its volume, and it also runs when nothing is playing. See [Tap and hold](#tap-and-hold).
 
 The Clock and weather card lists the days of the weather entity's daily forecast. For an integration with no daily forecast, the days come from its twice daily forecast or else from its hourly one, as in the screensaver's [Weather forecast](screensavers.md#weather-forecast) widget.
 
@@ -221,7 +235,9 @@ A Tile or Button card shows the brightness of a light that is on, such as 20%. *
 
 A Tile card and a Light card have **Show name** under **Appearance** too. With it off, a Tile card shows its icon and its state, and a Light card keeps its buttons and its slider. In an Entities card, tap an entity under **Entities** and turn **Show name** off to hide the name of that row alone. A name typed under **Name** is kept while it is hidden. A card pasted from Home Assistant with `name: ""`, which Home Assistant writes when its Name field is emptied, shows no name here either.
 
-A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
+A Picture card shows the image at **Image URL**, or the picture of the entity under **Image entity**, such as a person's photo. Pick an **Entity** to show its name and state across the foot of the picture, as Home Assistant's Picture entity card does. A photo of a car can show the state of its charger that way. **Show name** and **Show state** turn each one off, and the one left shows in the middle. **Show last updated** adds the date and time Home Assistant last updated the entity and is off by default. A tap or a hold on a picture with an entity opens the entity's more info, unless **Tap** or **Hold** pick another action. Set **Tap** or **Hold** to **Full screen** to open the picture over the whole screen. Pinch or double tap to zoom, drag to pan and tap the close button or go back to leave. The picture of an **Image entity** keeps following the entity while it is open, so a vacuum's map updates as the vacuum moves.
+
+For the time a snapshot was taken, pick an `image` entity under **Entity**, turn **Show last updated** on and turn **Show state** off. The card then shows the time of the entity's picture. On a `camera` entity the time does not tell when the picture was taken, since Home Assistant updates every camera at least every five minutes to renew its access token. If your camera has a sensor that changes with each snapshot, pick that sensor under **Entity** instead.
 
 An input select or a select picks its option from a list, as in Home Assistant. In an Entities card its row shows the option with a drop arrow. A Tile card can show it under the name with the **Select options** feature. Its more info lists every option with the one picked checked. A tap on any of them picks it. A select with no option picked shows as Unknown and still opens its list, as a WLED preset does while the light is not on a saved preset.
 
@@ -593,6 +609,7 @@ More options mark up the graph. All are off by default:
 - **Value beside name** puts the value on the same line as the card's name, at the right, with the icon in front of the name. The card is one row shorter, or its graph is taller if the card has a set height. On a narrow card the icon is hidden and the value is smaller if they do not fit. The option shows only when the card has a single value, since several values each need their own name. A card with several lines has it too if only one of them shows its state.
 - **Name size** sets the size of the card's name on its own, from 50 to 200 %. **State size** does the same for the value. The value and the time labels keep their size, unlike with the card's **Text scale**. In the code editor it is `name_size`.
 - **Name alignment** lines up the name with the **Top** or the **Bottom** of the value when **Value beside name** is on. Bottom is the default. In the code editor it is `align_name: top`.
+- **Compact header** leaves only a small gap around the name and the value, so more of the card is left for the graph. Use it for small cards, such as a row of temperature sensors. The name and the value keep their size and the icon is drawn as small as the name. A card sized to its content is shorter. The option does not show with **Value beside name** on, since the name and the value are on one line there. In the code editor it is `compact_header: true`.
 - **Dashed lines** picks the entities drawn with a dashed line, such as the temperature outside beside the one inside. Nothing is filled under a dashed line.
 - **Shade while on** picks an entity whose time on is shaded behind the lines, such as an air conditioner on a temperature graph.
 - **Range from** and **Range to** shade a range of values across the graph, such as 22 to 25 for a comfortable room. **Range name** is written inside it.
@@ -811,6 +828,36 @@ A dashboard with Home Assistant's `vertical-stack` and `horizontal-stack` cards 
 
 A **Grid** keeps several cards together in rows, as Home Assistant's grid card does. **Columns** sets how many stand side by side, from 1 to 6, and it starts at 3. The cards fill the rows in order, each column is the same width and each row is as tall as its tallest card. **Square cells** makes every cell as tall as it is wide instead, as Home Assistant's grid is by default. It suits cards that fill their cell, such as a Button, a Gauge or a Picture card, and it is off unless you turn it on. Use it for a grid of cards on a tab of a Tabs card or on a page of a Swipe card. Its **Cards** list works as a stack's does. A grid holds plain cards only, so it cannot hold a stack or another grid, and a stack cannot hold a grid.
 
+### Scrolling inside a card
+
+A Stack, Grid, Swipe or Tabs card is as tall as its cards by default, so a long list makes the whole view scroll. To keep the rest of the view in place, give the card a set height and scroll its cards inside it:
+
+1. Open the card's settings and turn off **Fit to content** under **Size**.
+2. Set **Rows** to the height you want.
+3. Turn on **Scroll**.
+
+To scroll a single card, such as a long Calendar card, put it in a Stack first. A heading above the stack stays in place.
+
+- With **Show as one card**, the frame of the stack stays still and the cards scroll inside it.
+- On a Tabs card the row of tabs stays in place and each tab scrolls on its own.
+- On a Swipe card each page scrolls up and down and a sideways swipe still turns the page. **Auto advance** starts its wait over when you scroll a page.
+- A drag inside the card does not scroll the view or move Compass, even at the top or the bottom of its cards. If all the cards fit, there is nothing to scroll and the drag works as it does on any other card.
+- Without **Scroll**, a Stack or a Grid cuts off the cards that do not fit.
+
+In a dashboard's code the key is `scroll: true`, and it needs a number of `rows` under `grid_options`:
+
+```yaml
+type: vertical-stack
+scroll: true
+grid_options:
+  columns: 12
+  rows: 8
+cards:
+  - type: calendar
+```
+
+A popup scrolls on its own and has no **Scroll** setting.
+
 ### Profile switcher
 
 A **Profile switcher** card under **Controls** shows who is active on the kiosk and switches between the profiles set up under [Users & Roles](users.md). Its **Layout** picks how:
@@ -824,7 +871,7 @@ Each card's **Tap** and **Hold** pick what it does:
 
 | Action | What it does |
 | --- | --- |
-| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. |
+| Default | What the card does on its own, shown in brackets. A light toggles on a tap and opens more info on a hold. A vacuum opens more info, so a stray tap does not start it. A text or a number opens a [dialog to edit it](#text-and-number-helpers). A Clock and weather card opens its weather's more info. A Calendar card opens the calendar. A Camera card opens its camera full screen, so you can turn off **Show full screen button** on a small card. An Energy flow card opens more info for the sensor of the part tapped. A Mini media player card opens Now Playing, or more info when it shows a Home Assistant media player. |
 | Toggle | Turns the entity on or off. A vacuum starts cleaning, and a vacuum that is cleaning returns to its dock. |
 | More info | Opens the entity's details, with its controls. |
 | History | Opens the entity's details on its [history](#history). |
@@ -1171,7 +1218,7 @@ Turn on **Enable dashboard carousel** to move between a dashboard's views with a
 
 - The views are in the order they have in the dashboard. A view hidden by its [visibility](#visibility) conditions is skipped.
 - Docks stay where they are while the views slide. A Navigation card highlights the view on screen after a swipe and its buttons still go straight to a view.
-- A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control.
+- A swipe that starts on a slider, a media player's seek or volume bar, a dial, a map, a Swipe card or a row that scrolls inside a card stays with that control. With **Vertical**, so does one inside a card that [scrolls its cards](#scrolling-inside-a-card).
 - With **Vertical**, a view taller than the screen scrolls first. Swipe up at its bottom for the next view and swipe down at its top for the previous one.
 - Swipes wait in edit mode and while a popup, a more info dialog or a confirmation is open.
 

@@ -2217,6 +2217,31 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     log.info(name, 'The fleet no longer shares dashboards, they stay here');
   }
 
+  @override
+  Future<void> adoptMasterDashboards(List<Map<String, Object?>> docs) =>
+      _oneAtATime(() async {
+        await releaseFleet();
+        final incoming = <String, NativeDashboard>{};
+        for (final raw in docs) {
+          try {
+            final d = NativeDashboard.fromJson(raw);
+            incoming[d.id] = d;
+          } catch (e) {
+            log.warn(name, 'Skipped a dashboard from Ground Control: $e');
+          }
+        }
+        for (final id in dashboards.value.keys.toList()) {
+          if (!incoming.containsKey(id)) await _remove(id);
+        }
+        for (final d in incoming.values) {
+          final held = dashboards.value[d.id];
+          if (held == null || dashboardRev(held) != dashboardRev(d)) {
+            await _store(d);
+          }
+        }
+        await _dropMissing();
+      });
+
   /// Null when this kiosk can change [id] now. While the fleet shares
   /// dashboards that is only while the leader answers.
   Future<DashboardFleetException?> whyReadOnly() async {
@@ -2368,7 +2393,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Keeps the entities [ids] subscribed for [owner], a template card that
   /// reads them, until [releaseEntities].
   void holdEntities(Object owner, Set<String> ids) {
-    if (setEquals(_heldIds[owner], ids)) return;
+    final held = _heldIds[owner];
+    if (ids.isEmpty ? held == null : setEquals(held, ids)) return;
     final before = _heldIds.values.expand((s) => s).toSet();
     if (ids.isEmpty) {
       _heldIds.remove(owner);
@@ -3182,7 +3208,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       value.value = r;
       // Saved with the next write of the entities' states.
       if (r.error == null) {
-        _stateCache = {..._stateCache, 'template:$key': r.text};
+        _stateCache['template:$key'] = r.text;
       }
     }
 
@@ -3635,7 +3661,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (dot <= 0) return const [];
     final domain = entityId.substring(0, dot);
     final e = entities[entityId];
-    final deviceClass = e?.attributes['device_class'] as String?;
+    final deviceClass = e?.deviceClass;
     final found = <String>[];
     final options = e?.attributes['options'];
     if (options is List && options.isNotEmpty) {

@@ -363,6 +363,21 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         }
         /** Shizuku stays open while stop() runs, so a plugin can undo root changes such as iptables rules. */
         private fun shizukuOpen() = (alive.get() || stopping) && "shizuku" in manifest.capabilities
+        private var appContext: PluginApplicationContext? = null
+        @Synchronized fun applicationContext(): Context {
+            check(alive.get() || stopping) { "Plugin session has ended" }
+            return appContext ?: PluginApplicationContext.create(
+                base = context.applicationContext ?: context,
+                pluginId = id,
+                pluginRoot = File(pluginData, id),
+                isAlive = alive::get,
+                isStopping = { stopping },
+            ).also { appContext = it }
+        }
+        @Synchronized fun closeApplicationContext() {
+            appContext?.close()
+            appContext = null
+        }
         val alive = AtomicBoolean(true)
         /** True while plugin.stop() runs. Every other host call is already revoked. */
         @Volatile var stopping = false
@@ -405,8 +420,9 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 log("Changed the $namespace setting $key to ${value.take(200)} with device owner access")
             }
             override fun executeCommand(command: String, arguments: Map<String, Any>, callback: PluginHost.CommandCallback) {
-                check(alive.get() && manifest.capabilities.any { it == "host.read" || it == "host.control" || it == "screensaver.mode" || it == "screensaver" }) { "Host capability is required" }
-                require(command.length in 1..80 && arguments.size <= 2 && arguments.all { it.key.length <= 32 && (it.value is Boolean || (it.value is String && (it.value as String).length <= 2048)) }) { "Invalid host request" }
+                check(alive.get() && manifest.capabilities.any { it == "host.read" || it == "host.control" || it == "screensaver.mode" || it == "screensaver" || it == "voice.speak" }) { "Host capability is required" }
+                val maxArgs = if (command == "speak") 4 else 2
+                require(command.length in 1..80 && arguments.size <= maxArgs && arguments.all { it.key.length <= 32 && (it.value is Boolean || (it.value is String && (it.value as String).length <= 2048)) }) { "Invalid host request" }
                 commandBudget.acquire()
                 val copied = HashMap(arguments)
                 val completed = AtomicBoolean(false)
@@ -585,7 +601,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 emit("barcodeCancel", mapOf("id" to id, "session" to token, "scan" to current.id), alive)
             }
             override fun subscribe(event: String) {
-                check(alive.get() && "host.read" in manifest.capabilities) { "SDK 1 host.read access is required" }
+                check(alive.get() && ("host.read" in manifest.capabilities || (event == "voice.speech" && "voice.speak" in manifest.capabilities))) { "SDK 1 host.read access is required" }
                 require(PluginHostPolicy.validEvent(event)) { "Unknown KS event" }
                 if (PluginHostPolicy.entityEvent(event) && event !in subscriptions) {
                     require(subscriptions.count { PluginHostPolicy.entityEvent(it) } < 16) { "At most 16 entity subscriptions per plugin" }
@@ -593,7 +609,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 if (subscriptions.add(event)) emit("hostSubscription", mapOf("id" to id, "session" to token, "event" to event, "subscribed" to true), alive)
             }
             override fun unsubscribe(event: String) {
-                check(alive.get() && "host.read" in manifest.capabilities) { "SDK 1 host.read access is required" }
+                check(alive.get() && ("host.read" in manifest.capabilities || (event == "voice.speech" && "voice.speak" in manifest.capabilities))) { "SDK 1 host.read access is required" }
                 require(PluginHostPolicy.validEvent(event)) { "Unknown KS event" }
                 if (subscriptions.remove(event)) emit("hostSubscription", mapOf("id" to id, "session" to token, "event" to event, "subscribed" to false), alive)
             }
@@ -734,6 +750,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 emit("contentInsets", mapOf("id" to id, "session" to token, "insets" to insets), alive)
             }
             override fun isHeadless() = headless
+            override fun applicationContext(): Context = this@Session.applicationContext()
             override fun log(message: String) = emit("log", mapOf("id" to id, "message" to message.take(1000)), alive)
             override fun nativeLibraryPath(name: String): String {
                 check(alive.get() && "native" in manifest.capabilities)
@@ -796,6 +813,10 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             override fun setupResult(run: String, state: String, message: String): Boolean {
                 check(alive.get()) { "Plugin session has ended" }
                 return setup.result(run, state, message, SystemClock.elapsedRealtime()).also { if (it) notifySetup() }
+            }
+            override fun setupResult(run: String, state: String, message: String, url: String?, linkLabel: String?): Boolean {
+                check(alive.get()) { "Plugin session has ended" }
+                return setup.result(run, state, message, SystemClock.elapsedRealtime(), url, linkLabel).also { if (it) notifySetup() }
             }
             override fun confirmSetup(run: String, title: String, message: String, confirmLabel: String): Boolean {
                 check(alive.get()) { "Plugin session has ended" }
@@ -1550,6 +1571,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         packages.listFiles()?.filter { it.name.removeSuffix(".zip") !in installedHashes }
             ?.forEach { it.delete() }
         pluginData.listFiles()?.filter { !records.has(it.name) }?.forEach { PluginPackage.deleteTree(it) }
+        PluginApplicationContext.deleteOrphanSharedPreferences(context, records.keys().asSequence().toSet())
         // Existing installations keep running. New installations start with plugins off.
         if (!prefs.contains("pluginsEnabled")) {
             check(prefs.edit().putBoolean("pluginsEnabled", pluginsEnabled).commit())
@@ -1836,6 +1858,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         }
         finally {
             session.stopping = false
+            session.closeApplicationContext()
             session.drainShizuku()
             session.executor.shutdownNow()
             session.closeCameraThread()
@@ -1865,16 +1888,23 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         if (dir.name !in loadedHashes) dir.deleteRecursively()
         // The plugin wrote some of it, so links go without what they point to.
         PluginPackage.deleteTree(File(pluginData, id))
+        PluginApplicationContext.deletePluginSharedPreferences(context, id)
     }
 
     /** Where dataDirectory points. It goes with the rest of plugin-data on uninstall. */
     private fun storageDir(id: String) = File(pluginData, "$id/files")
 
-    /** What the plugin keeps in its storage. exists is false until the plugin first asks for the directory. */
+    /** What the plugin keeps in its storage. exists is false until the plugin first asks for a directory. */
     private fun storage(id: String): Map<String, Any> {
-        val dir = storageDir(id)
-        val (bytes, files) = PluginPackage.treeSize(dir)
-        return mapOf("exists" to dir.isDirectory, "bytes" to bytes, "files" to files)
+        val dirs = PluginApplicationContext.storageDirs(File(pluginData, id))
+        var bytes = 0L
+        var files = 0
+        for (dir in dirs) {
+            val (dirBytes, dirFiles) = PluginPackage.treeSize(dir)
+            bytes += dirBytes
+            files += dirFiles
+        }
+        return mapOf("exists" to dirs.any { it.isDirectory }, "bytes" to bytes, "files" to files)
     }
 
     /**
@@ -1884,9 +1914,9 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
     private fun clearStorage(id: String) {
         val running = sessions.containsKey(id)
         if (running) try { stopSession(id) } catch (error: Throwable) { fail(id, error); throw error }
-        val dir = storageDir(id)
-        dir.listFiles()?.forEach { PluginPackage.deleteTree(it) }
-        check(dir.listFiles().isNullOrEmpty()) { "Cannot delete every file. Try again." }
+        val dirs = PluginApplicationContext.storageDirs(File(pluginData, id))
+        for (dir in dirs) dir.listFiles()?.forEach { PluginPackage.deleteTree(it) }
+        check(dirs.all { it.listFiles().isNullOrEmpty() }) { "Cannot delete every file. Try again." }
         if (running && records.getJSONObject(id).optBoolean("enabled")) enable(id)
         emit("changed", snapshot())
     }
@@ -1910,6 +1940,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         try {
             val record = records.getJSONObject(id)
             val manifest = manifest(id)
+            val stored = JSONObject(manifest.config(manifest.kept(record.optJSONObject("config") ?: JSONObject())))
             mapOf(
                 "id" to id,
                 "name" to manifest.json.optString("name", id),
@@ -1917,7 +1948,8 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 "sha256" to record.getString("hash"),
                 "source" to jsonValue(record.optJSONObject("source")),
                 "enabled" to record.optBoolean("enabled"),
-                "config" to jsonValue(record.optJSONObject("config") ?: JSONObject()),
+                "config" to jsonValue(stored),
+                "settings" to manifest.fleetSettings(),
                 "actionOptions" to jsonValue(record.optJSONObject("actionOptions") ?: JSONObject()),
                 "secretKeys" to manifest.secretKeys.sorted(),
                 "kept" to (packageFile(id) != null),
@@ -1929,21 +1961,18 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
 
     /**
      * Takes what the fleet leader holds for one plugin: its settings, where
-     * its actions show and whether it runs. A secret the leader did not
-     * send keeps this kiosk's own value. Whether plugins run at all stays
-     * this kiosk's choice: with Enable Plugins off the plugin is marked
-     * enabled and starts once it is switched on.
+     * its actions show and whether it runs. A setting the leader did not
+     * send, such as an unshared secret or an excluded setting, keeps this
+     * kiosk's own value or falls back to the manifest default. Whether plugins
+     * run at all stays this kiosk's choice: with Enable Plugins off the plugin
+     * is marked enabled and starts once it is switched on.
      */
     private fun fleetConfigure(id: String, args: Map<String, Any?>) {
         val manifest = manifest(id)
         val record = records.getJSONObject(id)
         val saved = record.optJSONObject("config") ?: JSONObject()
         val incoming = JSONObject(args["config"] as? Map<*, *> ?: throw IllegalArgumentException("Missing settings"))
-        for (key in manifest.secretKeys) {
-            if (incoming.has(key)) continue
-            if (saved.has(key)) incoming.put(key, saved.get(key))
-        }
-        val config = manifest.config(incoming)
+        val config = manifest.fleetMerged(saved, incoming)
         val options = JSONObject()
         (args["actionOptions"] as? Map<*, *>)?.forEach { (command, value) ->
             if (command is String && manifest.hasCommand(command) && value is Map<*, *>) {

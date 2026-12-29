@@ -380,7 +380,7 @@ double cardAutoHeight(
     'music-dial' => musicDialHeight(card, width, m),
     'entities' => entitiesHeight(card, m),
     'clock' => clockHeight(card, m),
-    'mini-media-player' => miniPlayerHeight(card, m),
+    'mini-media-player' => miniPlayerHeight(card, width, m),
     'timers' => timersCardHeight(card, width, m),
     'time-alarm' => alarmCardHeight(card, width, m),
     'calendar' => calendarCardHeight(card, width, m),

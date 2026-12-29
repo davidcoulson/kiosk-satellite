@@ -59,7 +59,7 @@ class PluginManifest(val json: JSONObject) {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "voice.speak", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view") }) { "Unsupported plugin capability" }
         validateDashboard()
         validateViews()
         // The room's noise level and the conversation's words are host reads, opted into on their own.
@@ -209,6 +209,27 @@ class PluginManifest(val json: JSONObject) {
     /** Keys of the settings that admin listings mask. */
     val secretKeys: Set<String> = (0 until settings.length()).map { settings.getJSONObject(it) }
         .filter { it.getString("type") == "secret" }.map { it.getString("key") }.toSet()
+
+    /** Non-secret top-level settings, as Fleet Management's exclusion picker lists them. */
+    fun fleetSettings(): List<Map<String, String>> = (0 until settings.length())
+        .map { settings.getJSONObject(it) }
+        .filter { it.getString("type") != "secret" }
+        .map { setting ->
+            buildMap {
+                put("key", setting.getString("key"))
+                put("title", setting.getString("title"))
+                setting.optString("description").takeIf { it.isNotEmpty() }?.let { put("description", it) }
+                setting.optString("group").takeIf { it.isNotEmpty() && it != "Settings" }?.let { put("group", it) }
+            }
+        }
+
+    /**
+     * Applies [incoming] settings from a fleet leader over [saved]. Settings the leader omitted,
+     * such as unshared secrets or settings excluded by the profile, keep their local value or
+     * fall back to the manifest default.
+     */
+    fun fleetMerged(saved: JSONObject, incoming: JSONObject): Map<String, Any> =
+        config(merged(kept(saved), incoming))
 
     /** A saved config with each secret replaced by [SECRET_SET] or an empty string. */
     fun masked(config: JSONObject): JSONObject = JSONObject(config.toString()).also { masked ->

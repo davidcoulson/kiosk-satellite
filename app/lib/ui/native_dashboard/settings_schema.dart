@@ -42,6 +42,7 @@ import 'dashboard_layout.dart';
 import 'dashboard_skins.dart';
 import 'dashboard_theme.dart';
 import 'energy_flow_settings.dart';
+import 'media_cover.dart';
 import 'gauge_card.dart' show gaugeSegments, gaugeStyle;
 import 'gradient_field.dart' show gradientChoices, gradientInfo;
 import 'graph_cards.dart'
@@ -2082,37 +2083,76 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('color', v),
       ),
     ] else if (type == 'mini-media-player' || type == 'media-control') ...[
-      // The artwork always shows beside the track. mini-media-player's
-      // artwork: cover lays it behind the whole card as well.
-      toggle(
-        'artwork',
-        l.nativeDashboardsShowArtworkBackground,
-        on: card['artwork'] == 'cover',
-        store: (v) => v ? 'cover' : null,
-      ),
-      toggle(
-        'show_volume',
-        l.mediaShowVolume,
-        on: card['show_volume'] != false,
-        store: (v) => v ? null : false,
-      ),
-      // The library plays on the kiosk's player, so a Home Assistant
-      // media player's card has no way into it.
-      if (type == 'mini-media-player' && textOf(card['entity']) == null)
+      // The player with its controls, or only the artwork and the words.
+      // The fork's Music player card (media-control) has the one layout.
+      if (type == 'mini-media-player')
+        SettingRow(
+          id: 'layout',
+          kind: 'select',
+          title: l.nativeDashboardsLayout,
+          value: miniPlayerLayoutOf(card) ?? 'standard',
+          options: [
+            ('standard', l.nativeDashboardsPlayerStandard),
+            ('cover', l.nativeDashboardsPlayerCover),
+            ('poster', l.nativeDashboardsPlayerPoster),
+          ],
+          apply: (v) => set('layout', v == 'standard' ? null : v),
+        ),
+      if (miniPlayerLayoutOf(card) == null) ...[
+        // The artwork always shows beside the track. mini-media-player's
+        // artwork: cover lays it behind the whole card as well.
         toggle(
-          'show_library',
-          l.nativeDashboardsLibraryButton,
-          on: card['show_library'] != false,
+          'artwork',
+          l.nativeDashboardsShowArtworkBackground,
+          on: card['artwork'] == 'cover',
+          store: (v) => v ? 'cover' : null,
+        ),
+        toggle(
+          'show_controls',
+          l.nativeDashboardsShowControls,
+          on: card['show_controls'] != false,
           store: (v) => v ? null : false,
-        )
+        ),
+        if (card['show_controls'] != false) ...[
+          toggle(
+            'show_volume',
+            l.mediaShowVolume,
+            on: card['show_volume'] != false,
+            store: (v) => v ? null : false,
+          ),
+          // The library plays on the kiosk's player, so a Home Assistant
+          // media player's card has no way into it.
+          if (type == 'mini-media-player' && textOf(card['entity']) == null)
+            toggle(
+              'show_library',
+              l.nativeDashboardsLibraryButton,
+              on: card['show_library'] != false,
+              store: (v) => v ? null : false,
+            ),
+        ],
+      ],
+      // The button that lists a Home Assistant media player's sources,
+      // where it has some. The kiosk's own player has none.
+      if (textOf(card['entity']) != null)
+        toggle(
+          'show_source',
+          l.nativeDashboardsSourceButton,
+          on: card['show_source'] == true,
+          store: (v) => v ? true : null,
+        ),
       // A Home Assistant media player's power button, where it can be
       // turned on or off. The kiosk's own player has no power to switch.
-      else
+      // Over the artwork of the other layouts it is one to ask for.
+      if (textOf(card['entity']) != null)
         toggle(
           'show_power',
           l.nativeDashboardsPowerButton,
-          on: card['show_power'] != false,
-          store: (v) => v ? null : false,
+          on: miniPlayerLayoutOf(card) == null
+              ? card['show_power'] != false
+              : card['show_power'] == true,
+          store: miniPlayerLayoutOf(card) == null
+              ? (v) => v ? null : false
+              : (v) => v ? true : null,
         ),
     ] else if (type == 'calendar') ...[
       // How the card lays its events out.
@@ -2470,7 +2510,7 @@ List<SettingGroup> cardSettings(
         apply: (v) => set('alignment', v == 'center' ? null : v),
       ),
     ] else if (type == 'picture') ...[
-      // Its entity's name and state across the picture's foot.
+      // Its entity's name, state and last update across the picture's foot.
       if (textOf(card['entity']) != null) ...[
         toggle(
           'show_name',
@@ -2483,6 +2523,12 @@ List<SettingGroup> cardSettings(
           l.nativeDashboardsShowState,
           on: card['show_state'] != false,
           store: (v) => v ? null : false,
+        ),
+        toggle(
+          'show_last_updated',
+          l.nativeDashboardsShowLastUpdated,
+          on: card['show_last_updated'] == true,
+          store: (v) => v ? true : null,
         ),
       ],
       SettingRow(
@@ -3772,6 +3818,17 @@ List<SettingGroup> cardSettings(
         ],
         apply: (v) => set('align_name', v == 'top' ? 'top' : null),
       ),
+    // A value beside the name leaves no second row to bring closer (#2203).
+    if (!graphValueBeside(card) &&
+        (show['name'] != false ||
+            show['icon'] != false ||
+            show['state'] != false))
+      toggle(
+        'compact_header',
+        l.nativeDashboardsGraphCompactHeader,
+        on: card['compact_header'] == true,
+        store: (v) => v ? true : null,
+      ),
     if (!graphValueBeside(card))
       SettingRow(
         id: 'align_state',
@@ -4079,8 +4136,9 @@ List<SettingGroup> cardSettings(
               if (x is Map && x['type'] == f) x.cast<String, Object?>(),
           ].first;
           final all = [
-            for (final m in (attributes[list] as List? ?? const []))
-              if (m is String) m,
+            if (attributes[list] case final List raw)
+              for (final m in raw)
+                if (m is String) m,
           ];
           final own = feature[list];
           String word(String m) => manager == null
@@ -4286,6 +4344,7 @@ List<SettingGroup> cardSettings(
         'calendar',
         'todo',
         'energy-flow',
+        'mini-media-player',
       }.contains(type);
   final grid = parsed.grid;
   // A card that can size itself to its content keeps doing so until Fit
@@ -4556,6 +4615,16 @@ List<SettingGroup> cardSettings(
             max: 12,
             parent: fits ? 'fit' : null,
             apply: (v) => withGrid(card, grid.columns, v as int),
+          ),
+        // What a card that holds others does with the ones it has no room
+        // for: a card as tall as its cards has none of them.
+        if (holds && !auto)
+          toggle(
+            'scroll',
+            l.nativeDashboardsScroll,
+            on: card['scroll'] == true,
+            store: (v) => v ? true : null,
+            parent: 'fit',
           ),
         // The card's own Text scale, in place of its view's. Default
         // writes nothing, so the card follows its view. A Picture card
@@ -5972,6 +6041,7 @@ List<SettingRow> actionRows(
                 'popup' => l.nativeDashboardsPopup,
                 'calendar' => l.gestureOpenCalendar,
                 'todo' => l.gestureOpenTodo,
+                'now-playing' => l.libraryOpenNowPlaying,
                 'fullscreen' => l.nativeDashboardsFullScreen,
                 _ => l.fleetNothing,
               }),

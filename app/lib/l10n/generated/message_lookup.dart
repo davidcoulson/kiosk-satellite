@@ -41,6 +41,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'aboutSystemInstalling': (s) => s.aboutSystemInstalling,
   'aboutSystemRestartHelp': (s) => s.aboutSystemRestartHelp,
   'aboutSystemManual': (s) => s.aboutSystemManual,
+  'aboutSystemRom': (s) => s.aboutSystemRom,
+  'aboutSystemBuildDate': (s) => s.aboutSystemBuildDate,
+  'aboutSystemGuide': (s) => s.aboutSystemGuide,
+  'aboutSystemRestartSingleHelp': (s) => s.aboutSystemRestartSingleHelp,
+  'aboutSystemRestartSeamlessHelp': (s) => s.aboutSystemRestartSeamlessHelp,
+  'aboutSystemRestartNow': (s) => s.aboutSystemRestartNow,
   'alarmsTitle': (s) => s.alarmsTitle,
   'alarmsSetAnAlarm': (s) => s.alarmsSetAnAlarm,
   'alarmsNone': (s) => s.alarmsNone,
@@ -418,6 +424,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'fleetMore': (s) => s.fleetMore,
   'fleetSearchFollowers': (s) => s.fleetSearchFollowers,
   'fleetAgentTag': (s) => s.fleetAgentTag,
+  'fleetGroundControlFleetSync': (s) => s.fleetGroundControlFleetSync,
+  'fleetGcSyncLeading': (s) => s.fleetGcSyncLeading,
+  'fleetGcSyncFollowing': (s) => s.fleetGcSyncFollowing,
+  'fleetGcSyncReady': (s) => s.fleetGcSyncReady,
+  'fleetGcBackupsSummary': (s) => s.fleetGcBackupsSummary,
+  'fleetGcTurnedOff': (s) => s.fleetGcTurnedOff,
   'fleetAddAKiosk': (s) => s.fleetAddAKiosk,
   'fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin': (s) =>
       s.fleetAddAKioskFollowerAcceptsOnScreenOrRemoteAdmin,
@@ -936,6 +948,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingLibrarySourcePickerDescription,
   'settingLibrarySpeakerPillDescription': (s) =>
       s.settingLibrarySpeakerPillDescription,
+  'settingLibraryHiddenSpeakersTitle': (s) =>
+      s.settingLibraryHiddenSpeakersTitle,
+  'settingLibraryHiddenSpeakersDescription': (s) =>
+      s.settingLibraryHiddenSpeakersDescription,
   'settingLibraryHiddenTitle': (s) => s.settingLibraryHiddenTitle,
   'settingLibraryHiddenDescription': (s) => s.settingLibraryHiddenDescription,
   'libraryDensityComfortable': (s) => s.libraryDensityComfortable,
@@ -1108,6 +1124,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginNoChoicesYetRefreshToLookForThem': (s) =>
       s.pluginNoChoicesYetRefreshToLookForThem,
   'pluginThisChoiceIsNoLongerListed': (s) => s.pluginThisChoiceIsNoLongerListed,
+  'pluginOpenLink': (s) => s.pluginOpenLink,
+  'pluginCopyLink': (s) => s.pluginCopyLink,
   'pluginDashboardLink': (s) => s.pluginDashboardLink,
   'pluginDashboardLinkHint': (s) => s.pluginDashboardLinkHint,
   'pluginPlugin': (s) => s.pluginPlugin,
@@ -1641,6 +1659,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'cameraFront': (s) => s.cameraFront,
   'cameraBack': (s) => s.cameraBack,
   'cameraExternal': (s) => s.cameraExternal,
+  'cameraLensWide': (s) => s.cameraLensWide,
+  'cameraLensUltrawide': (s) => s.cameraLensUltrawide,
+  'cameraLensTelephoto': (s) => s.cameraLensTelephoto,
   'cameraOnlyCamera': (s) => s.cameraOnlyCamera,
   'cameraUsbUnsupported': (s) => s.cameraUsbUnsupported,
   'cameraFlashlightHeading': (s) => s.cameraFlashlightHeading,
@@ -2064,6 +2085,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceHardwareButtonsHeld': (s) => s.deviceHardwareButtonsHeld,
   'deviceHardwareButtonsMissing': (s) => s.deviceHardwareButtonsMissing,
   'deviceHeadlessAdbMicrophone': (s) => s.deviceHeadlessAdbMicrophone,
+  'deviceHeadlessAdbShizuku': (s) => s.deviceHeadlessAdbShizuku,
   'deviceHeadlessAdbNotifications': (s) => s.deviceHeadlessAdbNotifications,
   'deviceHeadlessAdbLocation': (s) => s.deviceHeadlessAdbLocation,
   'deviceHeadlessAdbBluetooth': (s) => s.deviceHeadlessAdbBluetooth,
@@ -2163,6 +2185,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceNotificationAccessHeld': (s) => s.deviceNotificationAccessHeld,
   'deviceNotificationAccessMissing': (s) => s.deviceNotificationAccessMissing,
   'deviceNotificationAccessIdle': (s) => s.deviceNotificationAccessIdle,
+  'deviceWriteSettingsAdb': (s) => s.deviceWriteSettingsAdb,
+  'deviceAllFilesAdb': (s) => s.deviceAllFilesAdb,
+  'deviceUsageAccessAdb': (s) => s.deviceUsageAccessAdb,
+  'deviceNotificationAccessAdb': (s) => s.deviceNotificationAccessAdb,
+  'deviceAdminAdb': (s) => s.deviceAdminAdb,
+  'deviceUiGuardAdb': (s) => s.deviceUiGuardAdb,
   'settingRemoteEnabledTitle': (s) => s.settingRemoteEnabledTitle,
   'settingRemoteEnabledDescription': (s) => s.settingRemoteEnabledDescription,
   'settingRemotePortTitle': (s) => s.settingRemotePortTitle,
@@ -2406,6 +2434,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingAndroidUpdateWindowEndTitle,
   'settingAndroidUpdateWindowEndDescription': (s) =>
       s.settingAndroidUpdateWindowEndDescription,
+  'deviceRomUpdateUrlTitle': (s) => s.deviceRomUpdateUrlTitle,
+  'deviceRomUpdateUrlHelp': (s) => s.deviceRomUpdateUrlHelp,
   'settingUiLanguageTitle': (s) => s.settingUiLanguageTitle,
   'settingUiLanguageDescription': (s) => s.settingUiLanguageDescription,
   'settingUiThemeTitle': (s) => s.settingUiThemeTitle,
@@ -2676,6 +2706,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingGroundControlEnabledTitle': (s) => s.settingGroundControlEnabledTitle,
   'settingGroundControlEnabledDescriptionVisionMatch': (s) =>
       s.settingGroundControlEnabledDescriptionVisionMatch,
+  'settingGroundControlEnabledDescriptionFleet': (s) =>
+      s.settingGroundControlEnabledDescriptionFleet,
   'settingGroundControlAddressTitle': (s) => s.settingGroundControlAddressTitle,
   'settingGroundControlAddressDescription': (s) =>
       s.settingGroundControlAddressDescription,
@@ -2731,6 +2763,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'groundControlTagTitle': (s) => s.groundControlTagTitle,
   'groundControlTagVision': (s) => s.groundControlTagVision,
   'groundControlTagVoice': (s) => s.groundControlTagVoice,
+  'groundControlTagFleet': (s) => s.groundControlTagFleet,
   'settingVisionMatchLinkKioskPinDescription': (s) =>
       s.settingVisionMatchLinkKioskPinDescription,
   'settingVisionMatchLinkLockdownDescription': (s) =>
@@ -2764,6 +2797,21 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingVisionMatchLinkGlanceWhoDescription,
   'settingVisionMatchLinkCalendarFocusDescription': (s) =>
       s.settingVisionMatchLinkCalendarFocusDescription,
+  'groundControlFleetFeaturesHint': (s) => s.groundControlFleetFeaturesHint,
+  'groundControlFleetSyncSection': (s) => s.groundControlFleetSyncSection,
+  'groundControlFleetBackupsSection': (s) => s.groundControlFleetBackupsSection,
+  'settingGroundControlFleetEnabledTitle': (s) =>
+      s.settingGroundControlFleetEnabledTitle,
+  'settingGroundControlFleetEnabledDescription': (s) =>
+      s.settingGroundControlFleetEnabledDescription,
+  'settingGroundControlFleetSyncTitle': (s) =>
+      s.settingGroundControlFleetSyncTitle,
+  'settingGroundControlFleetSyncDescription': (s) =>
+      s.settingGroundControlFleetSyncDescription,
+  'settingGroundControlFleetBackupsTitle': (s) =>
+      s.settingGroundControlFleetBackupsTitle,
+  'settingGroundControlFleetBackupsDescription': (s) =>
+      s.settingGroundControlFleetBackupsDescription,
   'haCustomPages': (s) => s.haCustomPages,
   'haCustomPagesHintDashboard': (s) => s.haCustomPagesHintDashboard,
   'settingHaCustomPagesSocketTitle': (s) => s.settingHaCustomPagesSocketTitle,
@@ -3764,6 +3812,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingsMenuGroundControl': (s) => s.settingsMenuGroundControl,
   'settingsMenuGroundControlFeatures': (s) =>
       s.settingsMenuGroundControlFeatures,
+  'settingsMenuGroundControlFeaturesFleet': (s) =>
+      s.settingsMenuGroundControlFeaturesFleet,
+  'settingsMenuGroundControlHeadlessFeatures': (s) =>
+      s.settingsMenuGroundControlHeadlessFeatures,
   'settingsMenuNativeDashboards': (s) => s.settingsMenuNativeDashboards,
   'settingNativeDashboardsHapticsDescription': (s) =>
       s.settingNativeDashboardsHapticsDescription,
@@ -4036,6 +4088,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsShowEntityPicture': (s) =>
       s.nativeDashboardsShowEntityPicture,
   'nativeDashboardsShowState': (s) => s.nativeDashboardsShowState,
+  'nativeDashboardsShowLastUpdated': (s) => s.nativeDashboardsShowLastUpdated,
   'nativeDashboardsShowBadgeBackground': (s) =>
       s.nativeDashboardsShowBadgeBackground,
   'nativeDashboardsShowName': (s) => s.nativeDashboardsShowName,
@@ -4064,6 +4117,11 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsSize': (s) => s.nativeDashboardsSize,
   'nativeDashboardsWidth': (s) => s.nativeDashboardsWidth,
   'nativeDashboardsRows': (s) => s.nativeDashboardsRows,
+  'nativeDashboardsPlayerStandard': (s) => s.nativeDashboardsPlayerStandard,
+  'nativeDashboardsPlayerCover': (s) => s.nativeDashboardsPlayerCover,
+  'nativeDashboardsPlayerPoster': (s) => s.nativeDashboardsPlayerPoster,
+  'nativeDashboardsShowControls': (s) => s.nativeDashboardsShowControls,
+  'nativeDashboardsScroll': (s) => s.nativeDashboardsScroll,
   'nativeDashboardsTap': (s) => s.nativeDashboardsTap,
   'nativeDashboardsMoreInfo': (s) => s.nativeDashboardsMoreInfo,
   'nativeDashboardsCustomAction': (s) => s.nativeDashboardsCustomAction,
@@ -4288,6 +4346,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsTimerInput': (s) => s.nativeDashboardsTimerInput,
   'nativeDashboardsTimerKeypad': (s) => s.nativeDashboardsTimerKeypad,
   'nativeDashboardsLibraryButton': (s) => s.nativeDashboardsLibraryButton,
+  'nativeDashboardsSourceButton': (s) => s.nativeDashboardsSourceButton,
   'nativeDashboardsKioskPlayer': (s) => s.nativeDashboardsKioskPlayer,
   'nativeDashboardsKioskPlayerHint': (s) => s.nativeDashboardsKioskPlayerHint,
   'nativeDashboardsFitContent': (s) => s.nativeDashboardsFitContent,
@@ -4539,6 +4598,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsGraphNameSize': (s) => s.nativeDashboardsGraphNameSize,
   'nativeDashboardsGraphNameAlignment': (s) =>
       s.nativeDashboardsGraphNameAlignment,
+  'nativeDashboardsGraphCompactHeader': (s) =>
+      s.nativeDashboardsGraphCompactHeader,
   'nativeDashboardsGraphDashed': (s) => s.nativeDashboardsGraphDashed,
   'nativeDashboardsGraphKind': (s) => s.nativeDashboardsGraphKind,
   'nativeDashboardsGraphLine': (s) => s.nativeDashboardsGraphLine,
@@ -5585,6 +5646,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingScreensaverImmichAlbumTitle,
   'settingScreensaverImmichAlbumDescription': (s) =>
       s.settingScreensaverImmichAlbumDescription,
+  'settingScreensaverImmichSharedAlbumsTitle': (s) =>
+      s.settingScreensaverImmichSharedAlbumsTitle,
+  'settingScreensaverImmichSharedAlbumsDescription': (s) =>
+      s.settingScreensaverImmichSharedAlbumsDescription,
   'settingScreensaverImmichPhotosOnlyTitle': (s) =>
       s.settingScreensaverImmichPhotosOnlyTitle,
   'settingScreensaverImmichPhotosOnlyDescription': (s) =>
@@ -5599,6 +5664,16 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingScreensaverImmichCacheMaxDescription,
   'screensaverMediaAll': (s) => s.screensaverMediaAll,
   'screensaverMediaAllDevice': (s) => s.screensaverMediaAllDevice,
+  'screensaverMediaNoSharedAlbums': (s) => s.screensaverMediaNoSharedAlbums,
+  'screensaverMediaNoSharedAlbumsDevice': (s) =>
+      s.screensaverMediaNoSharedAlbumsDevice,
+  'screensaverMediaAllSharedAlbums': (s) => s.screensaverMediaAllSharedAlbums,
+  'screensaverMediaAllSharedAlbumsDevice': (s) =>
+      s.screensaverMediaAllSharedAlbumsDevice,
+  'screensaverMediaAllSharedAlbumsHelp': (s) =>
+      s.screensaverMediaAllSharedAlbumsHelp,
+  'screensaverMediaNoSharedAlbumsYet': (s) =>
+      s.screensaverMediaNoSharedAlbumsYet,
   'screensaverMediaNoAlbums': (s) => s.screensaverMediaNoAlbums,
   'screensaverMediaAlbumsFailed': (s) => s.screensaverMediaAlbumsFailed,
   'screensaverMediaListingFailed': (s) => s.screensaverMediaListingFailed,

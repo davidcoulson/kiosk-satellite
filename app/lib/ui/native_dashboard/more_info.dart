@@ -49,10 +49,12 @@ class NativeMoreInfoLayer extends StatelessWidget {
             child: BuildFailureScope(
               note: l10n(context).nativeDashboardMoreInfoFailed,
               onTap: manager.closeMoreInfo,
-              child: MoreInfoDialog(
-                key: ValueKey(id),
-                manager: manager,
-                entityId: id,
+              child: RepaintBoundary(
+                child: MoreInfoDialog(
+                  key: ValueKey(id),
+                  manager: manager,
+                  entityId: id,
+                ),
               ),
             ),
           ),
@@ -330,6 +332,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
   }, 'more-info-map');
 
   NativeDashboardManager get m => widget.manager;
+  late Listenable _watched = _buildWatched();
+
+  Listenable _buildWatched() => Listenable.merge([
+    m.entities.watch(widget.entityId),
+    m.words,
+    m.precisions,
+    m.moreInfoHistory,
+  ]);
 
   @override
   void initState() {
@@ -347,6 +357,14 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           });
         }),
       );
+    }
+  }
+
+  @override
+  void didUpdateWidget(MoreInfoDialog old) {
+    super.didUpdateWidget(old);
+    if (old.entityId != widget.entityId || old.manager != widget.manager) {
+      _watched = _buildWatched();
     }
   }
 
@@ -429,12 +447,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         builder: (context, _) => _HistoryButton(scope: scope),
       ),
       child: ListenableBuilder(
-        listenable: Listenable.merge([
-          m.entities.watch(widget.entityId),
-          m.words,
-          m.precisions,
-          m.moreInfoHistory,
-        ]),
+        listenable: _watched,
         builder: (context, _) {
           final s = m.entities.watch(widget.entityId).value;
           return _content(context, scope, s, size, screen, dialogWidth);
@@ -584,14 +597,16 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 13.5, color: t.muted),
                   )
-                : ChangedAgoBuilder(
-                    since: since,
-                    preview: scope.preview,
-                    builder: (context, ago) => Text(
-                      word.isEmpty ? ago : '$word · $ago',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13.5, color: t.muted),
+                : RepaintBoundary(
+                    child: ChangedAgoBuilder(
+                      since: since,
+                      preview: scope.preview,
+                      builder: (context, ago) => Text(
+                        word.isEmpty ? ago : '$word · $ago',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13.5, color: t.muted),
+                      ),
                     ),
                   ),
           );
@@ -623,7 +638,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
         ? scope.manager.stateWord(
             s.domain,
             s.state,
-            deviceClass: s.attributes['device_class'] as String?,
+            deviceClass: s.deviceClass,
           )
         : stateText(scope, s);
   }
@@ -761,7 +776,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
               : m.stateWord(
                   'cover',
                   s.state,
-                  deviceClass: s.attributes['device_class'] as String?,
+                  deviceClass: s.deviceClass,
                 ),
           label: m.attributeName('cover', 'current_position', 'Position'),
           enabled: !off,
@@ -1143,7 +1158,7 @@ class _MoreInfoDialogState extends State<MoreInfoDialog> {
           final List list => list.whereType<String>().toList(),
           _ => const <String>[],
         };
-        final features = (s?.attributes['supported_features'] as num?)?.toInt();
+        final features = s?.supportedFeatures;
         final selects = <Widget>[
           for (final type in const [
             'climate-preset-modes',
@@ -1642,9 +1657,10 @@ class _BigSliderState extends State<_BigSlider> {
         ? ' K'
         : '';
     final number = text.substring(0, text.length - unit.length);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    return RepaintBoundary(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
         Text.rich(
           TextSpan(
             children: [
@@ -1805,6 +1821,7 @@ class _BigSliderState extends State<_BigSlider> {
           },
         ),
       ],
+      ),
     );
   }
 
@@ -1903,9 +1920,10 @@ class _CoverWindowState extends State<_CoverWindow> {
     // state. The line keeps its height either way, so nothing under it
     // moves while the cover is dragged.
     final showPercent = widget.positioned;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    return RepaintBoundary(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
         SizedBox(
           height: 46,
           child: Center(
@@ -2039,6 +2057,7 @@ class _CoverWindowState extends State<_CoverWindow> {
           },
         ),
       ],
+      ),
     );
   }
 }
@@ -2398,6 +2417,13 @@ class _CtrlButton extends StatelessWidget {
     final t = theme;
     final ctl = t.controls;
     const size = Size.square(56);
+    // A picked tab wears the theme's primary rim.
+    final shape = selected
+        ? RoundedRectangleBorder(
+            borderRadius: ctl.corners(size),
+            side: BorderSide(color: t.primary, width: 2),
+          )
+        : ctl.shape(size);
     return Semantics(
       button: true,
       selected: selected || fill != null,
@@ -2406,15 +2432,9 @@ class _CtrlButton extends StatelessWidget {
         message: label,
         child: Material(
           color: fill ?? ctl.fill,
-          // A picked tab wears the theme's primary rim.
-          shape: selected
-              ? RoundedRectangleBorder(
-                  borderRadius: ctl.corners(size),
-                  side: BorderSide(color: t.primary, width: 2),
-                )
-              : ctl.shape(size),
-          clipBehavior: Clip.antiAlias,
+          shape: shape,
           child: InkWell(
+            customBorder: shape,
             onTap: onTap == null
                 ? null
                 : () {

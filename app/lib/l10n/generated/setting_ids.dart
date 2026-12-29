@@ -752,6 +752,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingScreensaverImmichAlbumTitle",
     "description": "settingScreensaverImmichAlbumDescription",
   },
+  "screensaver.immich_shared_albums": {
+    "title": "settingScreensaverImmichSharedAlbumsTitle",
+    "description": "settingScreensaverImmichSharedAlbumsDescription",
+  },
   "screensaver.immich_photos_only": {
     "title": "settingScreensaverImmichPhotosOnlyTitle",
     "description": "settingScreensaverImmichPhotosOnlyDescription",
@@ -2964,6 +2968,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinSpeakerPillTitle",
     "description": "settingLibrarySpeakerPillDescription",
   },
+  "library.hidden_speakers": {
+    "title": "settingLibraryHiddenSpeakersTitle",
+    "description": "settingLibraryHiddenSpeakersDescription",
+  },
   "library.hidden": {
     "title": "settingLibraryHiddenTitle",
     "description": "settingLibraryHiddenDescription",
@@ -3090,7 +3098,7 @@ const settingMessageIds = <String, Map<String, String>>{
   },
   "ground_control.enabled": {
     "title": "settingGroundControlEnabledTitle",
-    "description": "settingGroundControlEnabledDescriptionVisionMatch",
+    "description": "settingGroundControlEnabledDescriptionFleet",
   },
   "ground_control.address": {
     "title": "settingGroundControlAddressTitle",
@@ -3351,5 +3359,17 @@ const settingMessageIds = <String, Map<String, String>>{
   "users.voice_switch_pin": {
     "title": "settingUsersVoiceSwitchPinTitle",
     "description": "settingUsersVoiceSwitchPinDescription",
+  },
+  "ground_control.fleet_enabled": {
+    "title": "settingGroundControlFleetEnabledTitle",
+    "description": "settingGroundControlFleetEnabledDescription",
+  },
+  "ground_control.fleet_sync": {
+    "title": "settingGroundControlFleetSyncTitle",
+    "description": "settingGroundControlFleetSyncDescription",
+  },
+  "ground_control.fleet_backups": {
+    "title": "settingGroundControlFleetBackupsTitle",
+    "description": "settingGroundControlFleetBackupsDescription",
   },
 };
