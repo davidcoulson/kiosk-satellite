@@ -234,6 +234,18 @@ String realtimeLogText(Object? value, {int max = 300}) {
   return text.length > max ? '${text.substring(0, max)}...' : text;
 }
 
+/// Whether [text] can be in [language], going by its script. Fork: only the
+/// app's Latin-script languages are judged, and a transcript fails only when
+/// it has letters and none of them is Latin, so "Play 少女時代" still passes.
+bool transcriptFitsLanguage(String text, String language) {
+  const latin = {'en', 'de', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'sl', 'vi'};
+  if (!latin.contains(language.split(RegExp('[-_]')).first.toLowerCase())) {
+    return true;
+  }
+  return RegExp(r'\p{Script=Latin}', unicode: true).hasMatch(text) ||
+      !RegExp(r'\p{L}', unicode: true).hasMatch(text);
+}
+
 /// What a backend asks for to have [line] spoken as it is. OpenAI, xAI and
 /// Gemini all said it word for word in a live test (2026-10-06), a line in
 /// another language and one that reads like an instruction too.

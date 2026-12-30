@@ -965,7 +965,18 @@ class RealtimeSession {
         _awaitingSince = _now();
         _touch();
         _show(_docked(phase: AssistPhase.thinking, reactive: false));
-      case RealtimeUserText(:final text, :final complete):
+      case RealtimeUserText(text: final transcript, :final complete):
+        // Fork: a transcript in another script than the kiosk's language is
+        // the transcriber guessing at noise ("stop" came back as "そう。"
+        // with the language hint set to en), so it counts as no words.
+        final fits = transcriptFitsLanguage(transcript, options().language);
+        if (!fits) {
+          if (!complete) return;
+          onTrace?.call(
+            'ignored a transcript that is not in the kiosk language',
+          );
+        }
+        final text = fits ? transcript : '';
         if (complete && text.isEmpty) {
           // Speech with no words is the room, not a request. The model
           // still heard it and answers "could you repeat that", so the
