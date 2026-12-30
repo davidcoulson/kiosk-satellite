@@ -117,8 +117,8 @@
       ]
     }
   },
-  "aboutLicenseSummary": "Kiosk Satellite miễn phí cho mục đích sử dụng cá nhân, phi thương mại. Ứng dụng được cấp phép theo CC BY-NC-ND 4.0: bạn có thể sử dụng và chia sẻ, nhưng không được phép sử dụng ứng dụng cho mục đích thương mại và phân phối lại các bản dựng đã chỉnh sửa. Các plugin độc lập có quyền bổ sung theo PLUGIN-EXCEPTION.md.",
-  "@aboutLicenseSummary": {
+  "aboutLicenseTerms": "Mã nguồn của Kiosk Satellite được công khai để xem và ứng dụng miễn phí cho mục đích sử dụng cá nhân, phi thương mại. Ứng dụng được cấp phép theo CC BY-NC-ND 4.0: bạn có thể sử dụng và chia sẻ, nhưng không được phép sử dụng ứng dụng cho mục đích thương mại và phân phối lại các bản dựng đã chỉnh sửa. Mục đích thương mại bao gồm việc sử dụng trong khách sạn, văn phòng, các cơ sở kinh doanh khác và bất động sản mà bạn cho thuê. Các plugin độc lập có quyền bổ sung theo PLUGIN-EXCEPTION.md.",
+  "@aboutLicenseTerms": {
     "context": "Settings > About",
     "description": "Plain-language summary below the links. The linked license remains the authoritative legal text.",
     "x-locations": {
@@ -1259,6 +1259,18 @@
   "@androidServiceBluetooth": {
     "context": "Android > notification shade > Kiosk Satellite Service",
     "description": "Bluetooth proxy status.",
+    "x-locations": {
+      "device": [
+        "Android > notification shade > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Lowercase phrase without final punctuation. Active phrases are joined with commas. The app capitalizes the first letter and adds a final period. Keep product names unchanged."
+  },
+  "androidServiceIBeacon": "đang phát iBeacon",
+  "@androidServiceIBeacon": {
+    "context": "Android > notification shade > Kiosk Satellite Service",
+    "description": "iBeacon transmitter status.",
     "x-locations": {
       "device": [
         "Android > notification shade > Kiosk Satellite Service"
@@ -4384,6 +4396,16 @@
     "x-locations": {
       "device": [
         "Swipe from the left edge > drawer menu"
+      ]
+    }
+  },
+  "drawerReload": "Tải lại trang",
+  "@drawerReload": {
+    "context": "Device:Drawer",
+    "description": "Reloads the Home Assistant dashboard page without clearing its cache.",
+    "x-locations": {
+      "device": [
+        "Quick Controls"
       ]
     }
   },
@@ -9565,6 +9587,57 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureDescribeOpenHandLooking": "Giơ bàn tay mở khi nhìn vào kiosk",
+  "@gestureDescribeOpenHandLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a Show fingers gesture with an open hand that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    }
+  },
+  "gestureDescribeOneFingerLooking": "Giơ {count} ngón tay khi nhìn vào kiosk",
+  "@gestureDescribeOneFingerLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a single-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
+  "gestureDescribeFingersLooking": "Giơ {count} ngón tay khi nhìn vào kiosk",
+  "@gestureDescribeFingersLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a multi-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
   "gestureTopLeft": "trên bên trái",
   "@gestureTopLeft": {
     "context": "Settings > Gestures > Configured gestures",
@@ -10247,6 +10320,16 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureTesterLookAtKiosk": "Hãy nhìn vào kiosk để kích hoạt cử chỉ này.",
+  "@gestureTesterLookAtKiosk": {
+    "context": "Settings > Gestures > Hand Gesture Tester",
+    "description": "Guidance shown when the matched Show fingers gesture requires someone looking at the kiosk and nobody is currently looking.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Hand Gesture Tester"
+      ]
+    }
+  },
   "gestureNoCount": "Không có cử chỉ nào sử dụng số ngón này.",
   "@gestureNoCount": {
     "context": "Settings > Gestures > Hand Gesture Tester",
@@ -10844,6 +10927,32 @@
   "@gestureOpenHand5": {
     "context": "Settings > Gestures > Add gesture",
     "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLooking": "Chỉ khi đang nhìn vào kiosk",
+  "@gestureRequireLooking": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Toggle label on a Show fingers gesture so it only counts its hold time while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLookingHelp": "Chỉ tính thời gian giữ khi có người đang nhìn vào màn hình.",
+  "@gestureRequireLookingHelp": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Help text under Only while looking at the kiosk.",
     "x-locations": {
       "device": [
         "Settings > Gestures > Add gesture"
@@ -27123,6 +27232,32 @@
       ]
     }
   },
+  "settingBatterySaverBluetoothBeaconTitle": "Beacon Bluetooth",
+  "@settingBatterySaverBluetoothBeaconTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothBeaconDescription": "Tạm dừng phát iBeacon khi tắt màn hình. Các proxy và điện thoại ở gần sẽ ngừng nhận tín hiệu beacon này cho đến khi màn hình bật lại.",
+  "@settingBatterySaverBluetoothBeaconDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
   "deviceExportConfig": "Xuất cấu hình",
   "@deviceExportConfig": {
     "context": "Settings:Device:Configuration",
@@ -29334,6 +29469,47 @@
     },
     "x-notes": "Keep the ADB command exactly as written."
   },
+  "deviceIBeaconHeld": "Cho phép phát tín hiệu Bluetooth LE iBeacon.",
+  "@deviceIBeaconHeld": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Explanation when Nearby devices permission is granted for iBeacon.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager",
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager",
+        "ESPHome > iBeacon > Required system permissions"
+      ]
+    }
+  },
+  "deviceIBeaconMissing": "iBeacon đang bật nhưng không thể phát tín hiệu.",
+  "@deviceIBeaconMissing": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Explanation when iBeacon is enabled without Nearby devices permission.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    }
+  },
+  "deviceIBeaconIdle": "Cần thiết để iBeacon phát tín hiệu.",
+  "@deviceIBeaconIdle": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Explanation when Nearby devices permission is not held and iBeacon is idle.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
+    }
+  },
   "settingRemoteEnabledTitle": "Quản lý từ xa",
   "@settingRemoteEnabledTitle": {
     "context": "Settings:Device:Remote Administration",
@@ -29640,6 +29816,32 @@
       ],
       "remoteAdmin": [
         "Device > Remote Administration"
+      ]
+    }
+  },
+  "settingRemotePreferVpnTitle": "Ưu tiên địa chỉ VPN",
+  "@settingRemotePreferVpnTitle": {
+    "context": "Settings:Device:Remote Administration",
+    "description": "Switch label. Uses the active VPN tunnel address as the primary IPv4 address.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Remote Administration > Prefer VPN address"
+      ],
+      "remoteAdmin": [
+        "Device > Remote Administration > Prefer VPN address"
+      ]
+    }
+  },
+  "settingRemotePreferVpnDescription": "Quảng bá địa chỉ đường hầm VPN đang hoạt động làm địa chỉ IPv4 chính cho Quản trị từ xa, Quản lý đội thiết bị và Home Assistant.",
+  "@settingRemotePreferVpnDescription": {
+    "context": "Settings:Device:Remote Administration",
+    "description": "Help below the Prefer VPN address switch. Keep Home Assistant in English.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Remote Administration > Prefer VPN address"
+      ],
+      "remoteAdmin": [
+        "Device > Remote Administration > Prefer VPN address"
       ]
     }
   },
@@ -30303,6 +30505,32 @@
         "type": "String",
         "example": "2h 15m"
       }
+    }
+  },
+  "deviceReasonIBeacon": "iBeacon",
+  "@deviceReasonIBeacon": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Service keep-alive reason title for the iBeacon transmitter.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
+    }
+  },
+  "deviceReasonIBeaconHelp": "Duy trì phát tín hiệu Bluetooth LE iBeacon khi ứng dụng không hiển thị trên màn hình.",
+  "@deviceReasonIBeaconHelp": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Service keep-alive reason explanation for the iBeacon transmitter.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
     }
   },
   "settingShizukuInstallUpdatesTitle": "Cài đặt bản cập nhật qua Shizuku",
@@ -34644,6 +34872,396 @@
       ],
       "remoteAdmin": [
         "ESPHome > GPS Sensor"
+      ]
+    }
+  },
+  "settingIbeaconEnabledTitle": "Bật iBeacon",
+  "@settingIbeaconEnabledTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconEnabledDescription": "Phát tín hiệu Bluetooth LE iBeacon để nhận diện hiện diện theo phòng và hiệu chuẩn khoảng cách giữa các Bluetooth proxy.",
+  "@settingIbeaconEnabledDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconUuidTitle": "UUID",
+  "@settingIbeaconUuidTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconUuidDescription": "UUID tiệm cận được phát trong gói tin beacon. Tự động tạo trong lần khởi chạy đầu tiên hoặc bạn có thể tự nhập. Xóa trống trường này để tạo mã mới.",
+  "@settingIbeaconUuidDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMajorTitle": "Major",
+  "@settingIbeaconMajorTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMajorDescription": "Mã định danh nhóm từ 0 đến 65535, thường dùng cho tầng hoặc khu vực.",
+  "@settingIbeaconMajorDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMinorTitle": "Minor",
+  "@settingIbeaconMinorTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMinorDescription": "Mã định danh beacon từ 0 đến 65535, thường dùng cho từng phòng hoặc từng kiosk.",
+  "@settingIbeaconMinorDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconIntervalTitle": "Chu kỳ phát",
+  "@settingIbeaconIntervalTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconIntervalDescription": "Tần suất gửi các gói tin beacon. Chu kỳ ngắn hơn giúp cập nhật hiện diện trong phòng nhanh hơn.",
+  "@settingIbeaconIntervalDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconTxPowerTitle": "Công suất phát",
+  "@settingIbeaconTxPowerTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconTxPowerDescription": "Công suất đầu ra của sóng vô tuyến. Mức thấp hơn giúp ngăn tín hiệu lan sang các phòng bên cạnh.",
+  "@settingIbeaconTxPowerDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMeasuredPowerTitle": "Công suất đo ở 1 m",
+  "@settingIbeaconMeasuredPowerTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMeasuredPowerDescription": "Cường độ tín hiệu dự kiến ở khoảng cách một mét, được gửi kèm trong gói tin beacon để các tích hợp định vị ước tính khoảng cách.",
+  "@settingIbeaconMeasuredPowerDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption100msFast": "100 ms (nhanh)",
+  "@esphomeOption100msFast": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 100 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption250msBalanced": "250 ms (cân bằng)",
+  "@esphomeOption250msBalanced": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 250 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption1000msLowPower": "1000 ms (tiết kiệm điện)",
+  "@esphomeOption1000msLowPower": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 1000 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxHigh": "Cao",
+  "@esphomeOptionTxHigh": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for high radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxMedium": "Trung bình",
+  "@esphomeOptionTxMedium": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for medium radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxLow": "Thấp",
+  "@esphomeOptionTxLow": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for low radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxUltraLow": "Rất thấp",
+  "@esphomeOptionTxUltraLow": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for ultra low radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeacon": "iBeacon",
+  "@esphomeIBeacon": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Subpage title.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconHelp": "Phát Bluetooth LE iBeacon để nhận diện hiện diện trong phòng và hiệu chuẩn proxy",
+  "@esphomeIBeaconHelp": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Subtitle on the ESPHome page entry row.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome"
+      ],
+      "remoteAdmin": [
+        "ESPHome"
+      ]
+    }
+  },
+  "esphomeIBeaconBluetoothOff": "Bluetooth đang tắt. Hãy bật lên để phát iBeacon.",
+  "@esphomeIBeaconBluetoothOff": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Banner shown on the iBeacon page when Bluetooth is off.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconHardwareUnsupported": "Không khả dụng trên thiết bị này: phần cứng Bluetooth không hỗ trợ phát beacon.",
+  "@esphomeIBeaconHardwareUnsupported": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Reason shown under the disabled switch when the chipset cannot advertise BLE frames.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconNoSlots": "Không còn khe phát sóng Bluetooth trống trên thiết bị này.",
+  "@esphomeIBeaconNoSlots": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Error shown when Android rejects advertising because all slots are occupied.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconUuidInvalid": "Hãy nhập UUID thập lục phân hợp lệ gồm 32 ký tự.",
+  "@esphomeIBeaconUuidInvalid": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Validation error for an invalid UUID.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconIdInvalid": "Hãy nhập một số nguyên từ 0 đến 65535.",
+  "@esphomeIBeaconIdInvalid": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Validation error for Major or Minor outside 0..65535.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconSearch": "Quyền Thiết bị ở gần mà iBeacon cần để phát tín hiệu.",
+  "@esphomeIBeaconSearch": {
+    "context": "Settings > ESPHome > iBeacon > Required system permissions",
+    "description": "Search summary for the Required system permissions card on the iBeacon page.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon > Required system permissions"
+      ]
+    }
+  },
+  "esphomeIBeaconMissing": "Nếu không có quyền này, iBeacon không thể phát tín hiệu.",
+  "@esphomeIBeaconMissing": {
+    "context": "Settings > ESPHome > iBeacon > Required system permissions",
+    "description": "Explanation when Nearby devices permission is missing on the iBeacon page.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon > Required system permissions"
       ]
     }
   },
@@ -45352,6 +45970,279 @@
       }
     }
   },
+  "settingSendspinVisualizerTitle": "Bật trình hiển thị nhạc",
+  "@settingSendspinVisualizerTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerDescription": "Vẽ hình theo nhạc trên Đang phát khi nhạc đang phát.",
+  "@settingSendspinVisualizerDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleTitle": "Trình hiển thị nhạc",
+  "@settingSendspinVisualizerStyleTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label, page title and the name of the button on Now Playing. A visualizer is a moving picture that follows the music.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleDescription": "Plugin có thể thêm các kiểu khác.",
+  "@settingSendspinVisualizerStyleDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsTitle": "Màu sắc",
+  "@settingSendspinVisualizerColorsTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsDescription": "Lấy từ ảnh bìa album hoặc từ một màu bạn chọn.",
+  "@settingSendspinVisualizerColorsDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsAlbum": "Ảnh bìa album",
+  "@mediaVisualizerColorsAlbum": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsCustom": "Tùy chỉnh",
+  "@mediaVisualizerColorsCustom": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting: a color the user picks.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorTitle": "Màu",
+  "@settingSendspinVisualizerColorTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorDescription": "Các sắc độ khác được tạo từ màu này.",
+  "@settingSendspinVisualizerColorDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityTitle": "Cường độ",
+  "@settingSendspinVisualizerIntensityTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityDescription": "Mức độ chuyển động theo nhạc.",
+  "@settingSendspinVisualizerIntensityDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtTitle": "Hiện ảnh bìa album",
+  "@settingSendspinVisualizerShowArtTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtDescription": "Giữ một ảnh bìa nhỏ trên màn hình khi trình hiển thị nhạc không hiện ảnh bìa.",
+  "@settingSendspinVisualizerShowArtDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonTitle": "Hiện nút trình hiển thị nhạc",
+  "@settingSendspinVisualizerButtonTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonDescription": "Bật và tắt trình hiển thị nhạc từ Đang phát. Nhấn giữ để chọn kiểu khác.",
+  "@settingSendspinVisualizerButtonDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneTitle": "Nghe bằng micrô",
+  "@settingSendspinVisualizerMicrophoneTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneDescription": "Theo nhạc trong phòng khi nhạc phát trên loa khác. Nhạc nhỏ được tự động khuếch đại. Khi tắt, Đang phát hiển thị ảnh bìa album.",
+  "@settingSendspinVisualizerMicrophoneDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerOtherSpeakers": "Nhạc trên loa khác",
+  "@mediaVisualizerOtherSpeakers": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Section heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerHint": "Vẽ hình theo nhạc trên Đang phát",
+  "@mediaVisualizerHint": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Summary of the Visualizer page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerUnavailable": "Trình hiển thị nhạc của plugin không khả dụng",
+  "@mediaVisualizerUnavailable": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Name shown for a chosen visualizer whose plugin is not installed or not running.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
   "settingsMenuHomeAssistant": "Home Assistant",
   "@settingsMenuHomeAssistant": {
     "context": "Settings:Menu",
@@ -48408,6 +49299,97 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFlash": "Nhấp nháy",
+  "@nativeDashboardsFlash": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Flash dropdown in a rule under Colors by state or Colors and icons by state in a native dashboard card's settings, choosing whether the rule's color or icon flashes while its conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashPulse": "Xung nhịp",
+  "@nativeDashboardsFlashPulse": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash dropdown in a native dashboard card's color rule: smoothly fades the color or icon in and out.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashBlink": "Chớp tắt",
+  "@nativeDashboardsFlashBlink": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash dropdown in a native dashboard card's color rule: switches the color or icon cleanly on and off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashSpeed": "Tốc độ nhấp nháy",
+  "@nativeDashboardsFlashSpeed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Flash speed dropdown shown under Flash in a native dashboard card's color rule while Flash is set to Pulse or Blink.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashSlow": "Chậm",
+  "@nativeDashboardsFlashSlow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (2 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashNormal": "Bình thường",
+  "@nativeDashboardsFlashNormal": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (1 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashFast": "Nhanh",
+  "@nativeDashboardsFlashFast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (0.5 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
     }
   },
   "nativeDashboardsCardEntity": "Thực thể của thẻ",
@@ -52473,6 +53455,19 @@
       ]
     }
   },
+  "nativeDashboardsEnergyHideBelow": "Ẩn khi dưới",
+  "@nativeDashboardsEnergyHideBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a setting on a device of the Energy flow card: the device is left off the card while its reading is under this value, or Off to always show it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsEnergyDots": "Chấm chuyển động",
   "@nativeDashboardsEnergyDots": {
     "context": "Native Dashboards:Editor",
@@ -53959,83 +54954,12 @@
       ]
     }
   },
-  "nativeDashboardsAfterCreating": "Sau khi tạo bảng điều khiển:",
-  "@nativeDashboardsAfterCreating": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Title of the last step of the Start from template wizard, above the things to do once the dashboard is made.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsSetDefaultCheck": "Đặt làm bảng điều khiển mặc định",
-  "@nativeDashboardsSetDefaultCheck": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Checkbox in the last step of the Start from template wizard: the new dashboard becomes the one the kiosk shows, the start dashboard in Classic navigation or a Compass view.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsEditCheck": "Chỉnh sửa bảng điều khiển",
   "@nativeDashboardsEditCheck": {
     "context": "Native Dashboards:Dashboards",
     "description": "Checkbox in the last step of the Start from template wizard in the remote admin: opens the new dashboard in the editor.",
     "x-locations": {
       "device": [],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsSetAsDefault": "Đặt làm mặc định",
-  "@nativeDashboardsSetAsDefault": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Menu item of a native dashboard in the dashboard list: makes it the one the kiosk shows, the start dashboard in Classic navigation or a Compass view, and shows it.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsDefaultSet": "{name} hiện là bảng điều khiển mặc định.",
-  "@nativeDashboardsDefaultSet": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Message after a native dashboard is set as the default. {name} is the dashboard's name.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    },
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Living Room"
-      }
-    }
-  },
-  "nativeDashboardsCompassFull": "La bàn không còn chỗ trống cho bảng điều khiển. Hãy xóa một chế độ xem khỏi bố cục trước.",
-  "@nativeDashboardsCompassFull": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Error when a native dashboard cannot be set as the default because every side of the Compass layout is full and it holds no dashboard view to replace.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
       "remoteAdmin": [
         "Native Dashboards"
       ]
@@ -73811,6 +74735,16 @@
   },
   "settingVoiceRealtimeCameraDescription": "Cho phép mô hình chụp ảnh nhanh từ camera của kiosk này hoặc các camera đã cấu hình khi được yêu cầu.",
   "@settingVoiceRealtimeCameraDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Phát hiện kết thúc lượt nói theo ngữ nghĩa",
+  "@settingVoiceRealtimeOpenAiSemanticVadTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "Lượt nói được giữ mở lâu hơn khi câu nghe chưa hoàn chỉnh thay vì kết thúc sau một khoảng dừng cố định. Không dùng khi Trimming của Ground Control đang bật.",
+  "@settingVoiceRealtimeOpenAiSemanticVadDescription": {
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },

@@ -25,7 +25,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'aboutWebsite': (s) => s.aboutWebsite,
   'aboutSourceCode': (s) => s.aboutSourceCode,
   'aboutLicense': (s) => s.aboutLicense,
-  'aboutLicenseSummary': (s) => s.aboutLicenseSummary,
+  'aboutLicenseTerms': (s) => s.aboutLicenseTerms,
   'aboutLocalizationCredits': (s) => s.aboutLocalizationCredits,
   'aboutLocalizationCreditsHint': (s) => s.aboutLocalizationCreditsHint,
   'aboutCheckNow': (s) => s.aboutCheckNow,
@@ -99,6 +99,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'androidServiceRtspAudio': (s) => s.androidServiceRtspAudio,
   'androidServiceEsphome': (s) => s.androidServiceEsphome,
   'androidServiceBluetooth': (s) => s.androidServiceBluetooth,
+  'androidServiceIBeacon': (s) => s.androidServiceIBeacon,
   'androidServiceCamera': (s) => s.androidServiceCamera,
   'androidServiceLocation': (s) => s.androidServiceLocation,
   'androidServiceRemote': (s) => s.androidServiceRemote,
@@ -308,6 +309,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'drawerBatterySaverOff': (s) => s.drawerBatterySaverOff,
   'drawerBatterySaverOn': (s) => s.drawerBatterySaverOn,
   'drawerApps': (s) => s.drawerApps,
+  'drawerReload': (s) => s.drawerReload,
   'drawerClearCache': (s) => s.drawerClearCache,
   'drawerRestartDevice': (s) => s.drawerRestartDevice,
   'drawerRestartConfirm': (s) => s.drawerRestartConfirm,
@@ -666,6 +668,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'gesturePluginViewClose': (s) => s.gesturePluginViewClose,
   'gesturePluginViewToggle': (s) => s.gesturePluginViewToggle,
   'gestureDescribeOpenHand': (s) => s.gestureDescribeOpenHand,
+  'gestureDescribeOpenHandLooking': (s) => s.gestureDescribeOpenHandLooking,
   'gestureTopLeft': (s) => s.gestureTopLeft,
   'gestureTopRight': (s) => s.gestureTopRight,
   'gestureBottomLeft': (s) => s.gestureBottomLeft,
@@ -694,6 +697,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'gestureHandHelp': (s) => s.gestureHandHelp,
   'gestureTesterPaused': (s) => s.gestureTesterPaused,
   'gestureShowHand': (s) => s.gestureShowHand,
+  'gestureTesterLookAtKiosk': (s) => s.gestureTesterLookAtKiosk,
   'gestureNoCount': (s) => s.gestureNoCount,
   'gestureNoHand': (s) => s.gestureNoHand,
   'gestureReadingHand': (s) => s.gestureReadingHand,
@@ -730,6 +734,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'gestureFinger3': (s) => s.gestureFinger3,
   'gestureFinger4': (s) => s.gestureFinger4,
   'gestureOpenHand5': (s) => s.gestureOpenHand5,
+  'gestureRequireLooking': (s) => s.gestureRequireLooking,
+  'gestureRequireLookingHelp': (s) => s.gestureRequireLookingHelp,
   'gestureSingleTap': (s) => s.gestureSingleTap,
   'gestureDoubleTap': (s) => s.gestureDoubleTap,
   'gestureCameraHelp': (s) => s.gestureCameraHelp,
@@ -2014,6 +2020,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceBatterySaverGuide': (s) => s.deviceBatterySaverGuide,
   'deviceBatterySaverGuideHelp': (s) => s.deviceBatterySaverGuideHelp,
   'deviceLockReleasedByBatterySaver': (s) => s.deviceLockReleasedByBatterySaver,
+  'settingBatterySaverBluetoothBeaconTitle': (s) =>
+      s.settingBatterySaverBluetoothBeaconTitle,
+  'settingBatterySaverBluetoothBeaconDescription': (s) =>
+      s.settingBatterySaverBluetoothBeaconDescription,
   'deviceExportConfig': (s) => s.deviceExportConfig,
   'deviceExportConfigDashboardsHelp': (s) => s.deviceExportConfigDashboardsHelp,
   'deviceExportConfigDashboardsRemoteHelp': (s) =>
@@ -2191,6 +2201,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceNotificationAccessAdb': (s) => s.deviceNotificationAccessAdb,
   'deviceAdminAdb': (s) => s.deviceAdminAdb,
   'deviceUiGuardAdb': (s) => s.deviceUiGuardAdb,
+  'deviceIBeaconHeld': (s) => s.deviceIBeaconHeld,
+  'deviceIBeaconMissing': (s) => s.deviceIBeaconMissing,
+  'deviceIBeaconIdle': (s) => s.deviceIBeaconIdle,
   'settingRemoteEnabledTitle': (s) => s.settingRemoteEnabledTitle,
   'settingRemoteEnabledDescription': (s) => s.settingRemoteEnabledDescription,
   'settingRemotePortTitle': (s) => s.settingRemotePortTitle,
@@ -2214,6 +2227,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceServerStopped': (s) => s.deviceServerStopped,
   'settingRemoteTlsTitle': (s) => s.settingRemoteTlsTitle,
   'settingRemoteTlsDescription': (s) => s.settingRemoteTlsDescription,
+  'settingRemotePreferVpnTitle': (s) => s.settingRemotePreferVpnTitle,
+  'settingRemotePreferVpnDescription': (s) =>
+      s.settingRemotePreferVpnDescription,
   'settingServiceCpuAwakeTitle': (s) => s.settingServiceCpuAwakeTitle,
   'settingServiceCpuAwakeDescription': (s) =>
       s.settingServiceCpuAwakeDescription,
@@ -2263,6 +2279,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'deviceReasonPerson': (s) => s.deviceReasonPerson,
   'deviceReasonPersonHelp': (s) => s.deviceReasonPersonHelp,
   'deviceReasonCameraHelp': (s) => s.deviceReasonCameraHelp,
+  'deviceReasonIBeacon': (s) => s.deviceReasonIBeacon,
+  'deviceReasonIBeaconHelp': (s) => s.deviceReasonIBeaconHelp,
   'settingShizukuInstallUpdatesTitle': (s) =>
       s.settingShizukuInstallUpdatesTitle,
   'settingShizukuInstallUpdatesDescription': (s) =>
@@ -2607,6 +2625,39 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'esphomeLocationDenied': (s) => s.esphomeLocationDenied,
   'esphomeLocationAbsent': (s) => s.esphomeLocationAbsent,
   'esphomeLocationUnsupported': (s) => s.esphomeLocationUnsupported,
+  'settingIbeaconEnabledTitle': (s) => s.settingIbeaconEnabledTitle,
+  'settingIbeaconEnabledDescription': (s) => s.settingIbeaconEnabledDescription,
+  'settingIbeaconUuidTitle': (s) => s.settingIbeaconUuidTitle,
+  'settingIbeaconUuidDescription': (s) => s.settingIbeaconUuidDescription,
+  'settingIbeaconMajorTitle': (s) => s.settingIbeaconMajorTitle,
+  'settingIbeaconMajorDescription': (s) => s.settingIbeaconMajorDescription,
+  'settingIbeaconMinorTitle': (s) => s.settingIbeaconMinorTitle,
+  'settingIbeaconMinorDescription': (s) => s.settingIbeaconMinorDescription,
+  'settingIbeaconIntervalTitle': (s) => s.settingIbeaconIntervalTitle,
+  'settingIbeaconIntervalDescription': (s) =>
+      s.settingIbeaconIntervalDescription,
+  'settingIbeaconTxPowerTitle': (s) => s.settingIbeaconTxPowerTitle,
+  'settingIbeaconTxPowerDescription': (s) => s.settingIbeaconTxPowerDescription,
+  'settingIbeaconMeasuredPowerTitle': (s) => s.settingIbeaconMeasuredPowerTitle,
+  'settingIbeaconMeasuredPowerDescription': (s) =>
+      s.settingIbeaconMeasuredPowerDescription,
+  'esphomeOption100msFast': (s) => s.esphomeOption100msFast,
+  'esphomeOption250msBalanced': (s) => s.esphomeOption250msBalanced,
+  'esphomeOption1000msLowPower': (s) => s.esphomeOption1000msLowPower,
+  'esphomeOptionTxHigh': (s) => s.esphomeOptionTxHigh,
+  'esphomeOptionTxMedium': (s) => s.esphomeOptionTxMedium,
+  'esphomeOptionTxLow': (s) => s.esphomeOptionTxLow,
+  'esphomeOptionTxUltraLow': (s) => s.esphomeOptionTxUltraLow,
+  'esphomeIBeacon': (s) => s.esphomeIBeacon,
+  'esphomeIBeaconHelp': (s) => s.esphomeIBeaconHelp,
+  'esphomeIBeaconBluetoothOff': (s) => s.esphomeIBeaconBluetoothOff,
+  'esphomeIBeaconHardwareUnsupported': (s) =>
+      s.esphomeIBeaconHardwareUnsupported,
+  'esphomeIBeaconNoSlots': (s) => s.esphomeIBeaconNoSlots,
+  'esphomeIBeaconUuidInvalid': (s) => s.esphomeIBeaconUuidInvalid,
+  'esphomeIBeaconIdInvalid': (s) => s.esphomeIBeaconIdInvalid,
+  'esphomeIBeaconSearch': (s) => s.esphomeIBeaconSearch,
+  'esphomeIBeaconMissing': (s) => s.esphomeIBeaconMissing,
   'settingNotificationsTransparencyTitle': (s) =>
       s.settingNotificationsTransparencyTitle,
   'settingNotificationsTransparencyDescription': (s) =>
@@ -3659,6 +3710,42 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'mediaSonosAdded': (s) => s.mediaSonosAdded,
   'mediaSonosNoRooms': (s) => s.mediaSonosNoRooms,
   'mediaSonosNoAddress': (s) => s.mediaSonosNoAddress,
+  'settingSendspinVisualizerTitle': (s) => s.settingSendspinVisualizerTitle,
+  'settingSendspinVisualizerDescription': (s) =>
+      s.settingSendspinVisualizerDescription,
+  'settingSendspinVisualizerStyleTitle': (s) =>
+      s.settingSendspinVisualizerStyleTitle,
+  'settingSendspinVisualizerStyleDescription': (s) =>
+      s.settingSendspinVisualizerStyleDescription,
+  'settingSendspinVisualizerColorsTitle': (s) =>
+      s.settingSendspinVisualizerColorsTitle,
+  'settingSendspinVisualizerColorsDescription': (s) =>
+      s.settingSendspinVisualizerColorsDescription,
+  'mediaVisualizerColorsAlbum': (s) => s.mediaVisualizerColorsAlbum,
+  'mediaVisualizerColorsCustom': (s) => s.mediaVisualizerColorsCustom,
+  'settingSendspinVisualizerColorTitle': (s) =>
+      s.settingSendspinVisualizerColorTitle,
+  'settingSendspinVisualizerColorDescription': (s) =>
+      s.settingSendspinVisualizerColorDescription,
+  'settingSendspinVisualizerIntensityTitle': (s) =>
+      s.settingSendspinVisualizerIntensityTitle,
+  'settingSendspinVisualizerIntensityDescription': (s) =>
+      s.settingSendspinVisualizerIntensityDescription,
+  'settingSendspinVisualizerShowArtTitle': (s) =>
+      s.settingSendspinVisualizerShowArtTitle,
+  'settingSendspinVisualizerShowArtDescription': (s) =>
+      s.settingSendspinVisualizerShowArtDescription,
+  'settingSendspinVisualizerButtonTitle': (s) =>
+      s.settingSendspinVisualizerButtonTitle,
+  'settingSendspinVisualizerButtonDescription': (s) =>
+      s.settingSendspinVisualizerButtonDescription,
+  'settingSendspinVisualizerMicrophoneTitle': (s) =>
+      s.settingSendspinVisualizerMicrophoneTitle,
+  'settingSendspinVisualizerMicrophoneDescription': (s) =>
+      s.settingSendspinVisualizerMicrophoneDescription,
+  'mediaVisualizerOtherSpeakers': (s) => s.mediaVisualizerOtherSpeakers,
+  'mediaVisualizerHint': (s) => s.mediaVisualizerHint,
+  'mediaVisualizerUnavailable': (s) => s.mediaVisualizerUnavailable,
   'settingsMenuHomeAssistant': (s) => s.settingsMenuHomeAssistant,
   'settingsMenuHomeAssistantSummary': (s) => s.settingsMenuHomeAssistantSummary,
   'settingsMenuVoiceSatellite': (s) => s.settingsMenuVoiceSatellite,
@@ -3922,6 +4009,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsColorIconRulesHint': (s) =>
       s.nativeDashboardsColorIconRulesHint,
   'nativeDashboardsAddColorOrIcon': (s) => s.nativeDashboardsAddColorOrIcon,
+  'nativeDashboardsFlash': (s) => s.nativeDashboardsFlash,
+  'nativeDashboardsFlashPulse': (s) => s.nativeDashboardsFlashPulse,
+  'nativeDashboardsFlashBlink': (s) => s.nativeDashboardsFlashBlink,
+  'nativeDashboardsFlashSpeed': (s) => s.nativeDashboardsFlashSpeed,
+  'nativeDashboardsFlashSlow': (s) => s.nativeDashboardsFlashSlow,
+  'nativeDashboardsFlashNormal': (s) => s.nativeDashboardsFlashNormal,
+  'nativeDashboardsFlashFast': (s) => s.nativeDashboardsFlashFast,
   'nativeDashboardsCardEntity': (s) => s.nativeDashboardsCardEntity,
   'nativeDashboardsEachEntity': (s) => s.nativeDashboardsEachEntity,
   'nativeDashboardsPointsPerHour': (s) => s.nativeDashboardsPointsPerHour,
@@ -4315,6 +4409,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsEnergyLowCarbonPercentage': (s) =>
       s.nativeDashboardsEnergyLowCarbonPercentage,
   'nativeDashboardsEnergyHideAtZero': (s) => s.nativeDashboardsEnergyHideAtZero,
+  'nativeDashboardsEnergyHideBelow': (s) => s.nativeDashboardsEnergyHideBelow,
   'nativeDashboardsEnergyDots': (s) => s.nativeDashboardsEnergyDots,
   'nativeDashboardsEnergyIdleLines': (s) => s.nativeDashboardsEnergyIdleLines,
   'nativeDashboardsEnergyIdleShown': (s) => s.nativeDashboardsEnergyIdleShown,
@@ -4445,11 +4540,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsTemplateExtraSmallHint,
   'nativeDashboardsIntro': (s) => s.nativeDashboardsIntro,
   'nativeDashboardsNameStep': (s) => s.nativeDashboardsNameStep,
-  'nativeDashboardsAfterCreating': (s) => s.nativeDashboardsAfterCreating,
-  'nativeDashboardsSetDefaultCheck': (s) => s.nativeDashboardsSetDefaultCheck,
   'nativeDashboardsEditCheck': (s) => s.nativeDashboardsEditCheck,
-  'nativeDashboardsSetAsDefault': (s) => s.nativeDashboardsSetAsDefault,
-  'nativeDashboardsCompassFull': (s) => s.nativeDashboardsCompassFull,
   'nativeDashboardsOpenedTitle': (s) => s.nativeDashboardsOpenedTitle,
   'nativeDashboardsImport': (s) => s.nativeDashboardsImport,
   'nativeDashboardsExport': (s) => s.nativeDashboardsExport,
@@ -6560,6 +6651,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'settingVoiceRealtimeCameraTitle': (s) => s.settingVoiceRealtimeCameraTitle,
   'settingVoiceRealtimeCameraDescription': (s) =>
       s.settingVoiceRealtimeCameraDescription,
+  'settingVoiceRealtimeOpenAiSemanticVadTitle': (s) =>
+      s.settingVoiceRealtimeOpenAiSemanticVadTitle,
+  'settingVoiceRealtimeOpenAiSemanticVadDescription': (s) =>
+      s.settingVoiceRealtimeOpenAiSemanticVadDescription,
   'voiceDisconnected': (s) => s.voiceDisconnected,
   'voiceValidate': (s) => s.voiceValidate,
   'voiceTester': (s) => s.voiceTester,

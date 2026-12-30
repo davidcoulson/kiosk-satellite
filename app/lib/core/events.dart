@@ -759,6 +759,26 @@ class VoiceSpeakerChanged extends AppEvent {
   final String? person;
 }
 
+/// Who Voice Match placed on the kiosk this companion screen shows.
+/// Empty [name] when a turn starts there or the voice is not enrolled.
+class CompanionSpeakerChanged extends AppEvent {
+  const CompanionSpeakerChanged(
+    this.name, {
+    this.color,
+    this.id,
+    this.by,
+    this.score,
+    this.person,
+  });
+
+  final String name;
+  final double? score;
+  final String? id;
+  final String? by;
+  final String? color;
+  final String? person;
+}
+
 /// Voice Match asks this kiosk to record a person's voice (the Voice Match
 /// app started an enrollment here).
 class VoiceMatchEnrollRequested extends AppEvent {
@@ -1333,12 +1353,20 @@ class ProximityDetected extends AppEvent {
 /// one; [hands] is 0 once the hand has gone. Internal only: the gestures
 /// manager turns it into a [GestureDetected].
 class PalmDetected extends AppEvent {
-  const PalmDetected({required this.hands, this.fingers, this.fingersUp});
+  const PalmDetected({
+    required this.hands,
+    this.fingers,
+    this.fingersUp,
+    this.looking = false,
+  });
   final int hands;
   final int? fingers;
 
   /// Which digits are up, thumb first then index to pinky, when judged.
   final List<bool>? fingersUp;
+
+  /// Whether a face is looking at the kiosk, or was within the grace window.
+  final bool looking;
 }
 
 // ── Device camera ──────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ library;
 
 import '../settings/definitions.dart'
     show fontFamilyOptions, isPluginDashboardSkin, nativeDashboardsTheme;
+import 'dashboard_conditions.dart' show maxFlashPeriodMs, minFlashPeriodMs;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
 import 'dashboard_gradient.dart';
@@ -244,6 +245,13 @@ const _colorRules = Field(
       'color': _color,
       'background_color': _color,
       'icon': _icon,
+      'flash': Field('s', values: ['pulse', 'blink']),
+      'flash_speed': Field(
+        'is',
+        values: ['slow', 'normal', 'fast'],
+        min: minFlashPeriodMs,
+        max: maxFlashPeriodMs,
+      ),
     },
   ),
 );
@@ -1242,6 +1250,7 @@ final Map<String, Map<String, Field>> cardFields = {
           'name': _textOrNumber,
           'icon': _icon,
           'color': _color,
+          'hide_below': Field('n', min: 0, max: energyHideBelowMost),
           'hide_at_zero': _flag,
           'detail': _entity,
         },

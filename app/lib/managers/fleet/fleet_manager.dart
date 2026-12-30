@@ -23,6 +23,7 @@ class FleetDevice {
     this.agent = false,
     this.dnsName = '',
     this.adminUrl = '',
+    this.addresses = const [],
   });
 
   final String id;
@@ -47,6 +48,57 @@ class FleetDevice {
   /// none (issue #967).
   final String adminUrl;
 
+  /// Additional routable IPv4 addresses (for example both LAN and VPN).
+  final List<String> addresses;
+
+  /// Every concrete address known for this kiosk, primary [address] first.
+  List<String> get allAddresses {
+    final out = <String>[];
+    void add(String raw) {
+      final v = raw.trim();
+      if (v.isEmpty || v == 'Ground Control' || v == 'unknown') return;
+      if (!out.contains(v)) out.add(v);
+    }
+
+    add(address);
+    for (final a in addresses) {
+      add(a);
+    }
+    return out;
+  }
+
+  FleetDevice withAddresses(Iterable<String> extra, {String? primary}) {
+    final lead = (primary != null && primary.trim().isNotEmpty)
+        ? primary.trim()
+        : address;
+    final merged = <String>[];
+    void add(String raw) {
+      final v = raw.trim();
+      if (v.isEmpty || v == 'Ground Control' || v == 'unknown') return;
+      if (!merged.contains(v)) merged.add(v);
+    }
+
+    add(lead);
+    for (final a in allAddresses) {
+      add(a);
+    }
+    for (final a in extra) {
+      add(a);
+    }
+    return FleetDevice(
+      id: id,
+      name: name,
+      version: version,
+      address: lead,
+      port: port,
+      self: self,
+      tls: tls,
+      dnsName: dnsName,
+      adminUrl: adminUrl,
+      addresses: merged,
+    );
+  }
+
   /// Where the switcher opens its remote admin: its Admin URL when it has
   /// one, else over HTTPS with a CA-signed certificate its DNS name, since
   /// the browser rejects that certificate under the IP address (issue
@@ -69,6 +121,7 @@ class FleetDevice {
     final port = raw['port'];
     // Not a port: dropped, rather than failing every URL built from it.
     if (port is! num || port < 1 || port > 65535) return null;
+    final rawAddresses = raw['addresses'];
     return FleetDevice(
       id: '${raw['id'] ?? ''}',
       name: '${raw['name'] ?? ''}',
@@ -83,35 +136,49 @@ class FleetDevice {
         _ => '',
       },
       adminUrl: defs.adminUrlOrigin('${raw['adminUrl'] ?? ''}') ?? '',
+      addresses: rawAddresses is List
+          ? [
+              for (final a in rawAddresses)
+                if ('$a'.trim().isNotEmpty) '$a'.trim(),
+            ]
+          : const [],
     );
   }
 
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'name': name,
-    'version': version,
-    'address': address,
-    'port': port,
-    if (tls) 'tls': true,
-    if (agent) 'agent': true,
-    if (dnsName.isNotEmpty) 'dnsName': dnsName,
-    if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
-    'url': url,
-    'self': self,
-  };
+  Map<String, Object?> toJson() {
+    final all = allAddresses;
+    return {
+      'id': id,
+      'name': name,
+      'version': version,
+      'address': address,
+      if (all.length > 1) 'addresses': all,
+      'port': port,
+      if (tls) 'tls': true,
+      if (agent) 'agent': true,
+      if (dnsName.isNotEmpty) 'dnsName': dnsName,
+      if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
+      'url': url,
+      'self': self,
+    };
+  }
 
   /// Public directory fields only. Fleet credentials never travel here.
-  Map<String, Object?> toDirectory() => {
-    'id': id,
-    'name': name,
-    'version': version,
-    'address': address,
-    'port': port,
-    if (tls) 'tls': true,
-    if (agent) 'agent': true,
-    if (dnsName.isNotEmpty) 'dnsName': dnsName,
-    if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
-  };
+  Map<String, Object?> toDirectory() {
+    final all = allAddresses;
+    return {
+      'id': id,
+      'name': name,
+      'version': version,
+      'address': address,
+      if (all.length > 1) 'addresses': all,
+      'port': port,
+      if (tls) 'tls': true,
+      if (agent) 'agent': true,
+      if (dnsName.isNotEmpty) 'dnsName': dnsName,
+      if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
+    };
+  }
 
   static FleetDevice? directoryEntry(Object? raw) {
     if (raw is! Map ||
@@ -292,6 +359,7 @@ class FleetManager extends Manager {
             e.key == defs.remoteTls.key ||
             e.key == defs.remoteFleetDiscovery.key ||
             e.key == defs.remoteAdminUrl.key ||
+            e.key == defs.remotePreferVpn.key ||
             // Onboarding finishing is when the fleet part may start, and
             // an agent is onboarded whatever its start URL.
             e.key == defs.startUrl.key ||
@@ -378,6 +446,7 @@ class FleetManager extends Manager {
     final tls = _settings.get(defs.remoteTls);
     final dnsName = _certificateName;
     final adminUrl = _settings.get(defs.remoteAdminUrl);
+    final preferVpn = _settings.get(defs.remotePreferVpn);
     final id = _settings.get(defs.fleetId);
     final args = {
       if (id.isNotEmpty) 'id': id,
@@ -389,6 +458,7 @@ class FleetManager extends Manager {
       // panel, without opening each one to find out.
       if (_settings.get(defs.agentMode)) 'agent': true,
       if (adminUrl.isNotEmpty) 'adminUrl': adminUrl,
+      if (preferVpn) 'preferVpn': true,
       'hostname': host,
       'fleet': enabled,
     };
@@ -540,13 +610,20 @@ class FleetManager extends Manager {
             }
           }
           // The invitation records the address that reached this kiosk.
-          byId[leader.id] = leader;
+          final rosterLeader = byId[leader.id];
+          byId[leader.id] = rosterLeader == null
+              ? leader
+              : leader.withAddresses(rosterLeader.allAddresses);
         }
       }
     }
-    // Fresh discovery wins over saved addresses and identifies this kiosk.
+    // Fresh discovery wins over saved addresses and identifies this kiosk,
+    // while keeping saved alternate addresses (such as a VPN IP) for fallback.
     for (final device in _discovered) {
-      byId[device.id] = device;
+      final saved = byId[device.id];
+      byId[device.id] = saved == null
+          ? device
+          : device.withAddresses(saved.allAddresses);
     }
     final list = byId.values.toList()
       ..sort((a, b) {
@@ -578,7 +655,15 @@ class FleetManager extends Manager {
       final x = a[i], y = b[i];
       if (x.length != y.length) return false;
       for (final k in x.keys) {
-        if (x[k] != y[k]) return false;
+        final xv = x[k], yv = y[k];
+        if (xv is List && yv is List) {
+          if (xv.length != yv.length) return false;
+          for (var j = 0; j < xv.length; j++) {
+            if (xv[j] != yv[j]) return false;
+          }
+        } else if (xv != yv) {
+          return false;
+        }
       }
     }
     return true;

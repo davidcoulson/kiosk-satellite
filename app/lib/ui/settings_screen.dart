@@ -97,6 +97,7 @@ import 'media_picker.dart';
 import 'theme.dart';
 import 'toast.dart';
 import 'voice_settings.dart';
+import 'visualizer/visualizer_picker.dart';
 import 'ground_control_settings.dart';
 import 'ground_control_tag.dart';
 import 'mic_level_meter.dart';
@@ -1943,6 +1944,7 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// row a failed start (a port conflict, issue #240) renders a page that
   /// looks exactly like a working one.
   String? _espStartError;
+  String? _ibeaconStartError;
 
   Future<void> _pollBtAdapter() async {
     final result = await widget.container.commands.execute(
@@ -1953,12 +1955,28 @@ class _CategoryContentState extends State<_CategoryContent> {
       'esphomeStatus',
       const {},
     );
+    final beacon = await widget.container.commands.execute(
+      'ibeaconStatus',
+      const {},
+    );
     String? error;
     if (status.ok && status.data is Map) {
       error = (status.data as Map)['startError'] as String?;
     }
-    if (mounted && error != _espStartError) {
-      setState(() => _espStartError = error);
+    String? beaconError;
+    if (beacon.ok && beacon.data is Map) {
+      final rawErr = (beacon.data as Map)['error'] as String?;
+      if (rawErr != null &&
+          rawErr != 'Nearby devices permission not granted.') {
+        beaconError = rawErr;
+      }
+    }
+    if (mounted &&
+        (error != _espStartError || beaconError != _ibeaconStartError)) {
+      setState(() {
+        _espStartError = error;
+        _ibeaconStartError = beaconError;
+      });
     }
     if (!result.ok) return;
     final on = (result.data as Map?)?['on'] == true;
@@ -2023,6 +2041,9 @@ class _CategoryContentState extends State<_CategoryContent> {
       // The proxy switch reads the platform's Bluetooth LE answer the same
       // way the face rows read the vision runtime's (issue #326).
       widget.container.btProxy.bleSupport().then((_) {
+        if (mounted) setState(() {});
+      });
+      widget.container.btProxy.ibeaconSupport().then((_) {
         if (mounted) setState(() {});
       });
       // And the Report location switch reads the receiver's answer.
@@ -2665,10 +2686,12 @@ class _CategoryContentState extends State<_CategoryContent> {
         child: Text(
           supportText(
             context,
-            'Kiosk Satellite is free for personal, non-commercial use. It is '
-            'licensed under CC BY-NC-ND 4.0: you may use and share it, but '
-            'commercial use of the app and redistribution of modified app '
-            'builds are not permitted. Independent plugins have additional '
+            'Kiosk Satellite is source available and free for personal, '
+            'non-commercial use. It is licensed under CC BY-NC-ND 4.0: you may '
+            'use and share it, but commercial use of the app and '
+            'redistribution of modified app builds are not permitted. '
+            'Commercial use includes use in hotels, offices, other businesses '
+            'and properties you rent out. Independent plugins have additional '
             'permission under PLUGIN-EXCEPTION.md.',
           ),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -3451,6 +3474,17 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// key and handed to every render of the category, the pages below it
   /// included, so a replacement follows its row onto its page.
   Map<String, Widget> _rowReplacements(AppContainer container) => {
+    // Picked from pictures. Mirrored on the remote (rows.js).
+    if (widget.category == 'Sendspin')
+      sendspinVisualizerStyle.key: SearchLandingTarget(
+        id: sendspinVisualizerStyle.key,
+        child: VisualizerRow(
+          container: container,
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
     // The buttons this kiosk puts on the screen of the kiosk it calls, in
     // the plugin list editor. Mirrored on the remote (intercom.js).
     if (widget.category == 'Intercom')
@@ -3537,6 +3571,22 @@ class _CategoryContentState extends State<_CategoryContent> {
             esphomeText(
               context,
               container.btProxy.bleHint ?? 'Not available on this device.',
+            ),
+          ),
+          value: false,
+          onChanged: null,
+        ),
+      ),
+    if (widget.category == 'ESPHome' &&
+        container.btProxy.ibeaconKnownUnsupported)
+      ibeaconEnabled.key: SearchLandingTarget(
+        id: ibeaconEnabled.key,
+        child: SwitchListTile(
+          title: Text(ibeaconEnabled.localizedTitle(context)),
+          subtitle: Text(
+            esphomeText(
+              context,
+              container.btProxy.ibeaconHint ?? 'Not available on this device.',
             ),
           ),
           value: false,
@@ -4236,6 +4286,41 @@ class _CategoryContentState extends State<_CategoryContent> {
           text: esphomeText(
             context,
             'Bluetooth is off. Turn it on to use the proxy.',
+          ),
+        ),
+        AbsorbPointer(
+          child: Opacity(opacity: 0.45, child: Column(children: cards)),
+        ),
+      ];
+    }
+
+    if (widget.category == 'ESPHome' && subpage == 'iBeacon') {
+      final defs = [
+        for (final def in _defsFor(widget.category))
+          if (def.subpage == subpage) def,
+      ];
+      final cards = <Widget>[
+        ...sectioned(defs),
+        if (_ibeaconStartError != null &&
+            container.settings.get(ibeaconEnabled))
+          WarnRow(esphomeText(context, _ibeaconStartError!)),
+        SectionHeading(esphomeText(context, 'Required system permissions')),
+        SearchLandingTarget(
+          id: 'x:ibeacon_permissions',
+          child: SettingsCard(
+            children: [_IBeaconPermissionsTile(container: container)],
+          ),
+        ),
+      ];
+      if (_btAdapterOn != false ||
+          widget.container.btProxy.ibeaconKnownUnsupported) {
+        return cards;
+      }
+      return [
+        NoticeBanner(
+          text: esphomeText(
+            context,
+            'Bluetooth is off. Turn it on to broadcast the iBeacon.',
           ),
         ),
         AbsorbPointer(
@@ -9091,13 +9176,27 @@ class _AdminAddressCard extends StatefulWidget {
 
 class _AdminAddressCardState extends State<_AdminAddressCard> {
   String? _ip;
+  StreamSubscription<SettingChanged>? _sub;
 
   @override
   void initState() {
     super.initState();
+    _refreshIp();
+    _sub = widget.container.bus.on<SettingChanged>().listen((e) {
+      if (e.key == remotePreferVpn.key) _refreshIp();
+    });
+  }
+
+  void _refreshIp() {
     widget.container.device.ipAddress().then((ip) {
       if (mounted) setState(() => _ip = ip);
     });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   @override
@@ -10689,19 +10788,45 @@ class _ServicePermissionsTileState extends State<_ServicePermissionsTile>
           ),
         if (reasons.contains('bluetooth'))
           _row(
-            granted: perms?.bluetooth,
-            needed: needed['bluetooth'] == true,
+            granted: perms == null
+                ? null
+                : perms.bluetooth &&
+                      (!reasons.contains('ibeacon') ||
+                          perms.bluetoothAdvertise),
+            needed:
+                needed['bluetooth'] == true ||
+                needed['bluetoothAdvertise'] == true,
             missingIcon: Icons.bluetooth_disabled_outlined,
             title: 'Nearby devices',
             held: 'The Bluetooth proxy can scan for nearby devices.',
             missing: perms?.bluetoothPair == false
                 ? 'The Bluetooth proxy is switched on and cannot scan.'
+                : reasons.contains('ibeacon') &&
+                      perms?.bluetoothAdvertise == false
+                ? 'iBeacon is switched on and cannot broadcast.'
                 : perms?.location == false
                 ? 'Bluetooth scanning needs the Location permission.'
                 : 'Location is off in the device settings, so Bluetooth '
                       'scanning finds nothing.',
             idle: 'Needed by the Bluetooth proxy to scan for devices.',
-            onGrant: SystemPermissions.requestBluetooth,
+            onGrant: () async {
+              await SystemPermissions.requestBluetooth();
+              widget.container.btProxy.syncIBeacon();
+            },
+          )
+        else if (reasons.contains('ibeacon'))
+          _row(
+            granted: perms?.bluetoothAdvertise,
+            needed: needed['bluetoothAdvertise'] == true,
+            missingIcon: Icons.bluetooth_disabled_outlined,
+            title: 'Nearby devices',
+            held: 'Allows Bluetooth LE iBeacon broadcasts.',
+            missing: 'iBeacon is switched on and cannot broadcast.',
+            idle: 'Needed by iBeacon to broadcast.',
+            onGrant: () async {
+              await SystemPermissions.requestBluetoothAdvertise();
+              widget.container.btProxy.syncIBeacon();
+            },
           ),
       ]),
     );
@@ -10876,26 +11001,47 @@ class _DevicePermissionsTileState extends State<_DevicePermissionsTile>
             onGrant: () => ensureOsPermission(Permission.camera),
           ),
         if (perms?.hasBluetooth != false)
-          _row(
-            granted: perms?.bluetooth,
-            needed: settings.get(btproxyEnabled),
-            missingIcon: Icons.bluetooth_disabled_outlined,
-            title: devicePermissionDescriptions['bluetooth']!.title,
-            held: devicePermissionDescriptions['bluetooth']!.description,
-            // Name the actual blocker: the pair, the location grant, or the
-            // system-wide location switch (issues #240, #246; location gates
-            // Bluetooth scanning on every Android version).
-            missing: perms?.bluetoothPair == false
-                ? 'The Bluetooth proxy is switched on and cannot scan.'
-                : perms?.location == false
-                ? 'Bluetooth scanning needs the Location permission.'
-                : 'Location is off in the device settings, so Bluetooth '
-                      'scanning finds nothing.',
-            idle: 'Needed by the Bluetooth proxy to scan for devices.',
-            // On 12+ that is the "Nearby devices" pair; below it is the
-            // location permission (and the location switch), the gate scan
-            // results actually ride on there (issue #240).
-            onGrant: SystemPermissions.requestBluetooth,
+          Builder(
+            builder: (_) {
+              final proxyOn =
+                  settings.get(esphomeEnabled) && settings.get(btproxyEnabled);
+              final beaconOn = settings.get(ibeaconEnabled);
+              final beaconOnly = beaconOn && !proxyOn;
+              return _row(
+                granted: perms == null
+                    ? null
+                    : beaconOnly
+                    ? perms.bluetoothAdvertise
+                    : beaconOn
+                    ? perms.bluetooth && perms.bluetoothAdvertise
+                    : perms.bluetooth,
+                needed: proxyOn || beaconOn,
+                missingIcon: Icons.bluetooth_disabled_outlined,
+                title: devicePermissionDescriptions['bluetooth']!.title,
+                held: beaconOnly
+                    ? 'Allows Bluetooth LE iBeacon broadcasts.'
+                    : devicePermissionDescriptions['bluetooth']!.description,
+                missing: beaconOnly
+                    ? 'iBeacon is switched on and cannot broadcast.'
+                    : perms?.bluetoothPair == false
+                    ? 'The Bluetooth proxy is switched on and cannot scan.'
+                    : beaconOn && perms?.bluetoothAdvertise == false
+                    ? 'iBeacon is switched on and cannot broadcast.'
+                    : perms?.location == false
+                    ? 'Bluetooth scanning needs the Location permission.'
+                    : 'Location is off in the device settings, so Bluetooth '
+                          'scanning finds nothing.',
+                idle: 'Needed by the Bluetooth proxy to scan for devices.',
+                onGrant: () async {
+                  if (beaconOnly) {
+                    await SystemPermissions.requestBluetoothAdvertise();
+                  } else {
+                    await SystemPermissions.requestBluetooth();
+                  }
+                  widget.container.btProxy.syncIBeacon();
+                },
+              );
+            },
           ),
         _row(
           granted: perms?.notification,
@@ -11888,6 +12034,83 @@ class _BtProxyPermissionsTileState extends State<_BtProxyPermissionsTile>
               : esphomeText(context, 'Bluetooth scanning can hear beacons.'),
         ),
       ],
+    );
+  }
+}
+
+class _IBeaconPermissionsTile extends StatefulWidget {
+  const _IBeaconPermissionsTile({required this.container});
+
+  final AppContainer container;
+
+  @override
+  State<_IBeaconPermissionsTile> createState() =>
+      _IBeaconPermissionsTileState();
+}
+
+class _IBeaconPermissionsTileState extends State<_IBeaconPermissionsTile>
+    with WidgetsBindingObserver {
+  bool? _granted;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  final _returned = ReturnWatch();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_returned.returned(state)) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final perms = await SystemPermissions.read();
+      if (!mounted) return;
+      setState(() => _granted = perms.bluetoothAdvertise);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _granted = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ok = _granted == true;
+    return SettingsRow(
+      leading: Icon(
+        ok ? Icons.check_circle_outline : Icons.bluetooth_disabled_outlined,
+        color: ok ? null : theme.colorScheme.error,
+      ),
+      title: Text(esphomeText(context, 'Nearby devices')),
+      subtitle: Text(
+        esphomeText(
+          context,
+          ok
+              ? 'Allows Bluetooth LE iBeacon broadcasts.'
+              : 'Without this the iBeacon cannot broadcast.',
+        ),
+      ),
+      trailing: ok
+          ? null
+          : TextButton(
+              onPressed: () async {
+                await SystemPermissions.requestBluetoothAdvertise();
+                widget.container.btProxy.syncIBeacon();
+                await _refresh();
+              },
+              child: Text(esphomeText(context, 'Grant')),
+            ),
     );
   }
 }

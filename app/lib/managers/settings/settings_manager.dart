@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/command_registry.dart';
@@ -14,6 +16,8 @@ import '../device_camera/camera_resolutions.dart';
 import '../remote/password_hash.dart';
 import '../kiosk/drawer_items.dart';
 import '../users/user_model.dart';
+import '../voice/wake_catalog.dart' show bundledWakeWords, wakeWordPhraseFor;
+import '../wake_word/engine.dart' show WakeWordEngineType;
 import '../wake_word/pryon/pryon_catalog.dart';
 import 'definitions.dart';
 import 'secret_vault.dart';
@@ -28,9 +32,11 @@ class SettingsManager extends Manager {
     super.commands,
     super.log, {
     SecretVault vault = const SecretVault(),
+    Future<Directory?> Function()? customWakeWordsDir,
     // A named parameter cannot be private, so it cannot be a formal.
     // ignore: prefer_initializing_formals
-  }) : _vault = vault;
+  }) : _vault = vault,
+       _customWakeWordsDir = customWakeWordsDir ?? _defaultCustomWakeWordsDir;
 
   final SecretVault _vault;
 
@@ -50,6 +56,18 @@ class SettingsManager extends Manager {
   /// Stand-ins handed out by [secret] for an unreadable one, for this run.
   final _ephemeral = <String, String>{};
 
+  final Future<Directory?> Function() _customWakeWordsDir;
+
+  static Future<Directory?> _defaultCustomWakeWordsDir() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return null;
+    try {
+      final base = await getApplicationSupportDirectory();
+      return Directory('${base.path}/custom_wake_words');
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   String get name => 'settings';
 
@@ -62,6 +80,10 @@ class SettingsManager extends Manager {
   /// Installed plugins that offer a voice skin: `plugin:ID` to the plugin's
   /// name. Supplied by the plugin runtime.
   Map<String, String> Function() pluginVoiceSkins = () => const {};
+
+  /// The music visualizers running plugins offer, by the Visualizer
+  /// setting's value.
+  Map<String, String> Function() pluginVisualizers = () => const {};
 
   /// The native dashboard skins plugins bring, by the Skin setting's value.
   Map<String, String> Function() pluginDashboardSkins = () => const {};
@@ -301,6 +323,10 @@ class SettingsManager extends Manager {
                 ...pluginVoiceSkins().keys,
                 if (isPluginVoiceSkin(get(def))) get(def) as String,
               },
+              if (def.key == sendspinVisualizerStyle.key) ...{
+                ...pluginVisualizers().keys,
+                if (isPluginVisualizer(get(def))) get(def) as String,
+              },
               if (def.key == nativeDashboardsTheme.key) ...{
                 ...pluginDashboardSkins().keys,
                 if (isPluginDashboardSkin(get(def))) get(def) as String,
@@ -349,6 +375,11 @@ class SettingsManager extends Manager {
                 ? pluginVoiceSkins()[value] ??
                       (isPluginVoiceSkin(value)
                           ? 'Unavailable plugin skin'
+                          : null)
+                : def.key == sendspinVisualizerStyle.key
+                ? pluginVisualizers()[value] ??
+                      (isPluginVisualizer(value)
+                          ? 'Unavailable plugin visualizer'
                           : null)
                 : def.key == nativeDashboardsTheme.key
                 ? pluginDashboardSkins()[value] ??
@@ -711,6 +742,32 @@ class SettingsManager extends Manager {
         _prefix + intercomRingVolume.key,
         get(notificationsVolume).toDouble(),
       );
+    }
+    // Existing installs on vsWakeWord whose active wake words all have bundled
+    // equivalents in KS-Wake switch to KS-Wake once with the same wake words.
+    // Installs using other vsWakeWord models or custom vsWakeWord overrides
+    // keep vsWakeWord even when the old default was not stored explicitly.
+    const ksWakeMigration = 'voice.ks_wake.migrated';
+    if (internal(ksWakeMigration).isEmpty) {
+      if (!firstRun) {
+        final storedEngine = _prefs.get(_prefix + voiceWakeWordEngine.key);
+        if (storedEngine == 'vswakeword' || storedEngine == null) {
+          final words = await _ksWakeMigratedWords();
+          if (words != null) {
+            await _prefs.setString(_prefix + voiceWakeWordEngine.key, 'ks_wake');
+            log.info(
+              name,
+              'migrated wake word engine from vsWakeWord to KS-Wake ($words)',
+            );
+          } else if (storedEngine == null) {
+            await _prefs.setString(
+              _prefix + voiceWakeWordEngine.key,
+              'vswakeword',
+            );
+          }
+        }
+      }
+      await setInternal(ksWakeMigration, '1');
     }
     // While Amazon's wake word engine is off (PryonCatalog.enabled), a kiosk
     // that listened with it moves to vsWakeWord's Alexa once, the closest
@@ -1535,6 +1592,8 @@ class SettingsManager extends Manager {
                   (isVoiceSkinSetting(def.key) && isPluginVoiceSkin(value)) ||
                   (def.key == nativeDashboardsTheme.key &&
                       isPluginDashboardSkin(value)) ||
+                  (def.key == sendspinVisualizerStyle.key &&
+                      isPluginVisualizer(value)) ||
                   (def.key == librarySource.key &&
                       PluginPlayers.isPick(value))):
         await set(def, value, source: source);
@@ -1643,6 +1702,11 @@ class SettingsManager extends Manager {
               get(def) as String: 'Unavailable plugin screensaver',
             if (isVoiceSkinSetting(def.key)) ...pluginVoiceSkins(),
             if (def.key == nativeDashboardsTheme.key) ...pluginDashboardSkins(),
+            if (def.key == sendspinVisualizerStyle.key) ...pluginVisualizers(),
+            if (def.key == sendspinVisualizerStyle.key &&
+                isPluginVisualizer(get(def)) &&
+                !pluginVisualizers().containsKey(get(def)))
+              get(def) as String: 'Unavailable plugin visualizer',
             if (def.key == librarySource.key) ...pluginLibraries(),
             if (def.key == voiceAmazonLocale.key)
               for (final locale in PryonCatalog.locales)
@@ -1850,6 +1914,74 @@ class SettingsManager extends Manager {
       gestures: !disableGestures,
       glanceActions: !disableGlance,
     );
+  }
+
+  Future<List<String>?> _ksWakeMigratedWords() async {
+    final ksWakeIds = {...?bundledWakeWords[WakeWordEngineType.ksWake]};
+    if (ksWakeIds.isEmpty) return null;
+    List<String> activeIds;
+    try {
+      final raw = jsonDecode(get(voiceWakeWords));
+      if (raw is! List) return null;
+      activeIds = [for (final id in raw) '$id'];
+    } catch (_) {
+      return null;
+    }
+    if (activeIds.isEmpty || !activeIds.every(ksWakeIds.contains)) {
+      return null;
+    }
+    final ksWakePhrases = {for (final id in ksWakeIds) wakeWordPhraseFor(id)};
+    var fleetSyncsHaWake = false;
+    try {
+      final synced = jsonDecode(get(fleetSyncedKeys));
+      if (synced is List) {
+        fleetSyncsHaWake =
+            synced.contains(voiceHaWakeWord.key) ||
+            synced.contains(voiceHaWakeWord2.key);
+      }
+    } catch (_) {}
+    if (_prefs.get(_prefix + voiceWakeWords.key) == null || fleetSyncsHaWake) {
+      final haWake1 = get(voiceHaWakeWord);
+      final haWake2 = get(voiceHaWakeWord2);
+      if (haWake1 == 'no_wake_word' &&
+          (haWake2.isEmpty || haWake2 == 'no_wake_word')) {
+        return null;
+      }
+      for (final pick in [haWake1, haWake2]) {
+        if (pick.isNotEmpty &&
+            pick != 'no_wake_word' &&
+            !ksWakePhrases.contains(pick)) {
+          return null;
+        }
+      }
+    }
+    final pendingRaw = get(voicePendingSelects);
+    if (pendingRaw.isNotEmpty) {
+      try {
+        final pending = jsonDecode(pendingRaw);
+        if (pending is Map) {
+          for (final key in const ['wake_word', 'wake_word_2']) {
+            final pick = '${pending[key] ?? ''}';
+            if (pick.isNotEmpty &&
+                pick != 'no_wake_word' &&
+                !ksWakePhrases.contains(pick)) {
+              return null;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    final customRoot = await _customWakeWordsDir();
+    if (customRoot != null) {
+      for (final id in activeIds) {
+        final jsonFile = File('${customRoot.path}/vswakeword/$id.json');
+        final onnxFile = File('${customRoot.path}/vswakeword/$id.onnx');
+        if (await jsonFile.exists() && await onnxFile.exists()) {
+          return null;
+        }
+      }
+    }
+    return activeIds;
   }
 
   Future<void> _migrateLegacyKioskToGuestRole() async {

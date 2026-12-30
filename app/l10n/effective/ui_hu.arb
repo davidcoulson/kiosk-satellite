@@ -117,8 +117,8 @@
       ]
     }
   },
-  "aboutLicenseSummary": "A Kiosk Satellite személyes, nem kereskedelmi célra ingyenes. Licenc: CC BY-NC-ND 4.0: használhatod és megoszthatod, de az alkalmazás kereskedelmi használata és a módosított alkalmazásbuildek terjesztése nem engedélyezett. A független bővítményekre a PLUGIN-EXCEPTION.md további engedélyt ad.",
-  "@aboutLicenseSummary": {
+  "aboutLicenseTerms": "A Kiosk Satellite forráskódja nyilvánosan elérhető, az alkalmazás pedig személyes, nem kereskedelmi célra ingyenes. Licenc: CC BY-NC-ND 4.0: használhatod és megoszthatod, de az alkalmazás kereskedelmi használata és a módosított alkalmazásbuildek terjesztése nem engedélyezett. Kereskedelmi használatnak számít a szállodákban, irodákban, más vállalkozásokban és az általad bérbe adott ingatlanokban való használat is. A független bővítményekre a PLUGIN-EXCEPTION.md további engedélyt ad.",
+  "@aboutLicenseTerms": {
     "context": "Settings > About",
     "description": "Plain-language summary below the links. The linked license remains the authoritative legal text.",
     "x-locations": {
@@ -1259,6 +1259,18 @@
   "@androidServiceBluetooth": {
     "context": "Android > notification shade > Kiosk Satellite Service",
     "description": "Bluetooth proxy status.",
+    "x-locations": {
+      "device": [
+        "Android > notification shade > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": []
+    },
+    "x-notes": "Lowercase phrase without final punctuation. Active phrases are joined with commas. The app capitalizes the first letter and adds a final period. Keep product names unchanged."
+  },
+  "androidServiceIBeacon": "iBeacon sugárzása",
+  "@androidServiceIBeacon": {
+    "context": "Android > notification shade > Kiosk Satellite Service",
+    "description": "iBeacon transmitter status.",
     "x-locations": {
       "device": [
         "Android > notification shade > Kiosk Satellite Service"
@@ -4384,6 +4396,16 @@
     "x-locations": {
       "device": [
         "Swipe from the left edge > drawer menu"
+      ]
+    }
+  },
+  "drawerReload": "Oldal újratöltése",
+  "@drawerReload": {
+    "context": "Device:Drawer",
+    "description": "Reloads the Home Assistant dashboard page without clearing its cache.",
+    "x-locations": {
+      "device": [
+        "Quick Controls"
       ]
     }
   },
@@ -9565,6 +9587,57 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureDescribeOpenHandLooking": "Mutass nyitott kezet a kioszkra nézve",
+  "@gestureDescribeOpenHandLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a Show fingers gesture with an open hand that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    }
+  },
+  "gestureDescribeOneFingerLooking": "Mutass {count} ujjat a kioszkra nézve",
+  "@gestureDescribeOneFingerLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a single-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
+  "gestureDescribeFingersLooking": "Mutass {count} ujjat a kioszkra nézve",
+  "@gestureDescribeFingersLooking": {
+    "context": "Settings > Gestures > Configured gestures",
+    "description": "Trigger label for a multi-finger Show fingers gesture that only runs while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Configured gestures"
+      ],
+      "remoteAdmin": [
+        "Gestures > Configured gestures"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    },
+    "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
+  },
   "gestureTopLeft": "bal felső",
   "@gestureTopLeft": {
     "context": "Settings > Gestures > Configured gestures",
@@ -10247,6 +10320,16 @@
     },
     "x-notes": "Keep placeholders unchanged. Supplied names, IDs and values are inserted by the app."
   },
+  "gestureTesterLookAtKiosk": "Nézz a kioszkra a gesztus indításához.",
+  "@gestureTesterLookAtKiosk": {
+    "context": "Settings > Gestures > Hand Gesture Tester",
+    "description": "Guidance shown when the matched Show fingers gesture requires someone looking at the kiosk and nobody is currently looking.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Hand Gesture Tester"
+      ]
+    }
+  },
   "gestureNoCount": "Ezt a számot egyetlen gesztus sem használja.",
   "@gestureNoCount": {
     "context": "Settings > Gestures > Hand Gesture Tester",
@@ -10844,6 +10927,32 @@
   "@gestureOpenHand5": {
     "context": "Settings > Gestures > Add gesture",
     "description": "Label or guidance in this section.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLooking": "Csak a kioszkra nézve",
+  "@gestureRequireLooking": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Toggle label on a Show fingers gesture so it only counts its hold time while someone is looking at the kiosk.",
+    "x-locations": {
+      "device": [
+        "Settings > Gestures > Add gesture"
+      ],
+      "remoteAdmin": [
+        "Gestures > Add gesture"
+      ]
+    }
+  },
+  "gestureRequireLookingHelp": "Csak addig számolja a tartási időt, amíg valaki a képernyőre néz.",
+  "@gestureRequireLookingHelp": {
+    "context": "Settings > Gestures > Add gesture",
+    "description": "Help text under Only while looking at the kiosk.",
     "x-locations": {
       "device": [
         "Settings > Gestures > Add gesture"
@@ -27123,6 +27232,32 @@
       ]
     }
   },
+  "settingBatterySaverBluetoothBeaconTitle": "Bluetooth-jeladó",
+  "@settingBatterySaverBluetoothBeaconTitle": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
+  "settingBatterySaverBluetoothBeaconDescription": "Az iBeacon sugárzásának szüneteltetése, amíg a képernyő ki van kapcsolva. A közeli proxyk és telefonok nem érzékelik ezt a jeladót, amíg a képernyő be nem kapcsol.",
+  "@settingBatterySaverBluetoothBeaconDescription": {
+    "context": "Settings:Device:Battery Saver Mode",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Battery Saver Mode"
+      ],
+      "remoteAdmin": [
+        "Device > Battery Saver Mode"
+      ]
+    }
+  },
   "deviceExportConfig": "Konfiguráció exportálása",
   "@deviceExportConfig": {
     "context": "Settings:Device:Configuration",
@@ -29334,6 +29469,47 @@
     },
     "x-notes": "Keep the ADB command exactly as written."
   },
+  "deviceIBeaconHeld": "Engedélyezi a Bluetooth LE iBeacon sugárzást.",
+  "@deviceIBeaconHeld": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Explanation when Nearby devices permission is granted for iBeacon.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager",
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager",
+        "ESPHome > iBeacon > Required system permissions"
+      ]
+    }
+  },
+  "deviceIBeaconMissing": "Az iBeacon be van kapcsolva, de nem tud sugározni.",
+  "@deviceIBeaconMissing": {
+    "context": "Settings:Device:Permissions Manager",
+    "description": "Explanation when iBeacon is enabled without Nearby devices permission.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Permissions Manager"
+      ],
+      "remoteAdmin": [
+        "Device > Permissions Manager"
+      ]
+    }
+  },
+  "deviceIBeaconIdle": "Az iBeacon sugárzásához szükséges.",
+  "@deviceIBeaconIdle": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Explanation when Nearby devices permission is not held and iBeacon is idle.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
+    }
+  },
   "settingRemoteEnabledTitle": "Távoli kezelés",
   "@settingRemoteEnabledTitle": {
     "context": "Settings:Device:Remote Administration",
@@ -29640,6 +29816,32 @@
       ],
       "remoteAdmin": [
         "Device > Remote Administration"
+      ]
+    }
+  },
+  "settingRemotePreferVpnTitle": "VPN-cím előnyben részesítése",
+  "@settingRemotePreferVpnTitle": {
+    "context": "Settings:Device:Remote Administration",
+    "description": "Switch label. Uses the active VPN tunnel address as the primary IPv4 address.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Remote Administration > Prefer VPN address"
+      ],
+      "remoteAdmin": [
+        "Device > Remote Administration > Prefer VPN address"
+      ]
+    }
+  },
+  "settingRemotePreferVpnDescription": "Az aktív VPN-alagút címét hirdeti elsődleges IPv4-címként a Távoli adminisztráció, a Flottakezelés és a Home Assistant számára.",
+  "@settingRemotePreferVpnDescription": {
+    "context": "Settings:Device:Remote Administration",
+    "description": "Help below the Prefer VPN address switch. Keep Home Assistant in English.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Remote Administration > Prefer VPN address"
+      ],
+      "remoteAdmin": [
+        "Device > Remote Administration > Prefer VPN address"
       ]
     }
   },
@@ -30303,6 +30505,32 @@
         "type": "String",
         "example": "2h 15m"
       }
+    }
+  },
+  "deviceReasonIBeacon": "iBeacon",
+  "@deviceReasonIBeacon": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Service keep-alive reason title for the iBeacon transmitter.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
+    }
+  },
+  "deviceReasonIBeaconHelp": "Folyamatosan futtatja a Bluetooth LE iBeacon sugárzást, amíg az alkalmazás nincs a képernyőn.",
+  "@deviceReasonIBeaconHelp": {
+    "context": "Settings:Device:Kiosk Satellite Service",
+    "description": "Service keep-alive reason explanation for the iBeacon transmitter.",
+    "x-locations": {
+      "device": [
+        "Settings > Device > Kiosk Satellite Service"
+      ],
+      "remoteAdmin": [
+        "Device > Kiosk Satellite Service"
+      ]
     }
   },
   "settingShizukuInstallUpdatesTitle": "Frissítések telepítése Shizukun keresztül",
@@ -34644,6 +34872,396 @@
       ],
       "remoteAdmin": [
         "ESPHome > GPS Sensor"
+      ]
+    }
+  },
+  "settingIbeaconEnabledTitle": "iBeacon engedélyezése",
+  "@settingIbeaconEnabledTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconEnabledDescription": "Bluetooth LE iBeacon sugárzása helyiségszintű jelenlét-érzékeléshez és a Bluetooth-proxyk távolságkalibrálásához.",
+  "@settingIbeaconEnabledDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconUuidTitle": "UUID",
+  "@settingIbeaconUuidTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconUuidDescription": "A jeladó keretében sugárzott közelségi UUID. Az első indításkor automatikusan létrejön, vagy megadhatod a sajátodat. Töröld a mezőt új generálásához.",
+  "@settingIbeaconUuidDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMajorTitle": "Major",
+  "@settingIbeaconMajorTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMajorDescription": "Csoportazonosító 0 és 65535 között, gyakran emelet vagy zóna jelölésére.",
+  "@settingIbeaconMajorDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMinorTitle": "Minor",
+  "@settingIbeaconMinorTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMinorDescription": "Jeladóazonosító 0 és 65535 között, gyakran egy helyiség vagy konkrét kioszk jelölésére.",
+  "@settingIbeaconMinorDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconIntervalTitle": "Sugárzási időköz",
+  "@settingIbeaconIntervalTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconIntervalDescription": "Milyen gyakran küldjön jeladókereteket. A gyakoribb küldés gyorsabban frissíti a helyiségbeli jelenlétet.",
+  "@settingIbeaconIntervalDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconTxPowerTitle": "Adási teljesítmény",
+  "@settingIbeaconTxPowerTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconTxPowerDescription": "A rádió kimeneti teljesítménye. Az alacsonyabb szintek megakadályozzák, hogy a jel átjusson a szomszédos helyiségekbe.",
+  "@settingIbeaconTxPowerDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMeasuredPowerTitle": "Mért jelerősség 1 m-en",
+  "@settingIbeaconMeasuredPowerTitle": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "settingIbeaconMeasuredPowerDescription": "Egy méter távolságban várt jelerősség, amelyet a keret tartalmaz, hogy a helymeghatározó integrációk megbecsülhessék a távolságot.",
+  "@settingIbeaconMeasuredPowerDescription": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Help below the setting.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption100msFast": "100 ms (gyors)",
+  "@esphomeOption100msFast": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 100 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption250msBalanced": "250 ms (kiegyensúlyozott)",
+  "@esphomeOption250msBalanced": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 250 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOption1000msLowPower": "1000 ms (energiatakarékos)",
+  "@esphomeOption1000msLowPower": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for 1000 ms advertising interval.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxHigh": "Magas",
+  "@esphomeOptionTxHigh": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for high radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxMedium": "Közepes",
+  "@esphomeOptionTxMedium": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for medium radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxLow": "Alacsony",
+  "@esphomeOptionTxLow": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for low radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeOptionTxUltraLow": "Nagyon alacsony",
+  "@esphomeOptionTxUltraLow": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Choice label for ultra low radio transmit power.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeacon": "iBeacon",
+  "@esphomeIBeacon": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Subpage title.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconHelp": "Bluetooth LE iBeacon sugárzása helyiségbeli jelenléthez és proxy-kalibráláshoz",
+  "@esphomeIBeaconHelp": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Subtitle on the ESPHome page entry row.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome"
+      ],
+      "remoteAdmin": [
+        "ESPHome"
+      ]
+    }
+  },
+  "esphomeIBeaconBluetoothOff": "A Bluetooth ki van kapcsolva. Kapcsold be az iBeacon sugárzásához.",
+  "@esphomeIBeaconBluetoothOff": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Banner shown on the iBeacon page when Bluetooth is off.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconHardwareUnsupported": "Ezen az eszközön nem elérhető: a Bluetooth-hardver nem képes jeladókat sugározni.",
+  "@esphomeIBeaconHardwareUnsupported": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Reason shown under the disabled switch when the chipset cannot advertise BLE frames.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconNoSlots": "Nincs szabad Bluetooth-sugárzási hely ezen az eszközön.",
+  "@esphomeIBeaconNoSlots": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Error shown when Android rejects advertising because all slots are occupied.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconUuidInvalid": "Adj meg egy érvényes, 32 karakteres hexadecimális UUID-t.",
+  "@esphomeIBeaconUuidInvalid": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Validation error for an invalid UUID.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconIdInvalid": "Adj meg egy egész számot 0 és 65535 között.",
+  "@esphomeIBeaconIdInvalid": {
+    "context": "Settings > ESPHome > iBeacon",
+    "description": "Validation error for Major or Minor outside 0..65535.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon"
+      ]
+    }
+  },
+  "esphomeIBeaconSearch": "A Közeli eszközök engedély, amelyre az iBeaconnek szüksége van a sugárzáshoz.",
+  "@esphomeIBeaconSearch": {
+    "context": "Settings > ESPHome > iBeacon > Required system permissions",
+    "description": "Search summary for the Required system permissions card on the iBeacon page.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon > Required system permissions"
+      ]
+    }
+  },
+  "esphomeIBeaconMissing": "Enélkül az iBeacon nem tud sugározni.",
+  "@esphomeIBeaconMissing": {
+    "context": "Settings > ESPHome > iBeacon > Required system permissions",
+    "description": "Explanation when Nearby devices permission is missing on the iBeacon page.",
+    "x-locations": {
+      "device": [
+        "Settings > ESPHome > iBeacon > Required system permissions"
+      ],
+      "remoteAdmin": [
+        "ESPHome > iBeacon > Required system permissions"
       ]
     }
   },
@@ -45352,6 +45970,279 @@
       }
     }
   },
+  "settingSendspinVisualizerTitle": "Vizualizáció engedélyezése",
+  "@settingSendspinVisualizerTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerDescription": "Kirajzolja a zenét a Most szól képernyőn, amíg szól.",
+  "@settingSendspinVisualizerDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleTitle": "Vizualizáció",
+  "@settingSendspinVisualizerStyleTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label, page title and the name of the button on Now Playing. A visualizer is a moving picture that follows the music.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleDescription": "A bővítmények továbbiakat adhatnak hozzá.",
+  "@settingSendspinVisualizerStyleDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsTitle": "Színek",
+  "@settingSendspinVisualizerColorsTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsDescription": "Az albumborítóból vagy egy általad választott színből.",
+  "@settingSendspinVisualizerColorsDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsAlbum": "Albumborító",
+  "@mediaVisualizerColorsAlbum": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsCustom": "Egyéni",
+  "@mediaVisualizerColorsCustom": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting: a color the user picks.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorTitle": "Szín",
+  "@settingSendspinVisualizerColorTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorDescription": "A többi árnyalat ebből származik.",
+  "@settingSendspinVisualizerColorDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityTitle": "Intenzitás",
+  "@settingSendspinVisualizerIntensityTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityDescription": "Mennyire mozog együtt a zenével.",
+  "@settingSendspinVisualizerIntensityDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtTitle": "Albumborító megjelenítése",
+  "@settingSendspinVisualizerShowArtTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtDescription": "Kis borítót tart a képernyőn, amikor a vizualizáció nem mutat borítót.",
+  "@settingSendspinVisualizerShowArtDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonTitle": "Vizualizáció gomb megjelenítése",
+  "@settingSendspinVisualizerButtonTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonDescription": "Be- és kikapcsolja a vizualizációt a Most szól képernyőn. Tartsd nyomva másik választásához.",
+  "@settingSendspinVisualizerButtonDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneTitle": "Figyelés a mikrofonnal",
+  "@settingSendspinVisualizerMicrophoneTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneDescription": "Követi a szobában szóló zenét, amikor az egy másik hangszórón szól. A halk zenét automatikusan felerősíti. Kikapcsolva a Most szól az albumborítót mutatja.",
+  "@settingSendspinVisualizerMicrophoneDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerOtherSpeakers": "Zene más hangszórókon",
+  "@mediaVisualizerOtherSpeakers": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Section heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerHint": "A zene kirajzolása a Most szól képernyőn",
+  "@mediaVisualizerHint": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Summary of the Visualizer page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerUnavailable": "Nem elérhető bővítmény-vizualizáció",
+  "@mediaVisualizerUnavailable": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Name shown for a chosen visualizer whose plugin is not installed or not running.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
   "settingsMenuHomeAssistant": "Home Assistant",
   "@settingsMenuHomeAssistant": {
     "context": "Settings:Menu",
@@ -48408,6 +49299,97 @@
         "Native dashboard in edit mode"
       ],
       "remoteAdmin": []
+    }
+  },
+  "nativeDashboardsFlash": "Villogás",
+  "@nativeDashboardsFlash": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Flash dropdown in a rule under Colors by state or Colors and icons by state in a native dashboard card's settings, choosing whether the rule's color or icon flashes while its conditions are met.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashPulse": "Pulzálás",
+  "@nativeDashboardsFlashPulse": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash dropdown in a native dashboard card's color rule: smoothly fades the color or icon in and out.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashBlink": "Felvillanás",
+  "@nativeDashboardsFlashBlink": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash dropdown in a native dashboard card's color rule: switches the color or icon cleanly on and off.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashSpeed": "Villogás sebessége",
+  "@nativeDashboardsFlashSpeed": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of the Flash speed dropdown shown under Flash in a native dashboard card's color rule while Flash is set to Pulse or Blink.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashSlow": "Lassú",
+  "@nativeDashboardsFlashSlow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (2 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashNormal": "Normál",
+  "@nativeDashboardsFlashNormal": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (1 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsFlashFast": "Gyors",
+  "@nativeDashboardsFlashFast": {
+    "context": "Native Dashboards:Editor",
+    "description": "Option of the Flash speed dropdown in a native dashboard card's color rule (0.5 second cycle).",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
     }
   },
   "nativeDashboardsCardEntity": "A kártya entitása",
@@ -52473,6 +53455,19 @@
       ]
     }
   },
+  "nativeDashboardsEnergyHideBelow": "Elrejtés ez alatt",
+  "@nativeDashboardsEnergyHideBelow": {
+    "context": "Native Dashboards:Editor",
+    "description": "Label of a setting on a device of the Energy flow card: the device is left off the card while its reading is under this value, or Off to always show it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
   "nativeDashboardsEnergyDots": "Mozgó pontok",
   "@nativeDashboardsEnergyDots": {
     "context": "Native Dashboards:Editor",
@@ -53959,83 +54954,12 @@
       ]
     }
   },
-  "nativeDashboardsAfterCreating": "A vezérlőpult létrehozása után:",
-  "@nativeDashboardsAfterCreating": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Title of the last step of the Start from template wizard, above the things to do once the dashboard is made.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsSetDefaultCheck": "Beállítás alapértelmezett vezérlőpultként",
-  "@nativeDashboardsSetDefaultCheck": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Checkbox in the last step of the Start from template wizard: the new dashboard becomes the one the kiosk shows, the start dashboard in Classic navigation or a Compass view.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
   "nativeDashboardsEditCheck": "Vezérlőpult szerkesztése",
   "@nativeDashboardsEditCheck": {
     "context": "Native Dashboards:Dashboards",
     "description": "Checkbox in the last step of the Start from template wizard in the remote admin: opens the new dashboard in the editor.",
     "x-locations": {
       "device": [],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsSetAsDefault": "Beállítás alapértelmezettként",
-  "@nativeDashboardsSetAsDefault": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Menu item of a native dashboard in the dashboard list: makes it the one the kiosk shows, the start dashboard in Classic navigation or a Compass view, and shows it.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    }
-  },
-  "nativeDashboardsDefaultSet": "Mostantól a(z) {name} az alapértelmezett vezérlőpult.",
-  "@nativeDashboardsDefaultSet": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Message after a native dashboard is set as the default. {name} is the dashboard's name.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
-      "remoteAdmin": [
-        "Native Dashboards"
-      ]
-    },
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Living Room"
-      }
-    }
-  },
-  "nativeDashboardsCompassFull": "A Compassban nincs szabad hely a vezérlőpultnak. Előbb távolíts el egy nézetet az elrendezéséből.",
-  "@nativeDashboardsCompassFull": {
-    "context": "Native Dashboards:Dashboards",
-    "description": "Error when a native dashboard cannot be set as the default because every side of the Compass layout is full and it holds no dashboard view to replace.",
-    "x-locations": {
-      "device": [
-        "Settings > Native Dashboards"
-      ],
       "remoteAdmin": [
         "Native Dashboards"
       ]
@@ -73811,6 +74735,16 @@
   },
   "settingVoiceRealtimeCameraDescription": "Lehetővé teszi, hogy a modell kérésre pillanatképet készítsen ennek a kioszknak a kamerájával vagy a beállított kameráiddal.",
   "@settingVoiceRealtimeCameraDescription": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadTitle": "Szemantikus beszédvég-felismerés",
+  "@settingVoiceRealtimeOpenAiSemanticVadTitle": {
+    "context": "Settings > Voice Satellite > Realtime",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
+  },
+  "settingVoiceRealtimeOpenAiSemanticVadDescription": "A megszólalások tovább maradnak nyitva, ha egy mondat befejezetlennek hangzik, ahelyett hogy egy rögzített szünet után véget érnének. Nem használatos, amikor a Ground Control Trimming be van kapcsolva.",
+  "@settingVoiceRealtimeOpenAiSemanticVadDescription": {
     "context": "Settings > Voice Satellite > Realtime",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },

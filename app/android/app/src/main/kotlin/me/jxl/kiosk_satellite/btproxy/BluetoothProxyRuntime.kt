@@ -158,6 +158,7 @@ internal object BluetoothProxyRuntime {
                 appContext,
                 deliver = { event -> server?.deliverGattEvent(event) },
                 scanPause = { busy -> scanEngine?.setGattBusy(busy) },
+                onLog = ::log,
             )
         } else {
             null

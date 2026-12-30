@@ -132,6 +132,8 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | `color_rules[].color` | color |
 | `color_rules[].background_color` | color |
 | `color_rules[].icon` | icon |
+| `color_rules[].flash` | `pulse`, `blink` |
+| `color_rules[].flash_speed` | whole number, 400 to 10000 or `slow`, `normal`, `fast` |
 | `grid_options` | object |
 | `grid_options.columns` | whole number, 1 to 12 |
 | `grid_options.rows` | whole number, 1 to 12 or `auto` |
@@ -310,6 +312,8 @@ The keys of each card type, besides those of every card.
 | `entities[].color_rules[].color` | color |
 | `entities[].color_rules[].background_color` | color |
 | `entities[].color_rules[].icon` | icon |
+| `entities[].color_rules[].flash` | `pulse`, `blink` |
+| `entities[].color_rules[].flash_speed` | whole number, 400 to 10000 or `slow`, `normal`, `fast` |
 | `entities[].tap_action` | an [action](#actions) |
 | `entities[].hold_action` | an [action](#actions) |
 | `alignment` | `start`, `center`, `end` |
@@ -1048,6 +1052,7 @@ Takes any other key too: its keys are not listed here yet.
 | `devices[].name` | text or number |
 | `devices[].icon` | icon |
 | `devices[].color` | color |
+| `devices[].hide_below` | number, 0 to 100000 |
 | `devices[].hide_at_zero` | `true` or `false` |
 | `devices[].detail` | entity ID |
 | `dots` | `true` or `false` |

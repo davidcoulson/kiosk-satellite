@@ -1480,6 +1480,38 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinLyricsOffsetTitle",
     "description": "settingSendspinLyricsOffsetDescription",
   },
+  "sendspin.visualizer": {
+    "title": "settingSendspinVisualizerTitle",
+    "description": "settingSendspinVisualizerDescription",
+  },
+  "sendspin.visualizer_style": {
+    "title": "settingSendspinVisualizerStyleTitle",
+    "description": "settingSendspinVisualizerStyleDescription",
+  },
+  "sendspin.visualizer_colors": {
+    "title": "settingSendspinVisualizerColorsTitle",
+    "description": "settingSendspinVisualizerColorsDescription",
+  },
+  "sendspin.visualizer_color": {
+    "title": "settingSendspinVisualizerColorTitle",
+    "description": "settingSendspinVisualizerColorDescription",
+  },
+  "sendspin.visualizer_intensity": {
+    "title": "settingSendspinVisualizerIntensityTitle",
+    "description": "settingSendspinVisualizerIntensityDescription",
+  },
+  "sendspin.visualizer_show_art": {
+    "title": "settingSendspinVisualizerShowArtTitle",
+    "description": "settingSendspinVisualizerShowArtDescription",
+  },
+  "sendspin.visualizer_button": {
+    "title": "settingSendspinVisualizerButtonTitle",
+    "description": "settingSendspinVisualizerButtonDescription",
+  },
+  "sendspin.visualizer_microphone": {
+    "title": "settingSendspinVisualizerMicrophoneTitle",
+    "description": "settingSendspinVisualizerMicrophoneDescription",
+  },
   "dlna.enabled": {
     "title": "settingDlnaEnabledTitle",
     "description": "settingDlnaEnabledDescription",
@@ -2452,6 +2484,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingVoiceRealtimeVoiceTitle",
     "description": "settingVoiceRealtimeVoiceDescription",
   },
+  "voice.realtime_openai_semantic_vad": {
+    "title": "settingVoiceRealtimeOpenAiSemanticVadTitle",
+    "description": "settingVoiceRealtimeOpenAiSemanticVadDescription",
+  },
   "voice.realtime_xai_api_key": {
     "title": "settingVoiceRealtimeApiKeyTitle",
     "description": "settingVoiceRealtimeApiKeyDescription",
@@ -3371,5 +3407,41 @@ const settingMessageIds = <String, Map<String, String>>{
   "ground_control.fleet_backups": {
     "title": "settingGroundControlFleetBackupsTitle",
     "description": "settingGroundControlFleetBackupsDescription",
+  },
+  "remote.prefer_vpn": {
+    "title": "settingRemotePreferVpnTitle",
+    "description": "settingRemotePreferVpnDescription",
+  },
+  "ibeacon.enabled": {
+    "title": "settingIbeaconEnabledTitle",
+    "description": "settingIbeaconEnabledDescription",
+  },
+  "ibeacon.uuid": {
+    "title": "settingIbeaconUuidTitle",
+    "description": "settingIbeaconUuidDescription",
+  },
+  "ibeacon.major": {
+    "title": "settingIbeaconMajorTitle",
+    "description": "settingIbeaconMajorDescription",
+  },
+  "ibeacon.minor": {
+    "title": "settingIbeaconMinorTitle",
+    "description": "settingIbeaconMinorDescription",
+  },
+  "ibeacon.interval": {
+    "title": "settingIbeaconIntervalTitle",
+    "description": "settingIbeaconIntervalDescription",
+  },
+  "ibeacon.tx_power": {
+    "title": "settingIbeaconTxPowerTitle",
+    "description": "settingIbeaconTxPowerDescription",
+  },
+  "ibeacon.measured_power": {
+    "title": "settingIbeaconMeasuredPowerTitle",
+    "description": "settingIbeaconMeasuredPowerDescription",
+  },
+  "battery_saver.bluetooth_beacon": {
+    "title": "settingBatterySaverBluetoothBeaconTitle",
+    "description": "settingBatterySaverBluetoothBeaconDescription",
   },
 };

@@ -8,11 +8,10 @@ Manage them under **Settings > Native Dashboards** on the kiosk or on the **Nati
 
 **New dashboard** asks for a name and makes an empty dashboard with one view.
 
-**Start from template** builds a whole dashboard from your Home Assistant entities in three steps:
+**Start from template** builds a whole dashboard from your Home Assistant entities in two steps:
 
 1. **Choose a template.** Built-in templates are listed first, then those that [plugins](#plugins) bring, each with the name of its plugin.
-2. **Name the dashboard.**
-3. **After creating the dashboard:** check **Set as default dashboard** to make it the one the kiosk shows (see [Set as default](#set-as-default)). In the remote admin, **Edit dashboard** also opens it in the editor.
+2. **Name the dashboard.** In the remote admin, check **Edit dashboard** to open the new dashboard straight in the editor.
 
 | Template | Made for |
 | --- | --- |
@@ -30,13 +29,9 @@ A template made for a plugin's skin offers to switch **Skin** to it once the das
 
 - Tap a dashboard in the list on the kiosk to open it. In the remote admin, a click opens it on the kiosk and a message confirms it, in case you are away from the screen.
 - **Copy link** in a dashboard's menu copies its link, such as `ks://dashboard/home`. Point any dashboard button or Home Assistant link at it to open the dashboard. `ks://dashboard/home/lights` opens its `lights` view. See [Dashboard Links](dashboard-links.md).
-- Native dashboards are listed under **Native dashboards** in the dashboard picker, so one can be the **Default dashboard** or a view in the Compass layout. See [Navigation](navigation.md).
+- Native dashboards are listed under **Native dashboards** in the dashboard picker and in **Settings > Navigation**, so you can place them in the center or on any side of the [Compass](navigation.md) layout.
 
 A dashboard opened over a Home Assistant page has a close button in its top right corner, and back closes it too. To leave the button out, see [Dashboard settings](#dashboard-settings).
-
-### Set as default
-
-**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows: it replaces the native dashboard in the [Compass](navigation.md) layout (or replaces the Home Assistant dashboard if there is none or takes a free spot) and opens right away. If the layout has no free spot, remove a view from it first.
 
 ## The dashboard menu
 
@@ -44,7 +39,6 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 
 | Item | What it does |
 | --- | --- |
-| Set as default | See [Set as default](#set-as-default). |
 | Edit on the kiosk | Remote admin only. Opens the editor on the kiosk's own screen. |
 | Copy link | Copies the dashboard's `ks://dashboard/` link. |
 | Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |
@@ -309,6 +303,7 @@ Tap **Add color or icon**, pick an **Icon**, an **Icon color**, a **Background c
 - The entries are checked in order. The icon is the first **Icon** whose conditions are met, the icon's color is the first **Icon color** and the background is the first **Background color**. While none is met, the card keeps its own icon and colors.
 - An icon color from this list shows whatever the state, also while the entity is off.
 - An icon from this list shows in place of the card's own icon. Where the card shows entity pictures, it shows in place of a person's photo too.
+- **Flash** makes the entry's color or icon pulse smoothly (`pulse`) or switch cleanly on and off (`blink`) while its conditions are met, with **Flash speed** set to `slow`, `normal` or `fast` (or a cycle duration in milliseconds between 400 and 10000 in code).
 - Tile, Button, Cover, Fan, Vacuum and Pill cards take an icon and both colors. Light, Statistic and Mini graph cards take an icon and a background color. So does a Thermostat card with **Compact style** on, since its dial has no icon. Other cards that have a **Background color** take only that one.
 - On an Entities, Glance or Badges card, the list applies to each entity by its own state, so one list covers every window on a Badges card. Entities and Glance cards change the icon and its color. A badge takes a background color too.
 - A badge also has **Colors and icons by state** of its own in its settings, for one badge that follows other colors or icons than the rest. They are checked before the card's. A condition with no entity picked reads the badge's entity.
@@ -523,7 +518,7 @@ Each part has a group of its own in the card's settings:
 - **Home** needs no sensor. It is the power that reaches it from the grid, solar and the battery. With a **Power** sensor of its own, home shows that reading.
 - **Low-carbon** takes a fossil fuel percentage sensor, such as the one the Electricity Maps integration adds, and shows how much of the grid's power is low-carbon. Turn on **Low-carbon percentage** for a sensor with the low-carbon share. Over a period Home Assistant works out the fossil part of each hour's energy from the grid, as it does for its own card.
 - **Gas** and **Water** each take a meter and stand by home, gas over it and water under it, with a line that runs into home. Water alone stands over home. They show their own unit, or kWh for a gas meter that counts energy. Devices move one column out to make room.
-- **Devices** lists up to 8 power sensors, such as an air conditioner or a car charger. A tap on a device opens its name, icon, color, **Hide at 0 W** and **Detail sensor**. The device using the most power comes first unless **Sort devices by power** is off.
+- **Devices** lists up to 8 power sensors, such as an air conditioner or a car charger. A tap on a device opens its name, icon, color, **Hide below** and **Detail sensor**. **Hide below** leaves the device off the card while its reading is under that value, such as the standby watts of a car charger. It starts at **Off**. Existing cards with `hide_at_zero: true` still hide at 0 W. The device using the most power comes first unless **Sort devices by power** is off.
 - A device whose sensor measures neither power nor energy, such as a second water meter in L, shows its own number and unit. Over a period it shows what the meter counted.
 - A device keeps what its own sensor measures: an energy meter on a card of power reads in kWh.
 

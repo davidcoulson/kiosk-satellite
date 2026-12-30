@@ -290,7 +290,7 @@ class PluginPackageTest {
     }
 
     @Test fun firstPublicSdkSupportsAllExplicitCapabilities() {
-        for (capability in listOf("overlay", "native", "entities", "host.read", "host.control", "shizuku")) {
+        for (capability in listOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "visualizer", "playback.audio")) {
             assertTrue(capability in PluginManifest(manifest().put("capabilities", org.json.JSONArray(listOf(capability)))).capabilities)
         }
         for (version in listOf(0, 2, 3, 4)) {
@@ -594,7 +594,7 @@ class PluginPackageTest {
         assertEquals(setOf("host.read", "voice.speak"), PluginManifest(caps("host.read", "voice.speak")).capabilities)
         assertFalse(PluginManifest(caps("voice.speak")).needsScreen)
         rejects { PluginManifest(caps("voice.speak").apply { remove("entryClass"); remove("commands") }) }
-        for (event in listOf("voice.profile", "voice.speech")) assertTrue(PluginHostPolicy.validEvent(event))
+        for (event in listOf("voice.profile", "voice.speech", "update.state")) assertTrue(PluginHostPolicy.validEvent(event))
     }
     @Test fun aVoiceSkinNamesItsPictureUnderAssets() {
         fun skin(thumbnail: Any?) = manifest()

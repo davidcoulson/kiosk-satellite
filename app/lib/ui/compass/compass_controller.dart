@@ -219,13 +219,16 @@ class CompassController {
   CompassLayout _readLayout() {
     // A native start dashboard (a ks://dashboard start URL) is the view
     // that stands for the start dashboard.
-    final native = nativeDashboardPath(c.effectiveStartUrl);
     final hasPersonal = c.users.activeUser.value.dashboard.trim().isNotEmpty;
-    final stored = CompassLayout.decode(c.settings.get(defs.navCompassLayout))
-        .withPersonalDashboard(
-          nativePath: native,
-          hasPersonalObjectOverride: hasPersonal,
-        );
+    final native = nativeDashboardPath(
+      hasPersonal ? c.effectiveStartUrl : c.settings.get(defs.startUrl),
+    );
+    final stored = CompassLayout.decode(
+      c.settings.get(defs.navCompassLayout),
+    ).withPersonalDashboard(
+      nativePath: native,
+      hasPersonalObjectOverride: hasPersonal,
+    );
     final layout = c.settings.get(defs.remoteEnabled)
         ? stored
         : stored.withMenu();
@@ -508,7 +511,6 @@ class CompassController {
     c.homeAssistant.compassNavigate = showPage;
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
-    c.compassShowView = showView;
     c.onNativePluginViewPointerDown = markNativeViewTouch;
     c.plugins.onNativeViewTouchHint = pageTouched;
     for (final l in _watched) {
@@ -611,7 +613,6 @@ class CompassController {
     captureOverride = null;
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
-    if (c.compassShowView == showView) c.compassShowView = null;
     if (c.onNativePluginViewPointerDown == markNativeViewTouch) {
       c.onNativePluginViewPointerDown = null;
     }
@@ -682,19 +683,18 @@ class CompassController {
     if (c.users.canAdminister) return true;
     final perms = c.users.activeRole.permissions;
     if (!c.users.canAccessOtherDashboards) {
+      final homeUrl = c.effectiveRoleDashboardUrl;
       if (view.kind == 'native_dashboard') {
         return c.users.allowsNativeDashboardPath(
           view.path,
-          effectiveStartUrl: c.effectiveStartUrl,
+          effectiveStartUrl: homeUrl,
         );
       }
       if (view.kind == 'dashboard') {
         return c.users.allowsHaViewPath(
-          view.path,
-          effectiveStartUrl: c.effectiveStartUrl,
-          effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(
-            c.effectiveStartUrl,
-          ),
+          view.path.isEmpty ? homePath : view.path,
+          effectiveStartUrl: homeUrl,
+          effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(homeUrl),
         );
       }
     }
@@ -966,16 +966,44 @@ class CompassController {
     return run != null ? run(CompassSlot.center) : show(CompassSlot.center);
   }
 
-  /// Shows [view] wherever the layout holds it, read again first, as a
-  /// layout just written may not have reached [start]'s listener yet.
-  /// False when the layout does not hold it.
-  Future<bool> showView(CompassView view) async {
-    _layout = _readLayout();
-    final slot = _layout.slotOf(view);
-    if (slot == null) return false;
-    _syncViewFlags();
-    await show(slot);
-    return true;
+  /// Returns from Quick Controls to the Home Assistant dashboard view the
+  /// page is currently on (or the first Home Assistant dashboard view in
+  /// the layout), dropping its cached swipe snapshot so the reload shows
+  /// right away.
+  Future<void> returnToDashboard() async {
+    _readPageLoads();
+    CompassSlot? target;
+    if (_pageSign != null) {
+      for (final slot in _layout.slots) {
+        final view = _layout.viewAt(slot);
+        if (view != null &&
+            view.isDashboard &&
+            _pageSign == _pageSignOf(view.path)) {
+          target = slot;
+          break;
+        }
+      }
+    }
+    if (target == null) {
+      if (_layout.center.isDashboard) {
+        target = CompassSlot.center;
+      } else {
+        for (final slot in _layout.slots) {
+          final view = _layout.viewAt(slot);
+          if (view != null && view.isDashboard) {
+            target = slot;
+            break;
+          }
+        }
+      }
+    }
+    if (target == null) return;
+    final view = _layout.viewAt(target)!;
+    _shots.remove(view.key)?.dispose();
+    _shotOrder.remove(view.key);
+    shotsCleared.value++;
+    final run = animateSlot;
+    await (run != null ? run(target) : show(target));
   }
 
   /// The view in hand closed by hand, its close button or back, on a side

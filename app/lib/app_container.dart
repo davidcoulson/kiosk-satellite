@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skins_worn.dart';
+import 'ui/visualizer/visualizer_picture.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -45,7 +46,8 @@ import 'managers/agent/agent_tools_manager.dart';
 import 'managers/gestures/hardware_buttons.dart';
 import 'managers/gestures/remote_keys_manager.dart';
 import 'managers/glance/glance_manager.dart';
-import 'managers/home_assistant/custom_pages.dart' show viewPathUrl;
+import 'managers/home_assistant/custom_pages.dart'
+    show isExternalCustomPagePath, viewPathUrl;
 import 'managers/home_assistant/home_assistant_manager.dart';
 import 'managers/home_assistant/plugin_ha_socket.dart';
 import 'managers/sendspin/plugin_ma_socket.dart';
@@ -98,6 +100,7 @@ import 'managers/screensaver/immich_manager.dart';
 import 'managers/screensaver/screensaver_manager.dart';
 import 'managers/browser/dashboard_page.dart';
 import 'managers/sendspin/sendspin_manager.dart';
+import 'managers/sendspin/visualizer_manager.dart';
 import 'managers/service/service_manager.dart';
 import 'managers/sound/sound_manager.dart';
 import 'managers/settings/echo_defaults.dart';
@@ -232,6 +235,14 @@ class AppContainer {
     noiseLevel = NoiseLevelManager(bus, commands, log, settings: settings);
     adaptiveVolume = AdaptiveVolumeManager(bus, commands, log, settings);
     sendspin = SendspinManager(bus, commands, log, settings);
+    visualizer = VisualizerManager(
+      bus,
+      commands,
+      log,
+      settings,
+      nowPlaying: sendspin.nowPlaying,
+      origin: () => sendspin.musicOrigin,
+    );
     dlna = DlnaManager(bus, commands, log, settings);
     airplay = AirPlayManager(bus, commands, log, settings);
     btProxy = BtProxyManager(bus, commands, log, settings);
@@ -330,6 +341,29 @@ class AppContainer {
     shizuku = ShizukuManager(bus, commands, log);
     plugins = PluginManager(bus, commands, log, agent: () => agentMode)
       ..appVersion = (() => device.appVersion)
+      ..updateFeed = PluginUpdateFeed(
+        appCurrentVersion: () => update.currentVersion.isNotEmpty
+            ? update.currentVersion
+            : device.appVersion,
+        appAvailableVersion: () => update.available.value?.version,
+        appInProgress: () => update.progress.value != null || update.installing,
+        systemSupported: () => systemUpdate.supported,
+        systemTitle: () => systemUpdate.title,
+        systemCurrentVersion: () {
+          final current = systemUpdate.status.value?.current;
+          return current != null && current.isNotEmpty
+              ? current
+              : device.romInfo?.version;
+        },
+        systemAvailableVersion: () {
+          final s = systemUpdate.status.value;
+          return s != null && s.available ? s.latest : null;
+        },
+        systemManualVersion: () => systemUpdate.manual.value?.version,
+        systemInProgress: () => systemUpdate.status.value?.busy == true,
+        systemRebootRequired: () =>
+            systemUpdate.status.value?.rebootRequired == true,
+      )
       ..voice = PluginVoiceFeed(
         view: voice.view,
         level: voice.level,
@@ -396,6 +430,11 @@ class AppContainer {
     screensaver.dashboardPageInUse = () => browser.pageNeeded.value;
     homeAssistant.pageInUse = () => browser.pageNeeded.value;
     settings.pluginVoiceSkins = () => plugins.voiceSkinOptions;
+    settings.pluginVisualizers = () => plugins.visualizerOptions;
+    visualizer.plugins = plugins.visualizers;
+    visualizer.picture = (style) => isPluginVisualizer(style)
+        ? plugins.visualizerThumbnail(style)
+        : visualizerPicturePng(style);
     settings.pluginDashboardSkins = () => dashboardSkins.names;
     // Native dashboard skins from the plugins that are on, read again when
     // a plugin is installed, updated, turned on or off.
@@ -604,6 +643,12 @@ class AppContainer {
       haSocket: homeAssistant.createSocketClient(),
     );
     browser.startUrlOverride = () => effectiveStartUrl;
+    browser.onLoadStartWithoutDashboard = () async {
+      if (browser.pageNeeded.value) return false;
+      if (users.activeUser.value.dashboard.trim().isNotEmpty) return false;
+      if (_compassDefaultDashboardUrl() != null) return false;
+      return (await compassCloseOverlays?.call()) == true;
+    };
     browser.haTokenOverride = () => effectiveHaWebToken;
     homeAssistant.startUrlOverride = () => effectiveStartUrl;
     musicLibrary.maTokenForPicker = users.resolveMaTokenForPicker;
@@ -676,12 +721,14 @@ class AppContainer {
     gestures.roleAllowsAction = (a) => switch ('${a['type']}') {
       'native_dashboard' => users.allowsNativeDashboardPath(
         '${a['path'] ?? ''}',
-        effectiveStartUrl: effectiveStartUrl,
+        effectiveStartUrl: effectiveRoleDashboardUrl,
       ),
       'navigate' => users.allowsHaViewPath(
         '${a['path'] ?? ''}',
-        effectiveStartUrl: effectiveStartUrl,
-        effectiveHomeViewPath: homeAssistant.viewPathOfUrl(effectiveStartUrl),
+        effectiveStartUrl: effectiveRoleDashboardUrl,
+        effectiveHomeViewPath: homeAssistant.viewPathOfUrl(
+          effectiveRoleDashboardUrl,
+        ),
       ),
       'music_library' => users.canOpenMusicLibrary,
       'music_assistant' => users.canOpenMusicAssistantWeb,
@@ -799,10 +846,6 @@ class AppContainer {
   /// goes through it (CompassController.closeOverlays).
   Future<bool> Function()? compassCloseOverlays;
 
-  /// Set by Compass while it runs: shows a view of the layout, such as a
-  /// native dashboard just set as the default (CompassController.showView).
-  Future<bool> Function(CompassView view)? compassShowView;
-
   /// Marks that the current touch went down inside a native plugin platform view.
   VoidCallback? onNativePluginViewPointerDown;
 
@@ -846,6 +889,7 @@ class AppContainer {
   late final NoiseLevelManager noiseLevel;
   late final AdaptiveVolumeManager adaptiveVolume;
   late final SendspinManager sendspin;
+  late final VisualizerManager visualizer;
   late final DlnaManager dlna;
   late final AirPlayManager airplay;
   late final BtProxyManager btProxy;
@@ -872,21 +916,65 @@ class AppContainer {
   late final TodoManager todo;
   late final NativeDashboardManager nativeDashboards;
 
+  String _resolveDashboardUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.startsWith('ks:') ||
+        trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    if (isExternalCustomPagePath(trimmed)) {
+      return viewPathUrl('', trimmed);
+    }
+    final base = homeAssistant.baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    return base.isNotEmpty ? viewPathUrl(base, trimmed) : '';
+  }
+
+  /// The primary dashboard URL configured in the Compass layout (center
+  /// first, then up, right, down and left), or null when the layout holds
+  /// no dashboard view at all.
+  String? _compassDefaultDashboardUrl() {
+    final layout = CompassLayout.decode(settings.get(navCompassLayout));
+    for (final slot in layout.slots) {
+      final view = layout.viewAt(slot);
+      if (view == null) continue;
+      if (view.isNative) {
+        return 'ks://dashboard/${view.path}';
+      }
+      if (view.isDashboard) {
+        if (view.path.isEmpty) return settings.get(startUrl);
+        final resolved = _resolveDashboardUrl(view.path);
+        return resolved.isNotEmpty ? resolved : settings.get(startUrl);
+      }
+    }
+    return null;
+  }
+
   /// The start dashboard URL for the active user session: their personal
   /// Home Assistant view or Native Dashboard when configured, else the
-  /// kiosk's `ha.start_url`.
+  /// primary dashboard in the Compass layout, else `browser.start_url`.
   String get effectiveStartUrl {
     final personal = users.activeUser.value.dashboard.trim();
     if (personal.isNotEmpty) {
-      if (personal.startsWith('ks:') ||
-          personal.startsWith('http://') ||
-          personal.startsWith('https://')) {
-        return personal;
-      }
-      final base = homeAssistant.baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
-      if (base.isNotEmpty) return viewPathUrl(base, personal);
+      final resolved = _resolveDashboardUrl(personal);
+      if (resolved.isNotEmpty) return resolved;
+    }
+    final compassUrl = _compassDefaultDashboardUrl();
+    if (compassUrl != null && compassUrl.isNotEmpty) {
+      return compassUrl;
     }
     return settings.get(startUrl);
+  }
+
+  /// The home dashboard URL allowed for a role with Access other
+  /// dashboards turned off: the active user's personal dashboard when set,
+  /// else the primary dashboard in the Compass layout, or empty when the
+  /// layout holds no dashboard at all.
+  String get effectiveRoleDashboardUrl {
+    final personal = users.activeUser.value.dashboard.trim();
+    if (personal.isNotEmpty) return _resolveDashboardUrl(personal);
+    return _compassDefaultDashboardUrl() ?? '';
   }
 
   /// The Home Assistant access token for the dashboard WebView: the active
@@ -983,33 +1071,17 @@ class AppContainer {
   String _skinPlugins = '';
   Future<void>? _skinsLoading;
 
-  /// [path] as the default native dashboard, shown at once: see the
-  /// setDefaultNativeDashboard command.
-  Future<CommandResult> _setDefaultNativeDashboard(String path) async {
-    final d = nativeDashboards.byPath(path);
-    if (d == null) return const CommandResult.fail('no such dashboard');
-    final view = CompassView('native_dashboard', path: d.path);
-    final layout = CompassLayout.decode(
-      settings.get(navCompassLayout),
-    ).withDefaultNative(d.path);
-    if (layout == null) {
-      return const CommandResult.fail('compass_full');
-    }
-    await settings.setFromJson(navCompassLayout.key, layout.encode());
-    await compassShowView?.call(view);
-    return CommandResult.ok({'navigation': 'compass', 'path': d.path});
-  }
-
   /// Whether the Compass layout of the active user holds the plugin view
   /// [id], center or side. Read from the settings as CompassController
   /// resolves them, since a plugin can ask before the kiosk screen is up.
   bool _compassHoldsPluginView(String id) {
+    final hasPersonal = users.activeUser.value.dashboard.trim().isNotEmpty;
     final stored = CompassLayout.decode(settings.get(navCompassLayout))
         .withPersonalDashboard(
-          nativePath: nativeDashboardPath(effectiveStartUrl),
-          hasPersonalObjectOverride: users.activeUser.value.dashboard
-              .trim()
-              .isNotEmpty,
+          nativePath: nativeDashboardPath(
+            hasPersonal ? effectiveStartUrl : settings.get(startUrl),
+          ),
+          hasPersonalObjectOverride: hasPersonal,
         );
     var layout = settings.get(remoteEnabled) ? stored : stored.withMenu();
     if (!users.canAdminister) {
@@ -1374,6 +1446,9 @@ class AppContainer {
     // After noiseLevel, whose windows it counts.
     adaptiveVolume,
     sendspin,
+    // After sendspin, whose track it draws. After wakeWord, whose mute it
+    // follows.
+    visualizer,
     dlna,
     // After sendspin: the surfaces it drives follow an AirPlay session.
     airplay,
@@ -1594,7 +1669,9 @@ class AppContainer {
       settings,
       bus,
       browser.pageNeeded,
-      startUrlOverride: () => effectiveStartUrl,
+      startUrlOverride: () => users.activeUser.value.dashboard.trim().isEmpty
+          ? ''
+          : effectiveStartUrl,
     );
     // Compass opens a native start dashboard as one of its native dashboard
     // views rather than taking the dashboard page's place directly.
@@ -1792,19 +1869,6 @@ class AppContainer {
     );
     commands.register(
       Command(
-        name: 'setDefaultNativeDashboard',
-        description:
-            'Make a native dashboard the default and show it. In Classic it '
-            'becomes the start dashboard. In Compass it takes the place of '
-            'the native dashboard view, else of the Home Assistant dashboard '
-            'view, else a free spot. Fails with compass_full when Compass '
-            'has no room.',
-        params: const {'path': 'the native dashboard path'},
-        handler: (p) => _setDefaultNativeDashboard('${p['path'] ?? ''}'),
-      ),
-    );
-    commands.register(
-      Command(
         name: 'compassCloseOverlays',
         description:
             'Under Compass navigation: close the page floating over the '
@@ -1868,7 +1932,9 @@ class AppContainer {
         plugins.haSocket?.restart();
         nativeDashboards.socket.reconnect();
       }
-      if (e.key == startUrl.key || e.key == haUrl.key) {
+      if (e.key == startUrl.key ||
+          e.key == haUrl.key ||
+          e.key == navCompassLayout.key) {
         nativeDashboards.setHomeLink(effectiveStartUrl);
       }
       if (e.key == nativeDashboardsTheme.key) {

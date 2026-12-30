@@ -371,12 +371,15 @@ const Map<String, String> subpageHints = {
   'AirPlay': 'Play audio from an iPhone, iPad or Mac',
   'Floating Player': 'The small card over the dashboard',
   'Now Playing': 'Full-screen view while music plays',
+  'Visualizer': 'Draw the music on Now Playing',
   'Music Library': 'Browse music and play it on a speaker',
   'Lyrics': 'Synchronized lyrics, their source and timing',
   // ESPHome.
   'Notifications': 'Transparency, blur, notification sound, test notification',
   'Announcements': 'Spoken announcements from Home Assistant',
   'Bluetooth Proxy': 'Relay nearby Bluetooth devices to Home Assistant',
+  'iBeacon':
+      'Broadcast a Bluetooth LE iBeacon for room presence and proxy calibration',
   'GPS Sensor': 'Expose GPS sensor data to Home Assistant',
   'Advanced settings': 'Real or spoofed Wi-Fi MAC address',
   // Timers. Full screen view and Pills show with their Show timers as
@@ -7966,15 +7969,22 @@ const voiceTtsOutputVolume = SettingDef<num>(
 const voiceWakeWordEngine = SettingDef<String>(
   key: 'voice.wake_word_engine',
   type: SettingType.select,
-  defaultValue: 'vswakeword',
+  defaultValue: 'ks_wake',
   title: 'Wake word engine',
   description: 'Which engine listens. All models ship with the app.',
   category: 'Voice Satellite',
   subpage: 'Wake Word',
   // pryon is Amazon's engine, only on the Echo images (PryonCatalog
   // hides it everywhere else).
-  options: ['vswakeword', 'microwakeword', 'openwakeword', 'pryon'],
+  options: [
+    'ks_wake',
+    'vswakeword',
+    'microwakeword',
+    'openwakeword',
+    'pryon',
+  ],
   optionLabels: {
+    'ks_wake': 'KS-Wake',
     'vswakeword': 'vsWakeWord',
     'microwakeword': 'microWakeWord',
     'openwakeword': 'openWakeWord',
@@ -8204,6 +8214,24 @@ const voiceRealtimeOpenAiEndpoint = SettingDef<String>(
   subpage: 'Realtime',
   section: 'Providers',
   placeholder: 'Provider default',
+  dependsOn: 'voice.enabled',
+);
+
+/// OpenAI's semantic turn detection (`semantic_vad`): keeps a turn open
+/// longer when what was said sounds unfinished instead of ending after
+/// 500 ms of silence. Not used while Ground Control Trimming ends the turns.
+const voiceRealtimeOpenAiSemanticVad = SettingDef<bool>(
+  key: 'voice.realtime_openai_semantic_vad',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Semantic turn detection',
+  description:
+      'Turns stay open longer when a sentence sounds unfinished instead of '
+      'ending after a fixed pause. Not used when Ground Control Trimming is '
+      'on.',
+  category: 'Voice Satellite',
+  subpage: 'Realtime',
+  section: 'Providers',
   dependsOn: 'voice.enabled',
 );
 
@@ -8586,6 +8614,7 @@ const realtimeProviderSettings = <String, List<SettingDef<String>>>{
 /// The switches each provider's Configure dialog holds after the settings
 /// above, by provider id. Hidden from the page the same way.
 const realtimeProviderSwitches = <String, List<SettingDef<bool>>>{
+  'openai': [voiceRealtimeOpenAiSemanticVad],
   'xai': [voiceRealtimeXaiSearch, voiceRealtimeXaiXSearch],
   'gemini': [voiceRealtimeGeminiSearch, voiceRealtimeGeminiProactive],
 };
@@ -12441,6 +12470,133 @@ const sendspinFullscreenQueue = SettingDef<bool>(
   hidden: true,
 );
 
+// ── Visualizer ─────────────────────────────────────────────────────────
+// What Now Playing draws from the music. Off by default, and off it looks
+// the way it always did.
+
+const sendspinVisualizer = SettingDef<bool>(
+  key: 'sendspin.visualizer',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable visualizer',
+  description: 'Draws the music on Now Playing while it plays.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  dependsOn: 'sendspin.player_active',
+);
+
+/// A visualizer a plugin publishes: `plugin:`, the plugin's id and the
+/// visualizer's key. One that is not there is drawn as Halo.
+bool isPluginVisualizer(Object? value) =>
+    value is String &&
+    RegExp(
+      r'^plugin:[a-z][a-z0-9_-]{0,63}:[a-z][a-z0-9_]{0,39}$',
+    ).hasMatch(value);
+
+const sendspinVisualizerStyle = SettingDef<String>(
+  key: 'sendspin.visualizer_style',
+  type: SettingType.select,
+  defaultValue: 'halo',
+  title: 'Visualizer',
+  description: 'Plugins can add more.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  options: ['halo', 'ridge'],
+  optionLabels: {'halo': 'Halo', 'ridge': 'Ridge'},
+  dependsOn: 'sendspin.visualizer',
+);
+
+const sendspinVisualizerColors = SettingDef<String>(
+  key: 'sendspin.visualizer_colors',
+  type: SettingType.select,
+  defaultValue: 'album',
+  title: 'Colors',
+  description: 'Taken from the album art or one color you pick.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  options: ['album', 'custom'],
+  optionLabels: {'album': 'Album art', 'custom': 'Custom'},
+  dependsOn: 'sendspin.visualizer',
+);
+
+const sendspinVisualizerColor = SettingDef<String>(
+  key: 'sendspin.visualizer_color',
+  type: SettingType.string,
+  // Stored as "r,g,b"; both UIs render a real color picker for it.
+  defaultValue: '95,190,255',
+  title: 'Color',
+  description: 'The other shades follow from it.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  dependsOn: 'sendspin.visualizer_colors',
+  dependsOnValue: 'custom',
+);
+
+const sendspinVisualizerIntensity = SettingDef<num>(
+  key: 'sendspin.visualizer_intensity',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'Intensity',
+  description: 'How much it moves with the music.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  min: 50,
+  max: 200,
+  step: 5,
+  unit: '%',
+  dependsOn: 'sendspin.visualizer',
+);
+
+const sendspinVisualizerShowArt = SettingDef<bool>(
+  key: 'sendspin.visualizer_show_art',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show album art',
+  description:
+      'Keeps a small cover on screen when the visualizer does not show one.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Now Playing',
+  dependsOn: 'sendspin.visualizer',
+);
+
+/// Not under Enable visualizer: the button is what turns it on.
+const sendspinVisualizerButton = SettingDef<bool>(
+  key: 'sendspin.visualizer_button',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show visualizer button',
+  description:
+      'Turns the visualizer on and off from Now Playing. Hold it to pick '
+      'another.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Now Playing',
+  dependsOn: 'sendspin.player_active',
+);
+
+/// The followed player is another speaker, so the music reaches the kiosk
+/// through the room only.
+const sendspinVisualizerMicrophone = SettingDef<bool>(
+  key: 'sendspin.visualizer_microphone',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Listen with the microphone',
+  description:
+      'Follows the music in the room when it plays on another speaker. '
+      'Quiet music is boosted automatically. While this is off, Now '
+      'Playing shows the album art.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Music on other speakers',
+  dependsOn: 'sendspin.visualizer',
+);
+
 /// Lyrics for every source, on the Lyrics page. The master switch: off,
 /// the Now Playing view has no lyrics button and fetches nothing.
 const sendspinLyricsEnabled = SettingDef<bool>(
@@ -13744,6 +13900,181 @@ const btproxyMinConnectRssi = SettingDef<String>(
   dependsOn: 'btproxy.connections',
 );
 
+// ── iBeacon ────────────────────────────────────────────────────────────
+// Broadcasts an Apple iBeacon frame from the device's Bluetooth LE radio
+// for room presence and Bluetooth proxy distance calibration (issue #2230).
+// Listed under ESPHome beside Bluetooth Proxy, without gating on
+// esphome.enabled so a kiosk can act as a fixed beacon even with the
+// ESPHome server turned off.
+
+const ibeaconEnabled = SettingDef<bool>(
+  key: 'ibeacon.enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable iBeacon',
+  description:
+      'Broadcast a Bluetooth LE iBeacon for room presence and Bluetooth '
+      'proxy distance calibration.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+);
+
+const ibeaconUuid = SettingDef<String>(
+  key: 'ibeacon.uuid',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'UUID',
+  description:
+      'Proximity UUID broadcast in the beacon frame. Generated automatically '
+      'on first start, or enter your own. Clear the field to generate a new '
+      'one.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  placeholder: 'Generated on first start',
+  dependsOn: 'ibeacon.enabled',
+  validator: validateIBeaconUuid,
+  normalizer: normalizeIBeaconUuidSetting,
+  perDevice: true,
+);
+
+const ibeaconMajor = SettingDef<num>(
+  key: 'ibeacon.major',
+  type: SettingType.number,
+  defaultValue: 1,
+  title: 'Major',
+  description:
+      'Group identifier from 0 to 65535, often used for a floor or zone.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  dependsOn: 'ibeacon.enabled',
+  validator: validateIBeaconId,
+  perDevice: true,
+);
+
+const ibeaconMinor = SettingDef<num>(
+  key: 'ibeacon.minor',
+  type: SettingType.number,
+  defaultValue: 1,
+  title: 'Minor',
+  description:
+      'Beacon identifier from 0 to 65535, often used for a room or '
+      'individual kiosk.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  dependsOn: 'ibeacon.enabled',
+  validator: validateIBeaconId,
+  perDevice: true,
+);
+
+const ibeaconInterval = SettingDef<String>(
+  key: 'ibeacon.interval',
+  type: SettingType.select,
+  defaultValue: '250ms',
+  title: 'Advertising interval',
+  description:
+      'How often beacon frames are sent. Faster intervals update room '
+      'presence sooner.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  options: ['100ms', '250ms', '1000ms'],
+  optionLabels: {
+    '100ms': '100 ms (fast)',
+    '250ms': '250 ms (balanced)',
+    '1000ms': '1000 ms (low power)',
+  },
+  dependsOn: 'ibeacon.enabled',
+);
+
+const ibeaconTxPower = SettingDef<String>(
+  key: 'ibeacon.tx_power',
+  type: SettingType.select,
+  defaultValue: 'medium',
+  title: 'Transmit power',
+  description:
+      'Radio output power. Lower levels keep the signal from reaching '
+      'neighboring rooms.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  options: ['high', 'medium', 'low', 'ultra_low'],
+  optionLabels: {
+    'high': 'High',
+    'medium': 'Medium',
+    'low': 'Low',
+    'ultra_low': 'Ultra low',
+  },
+  dependsOn: 'ibeacon.enabled',
+);
+
+const ibeaconMeasuredPower = SettingDef<num>(
+  key: 'ibeacon.measured_power',
+  type: SettingType.number,
+  defaultValue: -59,
+  min: -100,
+  max: 0,
+  step: 1,
+  unit: 'dBm',
+  title: 'Measured power at 1 m',
+  description:
+      'Expected signal strength one meter away, sent in the beacon frame so '
+      'positioning integrations can estimate distance.',
+  category: 'ESPHome',
+  section: 'iBeacon',
+  subpage: 'iBeacon',
+  dependsOn: 'ibeacon.enabled',
+  perDevice: true,
+);
+
+/// Canonical lowercase hyphenated form of an iBeacon UUID typed either as
+/// 8-4-4-4-12 or as 32 bare hex digits, or null when malformed.
+String? normalizeIBeaconUuid(String raw) {
+  final trimmed = raw.trim().toLowerCase();
+  if (RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  ).hasMatch(trimmed)) {
+    return trimmed;
+  }
+  if (RegExp(r'^[0-9a-f]{32}$').hasMatch(trimmed)) {
+    return '${trimmed.substring(0, 8)}-${trimmed.substring(8, 12)}-'
+        '${trimmed.substring(12, 16)}-${trimmed.substring(16, 20)}-'
+        '${trimmed.substring(20, 32)}';
+  }
+  return null;
+}
+
+/// Empty clears the UUID so a fresh one is generated on the next active run.
+String? validateIBeaconUuid(Object? value) {
+  if (value is! String || value.trim().isEmpty) return null;
+  if (normalizeIBeaconUuid(value) == null) {
+    return 'Enter a valid 32-character hexadecimal UUID.';
+  }
+  return null;
+}
+
+Object normalizeIBeaconUuidSetting(Object value) =>
+    value is String ? (normalizeIBeaconUuid(value) ?? value.trim()) : value;
+
+String? validateIBeaconId(Object? value) {
+  final num? parsed = value is num
+      ? value
+      : value is String
+      ? num.tryParse(value.trim())
+      : null;
+  if (parsed == null ||
+      !parsed.isFinite ||
+      parsed != parsed.roundToDouble() ||
+      parsed < 0 ||
+      parsed > 65535) {
+    return 'Enter a whole number between 0 and 65535.';
+  }
+  return null;
+}
+
 // ── Kiosk Satellite Service ────────────────────────────────────────────
 
 // The one input the keep-alive service takes from the user. The service
@@ -13864,6 +14195,22 @@ const remoteAdminUrl = SettingDef<String>(
   dependsOn: 'remote.fleet_discovery',
   validator: validateAdminUrl,
   normalizer: normalizeAdminUrlSetting,
+  perDevice: true,
+);
+
+const remotePreferVpn = SettingDef<bool>(
+  key: 'remote.prefer_vpn',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Prefer VPN address',
+  description:
+      'Advertise the active VPN tunnel address as the primary IPv4 '
+      'address for Remote Administration, Fleet Management and Home '
+      'Assistant.',
+  category: 'Device',
+  section: 'Remote Administration',
+  subpage: 'Remote Administration',
+  dependsOn: 'remote.enabled',
   perDevice: true,
 );
 
@@ -14003,6 +14350,20 @@ const batterySaverBluetoothScan = SettingDef<bool>(
       'Pause Bluetooth proxy scanning while the screen is off. Nearby '
       'Bluetooth devices stop updating through this kiosk until the screen '
       'turns on.',
+  category: 'Device',
+  section: 'Settings',
+  subpage: 'Battery Saver Mode',
+  perDevice: true,
+);
+
+const batterySaverBluetoothBeacon = SettingDef<bool>(
+  key: 'battery_saver.bluetooth_beacon',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Bluetooth beacon',
+  description:
+      'Pause iBeacon broadcasting while the screen is off. Nearby proxies '
+      'and phones stop hearing this beacon until the screen turns on.',
   category: 'Device',
   section: 'Settings',
   subpage: 'Battery Saver Mode',
@@ -18857,6 +19218,7 @@ const List<SettingDef<Object>> allSettings = [
   voiceRealtimeOpenAiVoice,
   voiceRealtimeOpenAiEndpoint,
   voiceRealtimeOpenAiReasoning,
+  voiceRealtimeOpenAiSemanticVad,
   voiceRealtimeOpenAiValidated,
   voiceRealtimeXaiApiKey,
   voiceRealtimeXaiModel,
@@ -19112,6 +19474,14 @@ const List<SettingDef<Object>> allSettings = [
   sendspinFullscreenOverrideBrightness,
   sendspinFullscreenSplitHideArt,
   sendspinFullscreenSplitHideLyrics,
+  sendspinVisualizer,
+  sendspinVisualizerStyle,
+  sendspinVisualizerColors,
+  sendspinVisualizerColor,
+  sendspinVisualizerIntensity,
+  sendspinVisualizerShowArt,
+  sendspinVisualizerButton,
+  sendspinVisualizerMicrophone,
   sendspinLyricsEnabled,
   sendspinLyricsSource,
   sendspinLyricsFallback,
@@ -19164,7 +19534,14 @@ const List<SettingDef<Object>> allSettings = [
   btproxyMinConnectRssi,
   btproxyMacLookup,
   btproxyNearbySort,
-  // The GPS Sensor page sits under the Bluetooth Proxy one.
+  ibeaconEnabled,
+  ibeaconUuid,
+  ibeaconMajor,
+  ibeaconMinor,
+  ibeaconInterval,
+  ibeaconTxPower,
+  ibeaconMeasuredPower,
+  // The GPS Sensor page sits under the Bluetooth Proxy and iBeacon ones.
   locationEnabled,
   locationInterval,
   // The Advanced settings page closes the ESPHome page.
@@ -19194,6 +19571,7 @@ const List<SettingDef<Object>> allSettings = [
   remotePassword,
   remoteFleetDiscovery,
   remoteAdminUrl,
+  remotePreferVpn,
   batterySaverEnabled,
   batterySaverMenu,
   batterySaverDisableWhenPlugged,
@@ -19203,6 +19581,7 @@ const List<SettingDef<Object>> allSettings = [
   batterySaverCpuLock,
   batterySaverAudioLock,
   batterySaverBluetoothScan,
+  batterySaverBluetoothBeacon,
   batterySaverLocation,
   batterySaverWebview,
   batterySaverCamera,

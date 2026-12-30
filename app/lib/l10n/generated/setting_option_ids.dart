@@ -272,6 +272,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "horizontal": "mediaLayoutHorizontal",
     "art_only": "mediaLayoutArtOnly"
   },
+  "sendspin.visualizer_colors": {
+    "album": "mediaVisualizerColorsAlbum",
+    "custom": "mediaVisualizerColorsCustom"
+  },
   "sendspin.fullscreen_photo_fill": {
     "default": "mediaDefaultFill",
     "off": "mediaFillOff",
@@ -750,6 +754,17 @@ const settingOptionMessageIds = <String, Map<String, String>>{
   "users.voice_switch": {
     "off": "usersVisionSwitchOff",
     "auto": "usersVisionSwitchAuto"
+  },
+  "ibeacon.interval": {
+    "100ms": "esphomeOption100msFast",
+    "250ms": "esphomeOption250msBalanced",
+    "1000ms": "esphomeOption1000msLowPower"
+  },
+  "ibeacon.tx_power": {
+    "high": "esphomeOptionTxHigh",
+    "medium": "esphomeOptionTxMedium",
+    "low": "esphomeOptionTxLow",
+    "ultra_low": "esphomeOptionTxUltraLow"
   }
 };
 const settingPlaceholderMessageIds = <String, String>{
@@ -763,6 +778,7 @@ const settingPlaceholderMessageIds = <String, String>{
   "intercom.key": "settingIntercomKeyPlaceholder",
   "esphome.node_name": "settingEsphomeNodeNamePlaceholder",
   "btproxy.key": "settingBtproxyKeyPlaceholder",
+  "ibeacon.uuid": "settingBtproxyKeyPlaceholder",
   "announcements.tts_engine": "esphomeTtsFirst",
   "announcements.tts_language": "esphomeTtsDefault",
   "announcements.tts_voice": "esphomeTtsDefault",
