@@ -539,6 +539,12 @@ class DashboardHaSocket {
     return handle;
   }
 
+  /// Asks again for the subscription [handle] Home Assistant refused, as
+  /// one for an entity that was not loaded yet after a restart.
+  void reopen(int handle) {
+    if (connected.value) _open(handle);
+  }
+
   /// Closes the subscription [subscribe] answered [handle] for, and the
   /// connection with the last one when no entities are watched.
   void unsubscribe(int handle) {

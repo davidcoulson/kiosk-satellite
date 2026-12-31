@@ -369,6 +369,12 @@ class _FakeSocket extends DashboardHaSocket {
     return handle;
   }
 
+  /// The subscriptions asked for again after a refusal, by handle.
+  final reopened = <int>[];
+
+  @override
+  void reopen(int handle) => reopened.add(handle);
+
   /// Every template subscribed to, in order, one entry each time.
   final templateAsks = <String>[];
 
@@ -3976,18 +3982,12 @@ void main() {
       // Its own runs with nothing playing, and on the card's edges too.
       media.nowPlaying.value = null;
       card = await show(const {'tap_action': library});
-      await tester.tap(
-        find.text('Nothing playing'),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.text('Nothing playing'), warnIfMissed: false);
       await tester.pump();
       expect(opened, ['music_library']);
       plays();
       await tester.pump();
-      await tester.tap(
-        find.text('Teardrop'),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.text('Teardrop'), warnIfMissed: false);
       await tester.tapAt(card.topLeft + const Offset(40, 5));
       await tester.tapAt(card.bottomLeft + const Offset(40, -1));
       await tester.pump();
@@ -4006,27 +4006,18 @@ void main() {
 
       // A hold of its own leaves the tap as it was.
       card = await show(const {'hold_action': library});
-      await tester.longPress(
-        find.text('Teardrop'),
-        warnIfMissed: false,
-      );
+      await tester.longPress(find.text('Teardrop'), warnIfMissed: false);
       await tester.longPressAt(card.topLeft + const Offset(40, 5));
       await tester.pump();
       expect(opened, hasLength(6));
-      await tester.tap(
-        find.text('Teardrop'),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.text('Teardrop'), warnIfMissed: false);
       expect(media.nowPlayingShown, 3);
 
       // Nothing turns the tap off.
       await show(const {
         'tap_action': {'action': 'none'},
       });
-      await tester.tap(
-        find.text('Teardrop'),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.text('Teardrop'), warnIfMissed: false);
       await tester.pump();
       expect(media.nowPlayingShown, 3);
       expect(opened, hasLength(6));
@@ -4034,10 +4025,7 @@ void main() {
       // A Home Assistant media player opens its more info on a hold.
       await show(const {'entity': 'media_player.den', 'tap_action': library});
       await tester.tap(find.byType(MiniMediaPlayerCard).first);
-      await tester.longPress(
-        find.text('Nothing playing'),
-        warnIfMissed: false,
-      );
+      await tester.longPress(find.text('Nothing playing'), warnIfMissed: false);
       await tester.pump();
       expect(manager.moreInfo.value, 'media_player.den');
       manager.closeMoreInfo();
@@ -9589,6 +9577,11 @@ void main() {
       expect(socket.unsubscribed, contains(hourly));
       socket.forecastRefused!(refusal);
       expect(socket.halfDayEvents, hasLength(2));
+      // Home Assistant restarted and the entity was still loading: the
+      // days from before stay up, so the daily one is asked for again.
+      expect(socket.reopened, isEmpty);
+      await tester.pump(const Duration(minutes: 1));
+      expect(socket.reopened, hasLength(1));
     });
 
     testWidgets('a clock and weather card names the day of a date', (

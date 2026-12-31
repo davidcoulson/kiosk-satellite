@@ -1182,7 +1182,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       if (doc == null) continue;
       try {
         await _store(NativeDashboard.fromJson(doc));
-        log.info(name, 'Brought ${d.path} up to date: retired values dropped, ha-calendar moved');
+        log.info(
+          name,
+          'Brought ${d.path} up to date: retired values dropped, ha-calendar moved',
+        );
       } catch (e) {
         log.warn(name, 'Could not drop the per-kiosk values of ${d.path}: $e');
       }
@@ -3136,6 +3139,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// daily one, or the `hourly` one where it has neither, by entity.
   final _forecastHalves = <String, int>{};
 
+  /// The wait before a refused daily forecast is asked for again, by key.
+  final _forecastRetries = <String, Timer>{};
+
   /// When each forecast no card watches any more was let go. It is kept
   /// two minutes, so a card drawn again shows its days at once, and
   /// dropped by [_dropOldForecasts].
@@ -3308,6 +3314,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       final kept = _forecasts.remove(entity);
       if (kept == null) continue;
       socket.unsubscribe(kept.handle);
+      _forecastRetries.remove(entity)?.cancel();
       final halves = _forecastHalves.remove(entity);
       if (halves != null) socket.unsubscribe(halves);
       kept.value.dispose();
@@ -3375,11 +3382,13 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       return kept.value;
     }
     final value = ValueNotifier<List<Map>?>(null);
-    final handle = socket.subscribe(
+    late final int handle;
+    handle = socket.subscribe(
       message,
       (event) {
         final list = pick(event);
         if (list is! List) return;
+        _forecastRetries.remove(key)?.cancel();
         final halves = _forecastHalves.remove(key);
         if (halves != null) socket.unsubscribe(halves);
         value.value = [
@@ -3397,6 +3406,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
                 value,
                 'twice_daily',
               );
+              // Refused while the entity was still loading, as right after
+              // Home Assistant restarts, nothing else arrives and the old
+              // days would stay up: asked again while no forecast comes.
+              _forecastRetries[key]?.cancel();
+              _forecastRetries[key] = Timer(const Duration(minutes: 1), () {
+                _forecastRetries.remove(key);
+                if (_forecasts[key]?.value == value) socket.reopen(handle);
+              });
             },
     );
     _forecasts[key] = (value: value, handle: handle, refs: 1);
@@ -3423,7 +3440,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       },
       (event) {
         final days = forecastDays(type, event['forecast']);
-        if (days is List<Map>) value.value = days;
+        if (days is! List<Map>) return;
+        _forecastRetries.remove(key)?.cancel();
+        value.value = days;
       },
       onError: (_) {
         if (_forecastHalves[key] != handle) return;
@@ -4578,6 +4597,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   @override
   Future<void> dispose() async {
     _backgroundTimer?.cancel();
+    for (final t in _forecastRetries.values) {
+      t.cancel();
+    }
+    _forecastRetries.clear();
     _backgroundTimer = null;
     _backgroundMinutes = 0;
     _backgroundUnseen = false;
