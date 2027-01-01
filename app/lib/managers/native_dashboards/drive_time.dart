@@ -86,6 +86,28 @@ bool showsTravel(CalendarEvent e, DateTime now) =>
 DateTime leaveBy(DateTime start, double driveMinutes, int bufferMinutes) =>
     start.subtract(Duration(minutes: driveMinutes.ceil() + bufferMinutes));
 
+/// A trip from home by road: the fastest drive's minutes and the shortest
+/// way's length.
+typedef Trip = ({double minutes, double? km});
+
+/// The minutes on foot to [location] when it is on one of [streets] (names
+/// separated by commas) and [km] is short enough to walk, else null. The
+/// length tells a nearby street from one of the same name in another town.
+double? walkMinutes(String location, String streets, double? km) {
+  if (km == null || km > 3) return null;
+  final near = streets
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .any(
+        (s) => RegExp(
+          '(?<!\\w)${RegExp.escape(s)}(?!\\w)',
+          caseSensitive: false,
+        ).hasMatch(location),
+      );
+  return near ? km * 12 : null; // 5 km/h
+}
+
 /// The meters between two points, flat: right to well under a meter at the
 /// size of a home zone.
 double _metersBetween((double, double) a, (double, double) b) {
@@ -136,7 +158,7 @@ class DriveTimes {
 
   /// Text → [lat, lon], or null for a failed search; insertion-ordered.
   Map<String, List<double>?>? _geo;
-  final _minutes = <String, (DateTime, double?)>{};
+  final _trips = <String, (DateTime, Trip?)>{};
   Future<void> _queue = Future.value();
   DateTime _lastRequest = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -214,14 +236,13 @@ class DriveTimes {
     return found;
   }
 
-  /// The fastest route's minutes from home to [location], null when it
-  /// cannot be told (no home, no match, Waze not set up or failing) and for
-  /// a place at home.
-  Future<double?> minutes(String location, {bool fresh = false}) {
+  /// The trip from home to [location], null when it cannot be told (no home,
+  /// no match, Waze not set up or failing) and for a place at home.
+  Future<Trip?> trip(String location, {bool fresh = false}) {
     final from = home();
     if (from == null) return Future.value();
     final key = '${from.$1},${from.$2}|$location';
-    final kept = _minutes[key];
+    final kept = _trips[key];
     if (!fresh && kept != null && DateTime.now().difference(kept.$1) < ttl) {
       return Future.value(kept.$2);
     }
@@ -230,15 +251,15 @@ class DriveTimes {
     });
   }
 
-  final _inflight = <String, Future<double?>>{};
+  final _inflight = <String, Future<Trip?>>{};
 
-  Future<double?> _route(
+  Future<Trip?> _route(
     String key,
     (double, double) from,
     String location,
   ) async {
     final to = await geocode(travelQuery(location));
-    double? best;
+    double? best, km;
     if (to != null && _metersBetween(from, (to[0], to[1])) > homeRadius()) {
       final result = await call({
         'type': 'call_service',
@@ -258,10 +279,13 @@ class DriveTimes {
         for (final r in routes) {
           final d = r is Map ? r['duration'] : null;
           if (d is num && (best == null || d < best)) best = d.toDouble();
+          final l = r is Map ? r['distance'] : null;
+          if (l is num && (km == null || l < km)) km = l.toDouble();
         }
       }
     }
-    _minutes[key] = (DateTime.now(), best);
-    return best;
+    final trip = best == null ? null : (minutes: best, km: km);
+    _trips[key] = (DateTime.now(), trip);
+    return trip;
   }
 }

@@ -670,8 +670,8 @@ class _HaCalendarCardState extends State<HaCalendarCard> {
   /// Redraws on the minute, for the date, the time and what is on now.
   Timer? _minute;
 
-  /// Drive minutes by event location, read every ten minutes.
-  final _drive = <String, double>{};
+  /// The trip by event location, read every ten minutes.
+  final _drive = <String, Trip>{};
   Timer? _driveTimer;
 
   bool get _showDrive => widget.card.config['show_drive_time'] != false;
@@ -803,10 +803,7 @@ class _HaCalendarCardState extends State<HaCalendarCard> {
         if (showsTravel(e, now) && isDrivable(e.location)) e.location.trim(),
     };
     for (final place in places) {
-      final m = await widget.scope.manager.driveTimes.minutes(
-        place,
-        fresh: fresh,
-      );
+      final m = await widget.scope.manager.driveTimes.trip(place, fresh: fresh);
       if (!mounted) return;
       setState(() => m == null ? _drive.remove(place) : _drive[place] = m);
     }
@@ -855,7 +852,13 @@ class _HaCalendarCardState extends State<HaCalendarCard> {
               ),
       ];
     }
-    final minutes = _showDrive ? _drive[place] : null;
+    final trip = _showDrive ? _drive[place] : null;
+    final walk = walkMinutes(
+      place,
+      '${widget.card.config['walk_streets'] ?? ''}',
+      trip?.km,
+    );
+    final minutes = walk ?? trip?.minutes;
     final leave = minutes == null ? null : leaveBy(e.start, minutes, _buffer);
     final color = leave == null
         ? base.color
@@ -875,8 +878,8 @@ class _HaCalendarCardState extends State<HaCalendarCard> {
       ),
       if (leave != null)
         line(
-          'mdi:car',
-          Icons.directions_car,
+          walk == null ? 'mdi:car' : 'mdi:walk',
+          walk == null ? Icons.directions_car : Icons.directions_walk,
           l10n(context).calendarLeaveBy('${minutes!.ceil()}', _clock(leave)),
           base.copyWith(
             color: color,

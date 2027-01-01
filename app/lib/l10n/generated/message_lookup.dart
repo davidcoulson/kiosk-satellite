@@ -4593,6 +4593,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsCalendarShared': (s) => s.nativeDashboardsCalendarShared,
   'nativeDashboardsCalendarDriveTime': (s) =>
       s.nativeDashboardsCalendarDriveTime,
+  'nativeDashboardsCalendarWalkStreets': (s) =>
+      s.nativeDashboardsCalendarWalkStreets,
   'nativeDashboardsCalendarLeaveBuffer': (s) =>
       s.nativeDashboardsCalendarLeaveBuffer,
   'nativeDashboardsAddFailed': (s) => s.nativeDashboardsAddFailed,

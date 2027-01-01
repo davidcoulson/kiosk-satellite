@@ -4435,6 +4435,7 @@ class UiStrings {
   String get nativeDashboardsCalendarNowNext => _msg('nativeDashboardsCalendarNowNext');
   String get nativeDashboardsCalendarShared => _msg('nativeDashboardsCalendarShared');
   String get nativeDashboardsCalendarDriveTime => _msg('nativeDashboardsCalendarDriveTime');
+  String get nativeDashboardsCalendarWalkStreets => _msg('nativeDashboardsCalendarWalkStreets');
   String get nativeDashboardsCalendarLeaveBuffer => _msg('nativeDashboardsCalendarLeaveBuffer');
   String nativeDashboardsMoreRows(String count) => _fmt('nativeDashboardsMoreRows', <String, String>{'count': count});
   String get nativeDashboardsAddFailed => _msg('nativeDashboardsAddFailed');

@@ -1378,7 +1378,7 @@
   "calendarLeaveBy": "{minutes} min · Leave by {time}",
   "@calendarLeaveBy": {
     "context": "Calendar",
-    "description": "Under an event in the Calendar card: the drive from home in minutes, and when to leave to be there on time. {time} is such as 2:10 PM.",
+    "description": "Under an event in the Calendar card: the drive or walk from home in minutes, and when to leave to be there on time. {time} is such as 2:10 PM.",
     "x-locations": {
       "device": [
         "Native dashboard"
@@ -1387,7 +1387,7 @@
     "placeholders": {
       "minutes": {
         "type": "String",
-        "description": "Minutes of driving, such as 18."
+        "description": "Minutes of driving or walking, such as 18."
       },
       "time": {
         "type": "String",

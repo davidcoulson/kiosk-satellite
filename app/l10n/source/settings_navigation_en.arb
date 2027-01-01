@@ -8374,6 +8374,17 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsCalendarWalkStreets": "Walk to these streets (comma-separated)",
+  "@nativeDashboardsCalendarWalkStreets": {
+    "context": "Native Dashboards:Editor",
+    "description": "Setting of a Calendar card: names of nearby streets. An event on one of them shows the time to walk there instead of the drive.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": []
+    }
+  },
   "nativeDashboardsCalendarLeaveBuffer": "Leave-by buffer (min)",
   "@nativeDashboardsCalendarLeaveBuffer": {
     "context": "Native Dashboards:Editor",

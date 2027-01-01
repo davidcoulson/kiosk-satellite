@@ -110,6 +110,19 @@ void main() {
     );
   });
 
+  test('walks to the named streets nearby, and only those', () {
+    const streets = 'Elm Grove, Oak';
+    double? walk(String to, double? km) => walkMinutes(to, streets, km);
+    expect(walk('12 elm grove Ln, Akron', .5), 6);
+    expect(walk('The Smiths\n3 Oak St, Akron', 1), 12);
+    expect(walk('3 Oakwood St, Akron', .5), isNull);
+    expect(walk('9 Main St, Akron', .5), isNull);
+    // The same name in another town is a drive, and so is an unknown length.
+    expect(walk('3 Oak St, Toledo', 180), isNull);
+    expect(walk('3 Oak St, Akron', null), isNull);
+    expect(walkMinutes('3 Oak St, Akron', ' , ', .5), isNull);
+  });
+
   group('DriveTimes', () {
     var searches = 0;
     var wazes = 0;
@@ -152,7 +165,11 @@ void main() {
     });
 
     test('takes the fastest route from home to the geocoded place', () async {
-      expect(await drive.minutes('1 Main St, Cleveland'), 15.9);
+      // The fastest drive, and the shortest way for a walk.
+      expect(await drive.trip('1 Main St, Cleveland'), (
+        minutes: 15.9,
+        km: 12.0,
+      ));
       final data = sent!['service_data'] as Map;
       expect(data['origin'], '41.3,-81.7');
       expect(data['destination'], '41.5,-81.6');
@@ -163,15 +180,18 @@ void main() {
     test(
       'caches geocodes, failures too, and the minutes for a while',
       () async {
-        await drive.minutes('1 Main St, Cleveland');
-        await drive.minutes('1 Main St, Cleveland');
+        await drive.trip('1 Main St, Cleveland');
+        await drive.trip('1 Main St, Cleveland');
         expect(searches, 1);
         expect(wazes, 1);
-        await drive.minutes('1 Main St, Cleveland', fresh: true);
+        await drive.trip('1 Main St, Cleveland', fresh: true);
         expect(searches, 1);
         expect(wazes, 2);
-        expect(await drive.minutes('9 Nowhere Rd'), isNull);
-        expect(await drive.minutes('9 Nowhere Rd', fresh: true), isNull);
+        expect((await drive.trip('9 Nowhere Rd'))?.minutes, isNull);
+        expect(
+          (await drive.trip('9 Nowhere Rd', fresh: true))?.minutes,
+          isNull,
+        );
         expect(searches, 2);
         expect(wazes, 2);
         // Kept on the device: a new service does not search again.
@@ -181,7 +201,7 @@ void main() {
           client: MockClient((_) async => fail('searched again')),
           call: (_) async => null,
         );
-        expect(await again.minutes('9 Nowhere Rd'), isNull);
+        expect((await again.trip('9 Nowhere Rd'))?.minutes, isNull);
       },
     );
 
@@ -216,17 +236,21 @@ void main() {
           );
       // About 65 m from the middle of the home zone.
       final here = to('41.3004', '-81.6994');
-      expect(await here.minutes('1 Home St, Akron'), isNull);
-      expect(await here.minutes('1 Home St, Akron', fresh: true), isNull);
+      expect((await here.trip('1 Home St, Akron'))?.minutes, isNull);
+      expect(
+        (await here.trip('1 Home St, Akron', fresh: true))?.minutes,
+        isNull,
+      );
       expect(wazes, 0);
       // About 250 m away: a short drive is still a drive.
       SharedPreferences.setMockInitialValues({});
-      expect(await to('41.3', '-81.697').minutes('9 Home St, Akron'), 0.4);
+      final near = await to('41.3', '-81.697').trip('9 Home St, Akron');
+      expect(near?.minutes, 0.4);
       expect(wazes, 1);
       // Inside a home zone drawn larger.
       SharedPreferences.setMockInitialValues({});
       expect(
-        await to('41.3', '-81.697', radius: 300).minutes('9 Home St, Akron'),
+        await to('41.3', '-81.697', radius: 300).trip('9 Home St, Akron'),
         isNull,
       );
       expect(wazes, 1);
@@ -234,13 +258,13 @@ void main() {
 
     test('is quiet when Waze fails or home is unknown', () async {
       routes = [];
-      expect(await drive.minutes('2 Main St, Akron'), isNull);
+      expect((await drive.trip('2 Main St, Akron'))?.minutes, isNull);
       final lost = DriveTimes(
         home: () => null,
         client: MockClient((_) async => fail('searched')),
         call: (_) async => fail('called'),
       );
-      expect(await lost.minutes('2 Main St, Akron'), isNull);
+      expect((await lost.trip('2 Main St, Akron'))?.minutes, isNull);
     });
   });
 }

@@ -6626,6 +6626,14 @@ List<SettingRow> calendarRows(
       apply: (v) => set('show_drive_time', v == true ? null : false),
     ),
     SettingRow(
+      id: 'walk_streets',
+      kind: 'text',
+      title: l.nativeDashboardsCalendarWalkStreets,
+      value: '${card['walk_streets'] ?? ''}',
+      merge: true,
+      apply: (v) => set('walk_streets', '${v ?? ''}'.trim().isEmpty ? null : v),
+    ),
+    SettingRow(
       id: 'leave_buffer',
       kind: 'step',
       title: l.nativeDashboardsCalendarLeaveBuffer,
