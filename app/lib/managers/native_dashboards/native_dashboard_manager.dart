@@ -3655,6 +3655,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       final lat = a?['latitude'], lon = a?['longitude'];
       return lat is num && lon is num ? (lat.toDouble(), lon.toDouble()) : null;
     },
+    homeRadius: () => switch (entities['zone.home']?.attributes['radius']) {
+      final num r => r.toDouble(),
+      _ => 100,
+    },
   );
 
   /// The events of [calendars] from [from] to [to], merged across

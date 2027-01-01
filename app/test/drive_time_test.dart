@@ -185,6 +185,53 @@ void main() {
       },
     );
 
+    test('has no drive to an event at home, only to one elsewhere', () async {
+      var wazes = 0;
+      DriveTimes to(String lat, String lon, {double radius = 100}) =>
+          DriveTimes(
+            gap: Duration.zero,
+            home: () => (41.3, -81.7),
+            homeRadius: () => radius,
+            client: MockClient(
+              (_) async => http.Response(
+                jsonEncode([
+                  {'lat': lat, 'lon': lon},
+                ]),
+                200,
+              ),
+            ),
+            call: (_) async {
+              wazes++;
+              return {
+                'success': true,
+                'result': {
+                  'response': {
+                    'routes': [
+                      {'duration': 0.4},
+                    ],
+                  },
+                },
+              };
+            },
+          );
+      // About 65 m from the middle of the home zone.
+      final here = to('41.3004', '-81.6994');
+      expect(await here.minutes('1 Home St, Akron'), isNull);
+      expect(await here.minutes('1 Home St, Akron', fresh: true), isNull);
+      expect(wazes, 0);
+      // About 250 m away: a short drive is still a drive.
+      SharedPreferences.setMockInitialValues({});
+      expect(await to('41.3', '-81.697').minutes('9 Home St, Akron'), 0.4);
+      expect(wazes, 1);
+      // Inside a home zone drawn larger.
+      SharedPreferences.setMockInitialValues({});
+      expect(
+        await to('41.3', '-81.697', radius: 300).minutes('9 Home St, Akron'),
+        isNull,
+      );
+      expect(wazes, 1);
+    });
+
     test('is quiet when Waze fails or home is unknown', () async {
       routes = [];
       expect(await drive.minutes('2 Main St, Akron'), isNull);

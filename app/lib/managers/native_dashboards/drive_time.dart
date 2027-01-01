@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,6 +86,15 @@ bool showsTravel(CalendarEvent e, DateTime now) =>
 DateTime leaveBy(DateTime start, double driveMinutes, int bufferMinutes) =>
     start.subtract(Duration(minutes: driveMinutes.ceil() + bufferMinutes));
 
+/// The meters between two points, flat: right to well under a meter at the
+/// size of a home zone.
+double _metersBetween((double, double) a, (double, double) b) {
+  const perDegree = 111320.0;
+  final north = (a.$1 - b.$1) * perDegree;
+  final east = (a.$2 - b.$2) * perDegree * math.cos(a.$1 * math.pi / 180);
+  return math.sqrt(north * north + east * east);
+}
+
 enum LeaveUrgency { calm, soon, now }
 
 /// Amber from 15 min before leaving, red from leave-by on.
@@ -102,6 +112,7 @@ class DriveTimes {
   DriveTimes({
     required this.call,
     required this.home,
+    this.homeRadius = _defaultRadius,
     http.Client? client,
     this.ttl = const Duration(minutes: 10),
     this.gap = const Duration(seconds: 1),
@@ -111,6 +122,11 @@ class DriveTimes {
 
   /// `zone.home`'s latitude and longitude, null when unknown.
   final (double, double)? Function() home;
+
+  /// `zone.home`'s radius in meters. A place inside it is at home and has
+  /// no drive.
+  final double Function() homeRadius;
+  static double _defaultRadius() => 100;
   final http.Client _client;
   final Duration ttl;
   final Duration gap;
@@ -199,7 +215,8 @@ class DriveTimes {
   }
 
   /// The fastest route's minutes from home to [location], null when it
-  /// cannot be told (no home, no match, Waze not set up or failing).
+  /// cannot be told (no home, no match, Waze not set up or failing) and for
+  /// a place at home.
   Future<double?> minutes(String location, {bool fresh = false}) {
     final from = home();
     if (from == null) return Future.value();
@@ -222,7 +239,7 @@ class DriveTimes {
   ) async {
     final to = await geocode(travelQuery(location));
     double? best;
-    if (to != null) {
+    if (to != null && _metersBetween(from, (to[0], to[1])) > homeRadius()) {
       final result = await call({
         'type': 'call_service',
         'domain': 'waze_travel_time',
