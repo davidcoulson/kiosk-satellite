@@ -1860,6 +1860,7 @@ class PluginHostApi {
           'icon': icon(d['icon']),
           'custom': d['custom'] == true,
           'builtIn': d['builtIn'] == true,
+          'native': d['native'] == true,
           'views': [
             if (views[i].ok && views[i].data is List)
               for (final v in (views[i].data as List).whereType<Map>())

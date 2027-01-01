@@ -129,6 +129,9 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'calendarNothingElseToday': (s) => s.calendarNothingElseToday,
   'calendarNothingPlanned': (s) => s.calendarNothingPlanned,
   'calendarNothingThisWeek': (s) => s.calendarNothingThisWeek,
+  'calendarShowSidePanel': (s) => s.calendarShowSidePanel,
+  'calendarHideSidePanel': (s) => s.calendarHideSidePanel,
+  'calendarShowAll': (s) => s.calendarShowAll,
   'calendarEmptyTitle': (s) => s.calendarEmptyTitle,
   'calendarEmptyHint': (s) => s.calendarEmptyHint,
   'calendarRepeatsDaily': (s) => s.calendarRepeatsDaily,
@@ -954,6 +957,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingLibrarySourcePickerDescription,
   'settingLibrarySpeakerPillDescription': (s) =>
       s.settingLibrarySpeakerPillDescription,
+  'settingLibraryVolumeDescription': (s) => s.settingLibraryVolumeDescription,
   'settingLibraryHiddenSpeakersTitle': (s) =>
       s.settingLibraryHiddenSpeakersTitle,
   'settingLibraryHiddenSpeakersDescription': (s) =>
@@ -1178,6 +1182,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginStorageReadError': (s) => s.pluginStorageReadError,
   'pluginStorageClearError': (s) => s.pluginStorageClearError,
   'pluginStorageNote': (s) => s.pluginStorageNote,
+  'pluginSystemOverlayHeld': (s) => s.pluginSystemOverlayHeld,
+  'pluginSystemOverlayMissing': (s) => s.pluginSystemOverlayMissing,
   'pluginAddPlugin': (s) => s.pluginAddPlugin,
   'pluginInstallFromAGithubRepository': (s) =>
       s.pluginInstallFromAGithubRepository,
@@ -1236,6 +1242,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginNotListedChip': (s) => s.pluginNotListedChip,
   'pluginReleaseNotes': (s) => s.pluginReleaseNotes,
   'pluginNoCodeNotice': (s) => s.pluginNoCodeNotice,
+  'pluginSystemOverlayNotice': (s) => s.pluginSystemOverlayNotice,
   'pluginCharts': (s) => s.pluginCharts,
   'pluginReadings': (s) => s.pluginReadings,
   'pluginWaitingForSamples': (s) => s.pluginWaitingForSamples,
@@ -3559,6 +3566,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingSendspinFullscreenControlsTitle,
   'settingSendspinFullscreenControlsDescription': (s) =>
       s.settingSendspinFullscreenControlsDescription,
+  'settingSendspinFullscreenVolumeTitle': (s) =>
+      s.settingSendspinFullscreenVolumeTitle,
+  'settingSendspinFullscreenVolumeDescription': (s) =>
+      s.settingSendspinFullscreenVolumeDescription,
   'settingSendspinFullscreenTextScaleTitle': (s) =>
       s.settingSendspinFullscreenTextScaleTitle,
   'settingSendspinFullscreenTextScaleDescription': (s) =>
@@ -3843,6 +3854,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'navigationTriggerEdges': (s) => s.navigationTriggerEdges,
   'navigationTriggerAnywhere': (s) => s.navigationTriggerAnywhere,
   'navigationTriggerTwoFinger': (s) => s.navigationTriggerTwoFinger,
+  'settingNavCompassLoopTitle': (s) => s.settingNavCompassLoopTitle,
+  'settingNavCompassLoopDescription': (s) => s.settingNavCompassLoopDescription,
   'settingNavCompassAnimationTitle': (s) => s.settingNavCompassAnimationTitle,
   'settingNavCompassAnimationDescription': (s) =>
       s.settingNavCompassAnimationDescription,
@@ -4337,6 +4350,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsDropdown': (s) => s.nativeDashboardsDropdown,
   'nativeDashboardsModes': (s) => s.nativeDashboardsModes,
   'nativeDashboardsEditEntity': (s) => s.nativeDashboardsEditEntity,
+  'nativeDashboardsPerKiosk': (s) => s.nativeDashboardsPerKiosk,
+  'nativeDashboardsOtherKiosks': (s) => s.nativeDashboardsOtherKiosks,
+  'nativeDashboardsSameAsOtherKiosks': (s) =>
+      s.nativeDashboardsSameAsOtherKiosks,
+  'nativeDashboardsKioskCardHidden': (s) => s.nativeDashboardsKioskCardHidden,
+  'nativeDashboardsKioskEntityHidden': (s) =>
+      s.nativeDashboardsKioskEntityHidden,
   'nativeDashboardsViewport': (s) => s.nativeDashboardsViewport,
   'nativeDashboardsShowClock': (s) => s.nativeDashboardsShowClock,
   'nativeDashboardsShowWeather': (s) => s.nativeDashboardsShowWeather,
@@ -4608,6 +4628,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.nativeDashboardsDashboardSettings,
   'nativeDashboardsReturnToView': (s) => s.nativeDashboardsReturnToView,
   'nativeDashboardsReturnWhenIdle': (s) => s.nativeDashboardsReturnWhenIdle,
+  'nativeDashboardsDefaultView': (s) => s.nativeDashboardsDefaultView,
   'nativeDashboardsReturnWhenIdleHint': (s) =>
       s.nativeDashboardsReturnWhenIdleHint,
   'nativeDashboardsReturnAfter': (s) => s.nativeDashboardsReturnAfter,
@@ -6103,6 +6124,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'screensaverSummaryGlanceOff': (s) => s.screensaverSummaryGlanceOff,
   'screensaverSummaryNowPlayingOn': (s) => s.screensaverSummaryNowPlayingOn,
   'screensaverSummaryNowPlayingOff': (s) => s.screensaverSummaryNowPlayingOff,
+  'screensaverScheduleImmichAlbums': (s) => s.screensaverScheduleImmichAlbums,
+  'screensaverScheduleImmichNotReady': (s) =>
+      s.screensaverScheduleImmichNotReady,
+  'screensaverScheduleImmichFollow': (s) => s.screensaverScheduleImmichFollow,
+  'screensaverScheduleImmichFollowHelp': (s) =>
+      s.screensaverScheduleImmichFollowHelp,
   'screensaverWeatherMood': (s) => s.screensaverWeatherMood,
   'screensaverWeatherMoodPage': (s) => s.screensaverWeatherMoodPage,
   'screensaverWeatherMoodSummary': (s) => s.screensaverWeatherMoodSummary,
@@ -6834,6 +6861,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'voiceDiagnosticsClipped': (s) => s.voiceDiagnosticsClipped,
   'voiceDiagnosticsHeard': (s) => s.voiceDiagnosticsHeard,
   'voiceWake2HelpNative': (s) => s.voiceWake2HelpNative,
+  'voiceStopWord': (s) => s.voiceStopWord,
+  'voiceStopWordHelp': (s) => s.voiceStopWordHelp,
   'voiceCustomModels': (s) => s.voiceCustomModels,
   'voiceCustomNone': (s) => s.voiceCustomNone,
   'voiceCustomManaged': (s) => s.voiceCustomManaged,
@@ -6882,6 +6911,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'voiceOptionVery': (s) => s.voiceOptionVery,
   'voiceModelNotFileName': (s) => s.voiceModelNotFileName,
   'voiceModelBadExtension': (s) => s.voiceModelBadExtension,
+  'voiceModelNotKsWake': (s) => s.voiceModelNotKsWake,
   'voiceModelNotTflite': (s) => s.voiceModelNotTflite,
   'voiceModelNotOnnx': (s) => s.voiceModelNotOnnx,
   'voiceModelNotOww': (s) => s.voiceModelNotOww,

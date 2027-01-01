@@ -22,6 +22,7 @@ import '../home_assistant/custom_pages.dart';
 import '../native_dashboards/dashboard_model.dart' show dashboardPathPattern;
 import '../native_dashboards/voice_popup.dart';
 import 'interaction_stamp.dart';
+import '../screen/brightness_levels.dart' show brightnessPercent;
 import '../sendspin/music_assistant_api.dart';
 import '../settings/definitions.dart' as defs;
 import '../sendspin/sendspin_manager.dart' show SendspinManager;
@@ -786,6 +787,7 @@ class EspEntitySurface {
       String deviceClass = '',
       String unit = '',
       int stateClass = 0,
+      int accuracyDecimals = 0,
       String type = 'sensor',
       bool disabled = false,
     }) => {
@@ -796,6 +798,7 @@ class EspEntitySurface {
       'deviceClass': deviceClass,
       'unit': unit,
       'stateClass': stateClass,
+      'accuracyDecimals': accuracyDecimals,
       'category': 2,
       if (disabled) 'disabled': true,
     };
@@ -1735,6 +1738,8 @@ class EspEntitySurface {
         icon: 'mdi:brightness-percent',
         unit: '%',
         stateClass: 1,
+        // A panel can sit at 0.4% (issue #2274), which is not off.
+        accuracyDecimals: 1,
       ),
       // Portrait or landscape, pushed as the device turns (issue #1832), so
       // a rotation is a state trigger rather than a poll of /api/health.
@@ -2999,7 +3004,7 @@ class EspEntitySurface {
     _subs.add(
       bus.on<BrightnessChanged>().listen((e) {
         _sendScreen();
-        _send('panel_brightness', (e.panel.clamp(0.0, 1.0) * 100).round());
+        _send('panel_brightness', brightnessPercent(e.panel.clamp(0.0, 1.0)));
       }),
     );
     _subs.add(bus.on<VolumeChanged>().listen((_) => _sendVolume()));
@@ -3752,7 +3757,7 @@ class EspEntitySurface {
         final raw = (e.value as num?) ?? 0;
         _send(
           entry.key,
-          (entry.value.fraction ? raw.toDouble() * 100 : raw).round(),
+          entry.value.fraction ? brightnessPercent(raw) : raw.round(),
         );
         return;
       }
@@ -3904,7 +3909,7 @@ class EspEntitySurface {
       final raw = _settings.get(entry.value.def);
       await _send(
         entry.key,
-        (entry.value.fraction ? raw.toDouble() * 100 : raw).round(),
+        entry.value.fraction ? brightnessPercent(raw) : raw.round(),
       );
     }
     await _send(
@@ -4050,7 +4055,7 @@ class EspEntitySurface {
     });
     final level = (panel.data as num?)?.toDouble();
     if (level == null) return;
-    await _send('panel_brightness', (level.clamp(0.0, 1.0) * 100).round());
+    await _send('panel_brightness', brightnessPercent(level.clamp(0.0, 1.0)));
   }
 
   Future<void> _sendScreen() async {
@@ -4696,8 +4701,15 @@ class EspEntitySurface {
       final center = layout.center;
       if (center.isNative || (center.isDashboard && center.path.isNotEmpty)) {
         final link = kioskLinkAction(path);
-        final nextCenter = link?['type'] == 'native_dashboard'
-            ? CompassView('native_dashboard', path: '${link!['path']}')
+        final nativeTarget = link?['type'] == 'native_dashboard'
+            ? [
+                '${link!['path']}',
+                if (link['view'] is String && '${link['view']}'.isNotEmpty)
+                  '${link['view']}',
+              ].join('/')
+            : null;
+        final nextCenter = nativeTarget != null
+            ? CompassView('native_dashboard', path: nativeTarget)
             : CompassView('dashboard', path: path);
         final next = CompassLayout(
           center: nextCenter,

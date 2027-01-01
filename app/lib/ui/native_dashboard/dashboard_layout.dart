@@ -340,7 +340,8 @@ ViewLayout layoutView(
 /// and name, a Mini graph's states over a graph as tall as its `height`
 /// asks at that width, and a Clock and weather card's time over its rows.
 /// A card with a Text scale of its own is measured at it, and so are the
-/// cards it holds.
+/// cards it holds. [shows] leaves out what the card holds while its
+/// visibility conditions are not met, none when null.
 double cardAutoHeight(
   DashboardCard card,
   double width,
@@ -399,13 +400,18 @@ double cardAutoHeight(
 
 /// A card's height at [width] as it stands in a stack: its content's, a
 /// heading's row, or the rows it sets.
-double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
+double stackedHeight(
+  DashboardCard card,
+  double width,
+  DashboardMetrics m, {
+  bool Function(Object? visibility)? shows,
+}) {
   if (card.type == 'heading') {
     return card.config['heading_style'] == 'subtitle'
         ? m.headingHeight * .8
         : m.headingHeight;
   }
-  if (card.autoHeight) return cardAutoHeight(card, width, m);
+  if (card.autoHeight) return cardAutoHeight(card, width, m, shows: shows);
   final rows = card.grid.rows;
   return rows * m.rowHeight + (rows - 1) * m.cardGap;
 }
@@ -447,7 +453,9 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
       final row = cards.skip(from).take(columns).toList();
       final tall = stack.gridSquare
           ? w
-          : row.map((c) => stackedHeight(c, w, m)).reduce(math.max);
+          : row
+                .map((c) => stackedHeight(c, w, m, shows: shows))
+                .reduce(math.max);
       for (final (i, c) in row.indexed) {
         out.add((c, Rect.fromLTWH(i * (w + gap), y, w, tall)));
       }
@@ -467,7 +475,8 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
     final room = width - gap * (cards.length - 1);
     final widths = [for (final s in shares) room * s / total];
     final tall = [
-      for (final (i, c) in cards.indexed) stackedHeight(c, widths[i], m),
+      for (final (i, c) in cards.indexed)
+        stackedHeight(c, widths[i], m, shows: shows),
     ].reduce(math.max);
     var x = 0.0;
     for (final (i, c) in cards.indexed) {
@@ -478,7 +487,7 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
   }
   var y = 0.0;
   for (final c in cards) {
-    final h = stackedHeight(c, width, m);
+    final h = stackedHeight(c, width, m, shows: shows);
     out.add((c, Rect.fromLTWH(0, y, width, h)));
     y += h + gap;
   }
@@ -491,15 +500,17 @@ double stackedHeight(DashboardCard card, double width, DashboardMetrics m) {
 /// A card reports its height after it lays out, and the views listening
 /// lay out again only when a height really changed.
 class MeasuredHeights extends ChangeNotifier {
-  final _heights = <(int, int), double>{};
+  final _heights = <(int, int, int), double>{};
   bool _scheduled = false;
 
   /// [card]'s measured height at [width], or null before it reported one.
-  double? of(DashboardCard card, double width) =>
-      _heights[(measureKey(card), width.round())];
+  /// A card that can show less than its settings name, such as a Badges
+  /// card with a hidden badge, has a height for each [part] it shows.
+  double? of(DashboardCard card, double width, {int part = 0}) =>
+      _heights[(measureKey(card), part, width.round())];
 
-  void report(DashboardCard card, double width, double height) {
-    final key = (measureKey(card), width.round());
+  void report(DashboardCard card, double width, double height, {int part = 0}) {
+    final key = (measureKey(card), part, width.round());
     final old = _heights[key];
     if (old != null && (old - height).abs() < 1) return;
     _heights.remove(key);

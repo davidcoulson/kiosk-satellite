@@ -53,13 +53,13 @@ class PluginManifest(val json: JSONObject) {
         value
     }
     /** Overlays, views, visualizers and screensavers are all a device without a screen would load such a plugin for, unless it says otherwise. */
-    val needsScreen get() = !headless && ("overlay" in capabilities || "screensaver" in capabilities || "view" in capabilities || "visualizer" in capabilities)
+    val needsScreen get() = !headless && ("overlay" in capabilities || "overlay.system" in capabilities || "screensaver" in capabilities || "view" in capabilities || "visualizer" in capabilities)
 
     init {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "voice.speak", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view", "visualizer", "playback.audio") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "overlay.system", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "voice.speak", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view", "visualizer", "playback.audio") }) { "Unsupported plugin capability" }
         validateDashboard()
         validateViews()
         // The room's noise level and the conversation's words are host reads, opted into on their own.
@@ -583,6 +583,8 @@ class PluginManifest(val json: JSONObject) {
             val type = text(row, "type", 16)
             require(type in CARD_SETTING_TYPES) { "Unsupported dashboard card setting type" }
             text(row, "name", 40)
+            // The title of the group of the card's settings it is in. Without one it is in the card's own.
+            if (row.has("group")) text(row, "group", 40)
             if (row.has("placeholder")) text(row, "placeholder", 120)
             // A list of rows, each with the fields of a plugin's own list setting, kept on the card. Its rows
             // are edited where the card is, so they take no action, no choices from code and no list inside.
@@ -836,7 +838,7 @@ class PluginManifest(val json: JSONObject) {
         private val CARD_KEYS = setOf("key", "name", "description", "icon", "group", "template", "size", "settings", "popup")
         /** What only a card's list setting takes, as a plugin's own list setting does. */
         private val CARD_LIST_KEYS = setOf("fields", "row", "addTitle", "maxItems", "minItems", "duplicate")
-        private val CARD_SETTING_KEYS = setOf("key", "type", "name", "default", "placeholder", "options", "domains", "min", "max", "step") + CARD_LIST_KEYS
+        private val CARD_SETTING_KEYS = setOf("key", "type", "name", "group", "default", "placeholder", "options", "domains", "min", "max", "step") + CARD_LIST_KEYS
         private val CARD_SETTING_TYPES = setOf("text", "number", "switch", "entity", "entities", "select", "color", "icon", "template", "list")
         /** Card fields the dashboard itself stores, which a plugin card's settings cannot take over. */
         private val CARD_RESERVED_KEYS = setOf("type", "grid_options", "visibility", "tap_action", "hold_action", "double_tap_action", "view_layout", "layout_options", "background_color")

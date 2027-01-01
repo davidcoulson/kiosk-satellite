@@ -16,6 +16,7 @@ import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/locale_dates.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/calendar/calendar_model.dart';
+import 'package:kiosk_satellite/managers/home_assistant/forecast.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_calendar.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_media.dart';
@@ -321,7 +322,7 @@ class _FakeSocket extends DashboardHaSocket {
   /// The daily forecast subscription's events go here, and Home
   /// Assistant's refusal of it for an entity with no daily forecast.
   void Function(Map event)? forecastEvents;
-  void Function(String error)? forecastRefused;
+  void Function(String error, [String? code])? forecastRefused;
 
   /// The twice daily forecast subscriptions opened, by handle.
   final halfDayEvents = <int, void Function(Map event)>{};
@@ -329,7 +330,16 @@ class _FakeSocket extends DashboardHaSocket {
   /// The hourly forecast subscriptions opened, by handle, and Home
   /// Assistant's refusal of each twice daily or hourly one.
   final hourlyEvents = <int, void Function(Map event)>{};
-  final foldedRefused = <int, void Function(String error)?>{};
+  final foldedRefused =
+      <int, void Function(String error, [String? code])?>{};
+
+  /// The subscriptions asked for again after Home Assistant refused them
+  /// for now, by handle, and the daily forecast's handle.
+  final askedAgain = <int>[];
+  int? forecastHandle;
+
+  @override
+  void askAgain(int handle) => askedAgain.add(handle);
 
   /// The templates cards subscribed to, by template, with where their
   /// results and errors go.
@@ -343,7 +353,7 @@ class _FakeSocket extends DashboardHaSocket {
   int subscribe(
     Map<String, Object?> message,
     void Function(Map) onEvent, {
-    void Function(String error)? onError,
+    void Function(String error, [String? code])? onError,
   }) {
     subscriptions['${message['type']}'] = (message, onEvent);
     subscribedMessages.add(message);
@@ -352,6 +362,7 @@ class _FakeSocket extends DashboardHaSocket {
       if (message['forecast_type'] == 'daily') {
         forecastEvents = onEvent;
         forecastRefused = onError;
+        forecastHandle = handle;
       } else {
         (message['forecast_type'] == 'hourly'
                 ? hourlyEvents
@@ -368,12 +379,6 @@ class _FakeSocket extends DashboardHaSocket {
     }
     return handle;
   }
-
-  /// The subscriptions asked for again after a refusal, by handle.
-  final reopened = <int>[];
-
-  @override
-  void reopen(int handle) => reopened.add(handle);
 
   /// Every template subscribed to, in order, one entry each time.
   final templateAsks = <String>[];
@@ -9445,11 +9450,13 @@ void main() {
       expect(socket.halfDayEvents, isEmpty);
       socket.forecastRefused!(
         'The weather entity does not support forecast type: daily',
+        forecastNotSupported,
       );
       expect(socket.halfDayEvents, hasLength(1));
       // Refused again as the connection comes back: still the one.
       socket.forecastRefused!(
         'The weather entity does not support forecast type: daily',
+        forecastNotSupported,
       );
       expect(socket.halfDayEvents, hasLength(1));
       final now = DateTime.now();
@@ -9526,14 +9533,14 @@ void main() {
       // OpenWeatherMap's free forecast is hourly alone: Home Assistant
       // refuses the daily subscription and then the twice daily one.
       const refusal = 'The weather entity does not support forecast type';
-      socket.forecastRefused!(refusal);
+      socket.forecastRefused!(refusal, forecastNotSupported);
       final half = socket.halfDayEvents.keys.single;
       expect(socket.hourlyEvents, isEmpty);
-      socket.foldedRefused[half]!(refusal);
+      socket.foldedRefused[half]!(refusal, forecastNotSupported);
       expect(socket.unsubscribed, contains(half));
       final hourly = socket.hourlyEvents.keys.single;
       // Refused again as the connection comes back: the hourly one stays.
-      socket.forecastRefused!(refusal);
+      socket.forecastRefused!(refusal, forecastNotSupported);
       expect(socket.halfDayEvents, hasLength(1));
       expect(socket.hourlyEvents, hasLength(1));
       final now = DateTime.now();
@@ -9571,17 +9578,90 @@ void main() {
       }
       expect(tester.takeException(), isNull);
 
-      // An entity that was not ready has every forecast refused: nothing
+      // An entity with no forecast at all has every one refused: nothing
       // stays open, so the next reconnect starts over.
-      socket.foldedRefused[hourly]!(refusal);
+      socket.foldedRefused[hourly]!(refusal, forecastNotSupported);
       expect(socket.unsubscribed, contains(hourly));
-      socket.forecastRefused!(refusal);
+      socket.forecastRefused!(refusal, forecastNotSupported);
       expect(socket.halfDayEvents, hasLength(2));
-      // Home Assistant restarted and the entity was still loading: the
-      // days from before stay up, so the daily one is asked for again.
-      expect(socket.reopened, isEmpty);
-      await tester.pump(const Duration(minutes: 1));
-      expect(socket.reopened, hasLength(1));
+      expect(socket.askedAgain, isEmpty);
+    });
+
+    // Home Assistant answers before its weather entities are loaded after a
+    // restart, and the card kept no forecast or an old one (issue #2271).
+    testWidgets('a clock and weather card asks again for the forecast of an '
+        'entity that is not loaded yet', (tester) async {
+      await pumpCard(tester, {
+        'type': 'clock-weather',
+        'entity': 'weather.late',
+      });
+      // With no weather integration loaded, Home Assistant does not know
+      // the command either.
+      socket.forecastRefused!('Unknown command.', 'unknown_command');
+      socket.forecastRefused!(
+        'Weather entity not found: weather.late',
+        'invalid_entity_id',
+      );
+      expect(socket.askedAgain, [
+        socket.forecastHandle,
+        socket.forecastHandle,
+      ]);
+      expect(socket.halfDayEvents, isEmpty);
+      expect(socket.hourlyEvents, isEmpty);
+      List<String> warnings() => [
+        for (final e in manager.log.recent)
+          if (e.message.contains('no forecast for weather.late')) e.message,
+      ];
+      expect(warnings(), hasLength(1));
+
+      // Loaded, with a twice daily forecast only.
+      socket.forecastRefused!(
+        'The weather entity does not support forecast type: daily',
+        forecastNotSupported,
+      );
+      final half = socket.halfDayEvents.keys.single;
+      // Home Assistant restarts: that one is asked for again too, and the
+      // hourly one is not opened in its place.
+      socket.foldedRefused[half]!(
+        'Weather entity not found: weather.late',
+        'invalid_entity_id',
+      );
+      expect(socket.askedAgain.last, half);
+      expect(socket.hourlyEvents, isEmpty);
+      expect(socket.unsubscribed, isNot(contains(half)));
+      expect(warnings(), hasLength(1));
+
+      manager.entities.applyCompressed({
+        'a': {
+          'weather.late': {
+            's': 'sunny',
+            'a': {'temperature': 27, 'temperature_unit': '°C'},
+          },
+        },
+      });
+      socket.forecastEvents!({
+        'type': 'daily',
+        'forecast': [
+          {
+            'datetime': DateTime.now().toIso8601String(),
+            'condition': 'sunny',
+            'temperature': 31,
+            'templow': 11,
+          },
+        ],
+      });
+      await tester.pump();
+      expect(find.text('31°C'), findsOneWidget);
+      expect(find.text('11°C'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Refused once more after it arrived, as after another restart: the
+      // log says so again.
+      socket.forecastRefused!(
+        'Weather entity not found: weather.late',
+        'invalid_entity_id',
+      );
+      expect(warnings(), hasLength(2));
     });
 
     testWidgets('a clock and weather card names the day of a date', (
@@ -13655,6 +13735,83 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card groups its settings', (tester) async {
+      Map<String, Object?> setting(String key, [Object? group]) => {
+        'key': key,
+        'type': 'text',
+        'name': key,
+        'group': ?group,
+      };
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      List<(String, String, List<String>)> groupsOf(
+        List<Map<String, Object?>> settings,
+      ) {
+        final card = PluginCard.fromManifest('charts', {
+          'key': 'series',
+          'name': 'Series',
+          'settings': settings,
+        }, const {})!;
+        dashboardPluginCards.replaceAll({card.type: card});
+        return [
+          for (final g in cardSettings(
+            context,
+            newCard(card.type),
+            h24: false,
+            manager: manager,
+          ))
+            if (g.key.startsWith('plugin'))
+              (g.key, g.title, [for (final r in g.rows) r.id]),
+        ];
+      }
+
+      String shown(List<(String, String, List<String>)> groups) =>
+          groups.map((g) => '${g.$1}|${g.$2}|${g.$3.join(',')}').join('\n');
+
+      // In the order their first settings come, with a group's settings
+      // together wherever they are and the rest under the card's name.
+      expect(
+        shown(
+          groupsOf([
+            setting('entity', 'Data source'),
+            setting('color', 'Chart style'),
+            setting('note'),
+            setting('attribute', ' Data source '),
+            setting('caption', 'Series'),
+          ]),
+        ),
+        'plugin:Data source|Data source|entity,attribute\n'
+        'plugin:Chart style|Chart style|color\n'
+        'plugin|Series|note,caption',
+      );
+      // One without groups is as it was.
+      expect(
+        shown(groupsOf([setting('entity'), setting('color', '')])),
+        'plugin|Series|entity,color',
+      );
+      expect(shown(groupsOf([])), '');
+      // A setting stores its value on the card alone, not its group.
+      groupsOf([setting('color', 'Chart style')]);
+      final card = newCard('plugin:charts/series');
+      final row = cardSettings(
+        context,
+        card,
+        h24: false,
+        manager: manager,
+      ).firstWhere((g) => g.title == 'Chart style').rows.single;
+      expect(row.apply!('red'), {...card, 'color': 'red'});
+    });
+
     testWidgets('a plugin card is picked, set and drawn from its template', (
       tester,
     ) async {
@@ -15713,6 +15870,12 @@ void main() {
 }
 
 class _FakeMedia implements DashboardMedia {
+  @override
+  bool get grouped => false;
+  @override
+  Future<List<GroupSpeaker>?> readSpeakers() async => null;
+  @override
+  Future<void> setSpeakerVolume(String id, int percent) async {}
   @override
   final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
   final commands = <String>[];

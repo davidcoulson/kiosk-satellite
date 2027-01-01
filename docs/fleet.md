@@ -55,7 +55,7 @@ A profile consists of:
 | Vercel AI Gateway API key | Off | Kiosk keeps its own. | Key syncs across fleet, and each follower validates it on its own. |
 | MCP server token | Off | Kiosk keeps its own. | Token syncs across fleet. |
 | Plugin secrets | Off | Kiosk keeps its own secret plugin settings. | Secret plugin settings sync with their plugins. |
-| Include the dashboard | Off | Kiosk keeps its local start page and dashboard. | Start page and dashboard sync. |
+| Include the dashboard | Off | Kiosk keeps its local start page and Compass layout. | Start page and Compass layout sync. |
 | Include native dashboards | On | Kiosk keeps its own native dashboards. | Every native dashboard is shared, kept by the leader. |
 
 The realtime keys are off by default because each provider bills per use. A profile saved before they became credentials keeps them on where it syncs Voice Satellite, as they were before. When a follower receives a realtime key or endpoint, it runs the same connection test as **Save & Validate**. The provider becomes a choice for its wake words once that passes, and the provider's row shows the error if it fails.
@@ -146,7 +146,7 @@ With **Include native dashboards** on, which is the default, the kiosks of a pro
 | Changed elsewhere | Each change names the version of the dashboard it was made on. One made on an older version, because the dashboard changed on another kiosk meanwhile, is refused and not saved. |
 | Joining | The dashboards a kiosk already had join the fleet and appear on every member. One on a path the fleet already uses moves to a free path. |
 | Leaving | A kiosk that leaves the fleet, or whose profile turns **Include native dashboards** off, keeps every dashboard as its own and edits it locally. |
-| One kiosk only | Every kiosk shows the same cards. For a card that should differ between kiosks, add a copy for each kiosk and set each copy's **Visibility** to the **Kiosk** it belongs to. |
+| Different per kiosk | Every kiosk shows the same cards. To show another entity on each kiosk, turn on [Per kiosk](native-dashboards.md#per-kiosk-entities) beside a card's **Entity**. For a card that should differ in more than its entity, add a copy for each kiosk and set each copy's **Visibility** to the **Kiosk** it belongs to. |
 | Camera cards | A Camera card that plays one of the kiosk's own cameras finds the same camera on every kiosk by its Home Assistant entity, Go2RTC stream or WHEP URL, even where the camera has another name. A kiosk without that camera shows the card with no picture. |
 | Discard in the remote editor | **Discard** puts back the dashboard as it was when the editor opened. If someone changed the dashboard elsewhere during that session, **Discard** is not available, since it would undo their change too. |
 | Editing size | The remote editor opens a dashboard at the screen size of the kiosk it was made on, **Created on** in its Viewport menu. |
@@ -196,7 +196,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Agent mode (each box's remote, player and home app) | `gestures.remote_keys.report`, `device.now_playing`, `device.home_app`, `device.home_app_at_boot`, `device.home_app_idle_minutes`, `device.reboot_time`, `device.hot_threshold`, `device.power_dialog_package`, `device.power_dialog_choice` |
 | Alarms | `alarms.list`, `alarms.runtime` |
 | Shared timers | `voice.timers_share_with` |
-| Calendar | `calendar.hidden`, `calendar.todo_open` |
+| Calendar | `calendar.hidden`, `calendar.todo_open`, `calendar.week_panel_open` |
 | To-do | `todo.hidden`, `todo.sort`, `todo.show_completed`, `todo.last_list` |
 | Users & Roles | `users.default_profile`, `users.allowed_profiles` |
 | Hold mode and Lockdown Mode | `ha.hold_mode`, `lockdown.enabled` |

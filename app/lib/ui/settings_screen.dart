@@ -29,7 +29,11 @@ import '../managers/camera/models.dart'
 import '../managers/launcher/app_launcher_manager.dart'
     show LauncherApp, decodeLauncherApps;
 import '../managers/screensaver/immich_manager.dart'
-    show ImmichNamed, decodeImmichNamed, immichAllSharedAlbums;
+    show
+        ImmichNamed,
+        decodeImmichNamed,
+        decodeImmichNamedList,
+        immichAllSharedAlbums;
 import '../managers/notifications/notification_sounds.dart';
 import '../managers/screensaver/screensaver_manager.dart'
     show upsertScheduleEntry;
@@ -48,6 +52,7 @@ import '../managers/music_library/music_library_manager.dart'
     show HideableSource;
 import '../managers/plugins/plugin_players.dart' show PluginPlayers;
 import '../managers/screen/adaptive_light_manager.dart' show followsLightEntity;
+import '../managers/screen/brightness_levels.dart';
 import '../managers/service/service_manager.dart'
     show
         allFilesAdbHint,
@@ -3697,7 +3702,7 @@ class _CategoryContentState extends State<_CategoryContent> {
           title: Text(defaultBrightness.localizedTitle(context)),
           subtitle: Text(screenAudioText(context, _adaptiveOwnsNote)),
           trailing: Text(
-            '${(container.settings.get(defaultBrightness) * 100).round()}%',
+            '${brightnessPercent(container.settings.get(defaultBrightness))}%',
           ),
         ),
       ),
@@ -6031,16 +6036,32 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
         (mode.isEmpty ? mode : mode[0].toUpperCase() + mode.substring(1)),
   );
 
+  String _immichAlbumLabel(BuildContext context, List<ImmichNamed>? albums) {
+    if (albums == null) return screensaverText(context, 'Default');
+    if (albums.isEmpty) return screensaverText(context, 'All media');
+    return [
+      for (final a in albums) a.name.isEmpty ? a.id : a.name,
+    ].join(', ');
+  }
+
   /// The row's second line: the mode, then only the overrides actually set,
   /// so a plain entry reads as one word instead of a row of "default"s.
   String _summary(Map<String, Object?> entry) {
     final parts = <String>[_modeLabel('${entry['mode']}')];
+    if (entry['mode'] == 'immich' && entry['immich_album'] is List) {
+      parts.add(
+        _immichAlbumLabel(
+          context,
+          decodeImmichNamedList(entry['immich_album'] as List),
+        ),
+      );
+    }
     final brightness = entry['brightness'];
     if (brightness is num) {
       parts.add(
         l10n(
           context,
-        ).screensaverBrightnessPercent('${(brightness * 100).round()}'),
+        ).screensaverBrightnessPercent('${brightnessPercent(brightness)}'),
       );
     }
     if (entry['motion'] is bool) {
@@ -6132,6 +6153,10 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
       if (existing?['screen_off'] is num)
         'screen_off': (existing!['screen_off'] as num).clamp(0, 60).toInt(),
     };
+    List<ImmichNamed>? immichAlbums = existing?['immich_album'] is List
+        ? decodeImmichNamedList(existing!['immich_album'] as List)
+        : null;
+    final immichValidated = s.get(screensaverImmichValidated);
     // The value a screen-off slider drag started from, for the warning.
     var screenOffBefore = 0;
     final cameraOn = widget.container.deviceCamera.effectiveEnabled;
@@ -6160,6 +6185,7 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
           }) => LabeledField(
             label: title,
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: switch (entry[key]) {
                 true => 'on',
                 false => 'off',
@@ -6228,6 +6254,7 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                     LabeledField(
                       label: screensaverText(context, 'Screensaver'),
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue:
                             (widget.container.settings
                                     .optionsFor(screensaverMode)
@@ -6254,6 +6281,66 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                         ),
                       ),
                     ),
+                    if (entry['mode'] == 'immich')
+                      LabeledField(
+                        label: screensaverText(context, 'Albums'),
+                        helper: immichValidated
+                            ? null
+                            : screensaverText(
+                                context,
+                                'Set up and validate Immich Media first.',
+                              ),
+                        child: Opacity(
+                          opacity: immichValidated ? 1 : 0.5,
+                          child: ControlBox(
+                            onTap: immichValidated
+                                ? () async {
+                                    final picked =
+                                        await _pickScheduleImmichAlbums(
+                                          context,
+                                          immichAlbums,
+                                        );
+                                    if (picked != null) {
+                                      setDialogState(
+                                        () => immichAlbums = picked.albums,
+                                      );
+                                    }
+                                  }
+                                : null,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _immichAlbumLabel(context, immichAlbums),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: immichAlbums == null
+                                              ? Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant
+                                              : Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurface,
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  Icons.keyboard_arrow_down,
+                                  size: 20,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     // The same switch as the main screensaver page: off,
                     // the entry follows the Screensaver brightness setting
                     // outside the schedule (which may itself be off, leaving
@@ -6298,18 +6385,19 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                           ),
                           Expanded(
                             child: Slider(
-                              value: level.clamp(0.0, 1.0),
-                              divisions: 100,
+                              value: brightnessStopFor(level).toDouble(),
+                              max: (brightnessStops.length - 1).toDouble(),
+                              divisions: brightnessStops.length - 1,
                               onChanged: (v) => setDialogState(
                                 () => entry['brightness'] =
-                                    (v * 100).round() / 100,
+                                    brightnessStops[v.round()],
                               ),
                             ),
                           ),
                           SizedBox(
                             width: 44,
                             child: Text(
-                              '${(level * 100).round()}%',
+                              '${brightnessPercent(level)}%',
                               textAlign: TextAlign.end,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -6484,7 +6572,131 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
       ),
     );
     if (submitted != true) return;
+    if (entry['mode'] == 'immich' && immichAlbums != null) {
+      entry['immich_album'] = [for (final a in immichAlbums!) a.toJson()];
+    }
     await _save(upsertScheduleEntry(_entries(), entry, index));
+  }
+
+  Future<({List<ImmichNamed>? albums})?> _pickScheduleImmichAlbums(
+    BuildContext context,
+    List<ImmichNamed>? current,
+  ) async {
+    final result = await widget.container.commands.execute('immichAlbums', {});
+    if (!context.mounted) return null;
+    if (!result.ok) {
+      showToast(
+        context,
+        title: screensaverText(context, 'Could not list the albums'),
+        message: result.error == null
+            ? null
+            : immichError(context, result.error!),
+        kind: ToastKind.error,
+      );
+      return null;
+    }
+    final items = (result.data as List).cast<Map>();
+    final options = [
+      for (final item in items)
+        ImmichNamed(id: '${item['id']}', name: '${item['name']}'),
+    ];
+    final details = {
+      for (final item in items)
+        if (item['count'] != null)
+          '${item['id']}': l10n(
+            context,
+          ).screensaverMediaItems('${item['count']}'),
+    };
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    var follow = current == null;
+    final selected = {
+      if (current != null)
+        for (final n in current) n.id,
+    };
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(screensaverText(context, 'Albums')),
+          content: SizedBox(
+            width: 420,
+            child: EdgeFade(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: follow,
+                    title: Text(
+                      screensaverText(context, 'Follow Immich Media setting'),
+                    ),
+                    subtitle: Text(
+                      screensaverText(
+                        context,
+                        'Use the media source chosen in Immich Media. Turn '
+                        'this off to pick albums for these hours or leave all '
+                        'unchecked for all media.',
+                      ),
+                    ),
+                    onChanged: (on) => setState(() => follow = on),
+                  ),
+                  const Divider(),
+                  if (options.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        screensaverText(
+                          context,
+                          'No albums yet. Create one in Immich first.',
+                        ),
+                        style: TextStyle(color: muted),
+                      ),
+                    )
+                  else
+                    for (final option in options)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: !follow && selected.contains(option.id),
+                        title: Text(option.name),
+                        subtitle: details[option.id] != null
+                            ? Text(details[option.id]!)
+                            : null,
+                        onChanged: follow
+                            ? null
+                            : (on) => setState(() {
+                                if (on == true) {
+                                  selected.add(option.id);
+                                } else {
+                                  selected.remove(option.id);
+                                }
+                              }),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(screensaverText(context, 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(screensaverText(context, 'Save')),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true) return null;
+    return (
+      albums: follow
+          ? null
+          : [
+              for (final option in options)
+                if (selected.contains(option.id)) option,
+            ],
+    );
   }
 
   @override
@@ -12281,6 +12493,7 @@ class _SliderTileState extends State<_SliderTile> {
 
   String _label(num v) {
     final def = widget.def;
+    if (brightnessStopKeys.contains(def.key)) return '${brightnessPercent(v)}%';
     if (def.unit == '%') {
       // max <= 1 marks a 0..1 fraction stored, percentage shown.
       return '${(def.max! <= 1 ? v * 100 : v).round()}%';
@@ -12317,6 +12530,10 @@ class _SliderTileState extends State<_SliderTile> {
     final value =
         _drag ??
         (widget.container.settings.get(def) as num).toDouble().clamp(min, max);
+    // A screen brightness slider holds the index of its stop, so the ones
+    // below 1% take as much room as a whole percent.
+    final stops = brightnessStopKeys.contains(def.key) ? brightnessStops : null;
+    double level(double v) => stops == null ? v : stops[v.round()];
     return Column(
       children: [
         ListTile(
@@ -12330,15 +12547,19 @@ class _SliderTileState extends State<_SliderTile> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: step != null ? ((max - min) / step).round() : null,
-            onChanged: (v) => setState(() => _drag = v),
+            value: stops == null ? value : brightnessStopFor(value).toDouble(),
+            min: stops == null ? min : 0,
+            max: stops == null ? max : (stops.length - 1).toDouble(),
+            divisions: stops != null
+                ? stops.length - 1
+                : step != null
+                ? ((max - min) / step).round()
+                : null,
+            onChanged: (v) => setState(() => _drag = level(v)),
             onChangeEnd: (v) async {
               _drag = null;
               // Trim float noise so a whole value stores as a whole value.
-              final parsed = num.parse(v.toStringAsFixed(4));
+              final parsed = num.parse(level(v).toStringAsFixed(4));
               // Enabling real screen-off gets a warning first: what a dark
               // panel does to Wi-Fi, the camera and the app itself is the
               // manufacturer's call, not the app's (issue #184 and kin),
@@ -12921,6 +13142,7 @@ class SettingTile extends StatelessWidget implements ContinuesRow {
             title: def.localizedTitle(context),
             description: def.localizedDescription(context),
             value: c.settings.get(def as SettingDef<String>),
+            native: def.key == sendspinFullscreenReturnView.key,
             onPick: (path) async {
               await c.settings.setFromJson(def.key, path);
               onChanged();

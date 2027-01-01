@@ -20,6 +20,7 @@ import 'dashboard_conditions.dart' show maxFlashPeriodMs, minFlashPeriodMs;
 import 'dashboard_editing.dart' show cardEntityDomains, cardNeedsEntity;
 import 'dashboard_energy.dart';
 import 'dashboard_gradient.dart';
+import 'dashboard_kiosks.dart' show kioskEntitiesKey, kioskOthersKey;
 import 'dashboard_model.dart';
 import 'dashboard_popup.dart';
 import 'dashboard_users.dart' show profileSwitcherLayouts;
@@ -38,7 +39,8 @@ import 'plugin_cards.dart';
 /// read as: `entity`, `color`, `icon`, `time`, `service`, `path` (a view
 /// of the dashboard, a popup's `#hash` or a link), `media` (a screen
 /// condition's query), `size` (a percent such as `70%`) or `height` (a
-/// percent, `content` or `full`).
+/// percent, `content` or `full`). An object can have a [format] too:
+/// `kiosk_entities` holds entities by setting and then by kiosk.
 class Field {
   const Field(
     this.kinds, {
@@ -264,6 +266,10 @@ const _gridOptions = Field(
   },
 );
 
+/// The entities picked per kiosk beside the ones they replace, by the
+/// setting's key and then by the kiosk's fleet id.
+const _kioskEntities = Field('m', format: 'kiosk_entities');
+
 /// One entity of a card's list: its ID alone, or an object that names it.
 Field _rows([Map<String, Field> more = const {}]) => Field(
   'l',
@@ -273,6 +279,7 @@ Field _rows([Map<String, Field> more = const {}]) => Field(
     needs: const ['entity'],
     shape: {
       'entity': _entity,
+      kioskEntitiesKey: _kioskEntities,
       'name': _text,
       'icon': _icon,
       'color': _color,
@@ -364,7 +371,6 @@ const dashboardFields = <String, Field>{
   'docks': Field('l'),
   'idle_return': Field(
     'm',
-    needs: ['view'],
     shape: {
       'view': _text,
       'seconds': Field('n', min: idleReturnLeast, max: idleReturnMost),
@@ -466,6 +472,7 @@ const dockFields = <String, Field>{
 /// or its own `icon` there.
 const commonCardFields = <String, Field>{
   'type': _text,
+  kioskEntitiesKey: _kioskEntities,
   'id': _text,
   'name': _text,
   'icon': _icon,
@@ -513,6 +520,7 @@ const _subButtons = Field(
   items: Field(
     'm',
     shape: {
+      kioskEntitiesKey: _kioskEntities,
       'entity': _entity,
       'name': _text,
       'icon': _icon,
@@ -1163,6 +1171,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'grid': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'return_entity': _entity,
         'invert': _flag,
@@ -1179,6 +1188,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'solar': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'name': _textOrNumber,
         'icon': _icon,
@@ -1189,6 +1199,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'battery': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'charging_entity': _entity,
         'level_entity': _entity,
@@ -1203,6 +1214,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'home': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'name': _textOrNumber,
         'icon': _icon,
@@ -1213,6 +1225,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'low_carbon': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'invert': _flag,
         'name': _textOrNumber,
@@ -1223,6 +1236,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'gas': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'name': _textOrNumber,
         'icon': _icon,
@@ -1233,6 +1247,7 @@ final Map<String, Map<String, Field>> cardFields = {
     'water': Field(
       'm',
       shape: {
+        kioskEntitiesKey: _kioskEntities,
         'entity': _entity,
         'name': _textOrNumber,
         'icon': _icon,
@@ -1246,6 +1261,7 @@ final Map<String, Map<String, Field>> cardFields = {
         'm',
         needs: ['entity'],
         shape: {
+          kioskEntitiesKey: _kioskEntities,
           'entity': _entity,
           'name': _textOrNumber,
           'icon': _icon,
@@ -1970,10 +1986,33 @@ class _Checker {
       }
       if (field.ref == 'condition') _condition(object, at, where);
       if (field.ref == 'action') _action(object, at, where);
+      if (field.format == 'kiosk_entities') _kioskPicks(object, at, where);
     }
     if (value is List && field.items != null) {
       for (final (i, item) in value.indexed) {
         _value(item, field.items!, codePointer(at, i), key, where, entry: true);
+      }
+    }
+  }
+
+  /// Each kiosk's entity for a setting, and `others: false` for kiosks
+  /// that show nothing. An empty one is the choice that stands for none.
+  void _kioskPicks(Map<String, Object?> all, String at, String where) {
+    for (final MapEntry(key: setting, value: picks) in all.entries) {
+      final here = codePointer(at, setting);
+      if (picks is! Map) {
+        _value(picks, const Field('m'), here, setting, where);
+        continue;
+      }
+      for (final MapEntry(key: kiosk, value: entity) in picks.entries) {
+        if (entity == '') continue;
+        _value(
+          entity,
+          kiosk == kioskOthersKey ? _flag : _entity,
+          codePointer(here, '$kiosk'),
+          '$kiosk',
+          '$where.$setting',
+        );
       }
     }
   }

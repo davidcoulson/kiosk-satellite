@@ -478,7 +478,7 @@ void main() {
       await surface.build();
       await attach();
       executed.clear();
-      for (final brightness in [0, 0.5, 42, 100]) {
+      for (final brightness in [0, 0.4, 0.5, 42, 100]) {
         pushed.clear();
         expect(
           await surface.handleService('set_screensaver_brightness', {
@@ -488,10 +488,7 @@ void main() {
         );
         await pumpEventQueue();
         expect(settings.get(defs.screensaverBrightnessLevel), brightness / 100);
-        expect(
-          pushed,
-          contains(('screensaver_brightness_level', brightness.round())),
-        );
+        expect(pushed, contains(('screensaver_brightness_level', brightness)));
       }
       expect(settings.get(defs.defaultBrightness), defaultLevel);
       expect(settings.get(defs.screensaverBrightnessEnabled), isFalse);
@@ -4265,6 +4262,27 @@ void main() {
       );
       await Future<void>.delayed(Duration.zero);
       expect(settings.get(defs.startUrl), 'ks://dashboard/wall/cameras');
+      expect(
+        pushed,
+        contains(('default_dashboard', 'ks://dashboard/wall/cameras')),
+      );
+
+      // With an explicit native Compass center, picking another native view
+      // updates nav.compass_layout with the chosen view too.
+      await settings.setFromJson(
+        defs.navCompassLayout.key,
+        '{"center":{"kind":"native_dashboard","path":"wall/home"},"left":[{"kind":"menu"}]}',
+      );
+      pushed.clear();
+      await surface.handleCommand(
+        'default_dashboard',
+        'ks://dashboard/wall/cameras',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        settings.get(defs.navCompassLayout),
+        contains('"path":"wall/cameras"'),
+      );
       expect(
         pushed,
         contains(('default_dashboard', 'ks://dashboard/wall/cameras')),

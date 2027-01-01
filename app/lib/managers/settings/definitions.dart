@@ -19,6 +19,7 @@ import '../music_library/music_pick.dart';
 import '../native_dashboards/dashboard_gradient.dart'
     show defaultGradient, isGradient;
 import '../navigation/compass_layout.dart';
+import '../screen/brightness_levels.dart' show brightnessPercent;
 import '../todo/todo_model.dart' show validateTodoSources;
 import '../users/user_model.dart'
     show
@@ -2091,7 +2092,7 @@ String? validateMinBelowMax(Object? value, Object? Function(String key) read) {
   final max = _asNum(read(adaptiveMaxBrightness.key));
   if (min == null || max == null || min < max) return null;
   return 'Minimum brightness must be below Maximum brightness '
-      '(${(max * 100).round()}%)';
+      '(${brightnessPercent(max)}%)';
 }
 
 String? validateMaxAboveMin(Object? value, Object? Function(String key) read) {
@@ -2099,7 +2100,7 @@ String? validateMaxAboveMin(Object? value, Object? Function(String key) read) {
   final min = _asNum(read(adaptiveMinBrightness.key));
   if (min == null || max == null || max > min) return null;
   return 'Maximum brightness must be above Minimum brightness '
-      '(${(min * 100).round()}%)';
+      '(${brightnessPercent(min)}%)';
 }
 
 num? _asNum(Object? value) =>
@@ -7537,17 +7538,19 @@ bool isEchoMethodVerdict(Object? previous, Object? value) =>
 
 /// Voice-tap noise cleanup (SoftwareEcho.kt): KS-AEC neural denoising,
 /// dereverberation and 50/60 Hz hum removal when KS-AEC is active, falling
-/// back to WebRTC's noise suppressor on the voice tap otherwise. On by
-/// default because the wake-word tap bypasses denoising and stays untouched.
+/// back to WebRTC's noise suppressor on the voice tap otherwise. Off by
+/// default because neural speech recognition and voiceprint matching perform
+/// best on un-denoised microphone audio.
 const micNoiseSuppression = SettingDef<bool>(
   key: 'audio.mic_noise_suppression',
   type: SettingType.boolean,
-  defaultValue: true,
+  defaultValue: false,
   title: 'Noise suppression',
   description:
-      'Removes steady microphone hiss, room echo tails and mains hum from '
-      'voice commands, calls and streams without changing what the wake '
-      'word hears.',
+      'Reduces steady microphone hiss and mains hum in calls, streams and '
+      'voice commands without changing wake word detection. Leave it off for '
+      'best speech recognition accuracy unless microphone hiss is noticeable '
+      'in intercom calls or camera streams.',
   category: 'Screen & Audio',
   section: 'Microphone settings',
   subpage: 'Microphone settings',
@@ -9392,7 +9395,7 @@ const voiceStopWord = SettingDef<bool>(
   defaultValue: false,
   title: 'Stop word interruption',
   description:
-      'Say "stop" to cut off an answer, a timer alert or an announcement.',
+      'Listen for the stop word whenever there is something to interrupt.',
   category: 'Voice Satellite',
   subpage: 'Wake Word',
   dependsOn: 'voice.enabled',
@@ -9411,7 +9414,8 @@ const voiceStopWordFineTune = SettingDef<num>(
   title: 'Fine-tune stop word sensitivity',
   description:
       'Adjusts the stop word sensitivity in smaller steps. Raise it if you '
-      'often have to repeat "stop", lower it if answers stop by mistake.',
+      'often have to repeat the stop word, lower it if answers stop by '
+      'mistake.',
   category: 'Voice Satellite',
   subpage: 'Wake Word',
   perDevice: true,
@@ -12142,6 +12146,25 @@ const sendspinFullscreenControls = SettingDef<bool>(
   dependsOn: 'sendspin.player_active',
 );
 
+/// The volume button of the Now Playing view and the sliders in its
+/// speaker group menu (issue #2275), for a screen children can reach. The
+/// hardware volume keys still steer the player and the view then shows
+/// the level with nothing to drag. The menu opens with the media controls
+/// off too, so this does not depend on them.
+const sendspinFullscreenVolume = SettingDef<bool>(
+  key: 'sendspin.fullscreen_volume',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show volume control',
+  description:
+      'Show the volume button and the volume sliders in the speaker group '
+      'menu.',
+  category: 'Sendspin',
+  subpage: 'Now Playing',
+  section: 'User Interface',
+  dependsOn: 'sendspin.player_active',
+);
+
 const sendspinFullscreenTextScale = SettingDef<num>(
   key: 'sendspin.fullscreen_text_scale',
   type: SettingType.number,
@@ -12883,6 +12906,21 @@ const librarySpeakerPill = SettingDef<bool>(
   defaultValue: true,
   title: 'Show speaker selection pill',
   description: 'Show the speaker picker at the top of the library.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+);
+
+/// The volume in the library's player bar and the sliders in the Speakers
+/// sheet (issue #2275), for a screen children can reach.
+const libraryVolume = SettingDef<bool>(
+  key: 'library.volume',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show volume control',
+  description:
+      'Show the volume in the player bar and the volume sliders in the '
+      'speaker picker.',
   category: 'Sendspin',
   subpage: 'Music Library',
   section: 'User Interface',
@@ -15194,7 +15232,7 @@ const alarmsStopWord = SettingDef<String>(
   defaultValue: 'stop',
   title: 'Stop word action',
   description:
-      'What saying "stop" does to a ringing alarm. Needs Stop word '
+      'What the stop word does to a ringing alarm. Needs Stop word '
       'interruption on.',
   category: 'Alarms',
   section: 'Defaults',
@@ -15496,7 +15534,20 @@ const calendarTodoOpen = SettingDef<bool>(
   perDevice: true,
 );
 
-/// New event, the empty-hour slot in Day and Edit on an event. Off keeps
+/// The Week view's side panel is open, as its button left it on this kiosk.
+const calendarWeekPanelOpen = SettingDef<bool>(
+  key: 'calendar.week_panel_open',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Week side panel open',
+  description:
+      'The side panel is open beside the Week view\'s hours on this kiosk.',
+  category: 'Calendar',
+  hidden: true,
+  perDevice: true,
+);
+
+/// New event, the empty-hour slot in Day and Week and Edit on an event. Off keeps
 /// the calendar read only on the touch screen.
 const calendarAllowEdit = SettingDef<bool>(
   key: 'calendar.allow_edit',
@@ -16085,7 +16136,7 @@ const fleetFormerCategoryCredentials = {
 };
 
 /// The dashboard: synced only when the leader was told to include it.
-const fleetDashboardKeys = {'browser.start_url'};
+const fleetDashboardKeys = {'browser.start_url', 'nav.compass_layout'};
 
 /// The credentials a new follower gets unless the leader says otherwise:
 /// the Music Assistant and Immich ones, which a household shares, not the
@@ -17548,6 +17599,19 @@ const navCompassTwoFinger = SettingDef<bool>(
   dependsOnValue: ['edges', 'anywhere'],
 );
 
+/// When this is off, a swipe past the last view of a side springs back.
+const navCompassLoop = SettingDef<bool>(
+  key: 'nav.compass_loop',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Loop views',
+  description:
+      'Swipe past the last view on one side to go to the last view on the '
+      'opposite side. Needs views on both sides.',
+  category: 'Navigation',
+  section: 'Compass options',
+);
+
 const navCompassAnimation = SettingDef<String>(
   key: 'nav.compass_animation',
   type: SettingType.select,
@@ -18758,6 +18822,7 @@ const List<SettingDef<Object>> allSettings = [
   navCompassTrigger,
   navCompassEdgeWidth,
   navCompassTwoFinger,
+  navCompassLoop,
   navCompassAnimation,
   navCompassPosition,
   navCompassReturnMinutes,
@@ -19441,6 +19506,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
+  libraryVolume,
   libraryHiddenSpeakers,
   libraryHidden,
   librarySort,
@@ -19453,6 +19519,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinPlayerShortcut,
   sendspinFullscreenOnPlay,
   sendspinFullscreenControls,
+  sendspinFullscreenVolume,
   sendspinFullscreenTextScale,
   sendspinFullscreenButtonScale,
   sendspinFullscreenLayout,
@@ -19683,6 +19750,7 @@ const List<SettingDef<Object>> allSettings = [
   calendarShowTodo,
   calendarTodoLists,
   calendarTodoOpen,
+  calendarWeekPanelOpen,
   calendarAllowEdit,
   calendarAllowDelete,
   calendarFaceFocus,

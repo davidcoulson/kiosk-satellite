@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skins_worn.dart';
+import 'ui/plugin_overlay.dart' show pluginSystemOverlayLook;
 import 'ui/visualizer/visualizer_picture.dart';
 import 'dart:io';
 
@@ -341,6 +342,7 @@ class AppContainer {
     shizuku = ShizukuManager(bus, commands, log);
     plugins = PluginManager(bus, commands, log, agent: () => agentMode)
       ..appVersion = (() => device.appVersion)
+      ..systemOverlayLook = (() => pluginSystemOverlayLook(settings))
       ..updateFeed = PluginUpdateFeed(
         appCurrentVersion: () => update.currentVersion.isNotEmpty
             ? update.currentVersion
@@ -524,6 +526,10 @@ class AppContainer {
             language: () => settings.get(uiLanguage),
           )
           ..runKioskAction = gestures.runGestureAction
+          ..allowsDashboard = ((path) => users.allowsNativeDashboardPath(
+            path,
+            effectiveStartUrl: effectiveRoleDashboardUrl,
+          ))
           ..media = kioskMedia
           ..timers = _KioskDashboardTimers(this)
           ..alarms = _KioskDashboardAlarms(this)
@@ -1064,6 +1070,10 @@ class AppContainer {
         ...known,
       ];
     };
+    d.kioskHosts = () => [
+      for (final k in fleet.devices)
+        (id: k.id, name: k.name, addresses: k.allAddresses, port: k.port),
+    ];
   }
 
   /// The plugins' skins as last read, so a list that did not change for
@@ -2432,6 +2442,30 @@ class _KioskDashboardMedia implements DashboardMedia {
 
   @override
   Future<void> setMuted(bool muted) => c.sendspin.setMuted(muted);
+
+  @override
+  bool get grouped => c.sendspin.groupVolumeActive;
+
+  @override
+  Future<List<GroupSpeaker>?> readSpeakers() async {
+    final group = await c.sendspin.fetchGroup();
+    if (group == null) return null;
+    final own = c.sendspin.followedPlayerName.isEmpty ? group.selfId : null;
+    return [
+      for (final s in group.speakers)
+        (
+          id: s.id,
+          name: s.name,
+          volume: s.volume,
+          available: s.available,
+          thisDevice: s.id == own || c.sendspin.isOwnPlayer(s.id),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> setSpeakerVolume(String id, int percent) =>
+      c.sendspin.setMemberVolume(id, percent);
 
   @override
   Future<Uint8List?> artwork(String url) => c.sendspin.loadArtwork(url);

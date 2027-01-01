@@ -1,5 +1,6 @@
 import { confirmRemoteProtocol } from './tls.js';
 import { brightnessCurveRow } from './brightness_curve.js';
+import { BRIGHTNESS_STOPS, BRIGHTNESS_STOP_KEYS, brightnessPercent, brightnessStopFor } from './adaptive_curve.js';
 import { volumeCurveRow } from './volume_curve.js';
 import { esphomeText, kioskText, launcherText, messageLanguage, voiceText } from './localization.js';
 import { intercomError, mediaText, cameraText, cameraError, deviceText, haText, screensaverText, screensaverError, t } from './localization.js';
@@ -39,6 +40,7 @@ import {
   decodeToastsHidden,
   decodeWakeSources,
   openImmichNamesPicker,
+  openImmichScheduleAlbumsPicker,
   openImmichSharedAlbumsPicker,
   openLauncherAppsPicker,
   openMediaBrowser,
@@ -612,8 +614,13 @@ export function settingRow(s) {
       value: current(),
       title: s.title,
       onPick: (path) => save(path),
-      // The Native Dashboard screensaver takes a native dashboard alone.
-      ...(s.key === 'screensaver.native_dashboard' ? { native: 'only' } : {}),
+      // The Native Dashboard screensaver takes a native dashboard alone; Now
+      // Playing's chosen view takes either Home Assistant or native views.
+      ...(s.key === 'screensaver.native_dashboard'
+        ? { native: 'only' }
+        : s.key === 'sendspin.fullscreen_return_view'
+          ? { native: true }
+          : {}),
     });
     field.el.addEventListener('dp-painted', (e) => { missing.hidden = !e.detail.missing; });
     // Once more now that someone listens: the first paint went unheard.
@@ -1024,6 +1031,11 @@ export function settingRow(s) {
     const modes = (modeDef && modeDef.options) || [];
     const labels = (modeDef && modeDef.optionLabels) || {};
     const label = (m) => labels[m] || (m?.startsWith('plugin:') ? screensaverText('Unavailable plugin screensaver') : (m ? m[0].toUpperCase() + m.slice(1) : m));
+    const immichAlbumText = (albums) => {
+      if (!Array.isArray(albums)) return screensaverText('Default');
+      if (!albums.length) return screensaverText('All media');
+      return albums.map((a) => (a && (a.name || a.id)) || '').filter(Boolean).join(', ');
+    };
 
     // Real siblings, not a wrapper: the card's dividers are drawn between
     // adjacent .row elements (see the glance editor above).
@@ -1076,6 +1088,47 @@ export function settingRow(s) {
         choices.map((m) => ({ value: m, label: label(m) })),
         choices.includes(start.mode) ? start.mode : ((modeDef && modeDef.value) || 'clock'));
 
+      let immichAlbums = Array.isArray(start.immich_album)
+        ? start.immich_album
+          .filter((a) => a && String(a.id || '').trim())
+          .map((a) => ({ id: String(a.id).trim(), name: String(a.name || '') }))
+        : null;
+      const immichValidated = ((state.settings || [])
+        .find((x) => x.key === 'screensaver.immich_validated') || {}).value === true;
+      const albumWrap = document.createElement('div');
+      albumWrap.className = 'form-field';
+      const albumTitle = document.createElement('span');
+      albumTitle.className = 'desc';
+      albumTitle.textContent = screensaverText('Albums');
+      const albumBox = choiceBox(
+        immichAlbumText(immichAlbums),
+        immichValidated
+          ? async () => {
+              const picked = await openImmichScheduleAlbumsPicker({
+                title: screensaverText('Albums'),
+                current: immichAlbums,
+              });
+              if (!picked) return;
+              immichAlbums = picked.albums;
+              albumBox.setText(immichAlbumText(immichAlbums));
+            }
+          : null,
+      );
+      albumWrap.append(albumTitle, albumBox.el);
+      if (!immichValidated) {
+        const hint = screensaverText('Set up and validate Immich Media first.');
+        albumBox.el.title = hint;
+        const albumHint = document.createElement('span');
+        albumHint.className = 'desc';
+        albumHint.textContent = hint;
+        albumWrap.appendChild(albumHint);
+      }
+      const syncModeFields = () => {
+        albumWrap.style.display = modeSel.select.value === 'immich' ? '' : 'none';
+      };
+      syncModeFields();
+      modeSel.select.addEventListener('change', syncModeFields);
+
       // The same switch as the main screensaver page: off, the entry
       // follows the Screensaver brightness setting outside the schedule
       // (which may itself be off, leaving the panel to the device or
@@ -1094,14 +1147,15 @@ export function settingRow(s) {
       brightLine.style.cssText = 'display:flex; align-items:center; gap:10px;';
       const rng = document.createElement('input');
       rng.type = 'range'; rng.className = 'range';
-      rng.min = '0'; rng.max = '100'; rng.step = '1';
-      rng.value = String(Math.round((hasLevel ? start.brightness : globalLevel) * 100));
+      rng.min = '0'; rng.max = String(BRIGHTNESS_STOPS.length - 1); rng.step = '1';
+      rng.value = String(brightnessStopFor(hasLevel ? start.brightness : globalLevel));
       rng.style.cssText = 'flex:1;';
       const pct = document.createElement('span');
       pct.className = 'device';
       pct.style.cssText = 'width:42px; text-align:right; flex-shrink:0;';
-      pct.textContent = rng.value + '%';
-      rng.addEventListener('input', () => { pct.textContent = rng.value + '%'; });
+      const rngText = () => `${brightnessPercent(BRIGHTNESS_STOPS[+rng.value])}%`;
+      pct.textContent = rngText();
+      rng.addEventListener('input', () => { pct.textContent = rngText(); });
       brightLine.append(rng, pct);
       brightWrap.append(brightTitle, brightLine);
       // Inline display, not the hidden attribute: .form-field's own
@@ -1229,7 +1283,7 @@ export function settingRow(s) {
         + 'shared layout when Now Playing is enabled. Off hides Now Playing during these hours.');
       nowPlaying.wrap.append(nowPlayingHint);
 
-      body.append(timeWrap, modeSel.wrap, brightOn.wrap, brightWrap,
+      body.append(timeWrap, modeSel.wrap, albumWrap, brightOn.wrap, brightWrap,
         offOn.wrap, offWrap, motion.wrap, face.wrap, proximity.wrap);
       if (personShown) body.append(person.wrap);
       body.append(widgets.wrap, glance.wrap, nowPlaying.wrap);
@@ -1244,7 +1298,10 @@ export function settingRow(s) {
             at: time.value,
             mode: modeSel.select.value,
           };
-          if (brightOn.input.checked) entry.brightness = (+rng.value) / 100;
+          if (entry.mode === 'immich' && Array.isArray(immichAlbums)) {
+            entry.immich_album = immichAlbums;
+          }
+          if (brightOn.input.checked) entry.brightness = BRIGHTNESS_STOPS[+rng.value];
           if (offOn.input.checked) entry.screen_off = +offRng.value;
           // The person field rides along unseen where the page is hidden,
           // so an entry's value from another device survives an edit here.
@@ -1265,8 +1322,12 @@ export function settingRow(s) {
     // "default"s. Kept word-for-word with the device's summary.
     const summary = (e) => {
       const parts = [label(e.mode)];
+      if (e.mode === 'immich' && Array.isArray(e.immich_album)) {
+        const valid = e.immich_album.filter((a) => a && String(a.id || '').trim());
+        parts.push(immichAlbumText(valid));
+      }
       if (typeof e.brightness === 'number') {
-        parts.push(t('screensaverBrightnessPercent', {percent: String(Math.round(e.brightness * 100))}));
+        parts.push(t('screensaverBrightnessPercent', {percent: String(brightnessPercent(e.brightness))}));
       }
       if (typeof e.motion === 'boolean') {
         parts.push(t(e.motion ? 'screensaverSummaryMotionOn' : 'screensaverSummaryMotionOff'));
@@ -2168,12 +2229,16 @@ export function settingRow(s) {
     // Camera auto-dismiss moves through stops, not seconds: every 30 s up to
     // 5 min, then every 5 min up to an hour. The slider holds the stop index
     // and a stored value between stops sits on the nearest one.
-    const stops = s.key === 'camera.auto_dismiss_seconds' ? CAMERA_DISMISS_STOPS : null;
+    // Screen brightness moves through stops too, for the two below 1%.
+    const brightness = BRIGHTNESS_STOP_KEYS.includes(s.key);
+    const stops = s.key === 'camera.auto_dismiss_seconds' ? CAMERA_DISMISS_STOPS
+      : brightness ? BRIGHTNESS_STOPS : null;
     const toSlider = (v) => stops
       ? stops.reduce((best, stop, i) => Math.abs(stop - v) < Math.abs(stops[best] - v) ? i : best, 0)
       : v;
     const fromSlider = (v) => stops ? stops[v] : v;
     const label = (v) => {
+      if (brightness) return `${brightnessPercent(stops[v])}%`;
       if (stops) {
         const seconds = stops[v];
         if (seconds <= 0) return t('cameraStreamsOff');

@@ -15,6 +15,7 @@ import '../../core/events.dart';
 import '../../core/json_worker.dart';
 import '../../core/manager.dart';
 import '../browser/rotation_fade_script.dart';
+import '../kiosk/kiosk_link.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../voice/ha_socket.dart';
@@ -466,7 +467,20 @@ class HomeAssistantManager extends Manager {
                 'button, when the kiosk has no dashboard page to move',
           },
           handler: (p) async {
-            final path = normalizeViewPath('${p['path'] ?? ''}');
+            final rawPath = '${p['path'] ?? ''}'.trim();
+            final link = rawPath.isEmpty ? null : kioskLinkAction(rawPath);
+            if (link?['type'] == 'native_dashboard') {
+              await commands.execute('stopScreensaver', const {});
+              await commands.execute('hideCameraView', const {});
+              final opened = await commands.execute('openNativeDashboard', {
+                'path': link!['path'],
+                if (link['view'] is String) 'view': link['view'],
+              });
+              return opened.ok
+                  ? const CommandResult.ok('navigated')
+                  : CommandResult.fail(opened.error ?? 'no such dashboard');
+            }
+            final path = normalizeViewPath(rawPath);
             if (path.isEmpty) return const CommandResult.fail('no path');
             if (!configured) {
               return const CommandResult.fail('Home Assistant not configured');
@@ -1257,10 +1271,9 @@ class HomeAssistantManager extends Manager {
       case 'last':
         return _saverStartPath;
       case 'custom':
-        final view = _settings
-            .get(defs.sendspinFullscreenReturnView)
-            .trim()
-            .replaceAll(RegExp(r'^/+|/+$'), '');
+        final raw = _settings.get(defs.sendspinFullscreenReturnView).trim();
+        if (kioskLinkAction(raw)?['type'] == 'native_dashboard') return null;
+        final view = raw.replaceAll(RegExp(r'^/+|/+$'), '');
         return view.isEmpty ? null : view;
       default:
         return null;
@@ -1863,22 +1876,16 @@ class HomeAssistantManager extends Manager {
         timeout: GlanceSubscription.subscribeTimeout,
       );
 
-      final Future<(int, void Function())>? forecastFuture =
-          forecastEntity != null && onForecast != null
-          ? _hub.subscribeRaw(
-              {
-                'type': 'weather/subscribe_forecast',
-                'entity_id': forecastEntity,
-                'forecast_type': forecastType,
-              },
-              (event) {
-                if (!subscription.isClosed) {
-                  onForecast(forecastDays(forecastType, event['forecast']));
-                }
-              },
-              timeout: GlanceSubscription.subscribeTimeout,
-            )
-          : null;
+      if (forecastEntity != null && onForecast != null) {
+        unawaited(
+          _attachForecast(
+            subscription,
+            forecastEntity,
+            forecastType,
+            onForecast,
+          ),
+        );
+      }
 
       final Future<Object?>? entriesFuture =
           onPrecision != null || onStateLabels != null
@@ -1909,24 +1916,6 @@ class HomeAssistantManager extends Manager {
         .._addUnsubscribe(unsubEntities)
         .._markSubscribed();
 
-      if (forecastFuture != null) {
-        unawaited(
-          forecastFuture.then(
-            (pair) {
-              final (_, unsubForecast) = pair;
-              if (subscription.isClosed) {
-                unsubForecast();
-              } else {
-                subscription._addUnsubscribe(unsubForecast);
-              }
-            },
-            onError: (Object e) {
-              log.warn(name, 'forecast subscription ignored: $e');
-            },
-          ),
-        );
-      }
-
       Map<String, (String, String)>? labelEntries;
       if (entriesFuture != null) {
         try {
@@ -1956,6 +1945,48 @@ class HomeAssistantManager extends Manager {
     } catch (e) {
       log.warn(name, 'glance socket error: $e');
       subscription._markClosed();
+    }
+  }
+
+  /// Opens [entity]'s forecast on [subscription], of [type] when it has
+  /// one.
+  Future<void> _attachForecast(
+    GlanceSubscription subscription,
+    String entity,
+    String type,
+    void Function(Object? forecast) onForecast,
+  ) async {
+    try {
+      final opened = await openDaysForecast(
+        (type) => _hub.subscribeRaw(
+          {
+            'type': 'weather/subscribe_forecast',
+            'entity_id': entity,
+            'forecast_type': type,
+          },
+          (event) {
+            if (!subscription.isClosed) {
+              onForecast(forecastDays(type, event['forecast']));
+            }
+          },
+          timeout: GlanceSubscription.subscribeTimeout,
+        ),
+        first: type,
+        wanted: () => !subscription.isClosed,
+        onWaiting: (e) => log.warn(
+          name,
+          'no forecast for $entity yet, asking again until there is: $e',
+        ),
+      );
+      if (opened == null) return;
+      final (_, unsubscribe) = opened;
+      if (subscription.isClosed) {
+        unsubscribe();
+      } else {
+        subscription._addUnsubscribe(unsubscribe);
+      }
+    } catch (e) {
+      log.warn(name, 'forecast subscription ignored: $e');
     }
   }
 

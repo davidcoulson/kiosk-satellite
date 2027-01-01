@@ -275,6 +275,10 @@ class UiStrings {
   String get calendarNothingElseToday => _msg('calendarNothingElseToday');
   String get calendarNothingPlanned => _msg('calendarNothingPlanned');
   String get calendarNothingThisWeek => _msg('calendarNothingThisWeek');
+  String calendarWeekNumber(String number) => _fmt('calendarWeekNumber', <String, String>{'number': number});
+  String get calendarShowSidePanel => _msg('calendarShowSidePanel');
+  String get calendarHideSidePanel => _msg('calendarHideSidePanel');
+  String get calendarShowAll => _msg('calendarShowAll');
   String get calendarEmptyTitle => _msg('calendarEmptyTitle');
   String get calendarEmptyHint => _msg('calendarEmptyHint');
   String calendarOffline(String time) => _fmt('calendarOffline', <String, String>{'time': time});
@@ -1190,6 +1194,7 @@ class UiStrings {
   String get settingLibrarySourcePickerTitle => _msg('settingLibrarySourcePickerTitle');
   String get settingLibrarySourcePickerDescription => _msg('settingLibrarySourcePickerDescription');
   String get settingLibrarySpeakerPillDescription => _msg('settingLibrarySpeakerPillDescription');
+  String get settingLibraryVolumeDescription => _msg('settingLibraryVolumeDescription');
   String get settingLibraryHiddenSpeakersTitle => _msg('settingLibraryHiddenSpeakersTitle');
   String get settingLibraryHiddenSpeakersDescription => _msg('settingLibraryHiddenSpeakersDescription');
   String get settingLibraryHiddenTitle => _msg('settingLibraryHiddenTitle');
@@ -1419,6 +1424,8 @@ class UiStrings {
   String get pluginStorageReadError => _msg('pluginStorageReadError');
   String get pluginStorageClearError => _msg('pluginStorageClearError');
   String get pluginStorageNote => _msg('pluginStorageNote');
+  String get pluginSystemOverlayHeld => _msg('pluginSystemOverlayHeld');
+  String get pluginSystemOverlayMissing => _msg('pluginSystemOverlayMissing');
   String get pluginAddPlugin => _msg('pluginAddPlugin');
   String get pluginInstallFromAGithubRepository => _msg('pluginInstallFromAGithubRepository');
   String get pluginMakeSureYouTrustThePluginSAuthorAnd => _msg('pluginMakeSureYouTrustThePluginSAuthorAnd');
@@ -1469,6 +1476,7 @@ class UiStrings {
   String get pluginNotListedChip => _msg('pluginNotListedChip');
   String get pluginReleaseNotes => _msg('pluginReleaseNotes');
   String get pluginNoCodeNotice => _msg('pluginNoCodeNotice');
+  String get pluginSystemOverlayNotice => _msg('pluginSystemOverlayNotice');
   String get pluginCharts => _msg('pluginCharts');
   String get pluginReadings => _msg('pluginReadings');
   String get pluginWaitingForSamples => _msg('pluginWaitingForSamples');
@@ -3550,6 +3558,8 @@ class UiStrings {
   String get mediaServerClosed => _msg('mediaServerClosed');
   String get settingSendspinFullscreenControlsTitle => _msg('settingSendspinFullscreenControlsTitle');
   String get settingSendspinFullscreenControlsDescription => _msg('settingSendspinFullscreenControlsDescription');
+  String get settingSendspinFullscreenVolumeTitle => _msg('settingSendspinFullscreenVolumeTitle');
+  String get settingSendspinFullscreenVolumeDescription => _msg('settingSendspinFullscreenVolumeDescription');
   String get settingSendspinFullscreenTextScaleTitle => _msg('settingSendspinFullscreenTextScaleTitle');
   String get settingSendspinFullscreenTextScaleDescription => _msg('settingSendspinFullscreenTextScaleDescription');
   String get settingSendspinFullscreenButtonScaleTitle => _msg('settingSendspinFullscreenButtonScaleTitle');
@@ -3773,6 +3783,8 @@ class UiStrings {
   String get navigationTriggerEdges => _msg('navigationTriggerEdges');
   String get navigationTriggerAnywhere => _msg('navigationTriggerAnywhere');
   String get navigationTriggerTwoFinger => _msg('navigationTriggerTwoFinger');
+  String get settingNavCompassLoopTitle => _msg('settingNavCompassLoopTitle');
+  String get settingNavCompassLoopDescription => _msg('settingNavCompassLoopDescription');
   String get settingNavCompassAnimationTitle => _msg('settingNavCompassAnimationTitle');
   String get settingNavCompassAnimationDescription => _msg('settingNavCompassAnimationDescription');
   String get settingNavCompassPositionTitle => _msg('settingNavCompassPositionTitle');
@@ -4213,6 +4225,12 @@ class UiStrings {
   String get nativeDashboardsDropdown => _msg('nativeDashboardsDropdown');
   String get nativeDashboardsModes => _msg('nativeDashboardsModes');
   String get nativeDashboardsEditEntity => _msg('nativeDashboardsEditEntity');
+  String get nativeDashboardsPerKiosk => _msg('nativeDashboardsPerKiosk');
+  String get nativeDashboardsOtherKiosks => _msg('nativeDashboardsOtherKiosks');
+  String get nativeDashboardsSameAsOtherKiosks => _msg('nativeDashboardsSameAsOtherKiosks');
+  String get nativeDashboardsKioskCardHidden => _msg('nativeDashboardsKioskCardHidden');
+  String get nativeDashboardsKioskEntityHidden => _msg('nativeDashboardsKioskEntityHidden');
+  String nativeDashboardsShowMoreKiosks(String count) => _fmt('nativeDashboardsShowMoreKiosks', <String, String>{'count': count});
   String get nativeDashboardsViewport => _msg('nativeDashboardsViewport');
   String get nativeDashboardsShowClock => _msg('nativeDashboardsShowClock');
   String get nativeDashboardsShowWeather => _msg('nativeDashboardsShowWeather');
@@ -4445,6 +4463,7 @@ class UiStrings {
   String get nativeDashboardsDashboardSettings => _msg('nativeDashboardsDashboardSettings');
   String get nativeDashboardsReturnToView => _msg('nativeDashboardsReturnToView');
   String get nativeDashboardsReturnWhenIdle => _msg('nativeDashboardsReturnWhenIdle');
+  String get nativeDashboardsDefaultView => _msg('nativeDashboardsDefaultView');
   String get nativeDashboardsReturnWhenIdleHint => _msg('nativeDashboardsReturnWhenIdleHint');
   String get nativeDashboardsReturnAfter => _msg('nativeDashboardsReturnAfter');
   String get nativeDashboardsCloseButton => _msg('nativeDashboardsCloseButton');
@@ -5553,6 +5572,10 @@ class UiStrings {
   String get screensaverSummaryNowPlayingOff => _msg('screensaverSummaryNowPlayingOff');
   String screensaverBrightnessPercent(String percent) => _fmt('screensaverBrightnessPercent', <String, String>{'percent': percent});
   String screensaverScreenOffAfter(String minutes) => _fmt('screensaverScreenOffAfter', <String, String>{'minutes': minutes});
+  String get screensaverScheduleImmichAlbums => _msg('screensaverScheduleImmichAlbums');
+  String get screensaverScheduleImmichNotReady => _msg('screensaverScheduleImmichNotReady');
+  String get screensaverScheduleImmichFollow => _msg('screensaverScheduleImmichFollow');
+  String get screensaverScheduleImmichFollowHelp => _msg('screensaverScheduleImmichFollowHelp');
   String get screensaverWeatherMood => _msg('screensaverWeatherMood');
   String get screensaverWeatherMoodPage => _msg('screensaverWeatherMoodPage');
   String get screensaverWeatherMoodSummary => _msg('screensaverWeatherMoodSummary');
@@ -6132,6 +6155,8 @@ class UiStrings {
   String get voiceDiagnosticsClipped => _msg('voiceDiagnosticsClipped');
   String get voiceDiagnosticsHeard => _msg('voiceDiagnosticsHeard');
   String get voiceWake2HelpNative => _msg('voiceWake2HelpNative');
+  String get voiceStopWord => _msg('voiceStopWord');
+  String get voiceStopWordHelp => _msg('voiceStopWordHelp');
   String get voiceCustomModels => _msg('voiceCustomModels');
   String get voiceCustomNone => _msg('voiceCustomNone');
   String get voiceCustomManaged => _msg('voiceCustomManaged');
@@ -6180,6 +6205,7 @@ class UiStrings {
   String voiceModelNoModelFile(String name) => _fmt('voiceModelNoModelFile', <String, String>{'name': name});
   String voiceModelBothFormats(String onnx, String tflite) => _fmt('voiceModelBothFormats', <String, String>{'onnx': onnx, 'tflite': tflite});
   String voiceModelNotOwwTflite(String file, String json) => _fmt('voiceModelNotOwwTflite', <String, String>{'file': file, 'json': json});
+  String get voiceModelNotKsWake => _msg('voiceModelNotKsWake');
   String get voiceModelNotTflite => _msg('voiceModelNotTflite');
   String get voiceModelNotOnnx => _msg('voiceModelNotOnnx');
   String get voiceModelNotOww => _msg('voiceModelNotOww');

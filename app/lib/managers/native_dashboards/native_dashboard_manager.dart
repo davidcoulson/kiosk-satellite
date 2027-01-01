@@ -28,6 +28,7 @@ import 'dashboard_energy.dart';
 import 'dashboard_history.dart';
 import 'dashboard_media.dart';
 import 'dashboard_timers.dart';
+import 'dashboard_kiosks.dart';
 import 'dashboard_model.dart';
 import 'voice_popup.dart';
 import 'dashboard_socket.dart';
@@ -312,6 +313,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// from the remote admin or a link, keeps its close button.
   final compassPath = ValueNotifier<String?>(null);
 
+  /// The explicit view path Compass configured for the native dashboard slot
+  /// in hand, or null when the slot opens on the dashboard's start view.
+  final compassViewPath = ValueNotifier<String?>(null);
+
   /// Paths of the native dashboards the active Compass layout holds, with
   /// the center dashboard first when the center is one. Empty in Classic.
   final compassKeptPaths = ValueNotifier<List<String>>(const []);
@@ -447,8 +452,37 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// reach, which the dashboard's own socket tells. Set by the container.
   final kioskStates = ValueNotifier<Set<String>>(const {});
 
-  /// This kiosk's fleet id, for `this_kiosk`. Set by the container.
-  String kioskId = '';
+  /// This kiosk's fleet id, for `this_kiosk` and the entities picked per
+  /// kiosk. Set by the container.
+  String get kioskId => _kioskId;
+  set kioskId(String id) {
+    if (id == _kioskId) return;
+    _kioskId = id;
+    dashboardKioskId = id;
+    _readForKiosk();
+  }
+
+  String _kioskId = '';
+
+  /// The kiosk a dashboard in edit mode is drawn for: the one Preview as
+  /// is set to, else this one.
+  String get shownKiosk =>
+      (editor.value == null ? null : preview.value?.kiosk) ?? kioskId;
+
+  /// Reads the dashboards again once the kiosk's fleet id changed, so
+  /// their cards show the entities picked for it.
+  void _readForKiosk() {
+    if (dashboards.value.isEmpty) return;
+    dashboards.value = Map.unmodifiable({
+      for (final MapEntry(key: id, value: d) in dashboards.value.entries)
+        id: NativeDashboard.fromJson(d.toJson()),
+    });
+    _resolveHome();
+    if (current.value case final d?) current.value = dashboards.value[d.id];
+    if (screensaver.value case final d?) {
+      screensaver.value = dashboards.value[d.id];
+    }
+  }
 
   /// The people Ground Control knows and the kiosks of the fleet, this one
   /// included, for the editor's visibility conditions. Set by the
@@ -457,6 +491,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   List<({String id, String name})> Function() userList = () => const [];
   List<({String id, String name})> Function() roleList = () => const [];
   List<({String id, String name})> Function() kiosks = () => const [];
+
+  /// Where each kiosk of the fleet answers, this one included, to find its
+  /// device in Home Assistant ([ownEntities]). Set by the container.
+  List<({String id, String name, List<String> addresses, int port})> Function()
+  kioskHosts = () => const [];
 
   /// Bumped each minute while a dashboard reads the clock, for `time`.
   final _minute = ValueNotifier<int>(0);
@@ -726,9 +765,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   /// The dashboard and the view the open popup was named with, for one
-  /// that [openPopupLink] opened. Null for a popup a tap opened, which
-  /// belongs to the view under it.
+  /// that [openPopupLink] opened. Null for a popup of the dashboard on
+  /// screen.
   ({NativeDashboard dashboard, DashboardView view})? _popupHost;
+
+  /// Whether the open popup belongs to the view under it and closes with
+  /// it: one a tap opened, from whichever dashboard. One that Home
+  /// Assistant or the remote API opened belongs to none.
+  bool _popupOfView = true;
 
   /// The dashboard the open popup takes its skin, its look and its links
   /// from: the one it was named with, else the one on screen.
@@ -752,8 +796,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Opens the popup [link] names, a dashboard's path and the popup's own
   /// link such as `home#entrance`, over whatever is on screen: the
   /// dashboard on screen stays as it is, and so does the popup when the
-  /// view under it changes. Answers why it did not open, or null.
-  String? openPopupLink(String link) {
+  /// view under it changes, unless a tap on that view opened it
+  /// ([tapped]). Answers why it did not open, or null.
+  String? openPopupLink(String link, {bool tapped = false}) {
     final cut = link.indexOf('#');
     final path = cut < 0 ? '' : link.substring(0, cut).trim().toLowerCase();
     final want = cut < 0 ? '' : link.substring(cut + 1).trim();
@@ -778,6 +823,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       answerConfirmation(false);
     }
     _popupHost = (dashboard: d, view: found.view);
+    _popupOfView = tapped;
     cardPopup.value = found.card;
     popupAsked.value++;
     onActivity?.call('native_dashboard_popup');
@@ -787,9 +833,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   void closeCardPopup() => cardPopup.value = null;
 
   /// Closes the popup that belongs to the view on screen, as that view
-  /// goes. One [openPopupLink] opened belongs to none and stays.
+  /// goes. One that belongs to none stays.
   void _closeViewPopup() {
-    if (_popupHost == null) closeCardPopup();
+    if (_popupOfView) closeCardPopup();
   }
 
   /// The kiosk's own pages, which show under a popup: one opened from a
@@ -812,8 +858,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// for it: its popup template in a sheet, drawn with the card's own
   /// settings and as tall as what it draws. False when the card's plugin
   /// brings none, while a dashboard is being edited and for the card drawn
-  /// in that popup, which has none of its own.
-  bool openPluginPopup(Map<String, Object?> config) {
+  /// in that popup, which has none of its own. The popup's template reads
+  /// the values of [let] by name.
+  bool openPluginPopup(Map<String, Object?> config, {Map? let}) {
     if (editor.value != null) return false;
     final type = '${config['type'] ?? ''}';
     final own = dashboardPluginCards[type]?.popup;
@@ -833,6 +880,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         {
           ...inner,
           pluginPopupKey: true,
+          if (let != null && let.isNotEmpty)
+            pluginPopupLetKey: let.cast<String, Object?>(),
           'grid_options': {'columns': 12, 'rows': 'auto'},
         },
       ],
@@ -1005,6 +1054,35 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// the container to GesturesManager.runGestureAction.
   Future<CommandResult> Function(Map<String, Object?> action)? runKioskAction;
 
+  /// Whether the active user's role may open the native dashboard at a
+  /// path from a card. Set by the container; null allows them all.
+  bool Function(String path)? allowsDashboard;
+
+  /// Whether a card may take the active user to the dashboard at [path].
+  /// The dashboard on screen is always allowed. A refusal is said on
+  /// screen.
+  bool _mayOpen(String path) {
+    if (path == _onScreen?.dashboard.path ||
+        (allowsDashboard?.call(path) ?? true)) {
+      return true;
+    }
+    _linkFailed(path, 'Not allowed for the active role');
+    return false;
+  }
+
+  /// Says on screen why a card's link to [target], a dashboard or a popup
+  /// of one, did not open.
+  void _linkFailed(String target, String error) {
+    log.warn(name, 'Link to $target did not open: $error');
+    bus.publish(
+      GestureActionCompleted(
+        action: {'type': 'native_dashboard', 'path': target},
+        ok: false,
+        error: error,
+      ),
+    );
+  }
+
   /// The kiosk's player, for the Mini media player card. Set by the
   /// container.
   DashboardMedia? media;
@@ -1134,6 +1212,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     editor.addListener(() {
       if (editor.value != null) closeCardPopup();
     });
+    // Preview as another kiosk shows the entities picked for it too.
+    preview.addListener(() => editor.value?.kiosk = preview.value?.kiosk);
     // A question goes with what it was asked over: the view, a popup that
     // closed and a dashboard that went into edit mode.
     void refuse() => answerConfirmation(false);
@@ -1146,6 +1226,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     cardPopup.addListener(() {
       if (cardPopup.value != null) return;
       _popupHost = null;
+      _popupOfView = true;
       refuse();
     });
     _followIdleReturn();
@@ -1395,6 +1476,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  /// The explicit view path `open()` was asked for when [current] took this
+  /// dashboard, so `idle_return` set to the default view knows where an
+  /// overlay dashboard opened.
+  String? _openedView;
+
   /// Shows [path] over the kiosk, on [view] or the view it starts on
   /// ([startView]). The start
   /// dashboard is already on screen under everything: it moves to [view]
@@ -1407,10 +1493,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     if (home.value?.id == d.id) {
       if (current.value != null) {
         current.value = null;
+        _openedView = null;
         openedAt = null;
       }
       if (view != null) _show(d, view, homeViewPath);
       return true;
+    }
+    if (current.value?.id != d.id) {
+      _openedView = view;
     }
     if (!_keptViews.containsKey(d.id)) {
       openedAt = Stopwatch()..start();
@@ -1436,6 +1526,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       );
     }
     current.value = null;
+    _openedView = null;
     closeMoreInfo();
     popup.value = null;
     _closeViewPopup();
@@ -1500,6 +1591,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       viewPath,
       home,
       homeViewPath,
+      compassPath,
+      compassViewPath,
       editor,
     ]) {
       n.addListener(onShownChanged);
@@ -1602,8 +1695,38 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     });
   }
 
-  /// Takes the dashboard on screen to the view its `idle_return` names and
-  /// closes what was left open over it.
+  /// The view this kiosk opened [d] on, for an `idle_return` set to the
+  /// default view: the active Compass slot's view when [d] is that slot, else
+  /// the start link's view for the start dashboard, else the view an overlay
+  /// dashboard opened on, falling back to [startView].
+  String _defaultIdleView(NativeDashboard d, {required bool isHome}) {
+    if (!isHome && compassPath.value == d.path) {
+      final slotView = compassViewPath.value;
+      if (slotView != null && d.views.any((v) => v.path == slotView)) {
+        return slotView;
+      }
+      return startView(d).path;
+    }
+    if (isHome) {
+      final link = kioskLinkAction(_homeLink);
+      final homeView =
+          link?['type'] == 'native_dashboard' && '${link!['path']}' == d.path
+          ? link['view'] as String?
+          : null;
+      if (homeView != null && d.views.any((v) => v.path == homeView)) {
+        return homeView;
+      }
+      return startView(d).path;
+    }
+    final opened = _openedView;
+    if (opened != null && d.views.any((v) => v.path == opened)) {
+      return opened;
+    }
+    return startView(d).path;
+  }
+
+  /// Takes the dashboard on screen to the view its `idle_return` names (or
+  /// the view this kiosk opened it on) and closes what was left open over it.
   void _returnWhenIdle() {
     final shown = _onScreen;
     final back = shown?.dashboard.idleReturn;
@@ -1615,15 +1738,21 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     } else {
       _idleReturnCloseOverlaysOnWake = true;
     }
-    if (shown.path.value == back.view) return;
+    final target =
+        back.view ??
+        _defaultIdleView(
+          shown.dashboard,
+          isHome: identical(shown.path, homeViewPath),
+        );
+    if (shown.path.value == target) return;
     if (_idleReturnScreensaver) _idleReturnMovedUnderSaver = true;
     log.info(
       name,
-      'idle: ${shown.dashboard.path} goes back to its view ${back.view}',
+      'idle: ${shown.dashboard.path} goes back to its view $target',
     );
     _idleReturnApplying = true;
     try {
-      _show(shown.dashboard, back.view, shown.path);
+      _show(shown.dashboard, target, shown.path);
     } finally {
       _idleReturnApplying = false;
     }
@@ -1744,7 +1873,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   num? moreInfoTransition;
 
   /// How the cover in the more info dialog opens, from the card that opened
-  /// it, or null for the dialog's own default.
+  /// it, or null for the dialog's own default. A group's members keep it in
+  /// their own dialogs, and the group has it on the way back.
   String? moreInfoOpens;
 
   /// The groups whose more info led to the one on screen, the last one
@@ -1761,7 +1891,6 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     final group = moreInfo.value;
     if (group == null || group == entityId) return;
     _moreInfoGroups.add(group);
-    moreInfoOpens = null;
     moreInfoHistory.value = false;
     moreInfo.value = entityId;
   }
@@ -1770,7 +1899,6 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// dialog on screen was not opened from a group.
   bool moreInfoBack() {
     if (_moreInfoGroups.isEmpty || moreInfo.value == null) return false;
-    moreInfoOpens = null;
     moreInfoHistory.value = false;
     moreInfo.value = _moreInfoGroups.removeLast();
     return true;
@@ -2695,6 +2823,34 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     }
   }
 
+  /// The entity of each kiosk that is to it what [entityId] is to its own,
+  /// by fleet id: every kiosk's Battery for one kiosk's Battery. Empty for
+  /// an entity that belongs to no kiosk of the fleet, or when Home
+  /// Assistant cannot be reached.
+  Future<Map<String, String>> ownEntities(String entityId) async {
+    if (!await socket.open()) {
+      socket.close();
+      return const {};
+    }
+    try {
+      final (devices, entities) = await (
+        socket.call({'type': 'config/device_registry/list'}),
+        socket.call({'type': 'config/entity_registry/list'}),
+      ).wait;
+      return kioskOwnEntities(
+        entityId,
+        devices: devices?['result'],
+        entities: entities?['result'],
+        kiosks: kioskHosts(),
+      );
+    } catch (e) {
+      log.warn(name, 'Could not read the entities of the kiosks: $e');
+      return const {};
+    } finally {
+      socket.close();
+    }
+  }
+
   Set<String>? _entityIds;
   DateTime? _entityIdsAt;
   Future<Set<String>?>? _entityIdsAsked;
@@ -3139,8 +3295,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// daily one, or the `hourly` one where it has neither, by entity.
   final _forecastHalves = <String, int>{};
 
-  /// The wait before a refused daily forecast is asked for again, by key.
-  final _forecastRetries = <String, Timer>{};
+  /// The weather entities whose forecast Home Assistant refused for now,
+  /// as one that is not loaded yet, and which are asked for again.
+  final _forecastWaiting = <String>{};
 
   /// When each forecast no card watches any more was let go. It is kept
   /// two minutes, so a card drawn again shows its days at once, and
@@ -3167,7 +3324,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         ({
           Map<String, Object?> message,
           void Function(Map event) onEvent,
-          void Function(String error) onError,
+          void Function(String error, [String? code]) onError,
         })
       >{};
 
@@ -3242,7 +3399,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
 
-    void onError(String error) =>
+    void onError(String error, [String? _]) =>
         set(TemplateResult(value.value?.text ?? '', error: error));
     final handle = socket.subscribe(message, onEvent, onError: onError);
     _templates[key] = (value: value, handle: handle, refs: 1);
@@ -3311,10 +3468,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     ]) {
       if (now.difference(at) < const Duration(minutes: 2)) continue;
       _forecastLetGo.remove(entity);
+      _forecastWaiting.remove(entity);
       final kept = _forecasts.remove(entity);
       if (kept == null) continue;
       socket.unsubscribe(kept.handle);
-      _forecastRetries.remove(entity)?.cancel();
       final halves = _forecastHalves.remove(entity);
       if (halves != null) socket.unsubscribe(halves);
       kept.value.dispose();
@@ -3364,7 +3521,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// A list Home Assistant keeps current over a subscription, shared by
   /// every card watching [key] and let go two minutes after the last. With
   /// [twiceDailyFor], a refused subscription opens that weather entity's
-  /// `twice_daily` forecast as days.
+  /// `twice_daily` forecast as days. Any other refusal of such a list is
+  /// for now, as for an entity that is not loaded yet after Home Assistant
+  /// restarted: it is asked for again until the entity is there (issue
+  /// #2271).
   ValueListenable<List<Map>?> _watchList(
     String key,
     Map<String, Object?> message,
@@ -3388,7 +3548,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       (event) {
         final list = pick(event);
         if (list is! List) return;
-        _forecastRetries.remove(key)?.cancel();
+        _forecastWaiting.remove(key);
         final halves = _forecastHalves.remove(key);
         if (halves != null) socket.unsubscribe(halves);
         value.value = [
@@ -3398,33 +3558,43 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       },
       onError: twiceDailyFor == null
           ? null
-          : (_) {
+          : (error, [code]) {
               if (_forecasts[key]?.value != value) return;
+              if (code != forecastNotSupported) {
+                _askForecastAgain(key, twiceDailyFor, handle, error);
+                return;
+              }
               _forecastHalves[key] ??= _watchFolded(
                 key,
                 twiceDailyFor,
                 value,
                 'twice_daily',
               );
-              // Refused while the entity was still loading, as right after
-              // Home Assistant restarts, nothing else arrives and the old
-              // days would stay up: asked again while no forecast comes.
-              _forecastRetries[key]?.cancel();
-              _forecastRetries[key] = Timer(const Duration(minutes: 1), () {
-                _forecastRetries.remove(key);
-                if (_forecasts[key]?.value == value) socket.reopen(handle);
-              });
             },
     );
     _forecasts[key] = (value: value, handle: handle, refs: 1);
     return value;
   }
 
+  /// Asks for [entity]'s refused forecast subscription [handle] again after
+  /// a wait, and says so in the log once until the forecast arrives. [key]
+  /// is the list it is watched as.
+  void _askForecastAgain(String key, String entity, int handle, String error) {
+    if (_forecastWaiting.add(key)) {
+      log.warn(
+        name,
+        'Home Assistant gave no forecast for $entity yet, asking again '
+        'until it does: $error',
+      );
+    }
+    socket.askAgain(handle);
+  }
+
   /// Opens [entity]'s forecast of [type], `twice_daily` or `hourly`, whose
   /// days go to [value], the list watched as [key]. A refused twice daily
   /// one opens the hourly one in its place. A refused hourly one ends with
   /// nothing open, so the next reconnect starts over from the daily
-  /// forecast.
+  /// forecast. One refused for now is asked for again, as the daily one is.
   int _watchFolded(
     String key,
     String entity,
@@ -3441,11 +3611,15 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       (event) {
         final days = forecastDays(type, event['forecast']);
         if (days is! List<Map>) return;
-        _forecastRetries.remove(key)?.cancel();
+        _forecastWaiting.remove(key);
         value.value = days;
       },
-      onError: (_) {
+      onError: (error, [code]) {
         if (_forecastHalves[key] != handle) return;
+        if (code != forecastNotSupported) {
+          _askForecastAgain(key, entity, handle, error);
+          return;
+        }
         socket.unsubscribe(handle);
         if (type == 'twice_daily' && _forecasts[key]?.value == value) {
           _forecastHalves[key] = _watchFolded(key, entity, value, 'hourly');
@@ -3832,10 +4006,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           );
         }
       // A plugin card's own popup: `card` is the card's settings, which
-      // the card's template or its default tap put there.
+      // the card's template or its default tap put there. `let` is what
+      // the template gives the popup.
       case 'popup':
         if (action['card'] case final Map card) {
-          openPluginPopup(card.cast<String, Object?>());
+          openPluginPopup(
+            card.cast<String, Object?>(),
+            let: action['let'] is Map ? action['let'] as Map : null,
+          );
         }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';
@@ -3844,8 +4022,18 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           openCardPopup(path);
           return true;
         }
+        // A dashboard's link with `#` and a name opens that dashboard's
+        // popup over this one.
+        if (popupLinkTarget(path) case final target?) {
+          final host = target.split('#').first.trim().toLowerCase();
+          if (!_mayOpen(host)) return true;
+          final wrong = openPopupLink(target, tapped: true);
+          if (wrong != null) _linkFailed(target, wrong);
+          return true;
+        }
         final link = kioskLinkAction(path);
         if (link != null && link['type'] == 'native_dashboard') {
+          if (!_mayOpen('${link['path']}')) return true;
           if (_popupHost != null) closeCardPopup();
           open('${link['path']}', view: link['view'] as String?);
         } else if (link != null && link['type'] == 'plugin_action') {
@@ -3856,6 +4044,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           // A bare view path of the dashboard on screen, or of the one an
           // open popup was named with.
           if (_popupHost case final host?) {
+            if (!_mayOpen(host.dashboard.path)) return true;
             closeCardPopup();
             if (host.dashboard.id != _onScreen?.dashboard.id) {
               open(host.dashboard.path, view: path);
@@ -4597,10 +4786,6 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   @override
   Future<void> dispose() async {
     _backgroundTimer?.cancel();
-    for (final t in _forecastRetries.values) {
-      t.cancel();
-    }
-    _forecastRetries.clear();
     _backgroundTimer = null;
     _backgroundMinutes = 0;
     _backgroundUnseen = false;
@@ -4636,6 +4821,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     current.dispose();
     viewPath.dispose();
     compassPath.dispose();
+    compassViewPath.dispose();
     compassKeptPaths.dispose();
     home.dispose();
     homeViewPath.dispose();

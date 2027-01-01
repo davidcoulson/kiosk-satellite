@@ -390,6 +390,15 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   ),
   SettingsSearchEntry(
     category: 'Voice Satellite',
+    title: 'Stop word',
+    description:
+        'Say it on its own, without the wake word, to cut off an answer, a '
+        'timer alert or an announcement. Needs Stop word interruption on.',
+    anchorId: 'x:vs_wake',
+    subpage: 'Wake Word',
+  ),
+  SettingsSearchEntry(
+    category: 'Voice Satellite',
     title: 'Wake Word Tester',
     description: 'A live look at what the engine hears and scores.',
     anchorId: 'x:wake_word_tester',
@@ -745,6 +754,19 @@ List<SettingsSearchEntry> pluginSettingsSearchEntries(
         description: '',
         subpage: '${plugin['id']}',
         anchorId: 'plugin:${plugin['id']}:shizuku',
+      ),
+    if ((plugin['capabilities'] as List? ?? const []).contains(
+      'overlay.system',
+    ))
+      SettingsSearchEntry(
+        category: 'Plugins',
+        title:
+            textFor?.call('Display over other apps') ??
+            'Display over other apps',
+        englishAlias: 'Display over other apps',
+        description: '',
+        subpage: '${plugin['id']}',
+        anchorId: 'plugin:${plugin['id']}:permissions',
       ),
     for (final raw
         in (plugin['settings'] as List? ?? const []).whereType<Map>())

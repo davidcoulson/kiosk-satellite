@@ -10,6 +10,7 @@ library;
 
 import 'dashboard_conditions.dart';
 import 'dashboard_energy.dart';
+import 'dashboard_kiosks.dart';
 import 'dashboard_popup.dart' show popupPositions;
 import 'plugin_cards.dart';
 
@@ -159,8 +160,9 @@ class NativeDashboard {
   NativeDashboard._(this.raw, this.views, this.docks);
 
   /// Parses a stored or submitted dashboard. Throws [FormatException] with
-  /// a short reason when the document cannot be drawn.
-  factory NativeDashboard.fromJson(Map<String, Object?> json) {
+  /// a short reason when the document cannot be drawn. Its cards show the
+  /// entities picked for [kiosk], this kiosk unless another is named.
+  factory NativeDashboard.fromJson(Map<String, Object?> json, {String? kiosk}) {
     final schema = json['schema'];
     if (schema is! int || schema < 1) {
       throw const FormatException('schema missing');
@@ -185,7 +187,9 @@ class NativeDashboard {
     final views = <DashboardView>[];
     for (final (i, v) in rawViews.indexed) {
       if (v is! Map) throw FormatException('view $i is not an object');
-      views.add(DashboardView.fromJson(v.cast<String, Object?>(), i));
+      views.add(
+        DashboardView.fromJson(v.cast<String, Object?>(), i, kiosk: kiosk),
+      );
     }
     final paths = views.map((v) => v.path).toSet();
     if (paths.length != views.length) {
@@ -195,7 +199,9 @@ class NativeDashboard {
     if (json['docks'] case final List list) {
       for (final (i, d) in list.indexed) {
         if (d is Map) {
-          docks.add(DashboardDock.fromJson(d.cast<String, Object?>(), i));
+          docks.add(
+            DashboardDock.fromJson(d.cast<String, Object?>(), i, kiosk: kiosk),
+          );
         }
       }
     }
@@ -277,15 +283,19 @@ class NativeDashboard {
   DashboardView view(String? path) =>
       views.firstWhere((v) => v.path == path, orElse: () => views.first);
 
-  /// The view the dashboard goes back to when no one uses it and after how
-  /// many seconds, from its `idle_return` (`view` and `seconds`). Null
-  /// when it has none or the view it names is not one of its views, and
-  /// the dashboard then stays on the view it is on.
-  ({String view, int seconds})? get idleReturn {
+  /// The view the dashboard goes back to when no one uses it (`null` for the
+  /// view this kiosk opened the dashboard on) and after how many seconds, from
+  /// its `idle_return` (`view` and `seconds`). Null when `idle_return` is off
+  /// or explicitly names a view that is not one of its views, in which case
+  /// the dashboard stays on the view it is on.
+  ({String? view, int seconds})? get idleReturn {
     final raw = this.raw['idle_return'];
     if (raw is! Map) return null;
+    final hasView = raw.containsKey('view') && raw['view'] != null;
     final view = _string(raw['view']);
-    if (view == null || !views.any((v) => v.path == view)) return null;
+    if (hasView && (view == null || !views.any((v) => v.path == view))) {
+      return null;
+    }
     final seconds = raw['seconds'];
     return (
       view: view,
@@ -474,7 +484,11 @@ int templateRefreshSeconds(Map config) {
 class DashboardView {
   DashboardView._(this.raw, this.path, this.sections, this.header, this.footer);
 
-  factory DashboardView.fromJson(Map<String, Object?> json, int index) {
+  factory DashboardView.fromJson(
+    Map<String, Object?> json,
+    int index, {
+    String? kiosk,
+  }) {
     final path = _string(json['path']) ?? '$index';
     if (!dashboardPathPattern.hasMatch(path)) {
       throw FormatException(
@@ -489,7 +503,11 @@ class DashboardView {
           throw FormatException('section $i of view $path is not an object');
         }
         sections.add(
-          DashboardSection.fromJson(s.cast<String, Object?>(), '$path/$i'),
+          DashboardSection.fromJson(
+            s.cast<String, Object?>(),
+            '$path/$i',
+            kiosk: kiosk,
+          ),
         );
       }
     }
@@ -497,6 +515,7 @@ class DashboardView {
         ? DashboardSection.fromJson(
             (json[key] as Map).cast<String, Object?>(),
             '$path/$key',
+            kiosk: kiosk,
           )
         : null;
     return DashboardView._(
@@ -618,13 +637,21 @@ const dockEdges = ['left', 'right', 'top', 'bottom'];
 class DashboardDock {
   DashboardDock._(this.raw, this.id, this.cards);
 
-  factory DashboardDock.fromJson(Map<String, Object?> json, int index) {
+  factory DashboardDock.fromJson(
+    Map<String, Object?> json,
+    int index, {
+    String? kiosk,
+  }) {
     final id = _string(json['id']) ?? 'dock$index';
     final cards = <DashboardCard>[
       if (json['cards'] case final List list)
         for (final (i, c) in list.indexed)
           if (c is Map)
-            DashboardCard.fromJson(c.cast<String, Object?>(), '$id/$i'),
+            DashboardCard.fromJson(
+              c.cast<String, Object?>(),
+              '$id/$i',
+              kiosk: kiosk,
+            ),
     ];
     return DashboardDock._(json, id, List.unmodifiable(cards));
   }
@@ -690,15 +717,20 @@ class DashboardSection {
 
   factory DashboardSection.fromJson(
     Map<String, Object?> json,
-    String fallbackId,
-  ) {
+    String fallbackId, {
+    String? kiosk,
+  }) {
     final cards = <DashboardCard>[];
     final rawCards = json['cards'];
     if (rawCards is List) {
       for (final (i, c) in rawCards.indexed) {
         if (c is Map) {
           cards.add(
-            DashboardCard.fromJson(c.cast<String, Object?>(), '$fallbackId/$i'),
+            DashboardCard.fromJson(
+              c.cast<String, Object?>(),
+              '$fallbackId/$i',
+              kiosk: kiosk,
+            ),
           );
         }
       }
@@ -747,12 +779,16 @@ class DashboardCard {
 
   factory DashboardCard.fromJson(
     Map<String, Object?> json,
-    String fallbackId,
-  ) => DashboardCard._(
-    Map.unmodifiable(json),
+    String fallbackId, {
+    String? kiosk,
+  }) => DashboardCard._(
+    Map.unmodifiable(cardForKiosk(json, kiosk)),
     _string(json['id']) ?? fallbackId,
   );
 
+  /// The card's settings as this kiosk draws them: an entity picked per
+  /// kiosk is this kiosk's ([cardForKiosk]). The stored ones, with every
+  /// kiosk's picks, are in the document alone.
   final Map<String, Object?> config;
   final String id;
 

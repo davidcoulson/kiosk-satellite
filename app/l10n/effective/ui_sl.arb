@@ -1710,6 +1710,52 @@
       ]
     }
   },
+  "calendarWeekNumber": "Teden {number}",
+  "@calendarWeekNumber": {
+    "context": "Calendar week",
+    "description": "The shown week's number, small after the month in the Week view's header. {number} is the ISO week number, 1 to 53.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    },
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "description": "The week's number."
+      }
+    }
+  },
+  "calendarShowSidePanel": "Pokaži stransko ploščo",
+  "@calendarShowSidePanel": {
+    "context": "Calendar week",
+    "description": "Tooltip of the button in the Week view that brings back the side panel with today, a small month and the calendars.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    }
+  },
+  "calendarHideSidePanel": "Skrij stransko ploščo",
+  "@calendarHideSidePanel": {
+    "context": "Calendar week",
+    "description": "Tooltip of the button in the Week view's side panel that puts the panel away.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    }
+  },
+  "calendarShowAll": "Pokaži vse",
+  "@calendarShowAll": {
+    "context": "Calendar week",
+    "description": "Button over the calendars' switches in the Week view's side panel. Turns every calendar back on.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    }
+  },
   "calendarEmptyTitle": "Še ni koledarjev",
   "@calendarEmptyTitle": {
     "context": "Calendar",
@@ -13759,6 +13805,19 @@
       ]
     }
   },
+  "settingLibraryVolumeDescription": "Prikaže glasnost v vrstici predvajalnika in drsnike za glasnost v izbirniku zvočnika.",
+  "@settingLibraryVolumeDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show volume control on the Music Library page. The player bar is at the bottom of the library and the speaker picker is the Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenSpeakersTitle": "Pokaži skrite zvočnike",
   "@settingLibraryHiddenSpeakersTitle": {
     "context": "Music Library",
@@ -16585,6 +16644,32 @@
       ]
     }
   },
+  "pluginSystemOverlayHeld": "Vtičnik lahko prikaže svoje prekrivne elemente nad drugimi aplikacijami.",
+  "@pluginSystemOverlayHeld": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Text of the Display over other apps row on a plugin's page when the permission is granted. An overlay is a small window such as a clock.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginSystemOverlayMissing": "Brez tega vtičnik ne more prikazati svojih prekrivnih elementov nad drugimi aplikacijami.",
+  "@pluginSystemOverlayMissing": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Text of the Display over other apps row on a plugin's page when the permission is missing.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
   "pluginAddPlugin": "Dodaj vtičnik",
   "@pluginAddPlugin": {
     "context": "Settings > Plugin Manager > Add plugin or Install from ZIP",
@@ -17247,6 +17332,19 @@
   "@pluginNoCodeNotice": {
     "context": "Settings > Plugin Manager > Add plugin",
     "description": "Notice on the review before installing a plugin that has no code, only files such as native dashboard skins and cards. It replaces the warning that plugins run code. Skins are the looks of native dashboards, the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > Add plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > Add plugin"
+      ]
+    }
+  },
+  "pluginSystemOverlayNotice": "Ta vtičnik lahko prikaže svoje prekrivne elemente nad drugimi aplikacijami.",
+  "@pluginSystemOverlayNotice": {
+    "context": "Settings > Plugin Manager > Add plugin",
+    "description": "Notice on the review of a plugin that declares access to show windows over other apps. An overlay is a small window such as a clock.",
     "x-locations": {
       "device": [
         "Settings > Plugin Manager > Add plugin"
@@ -21271,7 +21369,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Kaj naj se zgodi, ko med zvonjenjem alarma izgovorite »stop«. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
+  "settingAlarmsStopWordDescription": "Kaj naj se zgodi, ko med zvonjenjem alarma izgovorite besedo za ustavitev. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -44503,6 +44601,34 @@
       ]
     }
   },
+  "settingSendspinFullscreenVolumeTitle": "Pokaži nadzor glasnosti",
+  "@settingSendspinFullscreenVolumeTitle": {
+    "context": "Settings > Media Player > Now Playing > User Interface",
+    "description": "Setting title: a switch that shows or hides the volume control, on the Now Playing page and on the Music Library page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > User Interface",
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > User Interface",
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingSendspinFullscreenVolumeDescription": "Prikaže gumb za glasnost in drsnike za glasnost v meniju skupine zvočnikov.",
+  "@settingSendspinFullscreenVolumeDescription": {
+    "context": "Settings > Media Player > Now Playing > User Interface",
+    "description": "Setting description for Show volume control on the Now Playing page. The speaker group menu lists the speakers that play together.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > User Interface"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > User Interface"
+      ]
+    }
+  },
   "settingSendspinFullscreenTextScaleTitle": "Velikost besedila",
   "@settingSendspinFullscreenTextScaleTitle": {
     "context": "Settings > Media Player > Now Playing > User Interface",
@@ -47371,6 +47497,32 @@
   "@navigationTriggerTwoFinger": {
     "context": "Settings:Navigation",
     "description": "Swipe trigger option: only two-finger swipes trigger Compass navigation.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassLoopTitle": "Kroženje med pogledi",
+  "@settingNavCompassLoopTitle": {
+    "context": "Settings:Navigation",
+    "description": "Setting label. A swipe past the last Compass view on one side goes to the last view on the opposite side.",
+    "x-locations": {
+      "device": [
+        "Settings > Navigation"
+      ],
+      "remoteAdmin": [
+        "Navigation"
+      ]
+    }
+  },
+  "settingNavCompassLoopDescription": "Povlecite mimo zadnjega pogleda na eni strani, da odprete zadnji pogled na nasprotni strani. Pogledi morajo biti na obeh straneh.",
+  "@settingNavCompassLoopDescription": {
+    "context": "Settings:Navigation",
+    "description": "Help below the setting.",
     "x-locations": {
       "device": [
         "Settings > Navigation"
@@ -52693,6 +52845,89 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsPerKiosk": "Po kioskih",
+  "@nativeDashboardsPerKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button beside an Entity setting of a native dashboard card. While it is on, each kiosk that shows the dashboard shows its own entity on that card. Also the second line of an entity in a list that has it on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsOtherKiosks": "Drugi kioski",
+  "@nativeDashboardsOtherKiosks": {
+    "context": "Native Dashboards:Editor",
+    "description": "Last row under Per kiosk: the entity shown on every kiosk that has none of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsSameAsOtherKiosks": "Enako kot na drugih kioskih",
+  "@nativeDashboardsSameAsOtherKiosks": {
+    "context": "Native Dashboards:Editor",
+    "description": "A kiosk under Per kiosk with no entity of its own. It shows the one of the Other kiosks row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsKioskCardHidden": "Kartica je skrita na kioskih, ki niso nastavljeni.",
+  "@nativeDashboardsKioskCardHidden": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Per kiosk rows of a card while Other kiosks has no entity: a kiosk with no entity picked does not show the card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsKioskEntityHidden": "Ta entiteta je izpuščena na kioskih, ki niso nastavljeni.",
+  "@nativeDashboardsKioskEntityHidden": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Per kiosk rows of one entity of a list while Other kiosks has none: a kiosk with no entity picked leaves this entry out of the list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowMoreKiosks": "Prikaži še {count}",
+  "@nativeDashboardsShowMoreKiosks": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under the Per kiosk rows that shows the rest of the kiosks. {count} is how many there are.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "nativeDashboardsViewport": "Vidno območje",
   "@nativeDashboardsViewport": {
     "context": "Native Dashboards:Editor",
@@ -55757,6 +55992,19 @@
   "@nativeDashboardsReturnWhenIdle": {
     "context": "Native Dashboards:Editor",
     "description": "Dashboard settings switch: after a period with no touch, the dashboard goes back to the view picked under it.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsDefaultView": "Privzeti pogled",
+  "@nativeDashboardsDefaultView": {
+    "context": "Native Dashboards:Editor",
+    "description": "Dashboard settings choice under Return when idle > View: return to the view this kiosk opened the dashboard on.",
     "x-locations": {
       "device": [
         "Native dashboard in edit mode"
@@ -59553,7 +59801,7 @@
       ]
     }
   },
-  "settingMicNoiseSuppressionDescription": "Iz glasovnih ukazov, klicev in pretokov odstrani enakomeren šum mikrofona, prostorski odmev ter omrežno brnenje, ne da bi spremenilo vhodni zvok za zaznavanje aktivacijske besede.",
+  "settingMicNoiseSuppressionDescription": "Zmanjša enakomeren šum mikrofona in omrežno brnenje v klicih, pretokih ter glasovnih ukazih, ne da bi spremenilo zaznavanje aktivacijske besede. Za najboljšo natančnost prepoznavanja govora možnost pustite izklopljeno, razen če je šum mikrofona opazen pri domofonskih klicih ali pretokih kamere.",
   "@settingMicNoiseSuppressionDescription": {
     "context": "Settings:Screen & Audio:Microphone settings",
     "description": "Help below the setting.",
@@ -70399,6 +70647,58 @@
       }
     }
   },
+  "screensaverScheduleImmichAlbums": "Albumi",
+  "@screensaverScheduleImmichAlbums": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Label and picker title for an Immich schedule entry's album override.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichNotReady": "Najprej nastavite in preverite povezavo za Mediji Immich.",
+  "@screensaverScheduleImmichNotReady": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Helper below the Albums field when Immich has not been validated yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollow": "Sledi nastavitvi Mediji Immich",
+  "@screensaverScheduleImmichFollow": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Switch label in the scheduled Immich album picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollowHelp": "Uporabi vir medijev, izbran v Mediji Immich. Izklopite, če želite izbrati albume za te ure, ali pustite vse neoznačeno za vse medije.",
+  "@screensaverScheduleImmichFollowHelp": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Help below the Follow Immich Media setting switch.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
   "screensaverWeatherMood": "Vremensko razpoloženje",
   "@screensaverWeatherMood": {
     "context": "Settings:Screensaver:Weather Mood screensaver",
@@ -76399,6 +76699,32 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "voiceStopWord": "Beseda za ustavitev",
+  "@voiceStopWord": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Label of the row that shows the word that interrupts the assistant, such as Ok Stop. Also marks that word in the wake word tester and diagnostics.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake Word"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake Word"
+      ]
+    }
+  },
+  "voiceStopWordHelp": "Izgovorite jo samo, brez aktivacijske besede, da prekinete odgovor, opozorilo časovnika ali razglas. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
+  "@voiceStopWordHelp": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Help below the Stop word row. Stop word interruption is the name of the switch further down: use its translated name.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake Word"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake Word"
+      ]
+    }
+  },
   "voiceCustomModels": "Modeli po meri",
   "@voiceCustomModels": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -76504,7 +76830,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Recite »stop«, da prekinete odgovor, opozorilo časovnika ali razglas.",
+  "settingVoiceStopWordDescription": "Poslušaj besedo za ustavitev, kadar je kaj za prekiniti.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
@@ -76514,7 +76840,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate »stop« pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
+  "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate besedo za ustavitev pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
@@ -76574,7 +76900,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "voiceModelBadExtension": "Modeli so samo datoteke .json, .tflite in .onnx.",
+  "voiceModelBadExtension": "Modeli so samo datoteke .kswake, .json, .tflite in .onnx.",
   "@voiceModelBadExtension": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
@@ -76704,6 +77030,11 @@
         "type": "String"
       }
     }
+  },
+  "voiceModelNotKsWake": "To ni model aktivacijske besede KS-Wake.",
+  "@voiceModelNotKsWake": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
   "voiceModelNotTflite": "To ni model TFLite.",
   "@voiceModelNotTflite": {

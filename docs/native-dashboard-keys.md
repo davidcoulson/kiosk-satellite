@@ -15,7 +15,7 @@ The app sets `schema`, `id` and `path`. They are not shown in the editor.
 | `theme` | text or object |
 | `views` | list of [views](#view) |
 | `docks` | list of [docks](#dock) |
-| `idle_return` | object. Needs `view`. |
+| `idle_return` | object |
 | `idle_return.view` | text |
 | `idle_return.seconds` | number, 10 to 86400 |
 | `close_button` | `true` or `false` |
@@ -120,6 +120,7 @@ A card with no `type` is a Tile. `tab_name` and `tab_icon` name a card on a tab 
 | Key | Value |
 | --- | --- |
 | `type` | text |
+| `kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `id` | text |
 | `name` | text |
 | `icon` | icon |
@@ -159,6 +160,7 @@ The keys of each card type, besides those of every card.
 | `info` | `entities`, `count` |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -219,6 +221,7 @@ The keys of each card type, besides those of every card.
 | `title` | text or number |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -245,6 +248,7 @@ The keys of each card type, besides those of every card.
 | `state_content` | text or list of texts |
 | `state_entities` | list of entity IDs or objects. Needs `entity`. |
 | `state_entities[].entity` | entity ID |
+| `state_entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `state_entities[].name` | text |
 | `state_entities[].icon` | icon |
 | `state_entities[].color` | color |
@@ -279,6 +283,7 @@ The keys of each card type, besides those of every card.
 | `title` | text or number |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -298,6 +303,7 @@ The keys of each card type, besides those of every card.
 | --- | --- |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -419,6 +425,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show_color_control` | `true` or `false` |
 | `scenes` | list of entity IDs or objects. Needs `entity`. |
 | `scenes[].entity` | entity ID |
+| `scenes[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `scenes[].name` | text |
 | `scenes[].icon` | icon |
 | `scenes[].color` | color |
@@ -477,6 +484,7 @@ Takes any other key too, for its templates to read as `config`.
 | `commands` | list of `start_pause`, `stop`, `clean_spot`, `clean_area`, `locate`, `return_home` |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -509,6 +517,7 @@ Takes any other key too, for its templates to read as `config`.
 | --- | --- |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -627,6 +636,7 @@ Takes any other key too, for its templates to read as `config`.
 | `title` | text |
 | `entities` | list of entity IDs or objects. Needs `entity`. |
 | `entities[].entity` | entity ID |
+| `entities[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `entities[].name` | text |
 | `entities[].icon` | icon |
 | `entities[].color` | color |
@@ -678,6 +688,7 @@ Takes any other key too, for its templates to read as `config`.
 | `max_value` | number |
 | `step` | number, at least 0.001 |
 | `sub_button` | list of objects |
+| `sub_button[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `sub_button[].entity` | entity ID |
 | `sub_button[].name` | text |
 | `sub_button[].icon` | icon |
@@ -719,6 +730,7 @@ Takes any other key too, for its templates to read as `config`.
 | `show_header` | `true` or `false` |
 | `subtitle` | text |
 | `sub_button` | list of objects |
+| `sub_button[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `sub_button[].entity` | entity ID |
 | `sub_button[].name` | text |
 | `sub_button[].icon` | icon |
@@ -996,6 +1008,7 @@ Takes any other key too: its keys are not listed here yet.
 | `period.rolling_window` | object |
 | `source` | `card`, `energy` |
 | `grid` | object |
+| `grid.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `grid.entity` | entity ID |
 | `grid.return_entity` | entity ID |
 | `grid.invert` | `true` or `false` |
@@ -1008,12 +1021,14 @@ Takes any other key too: its keys are not listed here yet.
 | `grid.outage_entity` | entity ID |
 | `grid.outage_state` | text or number or `true` or `false` |
 | `solar` | object |
+| `solar.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `solar.entity` | entity ID |
 | `solar.name` | text or number |
 | `solar.icon` | icon |
 | `solar.color` | color |
 | `solar.detail` | entity ID |
 | `battery` | object |
+| `battery.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `battery.entity` | entity ID |
 | `battery.charging_entity` | entity ID |
 | `battery.level_entity` | entity ID |
@@ -1024,30 +1039,35 @@ Takes any other key too: its keys are not listed here yet.
 | `battery.charging_color` | color |
 | `battery.detail` | entity ID |
 | `home` | object |
+| `home.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `home.entity` | entity ID |
 | `home.name` | text or number |
 | `home.icon` | icon |
 | `home.color` | color |
 | `home.detail` | entity ID |
 | `low_carbon` | object |
+| `low_carbon.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `low_carbon.entity` | entity ID |
 | `low_carbon.invert` | `true` or `false` |
 | `low_carbon.name` | text or number |
 | `low_carbon.icon` | icon |
 | `low_carbon.color` | color |
 | `gas` | object |
+| `gas.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `gas.entity` | entity ID |
 | `gas.name` | text or number |
 | `gas.icon` | icon |
 | `gas.color` | color |
 | `gas.detail` | entity ID |
 | `water` | object |
+| `water.kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `water.entity` | entity ID |
 | `water.name` | text or number |
 | `water.icon` | icon |
 | `water.color` | color |
 | `water.detail` | entity ID |
 | `devices` | list of objects. Needs `entity`. |
+| `devices[].kiosk_entities` | [entities per kiosk](native-dashboards.md#per-kiosk-entities) |
 | `devices[].entity` | entity ID |
 | `devices[].name` | text or number |
 | `devices[].icon` | icon |

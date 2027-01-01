@@ -622,6 +622,11 @@ void main() {
           ? const CommandResult.fail('Home Assistant not configured')
           : const CommandResult.ok([
               {
+                'url_path': 'ks://dashboard/house',
+                'title': 'House',
+                'native': true,
+              },
+              {
                 'url_path': 'lovelace',
                 'title': 'Overview',
                 'icon': 'mdi:home',
@@ -638,6 +643,11 @@ void main() {
             ]),
     );
     register('haListDashboardViews', (p) async {
+      if (p['url_path'] == 'ks://dashboard/house') {
+        return const CommandResult.ok([
+          {'route': 'kitchen', 'title': 'Kitchen'},
+        ]);
+      }
       if (p['url_path'] == 'dashboard-cams') {
         return const CommandResult.fail('could not read the dashboard');
       }
@@ -651,11 +661,28 @@ void main() {
     final dashboards = await read('getDashboards');
     expect(dashboards['data'], [
       {
+        'urlPath': 'ks://dashboard/house',
+        'title': 'House',
+        'icon': null,
+        'custom': false,
+        'builtIn': false,
+        'native': true,
+        'views': [
+          {
+            'path': 'ks://dashboard/house/kitchen',
+            'title': 'Kitchen',
+            'icon': null,
+            'subview': false,
+          },
+        ],
+      },
+      {
         'urlPath': 'lovelace',
         'title': 'Overview',
         'icon': 'mdi:home',
         'custom': false,
         'builtIn': false,
+        'native': false,
         'views': [
           {
             'path': 'lovelace/home',
@@ -678,6 +705,7 @@ void main() {
         'icon': null,
         'custom': false,
         'builtIn': false,
+        'native': false,
         'views': [],
       },
       // One of Home Assistant's own pages, opened by its bare path.
@@ -687,6 +715,7 @@ void main() {
         'icon': 'mdi:lightning-bolt',
         'custom': false,
         'builtIn': true,
+        'native': false,
         'views': [],
       },
     ]);
@@ -4074,6 +4103,12 @@ class _FakeMa extends MaPluginSocket {
 }
 
 class _Player implements DashboardMedia {
+  @override
+  bool get grouped => false;
+  @override
+  Future<List<GroupSpeaker>?> readSpeakers() async => null;
+  @override
+  Future<void> setSpeakerVolume(String id, int percent) async {}
   @override
   final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
   @override

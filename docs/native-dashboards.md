@@ -82,6 +82,32 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
 
+### Per kiosk entities
+
+A dashboard shared by several kiosks can show a different entity on each of them, such as the temperature of the room the kiosk is in or the kiosk's own battery. Turn on **Per kiosk** beside **Entity** in a card's settings. It shows once the home has more than one kiosk.
+
+- Each kiosk gets a row under **Entity**. Tap a row and pick what that kiosk shows.
+- **Other kiosks** is what every kiosk without a pick shows, including one added later. It starts with the entity the card had, so nothing changes until you pick.
+- For an entity that belongs to a kiosk, such as its battery or volume, every kiosk gets its own right away.
+- With nothing under **Other kiosks**, the card is hidden on the kiosks that are not set.
+- Turning **Per kiosk** off goes back to one entity, the one of **Other kiosks**.
+
+For a card with a list, such as Glance or Entities, tap an entity in the list and turn on **Per kiosk** there. Its name, icon, color and place in the list stay the same on every kiosk. With nothing under **Other kiosks**, the entity is left out on the kiosks that are not set. The card is hidden when that leaves its list empty.
+
+Entity IDs typed in a template are the same on every kiosk. Use **Preview as** in the kiosk's own editor to see the dashboard as another kiosk shows it.
+
+In a dashboard's file the picks are in `kiosk_entities` on the card or on the entity of its list, by setting and then by the kiosk's ID. `others: false` means the kiosks without a pick show nothing:
+
+```yaml
+type: tile
+entity: sensor.kitchen_temperature
+kiosk_entities:
+  entity:
+    3f2a9c41: sensor.bedroom_temperature
+```
+
+A kiosk on an app version without this feature shows `entity`.
+
 ### Cards
 
 | Group | Cards |
@@ -161,6 +187,8 @@ The Mini media player card shows and controls the player the kiosk follows, the 
 A Home Assistant media player that can be turned on or off, such as a TV or a receiver, gets a power button in the top right corner of the card. A tap turns the player on while it is off or in standby and off the rest of the time. The button is filled in while the player is on. **Power button** under **Appearance** in the card's settings hides it. A player that Home Assistant cannot turn on or off has no power button.
 
 A Home Assistant media player that can only turn its volume up and down, such as an LG TV that plays through a soundbar over HDMI ARC, gets a volume down and a volume up button at the right end of the controls in place of the slider. Hold a button to keep changing the volume. The speaker between them mutes a player that can be muted. The buttons show while the player is on, even when it reports no title or volume level. They are hidden on a card too narrow to keep them clear of the next track button. **Show volume** under **Appearance** hides them, as it does the slider.
+
+When the kiosk's player plays in a Music Assistant group, the card shows how many other speakers play with it, such as **Kitchen + 1**, and its volume slider moves the whole group. The mute icon is then a speaker group button. Tap it to open **Speakers**, where **Group** has the mute button and the volume of the whole group and each speaker below it has a volume of its own. The button shows a crossed out speaker while the group is muted. It is there while **Adjust the group volume** under **Media Player** is on. With that switch off, the slider and the mute icon control only the player the kiosk follows. The **Cover** and **Poster** layouts have no volume, so they have no button. A card set to a Home Assistant media player has none either.
 
 **Source button** under **Appearance** adds a button that switches the source of a Home Assistant media player, such as a TV or a receiver between HDMI 1 and HDMI 2. A tap lists the sources Home Assistant reports with a check beside the active one, and a tap on a source switches to it. The button is at the end of the controls, or in the top right corner when the card has no controls. On a narrow card the volume is hidden to make room for it. It is off by default. A player with no sources, or one that Home Assistant cannot switch, has no source button.
 
@@ -718,6 +746,7 @@ Both are as tall as their tallest card, so they keep their size from page to pag
 A **Popup** holds cards that show in a sheet over the dashboard. It takes no room in its section: the editor shows it as a row with its link and how many cards it holds.
 
 - Give it a **Name** and a **Link**, such as `#kitchen`. Any tap action set to **Navigate** opens it: pick the popup in **Go to**, or type its link. A Pill card of the **Name** type makes a good button for it.
+- To open a popup from another dashboard, set **Go to** to **Link** and type the dashboard's link followed by the popup's, such as `ks://dashboard/weather#forecast`. The popup opens over the dashboard on screen with its own look, so one popup can serve all your dashboards. If the link names a dashboard or popup that does not exist, a message on the screen says so.
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.
@@ -895,6 +924,11 @@ A light's more info works as Home Assistant's does:
 - The round swatches are the light's favorite colors, the ones saved for it in Home Assistant. A light with none saved shows Home Assistant's defaults. A tap sets the color. To add, change or remove a favorite, edit it in Home Assistant's own more info. The dialog reads them each time it opens.
 - A light group lists its lights under its own controls. Each row has the light's name, its state and its brightness slider, or a switch when the light does not dim. A tap on a row's icon turns that light on or off. A tap on the row opens that light's own more info, with its color controls, and the arrow at the top goes back to the group. Lights hidden in Home Assistant are left out, as in Home Assistant's dialog.
 
+A cover's more info shows how far open it is, with buttons to open, stop and close it:
+
+- A cover with slats that tilt has two more buttons under the big control. The up and down arrow sets the position and the angle sets the tilt. With the tilt picked, the big control shows the slats with a slider to turn them, and the open, stop and close buttons turn the slats too. A cover that only moves or only tilts does not have these two buttons.
+- A cover group lists its covers under its own controls. Each row has the cover's name, its state and a slider that sets its position, or its tilt while the tilt is picked. A cover that cannot be set to a tilt has no slider then. A tap on a row opens that cover's own more info, and the arrow at the top goes back to the group. Covers hidden in Home Assistant are left out.
+
 A climate entity's more info has its target temperature, chips for its HVAC modes and dropdowns for its preset, fan, swing and horizontal swing modes when the entity supports them.
 
 A fan's more info has a bar for its speed, which stops at the fan's own speeds, and a power button. Buttons for its oscillation and its direction stand beside the power button and a dropdown under them has its preset modes, when the fan supports them.
@@ -956,13 +990,14 @@ A view takes the same conditions in **View settings**. While they are not met, N
 
 **View order** lists the views of a dashboard with more than one. Drag a view to change the order of the views.
 
-**Return to view** takes the dashboard back to one of its views after no one has used it for a while, such as from **Energy** back to **Home** on a wall panel. Turn on **Return when idle**, pick the **View** and set **Return after**, from 10 seconds. It starts with the first view and 120 seconds.
+**Return to view** takes the dashboard back to a view after no one has used it for a while, such as from **Energy** back to **Kitchen** on a kitchen wall panel. Turn on **Return when idle**, pick the **View** and set **Return after**, from 10 seconds. It starts with **Default view** and 120 seconds.
 
+- **Default view** returns each kiosk to the view that kiosk opened the dashboard on (such as the view picked for its Compass slot or personal dashboard, or the dashboard's first visible view when none was specified). In a fleet that shares one dashboard across several rooms, each kiosk returns to its own room's view.
 - Each dashboard has its own setting. A dashboard opened over another one follows its own and stays open.
 - The time starts again with every touch and every change of view. It waits during a voice turn, while a camera view is open, in **Hold mode** and while the dashboard is edited.
 - More info and popups left open close when the dashboard goes back.
 - The countdown keeps running while the screensaver is up and returns the dashboard to its chosen view behind the screensaver once the time runs out, so that view is shown on wake. Dismissing the screensaver before then leaves the dashboard where it was. With Now Playing's **After dismissing** set to **Last view**, a session that ends on Now Playing keeps the view that was up when the screensaver started.
-- The view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. Turned on again, it starts with the first view.
+- An explicit view is kept by its path, so it stays the same view when the views change places. Removing that view turns **Return when idle** off, and so does replacing the dashboard from a file that does not have it. **Default view** stays on when views are added, reordered or removed.
 - A view whose [visibility](#visibility) conditions are not met still opens, as it does from a link that names it.
 
 **Close button** has **Show close button**, which is on to begin with. Turn it off to leave out the X in the top right corner of the dashboard when it is opened over another page. Use it when the dashboard has a button of its own that goes back, such as one that sets the kiosk's **Dashboard view** select in Home Assistant.
@@ -1014,7 +1049,7 @@ A view takes the same conditions in **View settings**. While they are not met, N
 - **Refresh image** applies only to the image under User Interface.
 - If the image cannot be loaded, the skin's own background shows.
 
-In a dashboard's file the return setting is `idle_return`, with the view's path as `view` and the time as `seconds`. The background is `background` on the dashboard or on a view, with `type` (`skin`, `color`, `gradient` or `image`) and its `color`, `gradient` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
+In a dashboard's file the return setting is `idle_return`, with the time as `seconds` and an optional view path as `view` (omitted for **Default view**). The background is `background` on the dashboard or on a view, with `type` (`skin`, `color`, `gradient` or `image`) and its `color`, `gradient` or `image`. The dashboard's own skin is `skin`: `default`, `glass`, `notebook`, `wood`, `linen` or a plugin's skin as `plugin:` followed by the plugin's id, `/` and the skin's key.
 
 ### Docks
 
@@ -1110,7 +1145,7 @@ If the dashboard changes somewhere else while you type, the editor says so and s
 **Export as file** asks whether to include entity IDs:
 
 - **Include** keeps every entity as it is. The file brings the dashboard back unchanged, on your other kiosks or from a backup.
-- **Leave out** is for sharing. Each card then only says what kind of entity it needs, such as a light, a temperature sensor or a camera. An entity used on two cards stays one. Cards on one of this kiosk's camera views and the **Kiosk** visibility condition are left out, as they name things only this home has. Names and headings you typed stay in the file either way.
+- **Leave out** is for sharing. Each card then only says what kind of entity it needs, such as a light, a temperature sensor or a camera. An entity used on two cards stays one. Cards on one of this kiosk's camera views, the **Kiosk** visibility condition and [entities picked per kiosk](#per-kiosk-entities) are left out, as they name things only this home has. Names and headings you typed stay in the file either way.
 
 The file also names the skin the dashboard was made with and the plugins its cards and skin need.
 
