@@ -205,7 +205,7 @@ void main() {
       },
     );
 
-    test('has no drive to an event at home, only to one elsewhere', () async {
+    test('tells an event at home from a short drive', () async {
       var wazes = 0;
       DriveTimes to(String lat, String lon, {double radius = 100}) =>
           DriveTimes(
@@ -236,11 +236,8 @@ void main() {
           );
       // About 65 m from the middle of the home zone.
       final here = to('41.3004', '-81.6994');
-      expect((await here.trip('1 Home St, Akron'))?.minutes, isNull);
-      expect(
-        (await here.trip('1 Home St, Akron', fresh: true))?.minutes,
-        isNull,
-      );
+      expect(await here.trip('1 Home St, Akron'), atHome);
+      expect(await here.trip('1 Home St, Akron', fresh: true), atHome);
       expect(wazes, 0);
       // About 250 m away: a short drive is still a drive.
       SharedPreferences.setMockInitialValues({});
@@ -251,7 +248,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       expect(
         await to('41.3', '-81.697', radius: 300).trip('9 Home St, Akron'),
-        isNull,
+        atHome,
       );
       expect(wazes, 1);
     });

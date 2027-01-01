@@ -810,7 +810,8 @@ class _HaCalendarCardState extends State<HaCalendarCard> {
   }
 
   /// Under a title: the address, or the location text when it is no
-  /// address, and for an address the drive and when to leave.
+  /// address, and for an address the drive and when to leave. Nothing for an
+  /// event at home.
   List<Widget> _travel(CalendarEvent e, {TextStyle? style}) {
     final now = DateTime.now();
     if (!showsTravel(e, now)) return const [];
@@ -853,6 +854,8 @@ class _HaCalendarCardState extends State<HaCalendarCard> {
       ];
     }
     final trip = _showDrive ? _drive[place] : null;
+    // Nobody needs their own address.
+    if (trip == atHome) return const [];
     final walk = walkMinutes(
       place,
       '${widget.card.config['walk_streets'] ?? ''}',

@@ -90,6 +90,9 @@ DateTime leaveBy(DateTime start, double driveMinutes, int bufferMinutes) =>
 /// way's length.
 typedef Trip = ({double minutes, double? km});
 
+/// The trip to a place at home: none.
+const Trip atHome = (minutes: 0, km: 0);
+
 /// The minutes on foot to [location] when it is on one of [streets] (names
 /// separated by commas) and [km] is short enough to walk, else null. The
 /// length tells a nearby street from one of the same name in another town.
@@ -145,8 +148,7 @@ class DriveTimes {
   /// `zone.home`'s latitude and longitude, null when unknown.
   final (double, double)? Function() home;
 
-  /// `zone.home`'s radius in meters. A place inside it is at home and has
-  /// no drive.
+  /// `zone.home`'s radius in meters. A place inside it is [atHome].
   final double Function() homeRadius;
   static double _defaultRadius() => 100;
   final http.Client _client;
@@ -237,7 +239,7 @@ class DriveTimes {
   }
 
   /// The trip from home to [location], null when it cannot be told (no home,
-  /// no match, Waze not set up or failing) and for a place at home.
+  /// no match, Waze not set up or failing), and [atHome] for a place there.
   Future<Trip?> trip(String location, {bool fresh = false}) {
     final from = home();
     if (from == null) return Future.value();
@@ -260,7 +262,11 @@ class DriveTimes {
   ) async {
     final to = await geocode(travelQuery(location));
     double? best, km;
-    if (to != null && _metersBetween(from, (to[0], to[1])) > homeRadius()) {
+    if (to != null && _metersBetween(from, (to[0], to[1])) <= homeRadius()) {
+      _trips[key] = (DateTime.now(), atHome);
+      return atHome;
+    }
+    if (to != null) {
       final result = await call({
         'type': 'call_service',
         'domain': 'waze_travel_time',
