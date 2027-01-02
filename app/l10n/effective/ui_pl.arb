@@ -44169,6 +44169,32 @@
       ]
     }
   },
+  "settingSendspinLyricsHideRadioTitle": "Ukryj tekst utworu w stacjach radiowych",
+  "@settingSendspinLyricsHideRadioTitle": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
+  "settingSendspinLyricsHideRadioDescription": "Stacje nie podają, kiedy zaczyna się utwór. Po wyłączeniu tekst zaczyna się przy każdej zmianie tytułu, a jego synchronizacja jest przybliżona.",
+  "@settingSendspinLyricsHideRadioDescription": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
   "settingSendspinLyricsOffsetTitle": "Przesunięcie tekstu utworu",
   "@settingSendspinLyricsOffsetTitle": {
     "context": "Settings > Media Player > Lyrics",
@@ -76642,6 +76668,531 @@
   },
   "voiceDiagnosticsNoNearMisses": "Nie zarejestrowano jeszcze bliskich trafień.",
   "@voiceDiagnosticsNoNearMisses": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramTitle": "Program ulepszania KS-Wake",
+  "@voiceProgramTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "The name of the program. Keep KS-Wake unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramPitch": "Pomóż ulepszać KS-Wake, przesyłając nagrania fałszywych aktywacji i bliskich trafień. Przesyłanie jest anonimowe i wysyłane są tylko nagrania słowa wybudzającego, które wybierzesz ręcznie. Dostępne tylko dla słów wybudzających KS-Wake.",
+  "@voiceProgramPitch": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramJoin": "Dołącz",
+  "@voiceProgramJoin": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramJoined": "Bierzesz udział",
+  "@voiceProgramJoined": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramHowTo": "Dziękujemy za udział. Naciśnij {icon} obok nagrania KS-Wake, aby je przesłać.",
+  "@voiceProgramHowTo": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "{icon} is where the picture of the submit button goes. Keep it in the sentence.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    },
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceProgramFalseTitle": "Fałszywe aktywacje",
+  "@voiceProgramFalseTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramFalseText": "Kiosk się aktywował, ale nikt nie powiedział słowa wybudzającego.",
+  "@voiceProgramFalseText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramMissText": "Ktoś powiedział słowo wybudzające, ale kiosk się nie aktywował.",
+  "@voiceProgramMissText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramOff": "Dziękujemy za udział. Włącz poniżej diagnostykę słowa wybudzającego, aby nagrywać aktywacje i bliskie trafienia. Potem możesz je przesłać z tej strony.",
+  "@voiceProgramOff": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAgreeTitle": "Dołącz do programu ulepszania KS-Wake",
+  "@voiceProgramAgreeTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "The name of the program. Keep KS-Wake unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAgreeIntro": "Przesłane nagrania trafiają do autora Kiosk Satellite. Zanim dołączysz, przeczytaj, jak są wykorzystywane.",
+  "@voiceProgramAgreeIntro": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSentText": "Tylko nagrania, które prześlesz. Każde trwa 3 sekundy i zawiera wszystko, co usłyszał mikrofon, w tym głosy. Razem z nim wysyłane są słowo wybudzające, jego wyniki, ustawienia mikrofonu, model urządzenia, wersja aplikacji i Twój język.",
+  "@voiceProgramSentText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramLeaveNote": "Dołączenie włącza diagnostykę słowa wybudzającego. Możesz zrezygnować w każdej chwili. Przesłane już nagrania pozostają zachowane.",
+  "@voiceProgramLeaveNote": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAccept": "Zaakceptuj i dołącz",
+  "@voiceProgramAccept": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitTitle": "Przesłać to nagranie?",
+  "@voiceProgramSubmitTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitFalse": "Przesyłaj fałszywe aktywacje",
+  "@voiceProgramSubmitFalse": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitMisses": "Przesyłaj też bliskie trafienia",
+  "@voiceProgramSubmitMisses": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitMissesText": "Ktoś powiedział słowo wybudzające, ale kiosk się nie aktywował. Takie nagrania pomagają tak samo.",
+  "@voiceProgramSubmitMissesText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNotCorrect": "Nie przesyłaj poprawnych wykryć",
+  "@voiceProgramNotCorrect": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNotCorrectText": "Ktoś powiedział słowo wybudzające i kiosk aktywował się tak, jak powinien.",
+  "@voiceProgramNotCorrectText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramListen": "Najpierw odsłuchaj nagranie. Prześlij je tylko wtedy, gdy zgadzają się wszystkie osoby, które na nim słychać.",
+  "@voiceProgramListen": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmit": "Prześlij",
+  "@voiceProgramSubmit": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramActivation": "Aktywacja",
+  "@voiceProgramActivation": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNearMiss": "Bliskie trafienie",
+  "@voiceProgramNearMiss": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitAction": "Prześlij, aby ulepszyć KS-Wake",
+  "@voiceSubmitAction": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitDone": "Przesłano",
+  "@voiceSubmitDone": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOnlyKsWake": "Można przesyłać tylko nagrania KS-Wake.",
+  "@voiceSubmitOnlyKsWake": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitSentTitle": "Co jest wysyłane",
+  "@voiceSubmitSentTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitAnonymousTitle": "Anonimowość",
+  "@voiceSubmitAnonymousTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitAnonymousText": "Twoje imię i nazwisko, nazwa kiosku, konta i adres IP nie są zapisywane. Adres IP służy tylko do ustalenia kraju i regionu, co pomaga w przypadku akcentów. Losowy identyfikator używany tylko do przesyłania pokazuje, które nagrania pochodzą z tego samego kiosku.",
+  "@voiceSubmitAnonymousText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitUseTitle": "Jak jest wykorzystywane",
+  "@voiceSubmitUseTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitUseText": "Nagrania służą do ulepszania słów wybudzających. Pomagają w walidacji modeli. Niektóre służą też do trenowania ulepszonych wersji istniejących modeli.",
+  "@voiceSubmitUseText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOwnershipTitle": "Własność",
+  "@voiceSubmitOwnershipTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOwnershipText": "Wszystkie modele słów wybudzających pozostają własnością autora Kiosk Satellite, także modele ulepszone dzięki Twoim nagraniom.",
+  "@voiceSubmitOwnershipText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitSuccess": "Nagranie przesłane",
+  "@voiceSubmitSuccess": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitThanks": "Dziękujemy za pomoc w ulepszaniu KS-Wake.",
+  "@voiceSubmitThanks": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitFailed": "Nie udało się przesłać nagrania.",
+  "@voiceSubmitFailed": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOffline": "Sprawdź połączenie z internetem i spróbuj ponownie.",
+  "@voiceSubmitOffline": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitTooMany": "Przesłano zbyt wiele nagrań. Spróbuj ponownie później.",
+  "@voiceSubmitTooMany": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitRefused": "Nagranie nie zostało przyjęte.",
+  "@voiceSubmitRefused": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {

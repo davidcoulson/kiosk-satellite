@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show FileSystemException;
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
@@ -20,6 +22,7 @@ import 'playback_watch.dart';
 import 'system_permissions.dart';
 import 'wake_arbitration.dart';
 import 'wake_diagnostics.dart';
+import 'wake_submission.dart';
 import 'ks_wake/ks_wake_engine.dart';
 import 'mww/mww_engine.dart';
 import 'mww/mww_probe.dart';
@@ -64,8 +67,10 @@ class WakeWordManager extends Manager
     this._settings, {
     @visibleForTesting Map<WakeWordEngineType, WakeWordEngine>? engines,
     WakeWordDiagnostics? diagnostics,
+    WakeSubmitter? submitter,
     @visibleForTesting Future<bool> Function()? playbackPlayed,
   }) : _engines = {...?engines},
+       _submitter = submitter ?? WakeSubmitter(),
        diagnostics = diagnostics ?? WakeWordDiagnostics() {
     _playback = PlaybackWatch(
       onChanged: (playing) => _engine.setPlaybackActive(playing),
@@ -81,6 +86,200 @@ class WakeWordManager extends Manager
   /// The last few activations with a clip of each, while the user has wake
   /// word diagnostics on. Both settings UIs list them.
   final WakeWordDiagnostics diagnostics;
+
+  final WakeSubmitter _submitter;
+
+  /// Whether this kiosk takes part in the KS-Wake Improvement Program, which
+  /// shows the submit buttons. Change it with [setInProgram].
+  late final ValueNotifier<bool> inProgram = ValueNotifier(
+    WakeSubmitter.joined(_settings.internal(WakeSubmitter.termsKey)),
+  );
+
+  /// Join once someone accepted the terms, or leave. Joining turns on the
+  /// diagnostics, which are off by default and hold what can be submitted.
+  /// Leaving keeps them on.
+  Future<void> setInProgram(bool joined) async {
+    if (joined == inProgram.value) return;
+    if (joined && !_settings.get(defs.wakeWordDiagnostics)) {
+      await _settings.set(defs.wakeWordDiagnostics, true);
+    }
+    await _settings.setInternal(
+      WakeSubmitter.termsKey,
+      joined ? '${WakeSubmitter.termsVersion}' : '',
+    );
+    inProgram.value = joined;
+    log.info(name, '${joined ? 'joined' : 'left'} the improvement program');
+    bus.publish(const RemoteStatusChanged('wakeword-activations'));
+  }
+
+  /// Made on the first submission and used for nothing else. Not a setting,
+  /// so a kiosk set up from another one's configuration gets its own.
+  static const _submissionIdKey = 'wake_submission_kiosk_id';
+
+  Future<String> _submissionKioskId() async {
+    var id = _settings.internal(_submissionIdKey);
+    if (id.isEmpty) {
+      id = WakeSubmitter.newKioskId();
+      await _settings.setInternal(_submissionIdKey, id);
+    }
+    return id;
+  }
+
+  final _submitting = <String>{};
+
+  /// Send the saved recording [id] to the author of Kiosk Satellite. Only
+  /// while [inProgram]. Null when it arrived, now or earlier.
+  Future<WakeSubmitFailure?> submitRecording(String id) async {
+    WakeActivation? find() => [
+      ...diagnostics.activations,
+      ...diagnostics.nearMisses,
+    ].where((a) => a.id == id).firstOrNull;
+    final entry = find();
+    if (entry == null) return WakeSubmitFailure.gone;
+    if (entry.submitted) return null;
+    if (!entry.canSubmit) return WakeSubmitFailure.notKsWake;
+    if (!inProgram.value) return WakeSubmitFailure.terms;
+    // Pressed on the device and in the remote admin at once.
+    if (!_submitting.add(id)) return WakeSubmitFailure.busy;
+    try {
+      final file = await diagnostics.clip(id);
+      if (file == null) return WakeSubmitFailure.gone;
+      final wav = await file.readAsBytes();
+      final info = await commands.execute('getDeviceInfo', const {});
+      final data = info.data;
+      final failure = await _submitter.send(
+        WakeSubmitter.report(
+          activation: entry,
+          wav: wav,
+          device: data is Map ? data.cast<String, Object?>() : const {},
+          language: _settings.get(defs.uiLanguage),
+          kioskId: await _submissionKioskId(),
+        ),
+      );
+      if (failure == null) {
+        await diagnostics.markSubmitted(id);
+        log.info(name, 'submitted a recording of "${entry.wakeWord}"');
+      } else {
+        log.warn(name, 'recording not submitted: ${failure.code}');
+      }
+      return failure;
+    } on FileSystemException {
+      return WakeSubmitFailure.gone;
+    } finally {
+      _submitting.remove(id);
+    }
+  }
+
+  /// What a submission of a KS-Wake recording says about the moment it was
+  /// made, or null for another engine. Called right after the clip was
+  /// taken: where the word sits is read before the first await.
+  Future<Map<String, Object?>?>? _submissionContext(
+    String id,
+    Map<String, Object?>? detection,
+    int clipBytes, {
+    required bool stop,
+  }) {
+    final config = _config;
+    if (config?.engine != WakeWordEngineType.ksWake || detection == null) {
+      return null;
+    }
+    final engine = _engine;
+    final clipStart = engine.heardSamples - clipBytes ~/ 2;
+    int? inClip(Object? sample) {
+      if (sample is! int) return null;
+      final at = sample - clipStart;
+      return at < 0 || at > clipBytes ~/ 2 ? null : at ~/ 16;
+    }
+
+    final model = [
+      ...config!.models,
+      ?config.stopModel,
+    ].where((m) => m.id == id).firstOrNull;
+    final s = _settings;
+    final mic = s.get(defs.audioMicDevice);
+    final echoOn = s.get(defs.micSoftwareEchoCancellation);
+    final scores = {
+      'word_start_ms': inClip(detection['wordStartSample']),
+      'word_end_ms': inClip(detection['wordEndSample']),
+      'stage1_score': detection['stage1Score'],
+      'stage1_threshold': detection['stage1Threshold'],
+      'min_slot_score': detection['minSlotScore'],
+      'threshold_offset': model?.thresholdOffset,
+      'sensitivity': s.get(defs.voiceWakeWordSensitivity),
+      'fine_tune': s.get(
+        stop ? defs.voiceStopWordFineTune : defs.voiceWakeWordFineTune,
+      ),
+      'noise_gate': config.energyGate.enabled,
+      'stop_word_armed': _stopWordHolders.isNotEmpty,
+    };
+    final audio = <String, Object?>{
+      'echo_cancellation': echoOn,
+      'echo_method': s.get(defs.micEchoCancellationMethod),
+      'noise_suppression': s.get(defs.micNoiseSuppression),
+      'gain_db': NativeMic.gainDb,
+      'base_gain_db': NativeMic.baseGainDb,
+      'channel': s.get(defs.micChannel),
+      'capture_mode': s.get(defs.micCaptureMode),
+      'capture_format': s.get(defs.micCaptureFormat),
+      // The type alone. A Bluetooth or USB microphone's name can be its
+      // owner's.
+      'mic_type': mic.isEmpty ? 'automatic' : _micType(mic.split('|').first),
+    };
+    Future<Map<String, Object?>?> read() async {
+      final played = PlaybackWatch.playedWithin(WakeWordDiagnostics.clipLength);
+      final echo = await commands.execute('getEchoCancellerState', const {});
+      final volume = await commands.execute('getVolume', const {});
+      if (echo.data case final Map state when echoOn) {
+        final canceller = '${state['engine'] ?? ''}';
+        audio['echo_canceller'] = switch (canceller) {
+          '' => 'none',
+          'gtcrn' => 'ks_aec',
+          _ => canceller,
+        };
+        audio['echo_reason'] = state['why'];
+      } else if (!echoOn) {
+        audio['echo_canceller'] = 'off';
+      }
+      audio['playing'] = await played;
+      audio['volume'] = volume.data is num ? volume.data : null;
+      PackageInfo? app;
+      try {
+        app = await PackageInfo.fromPlatform();
+      } catch (_) {}
+      return {
+        'model': {
+          'id': id,
+          'custom': model?.manifestUrl.startsWith('file:') ?? false,
+          'sha256': await engine.modelSha256(id),
+          'backbone_sha256': await engine.modelSha256(KsWakeEngine.backboneId),
+        },
+        'detection': scores,
+        'audio': audio,
+        if (app != null)
+          'app': {'version': app.version, 'build': app.buildNumber},
+      };
+    }
+
+    // The details never cost the recording itself.
+    return read().then<Map<String, Object?>?>(
+      (c) => c,
+      onError: (Object e) {
+        log.warn(name, 'recording details incomplete: $e');
+        return null;
+      },
+    );
+  }
+
+  /// Android's AudioDeviceInfo types a kiosk records from.
+  static String _micType(String type) => switch (type) {
+    '15' => 'built_in',
+    '3' => 'wired_headset',
+    '7' => 'bluetooth_sco',
+    '26' => 'bluetooth_le',
+    '11' || '12' || '22' => 'usb',
+    '5' || '6' => 'line_in',
+    _ => 'type_$type',
+  };
 
   final SettingsManager _settings;
 
@@ -456,6 +655,7 @@ class WakeWordManager extends Manager
           nearMiss: true,
           stop: stop,
           at: now,
+          context: _submissionContext(model.id, detail, pcm.length, stop: stop),
         )
         .then(
           (_) {},
@@ -1283,10 +1483,11 @@ class WakeWordManager extends Manager
           quiet: true,
           handler: (_) async => CommandResult.ok({
             'enabled': _diagnosticsOn,
+            'inProgram': inProgram.value,
             'activations': [
-              for (final a in diagnostics.activations) a.toJson(),
+              for (final a in diagnostics.activations) _listed(a),
             ],
-            'nearMisses': [for (final a in diagnostics.nearMisses) a.toJson()],
+            'nearMisses': [for (final a in diagnostics.nearMisses) _listed(a)],
           }),
         ),
       )
@@ -1306,6 +1507,41 @@ class WakeWordManager extends Manager
               'mimeType': 'audio/wav',
               'base64': base64Encode(await file.readAsBytes()),
             });
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'setWakeWordProgram',
+          description:
+              'Join or leave the KS-Wake Improvement Program, which allows '
+              'submitting wake word diagnostics recordings. Joining turns on '
+              'wake word diagnostics and leaving keeps it on. Join only after '
+              'the person accepted how recordings are used',
+          params: const {'joined': 'true to join, false to leave'},
+          handler: (p) async {
+            final joined = p['joined'];
+            if (joined is! bool) {
+              return const CommandResult.fail('joined must be true or false');
+            }
+            await setInProgram(joined);
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
+          name: 'submitWakeWordRecording',
+          description:
+              'Send one saved KS-Wake activation or near miss to the author '
+              'of Kiosk Satellite to improve wake word detection. Fails with '
+              'terms_required outside the KS-Wake Improvement Program',
+          params: const {'id': 'the activation id'},
+          handler: (p) async {
+            final failure = await submitRecording('${p['id']}');
+            return failure == null
+                ? const CommandResult.ok()
+                : CommandResult.fail(failure.code);
           },
         ),
       )
@@ -1942,17 +2178,32 @@ class WakeWordManager extends Manager
     _armResumeTimer();
   }
 
+  /// A recording as the remote admin lists it. The submission details stay
+  /// out: they are only for the submission.
+  static Map<String, Object?> _listed(WakeActivation a) => {
+    ...a.toJson()..remove('context'),
+    'canSubmit': a.canSubmit,
+    if (a.wordInClip case (final start, final end)) 'word': [start, end],
+  };
+
   void _recordActivation(WakeWordModelRef model, {required bool simulated}) {
     if (!_diagnosticsOn) return;
     final pcm = _engine.recentAudio(WakeWordDiagnostics.clipLength);
     if (pcm == null || pcm.isEmpty) return;
+    // A simulated wake has no score; the engine's is an older one.
+    final detection = simulated ? null : _engine.lastDetection;
     diagnostics
         .record(
           wakeWord: model.wakeWord,
           engine: _config?.engine.label ?? '',
           pcm: pcm,
-          // A simulated wake has no score; the engine's is an older one.
-          detection: simulated ? null : _engine.lastDetection,
+          detection: detection,
+          context: _submissionContext(
+            model.id,
+            detection,
+            pcm.length,
+            stop: false,
+          ),
         )
         .then(
           (_) {},
@@ -1968,8 +2219,9 @@ class WakeWordManager extends Manager
     if (!_diagnosticsOn || _testers > 0) return;
     final pcm = _engine.recentAudio(WakeWordDiagnostics.clipLength);
     if (pcm == null || pcm.isEmpty) return;
-    final detection = _engine.lastDetection;
-    final phrase = detection?['wakeWord'];
+    final latest = _engine.lastDetection;
+    final detection = latest?['stop'] == true ? latest : null;
+    final phrase = latest?['wakeWord'];
     diagnostics
         .record(
           wakeWord: phrase is String && phrase.isNotEmpty
@@ -1977,8 +2229,14 @@ class WakeWordManager extends Manager
               : _config?.stopModel?.wakeWord ?? '',
           engine: _config?.engine.label ?? '',
           pcm: pcm,
-          detection: detection?['stop'] == true ? detection : null,
+          detection: detection,
           stop: true,
+          context: _submissionContext(
+            '${detection?['id'] ?? ''}',
+            detection,
+            pcm.length,
+            stop: true,
+          ),
         )
         .then(
           (_) {},

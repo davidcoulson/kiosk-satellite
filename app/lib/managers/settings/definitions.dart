@@ -12672,6 +12672,23 @@ const sendspinLyricsFallback = SettingDef<bool>(
   dependsOnValue: 'lrclib',
 );
 
+/// A station reports the time since it was tuned in, not where its song is
+/// (discussion #2277). Off, the lyrics follow a clock that starts at each
+/// title change.
+const sendspinLyricsHideRadio = SettingDef<bool>(
+  key: 'sendspin.lyrics_hide_radio',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Hide lyrics on radio stations',
+  description:
+      'Stations do not report when a song starts. When off, lyrics start '
+      'at each title change and their timing is approximate.',
+  category: 'Sendspin',
+  subpage: 'Lyrics',
+  section: 'Lyrics',
+  dependsOn: 'sendspin.lyrics_enabled',
+);
+
 const sendspinLyricsOffset = SettingDef<num>(
   key: 'sendspin.lyrics_offset',
   type: SettingType.number,
@@ -19552,6 +19569,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinLyricsEnabled,
   sendspinLyricsSource,
   sendspinLyricsFallback,
+  sendspinLyricsHideRadio,
   sendspinLyricsOffset,
   sendspinPlayerPos,
   voiceTimerPosition,

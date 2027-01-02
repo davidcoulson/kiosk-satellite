@@ -1,8 +1,9 @@
 import { cameraAction, cameraListRow } from './cameras.js';
 import { cmd, state } from './core.js';
 import { watchUpdates } from './live.js';
-import { messageLanguage, voiceText } from './localization.js';
-import { hintRow } from './widgets.js';
+import { deviceText, messageLanguage, voiceText } from './localization.js';
+import { confirmSubmission, drawProgram } from './wake_program.js';
+import { hintRow, showToast } from './widgets.js';
 
 /* ---- Wake word diagnostics ---- */
 // The activations and near misses wake word diagnostics saved, as two groups
@@ -39,11 +40,14 @@ function when(a) {
   });
 }
 
-async function clipUrl(a) {
+async function clipBytes(a) {
   const r = await cmd('getWakeWordActivationAudio', { id: a.id });
   if (!r.ok) throw new Error(r.error || 'no clip');
-  const bytes = Uint8Array.from(atob(r.data.base64), (c) => c.charCodeAt(0));
-  return URL.createObjectURL(new Blob([bytes], { type: r.data.mimeType }));
+  return Uint8Array.from(atob(r.data.base64), (c) => c.charCodeAt(0));
+}
+
+async function clipUrl(a) {
+  return URL.createObjectURL(new Blob([await clipBytes(a)], { type: 'audio/wav' }));
 }
 
 // "office-tablet-hey-luna-20260926-124512.wav", "...-near-miss.wav" for a
@@ -96,12 +100,55 @@ async function play(a, repaint) {
   }
 }
 
-function row(a, repaint) {
+/* ---- Submitting to improve KS-Wake ---- */
+const REASONS = {
+  unreachable: 'Check the internet connection and try again.',
+  too_many: 'Too many recordings were submitted. Try again later.',
+  refused: 'The recording was not accepted.',
+};
+const sending = new Set();
+
+async function submit(a, repaint) {
+  const confirmed = await confirmSubmission(a, {
+    when: when(a),
+    bytes: clipBytes(a),
+    play: () => play(a, repaint),
+    playing: () => player?.id === a.id,
+  });
+  if (player?.id === a.id) { stopPlayback(); repaint(); }
+  if (!confirmed) return;
+  sending.add(a.id);
+  repaint();
+  const r = await cmd('submitWakeWordRecording', { id: a.id })
+    .catch(() => ({ ok: false }));
+  sending.delete(a.id);
+  if (r.ok) a.submitted = true;
+  repaint();
+  showToast(r.ok
+    ? { title: voiceText('Recording submitted'), message: voiceText('Thank you for helping improve KS-Wake.'), kind: 'success' }
+    : { title: voiceText('Could not submit the recording.'), message: REASONS[r.error] ? voiceText(REASONS[r.error]) : '', kind: 'error' });
+}
+
+function submitButton(a, repaint) {
+  const label = a.submitted ? 'Submitted'
+    : a.canSubmit ? 'Submit to improve KS-Wake' : 'Only KS-Wake recordings can be submitted.';
+  const busy = sending.has(a.id);
+  const button = cameraAction(voiceText(label), () => submit(a, repaint), false,
+    a.submitted ? 'cloudDone' : 'cloudUpload', a.submitted || !a.canSubmit || busy);
+  button.classList.add(a.submitted ? 'submitted' : 'submit');
+  if (busy) {
+    button.innerHTML = '<span class="fleet-spinner"></span>';
+    button.setAttribute('aria-busy', 'true');
+  }
+  return button;
+}
+
+function row(a, joined, repaint) {
   const playing = player && player.id === a.id;
   const action = cameraAction(voiceText(playing ? 'Stop' : 'Play'),
     () => play(a, repaint), false, playing ? 'stop' : 'play');
   const save = cameraAction(voiceText('Download'), () => download(a), false, 'download');
-  const r = cameraListRow(a.wakeWord || a.engine, '', [action, save],
+  const r = cameraListRow(a.wakeWord || a.engine, '', [action, save, ...(joined ? [submitButton(a, repaint)] : [])],
     { onClick: () => play(a, repaint) });
   // Date, then the numbers, then what vsWakeWord heard: one fact a line,
   // the same three lines the device shows.
@@ -123,13 +170,18 @@ function row(a, repaint) {
   return r;
 }
 
-// Hung under the switch after every settings render. Follows the device: a
-// new activation or near miss, the switch flipping, a clear.
+// Hung around the switch after every settings render, the improvement program
+// over it and the recordings under it. Follows the device: a new activation or
+// near miss, the switch flipping, a clear, someone joining or leaving.
 export function mountWakeActivations(root) {
   const toggle = root.querySelector('[data-key="wake_word.diagnostics"]');
   const card = toggle?.closest('.card');
   if (!card) return;
   card.parentNode.querySelector(':scope > #wakeActivations')?.remove();
+  card.parentNode.querySelector(':scope > #wakeProgram')?.remove();
+  const program = document.createElement('div');
+  program.id = 'wakeProgram';
+  card.before(program);
   const list = document.createElement('div');
   list.id = 'wakeActivations';
   card.after(list);
@@ -142,12 +194,14 @@ export function mountWakeActivations(root) {
     const c = document.createElement('div');
     c.className = 'card';
     if (!entries.length) c.appendChild(hintRow(voiceText(empty)));
-    for (const a of entries) c.appendChild(row(a, repaint));
+    for (const a of entries) c.appendChild(row(a, last.inProgram === true, repaint));
     list.append(h, c);
   };
   const render = () => {
     list.innerHTML = '';
-    if (!last || !last.enabled) return;
+    if (!last) return;
+    drawProgram(program, { joined: last.inProgram === true, diagnostics: last.enabled });
+    if (!last.enabled) return;
     group('Activations', last.activations || [],
       'No wake word activations recorded yet.', render);
     group('Near misses', last.nearMisses || [],
